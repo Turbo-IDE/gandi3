@@ -1,0 +1,1093 @@
+/*
+ * 编曲台的版式（ARRANGE-SPEC §2.1）+ GM 乐器选择器。
+ *
+ * 这份文件只写**版式**：轨道头那一列、标尺、三层画布怎么叠、浮条挂在哪。轨道
+ * 底色、片段块、缩略图、播放头全在 canvas 上，颜色从 `render/palette.ts` 走。
+ * 这里一个色值字面量都没有，只用 `var(--g-*)` 和 `css/tokens.css` 的 `--s2-*`。
+ *
+ * 类名一律 `s2-arr-*`（编曲台）和 `s2-inst-*`（乐器选择器），和 `roll.css` 的
+ * `s2-roll-*`、`tracks.css` 的 `s2-trk-*` 互不干涉，谁也不用跟谁拼优先级。
+ *
+ * 乐器选择器的样式在这里而不在 `tracks.css`，因为它被两个地方用（轨道列和编曲
+ * 台的轨道头），而 `tracks.css` 归别人。`ui/TrackList.tsx` 因此同时 import 两份
+ * CSS —— Vite 会去重，不会真的打两遍。
+ */
+
+/* ======================================================================
+ * 骨架
+ * ==================================================================== */
+
+.s2.s2-arr {
+    /* 标尺多高。和卷帘同一个值，两个视图切来切去时上边缘不跳。 */
+    --s2-arr-ruler: 22px;
+    /* 轨道头那一列多宽。就是 tokens.css 的左栏宽度。 */
+    /*
+     * 轨道头的宽度。
+     *
+     * 比原来的 `--s2-lane`（200px）宽一档：左边那个装着**第二份**轨道列表的
+     * 浮岛删掉之后，这一列成了唯一的一份，名字、乐器、M/S 和一条音量都在这儿，
+     * 挤在 200px 里每一样都放不下。
+     */
+    --s2-arr-head: 236px;
+
+    /*
+     * 断点问的是**这个视图自己有多宽**，不是视口。
+     *
+     * 理由和 `instrument.css` 顶上写的那条一样：编曲台可能满铺、可能挤在一个
+     * 停靠格子里，视口宽和它自己的宽度差得远。手机上真正决定排版的是后者。
+     */
+    container-type: inline-size;
+    container-name: s2arr;
+
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    /* 画布满铺做底（UI-SPEC §3）：不留内边距，浮条自己跟边保持 12px。 */
+    padding: 0;
+}
+
+/* 焦点落在编曲台上才吃得到键盘（Delete、Ctrl+C…），但不画系统那圈虚线。 */
+.s2-arr:focus,
+.s2-arr:focus-visible {
+    outline: none;
+}
+
+.s2-arr-body {
+    display: flex;
+    flex: 1 1 auto;
+    min-height: 0;
+    background: var(--s2-well);
+}
+
+.s2-arr-main {
+    /* 浮条的定位基准。 */
+    position: relative;
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+}
+
+/* ======================================================================
+ * 轨道头那一列
+ * ==================================================================== */
+
+.s2-arr-heads {
+    display: flex;
+    flex: 0 0 var(--s2-arr-head);
+    flex-direction: column;
+    min-height: 0;
+    border-right: var(--s2-border);
+    background: var(--g-panel);
+}
+
+/*
+ * 和标尺对齐的那一小块空白。
+ *
+ * **定高**，而且用的就是标尺那个变量 —— 两边同一个数，不可能错位。
+ *
+ * 卷帘那边是反过来的（头部弹性、键位区定高），因为它的键位区高度是 JS 量出来的
+ * 一个具体数字。这里下面是个滚动视口，没有"具体高度"可言：两个兄弟都写弹性的话
+ * 它们会**平分**整列高度，实测轨道头会被顶到半屏以下（第一版就是这么错的）。
+ */
+.s2-arr-heads-top {
+    flex: 0 0 var(--s2-arr-ruler);
+    height: var(--s2-arr-ruler);
+    border-bottom: var(--s2-border);
+}
+
+.s2-arr-heads-clip {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+}
+
+/*
+ * 纵向滚动用 transform 不用 scrollTop：右边的片段区是画布，它的滚动是画出来的
+ * （`scrollY` 进 `ArrangeOpts`）。两边都靠同一个 state 位移，才不会一个滚一个不滚。
+ */
+.s2-arr-heads-list {
+    position: absolute;
+    inset: 0 0 auto;
+    will-change: transform;
+}
+
+.s2-arr-head {
+    display: flex;
+    align-items: center;
+    gap: var(--s2-2);
+    padding: 0 var(--s2-3) 0 0;
+    border-bottom: var(--s2-border);
+    cursor: pointer;
+    transition: background var(--s2-fast);
+}
+
+.s2-arr-head:hover {
+    background: var(--g-hover);
+}
+
+.s2-arr-head.is-on {
+    background: var(--s2-wash);
+}
+
+/* 别的轨道在独奏、或者自己被静音了：整行暗下去。 */
+.s2-arr-head.is-dim {
+    opacity: 0.5;
+}
+
+/* 轨道色那一竖条。颜色由 JS 从 palette() 内联进来，和画布上的块是同一个来源。 */
+.s2-arr-head-colour {
+    flex: 0 0 auto;
+    align-self: stretch;
+    width: 3px;
+}
+
+.s2-arr-head-stack {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: var(--s2-1);
+    min-width: 0;
+    padding-left: var(--s2-2);
+}
+
+.s2-arr-head-line {
+    display: flex;
+    align-items: center;
+    gap: var(--s2-2);
+    min-width: 0;
+}
+
+/*
+ * 轨号。
+ *
+ * 等宽数字 + 固定宽度，所以两位数和一位数的名字起点一样 —— 一列参差不齐的
+ * 名字左边缘，是这类列表看着乱的主要原因。
+ */
+.s2-arr-head-no {
+    flex: 0 0 16px;
+    color: var(--g-text-dim);
+    font-size: var(--s2-fs-dim);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+}
+
+.s2-arr-head.is-on .s2-arr-head-no {
+    color: var(--g-accent);
+}
+
+/*
+ * 轨道名。
+ *
+ * 名字是用户起的，长度不可控：一行放不下时靠 `title` 兜住全名 —— 那是
+ * UI-SPEC 铁律 3 明确允许的那条出路（放不下就收进 tooltip）。
+ */
+.s2-arr-head-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    cursor: text;
+}
+
+/* 第二行：乐器在左、音量在右，中间自动撑开。 */
+.s2-arr-head-line.is-second {
+    gap: var(--s2-3);
+    padding-left: calc(16px + var(--s2-2));
+}
+
+/* 乐器名吃掉中间的空档，长名字在自己这一段里省略，不去顶音量条。 */
+.s2-arr-head-line.is-second > .s2-arr-head-inst {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.s2 .s2-btn.s2-arr-flag {
+    flex: 0 0 auto;
+    width: 20px;
+    padding: 0;
+    font-size: var(--s2-fs-dim);
+}
+
+/* 乐器名：一行小字，点一下开选择器。长得像文字不像按钮，因为它首先是信息。 */
+.s2-arr-head-inst,
+.s2-trk-inst {
+    display: flex;
+    align-items: center;
+    gap: var(--s2-2);
+    max-width: 100%;
+    height: var(--s2-h-sm);
+    padding: 0 var(--s2-2) 0 0;
+    border: 0;
+    border-radius: var(--s2-r-xs);
+    background: none;
+    color: var(--g-text-dim);
+    font-size: var(--s2-fs-dim);
+    text-align: left;
+    cursor: pointer;
+    transition: color var(--s2-fast), background var(--s2-fast);
+}
+
+.s2-arr-head-inst:hover,
+.s2-trk-inst:hover {
+    background: var(--g-hover);
+    color: var(--g-text);
+}
+
+.s2-arr-head-inst-name,
+.s2-trk-inst {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+/* 轨道列里那一行乐器名要跟着名字缩进对齐。 */
+.s2-trk-inst {
+    padding-left: 21px;
+}
+
+/*
+ * 「加轨道」那条底栏。
+ *
+ * `flex: 0 0 auto` 加一条上边框 —— 它是这一列的**固定底**，不参与滚动。
+ * 上面那块 `.s2-arr-heads-clip` 是 `flex: 1 1 auto`，所以轨道再多也只是那块
+ * 变矮，底栏永远在。
+ */
+.s2-arr-heads-foot {
+    display: flex;
+    flex: 0 0 auto;
+    padding: var(--s2-2) var(--s2-3);
+    border-top: var(--s2-border);
+    background: var(--g-panel);
+}
+
+/* ======================================================================
+ * 标尺与三层画布
+ * ==================================================================== */
+
+/*
+ * `min-height: 0` 不是保险，是**必须的**。
+ *
+ * canvas 是替换元素，有内在尺寸（`canvas.height` 那个后备存储）。flex 项的
+ * `min-height` 初始值是 `auto`，主轴上会取内容的最小尺寸 —— 对替换元素而言
+ * 就是它的内在高度。而 `fitCanvas()` 每次都把后备存储设成 `clientHeight * dpr`：
+ * 标尺高一点 → 后备存储大一点 → 自动最小高度大一点 → 标尺又高一点。卷帘那边
+ * 实测这个正反馈能把 22px 的标尺涨到 281px（见 roll.css 那段）。
+ *
+ * 选择器写够权重：tokens.css 的 `.s2-canvas` 给了 `height: 100%`，和单个类同权重，
+ * 谁赢只看两份文件谁后进 bundle —— 那是靠不住的。
+ */
+.s2-arr .s2-arr-ruler {
+    flex: 0 0 var(--s2-arr-ruler);
+    height: var(--s2-arr-ruler);
+    min-height: 0;
+    border-bottom: var(--s2-border);
+    cursor: text;
+    /*
+     * 手指按住横拖是**拖这里的东西**，不是滚页面。
+     *
+     * 不写这一条的话，浏览器会先把这一下判成页面滚动，`pointermove` 直接不再
+     * 送来 —— 表现是"手机上拖不动"，而鼠标一点问题没有。
+     */
+    touch-action: none;
+}
+
+/*
+ * 三层画布叠在这里，从下往上：网格 + 轨道底色、片段块、播放头/框选框。
+ *
+ * 按"多久变一次"分层：播放时只有最上面那张透明画布在重画，网格和几百个片段块
+ * 一笔都不重描；拖片段时也只动第二层。
+ */
+.s2-arr-grid {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+    touch-action: none;
+}
+
+/*
+ * 纵向滚动条。
+ *
+ * 自己画一条，因为这一列不是原生滚动容器（列表整体 `translateY`，画布按
+ * `scrollY` 重绘），浏览器不会给。没有它的时候轨道一多就只剩"滚滚轮试试"
+ * 这一条路 —— 看不出下面还有东西，也没得拖。
+ *
+ * 八像素宽、常态半透明，鼠标进编曲台才亮起来：它是在轨道上面盖着的，
+ * 不能一直抢眼睛。
+ */
+.s2-arr-vbar {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 3;
+    width: 10px;
+    padding: 0 2px;
+    opacity: 0;
+    cursor: pointer;
+    transition: opacity var(--s2-fast);
+}
+
+.s2-arr-grid:hover .s2-arr-vbar,
+.s2-arr-vbar:active {
+    opacity: 1;
+}
+
+.s2-arr-vbar-thumb {
+    width: 6px;
+    border-radius: calc(3px * var(--g-radius));
+    background: var(--g-text-dim);
+    opacity: 0.5;
+    transition: opacity var(--s2-fast), background var(--s2-fast);
+}
+
+.s2-arr-vbar:hover .s2-arr-vbar-thumb,
+.s2-arr-vbar:active .s2-arr-vbar-thumb {
+    background: var(--g-accent);
+    opacity: 1;
+}
+
+.s2-arr-layer {
+    position: absolute;
+    inset: 0;
+    /* 事件全部落在容器上，三层各自不拦。 */
+    pointer-events: none;
+}
+
+/*
+ * 空状态的位置（UI-SPEC 铁律 2）。
+ *
+ * 长相由 bits.tsx 的 `Empty` 和 tokens.css 的 `.s2-empty` 管，这里只负责让它铺在
+ * 画布上 —— 那句话本来就是"这块画布是空的"的说明，不能参与外面那条 flex 的分配。
+ */
+.s2-arr-blank {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    pointer-events: none;
+}
+
+/* ======================================================================
+ * 浮条
+ * ==================================================================== */
+
+/*
+ * 挂在**左下角**，不是左上角。
+ *
+ * 编曲台的第一轨就贴着标尺，浮条挂在上面会正好盖住第一轨开头的那几块片段 ——
+ * 而"第一轨的第一小节"是所有人第一眼要看的地方。默认 35% 透明，鼠标进画布
+ * 才淡入（和卷帘的工具条一个规矩，UI-SPEC §4）。
+ */
+/*
+ * 定位基准是 `.s2-arr-grid`（画布那一格），不是整个 `.s2-arr-main`。
+ *
+ * 差别在底下那条混音曲线槽：槽也在 `.s2-arr-main` 里，浮条挂在 main 上就会
+ * 正好压住槽的档位按钮 —— 那些按钮点不着。挂在画布上，浮条的"底"就是画布的
+ * 底边，槽再高也压不到。
+ */
+.s2-arr .s2-float.is-arr-tools {
+    position: absolute;
+    z-index: 10;
+    bottom: var(--s2-float);
+    left: var(--s2-float);
+    display: flex;
+    align-items: center;
+    gap: var(--s2-2);
+    height: var(--s2-h-lg);
+    padding: 0 var(--s2-3);
+    border: var(--s2-border);
+    border-radius: var(--s2-r-lg);
+    background: var(--s2-glass);
+    box-shadow: var(--s2-shadow);
+    opacity: 0.35;
+    transition: opacity var(--s2-slow);
+}
+
+.s2-arr-main:hover .s2-float.is-arr-tools,
+.s2-arr .s2-float.is-arr-tools:focus-within {
+    opacity: 1;
+}
+
+.s2-arr-tag {
+    flex: 0 0 auto;
+    color: var(--g-text-dim);
+    font-size: var(--s2-fs-dim);
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+}
+
+/* ======================================================================
+ * 片段的右键菜单
+ * ==================================================================== */
+
+/*
+ * 卡片和每一行的数都照着 ui/context-menu.css 抄（全编辑器的右键菜单一个样子）：
+ * 12px 圆角、上下 8px、行 8px 16px、14px 字、20px 行高、悬停铺强调色、删除是红字。
+ * 这张菜单里有色板和改名的输入框，换不成那边的组件，所以只对齐数值 —— 那边改了这里跟着改。
+ */
+.s2-arr-menu {
+    position: fixed;
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    min-width: 208px;
+    max-height: calc(100vh - 16px);
+    padding: 8px 0;
+    overflow: hidden auto;
+    border: 1px solid var(--theme-color-200);
+    border-radius: calc(12px * var(--g-radius));
+    background: var(--theme-color-300);
+    box-shadow: 0 4px 15px 2px rgb(0 0 0 / calc(20% * var(--g-shadow)));
+}
+
+.s2 .s2-btn.s2-arr-menu-item {
+    flex: 0 0 auto;
+    justify-content: flex-start;
+    gap: 10px;
+    width: 100%;
+    height: auto;
+    padding: 8px 16px;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    color: var(--theme-text-primary);
+    font-size: 14px;
+    line-height: 20px;
+}
+
+.s2 .s2-btn.s2-arr-menu-item:hover:not(:disabled) {
+    background: var(--theme-brand-color);
+    color: var(--g-on-accent);
+}
+
+/* 整行宽的项按下去不缩：缩的是一颗按钮的反馈，一整行缩起来像菜单在抖。 */
+.s2 .s2-btn.s2-arr-menu-item:active:not(:disabled) {
+    transform: none;
+}
+
+.s2 .s2-btn.s2-arr-menu-item.is-danger {
+    color: var(--theme-error-color);
+}
+
+.s2 .s2-btn.s2-arr-menu-item.is-danger:hover:not(:disabled) {
+    background: var(--theme-error-color-p3);
+    color: var(--theme-text-primary);
+}
+
+.s2-arr-menu-input {
+    width: auto;
+    margin: 0 8px;
+}
+
+.s2-arr-swatches {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--s2-2);
+    margin: 4px 0;
+    padding: 10px 16px;
+    border-top: 1px solid var(--theme-color-200);
+    border-bottom: 1px solid var(--theme-color-200);
+    justify-items: center;
+}
+
+/* 色块：把按钮压成一颗圆点，颜色由 JS 从 palette() 内联进来。 */
+.s2 .s2-btn.s2-arr-swatch {
+    width: 18px;
+    height: 18px;
+    min-width: 0;
+    padding: 0;
+    border-color: transparent;
+    border-radius: 50%;
+    transition: transform var(--s2-fast), border-color var(--s2-fast);
+}
+
+.s2 .s2-btn.s2-arr-swatch:hover:not(:disabled) {
+    border-color: var(--g-text);
+    transform: scale(1.12);
+}
+
+/* ======================================================================
+ * GM 乐器选择器
+ * ==================================================================== */
+
+.s2-inst-pick {
+    position: fixed;
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    gap: var(--s2-2);
+    /*
+     * 348 是想要的宽度，但**不许超过屏幕**。
+     *
+     * 它是 `position: fixed` 按点击位置摆的，在手机上从轨道头那一列弹出来时
+     * 左边已经用掉一截，348 直接顶出屏幕右边 —— 而它是个浮层，顶出去的部分
+     * 既滚不到也点不着。
+     */
+    width: min(348px, calc(100vw - 16px));
+    max-width: calc(100vw - 16px);
+    padding: var(--s2-3);
+    border: var(--s2-border);
+    border-radius: var(--s2-r);
+    background: var(--s2-glass);
+    box-shadow: var(--s2-shadow);
+    /*
+     * 从触发它的那个按钮那一角长出来。挂在按钮左下角，所以原点取左上 ——
+     * 取中心的话它会从按钮**中间**胀开，看着像凭空出现而不是被点出来的。
+     */
+    transform-origin: top left;
+    animation: s2-pop var(--s2-t-slow) var(--s2-out) backwards;
+}
+
+.s2-inst-search {
+    width: 100%;
+}
+
+/* 选库那一行。下拉占满，右边留给加载进度。 */
+.s2-inst-bank {
+    display: flex;
+    align-items: center;
+    gap: var(--s2-2);
+    min-width: 0;
+}
+
+.s2-inst-bank > .s2-select {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.s2-inst-bank-note {
+    flex: 0 0 auto;
+    color: var(--g-text-dim);
+    font-size: var(--s2-fs-dim);
+    font-variant-numeric: tabular-nums;
+}
+
+.s2-inst-bank-note.is-warn {
+    color: var(--g-danger);
+}
+
+.s2-inst-cols {
+    display: flex;
+    gap: var(--s2-3);
+    min-height: 0;
+}
+
+/*
+ * 两列都定高 232px 而不是跟着内容长：128 个乐器铺开是好几屏，弹出层会一直顶到
+ * 屏幕外面去。定高之后各自滚各自的。
+ */
+.s2-inst-families,
+.s2-inst-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    height: 232px;
+    overflow-y: auto;
+}
+
+.s2-inst-families {
+    flex: 0 0 108px;
+    border-right: var(--s2-border);
+    padding-right: var(--s2-2);
+}
+
+.s2-inst-list {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.s2-inst-family,
+.s2-inst-item {
+    flex: 0 0 auto;
+    height: var(--s2-h-sm);
+    padding: 0 var(--s2-2);
+    border: 0;
+    border-radius: var(--s2-r-xs);
+    background: none;
+    color: var(--g-text);
+    font-size: var(--s2-fs-dim);
+    text-align: left;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background var(--s2-fast);
+}
+
+/* 分类那一列：名字靠左、数量靠右。 */
+.s2-inst-family {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s2-2);
+}
+
+.s2-inst-count {
+    color: var(--g-text-dim);
+    font-size: 10px;
+    font-variant-numeric: tabular-nums;
+}
+
+/* 这一类在这个库里一个音色都没有。留着但点不动，比整条消失好找。 */
+.s2-inst-family:disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+
+.s2-inst-family:hover:not(:disabled),
+.s2-inst-item:hover {
+    background: var(--g-hover);
+}
+
+/* 音色那一列：名字靠左，选中的在右边打个勾。 */
+.s2-inst-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s2-2);
+    /*
+     * 逐条错开入场，延迟由 React 内联给。只动 transform 和 opacity，
+     * 四十条同时跑也不掉帧。
+     */
+    animation: s2-rise var(--s2-t-fast) var(--s2-out) backwards;
+}
+
+.s2-inst-item-name {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+/*
+ * 对勾。
+ *
+ * 光靠底色标"选中"在这种一列小字上不够看 —— 底色和 hover 的底色很接近，
+ * 鼠标一移过去就分不清哪个是选中的哪个是划过的。
+ */
+.s2-inst-tick {
+    flex: 0 0 auto;
+    color: var(--g-accent);
+}
+
+/*
+ * 「这个库额外提供的」那条分隔。
+ *
+ * 不用 `<hr>`：这里要的是一句说明而不是一条线 —— 用户看到「Ukulele」出现在
+ * 吉他类里会先愣一下，那句话就是给这一下用的。
+ */
+.s2-inst-sep {
+    margin: var(--s2-2) 0 var(--s2-1);
+    padding: 0 var(--s2-2);
+    border-top: var(--s2-border);
+    padding-top: var(--s2-2);
+    color: var(--g-text-dim);
+    font-size: 10px;
+}
+
+.s2-inst-family.is-on,
+.s2-inst-item.is-on {
+    background: var(--s2-wash);
+    color: var(--g-text);
+}
+
+/*
+ * 底栏：现在选的是谁 + 再听一遍 + 完成。
+ *
+ * 点一下音色**不关闭**（要能 A/B 比较），所以必须有一个明确的收场按钮 ——
+ * 不然用户不知道这个浮层怎么关。
+ */
+.s2-inst-foot {
+    display: flex;
+    align-items: center;
+    gap: var(--s2-2);
+    padding-top: var(--s2-2);
+    border-top: var(--s2-border);
+}
+
+.s2-inst-foot-now {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--g-text-dim);
+    font-size: var(--s2-fs-dim);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+/* 搜不到东西也要有话说（UI-SPEC 铁律 2）。 */
+.s2-inst-none {
+    padding: var(--s2-3) var(--s2-2);
+    color: var(--g-text-dim);
+    font-size: var(--s2-fs-dim);
+}
+
+/* ======================================================================
+ * 动效
+ *
+ * 编曲台是**这一层的家**：进编辑器落在它上面，从卷帘退回来也落在它上面。
+ * 所以它用中性的"浮起来"，不带方向 —— 带方向的是卷帘（进去从右边来）。
+ * 让两边都带方向的话，进编辑器时外层往前、内层往后，看着是拧着的。
+ *
+ * 关键帧在 css/motion.css。
+ * ==================================================================== */
+
+.s2-arr {
+    animation: s2-rise var(--s2-t-slow) var(--s2-out) backwards;
+}
+
+.s2-arr-menu {
+    transform-origin: top left;
+    animation: s2-pop var(--s2-t-slow) var(--s2-out) backwards;
+}
+
+.s2-arr-dialog-backdrop {
+    position: fixed;
+    z-index: 300;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--s2-5);
+    background: rgb(0 0 0 / 45%);
+}
+
+.s2-arr-dialog {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s2-3);
+    width: min(360px, 100%);
+    padding: var(--s2-4);
+    border: var(--s2-border);
+    border-radius: var(--s2-r-lg);
+    background: var(--s2-panel);
+    box-shadow: var(--s2-shadow);
+}
+
+.s2-arr-dialog-title {
+    font-weight: 600;
+}
+
+.s2-arr-dialog-input {
+    width: 100%;
+}
+
+.s2-arr-dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--s2-2);
+}
+
+.s2-arr-swatch {
+    transition: transform var(--s2-fast), box-shadow var(--s2-fast);
+}
+
+.s2-arr-swatch:hover {
+    transform: scale(1.15);
+}
+
+/* 轨道头就地改名。和声音库里改文件夹名是同一种手势，样子也要一样。 */
+.s2 .s2-input.s2-arr-head-rename {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 18px;
+    padding: 0 2px;
+    border: 0;
+    border-bottom: 1px solid var(--g-accent);
+    border-radius: 0;
+    background: none;
+    font-size: var(--s2-fs);
+}
+
+/* ======================================================================
+ * 轨道头里那条音量
+ *
+ * 内嵌音量、**不内嵌声像**：十次调轨道有九次调的是音量，而声像是"摆位置"，
+ * 摆一次就不动了 —— 它和效果一起留在右栏的检查器里。两个都塞进 56px 高的
+ * 一格，结果是两条都太细，谁都拖不准。
+ *
+ * 用原生 `input[type=range]`：拖动手感、键盘、触摸全是浏览器给的，自己写一个
+ * 只会少几样。样子要自己画，因为默认的滑块在这个尺寸下比整行还高。
+ * ==================================================================== */
+
+/*
+ * 音量条。声像从这一行拿走之后，它独占右半边 —— 原来两条挤在一起时各只有
+ * 五六十像素，拖一格就跳好几个百分点。
+ *
+ * `0 1 100px`：不长，但乐器名长到顶时可以缩。宁可音量条短一截，也不能把
+ * 乐器名挤成一个省略号 —— 那一行首先要回答"这轨是什么"。
+ */
+.s2-arr-head-vol {
+    flex: 0 1 100px;
+    min-width: 56px;
+    width: 100px;
+    height: 12px;
+    margin: 0;
+    background: none;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+}
+
+.s2-arr-head-vol::-webkit-slider-runnable-track {
+    height: 3px;
+    border-radius: calc(2px * var(--g-radius));
+    background: var(--s2-well);
+}
+
+.s2-arr-head-vol::-moz-range-track {
+    height: 3px;
+    border-radius: calc(2px * var(--g-radius));
+    background: var(--s2-well);
+}
+
+/* 把手平时是一个不起眼的小点，悬停这一行才变强调色 —— 它不该抢轨道名的注意。 */
+.s2-arr-head-vol::-webkit-slider-thumb {
+    width: 9px;
+    height: 9px;
+    margin-top: -3px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--g-text-dim);
+    appearance: none;
+    -webkit-appearance: none;
+    transition: background var(--s2-fast), transform var(--s2-fast);
+}
+
+.s2-arr-head-vol::-moz-range-thumb {
+    width: 9px;
+    height: 9px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--g-text-dim);
+}
+
+.s2-arr-head:hover .s2-arr-head-vol::-webkit-slider-thumb,
+.s2-arr-head.is-on .s2-arr-head-vol::-webkit-slider-thumb {
+    background: var(--g-accent);
+    transform: scale(1.15);
+}
+
+.s2-arr-head:hover .s2-arr-head-vol::-moz-range-thumb,
+.s2-arr-head.is-on .s2-arr-head-vol::-moz-range-thumb {
+    background: var(--g-accent);
+}
+
+/*
+ * 钉了非默认音色库的标记。
+ *
+ * 一个 5px 的点，跟在乐器名后面。不用文字：那一行只有一百多像素，库名进来
+ * 乐器名就没地方了。它回答的是"这轨和别的轨不是一个库"，具体哪个库点开
+ * 选择器最上面就是。
+ */
+.s2-arr-head-inst-pin {
+    flex: 0 0 auto;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--g-accent);
+}
+
+/*
+ * 「要的变体这个库里没有」那条提示。
+ *
+ * 用 danger 的淡底而不是红字：这不是错误，声音照样出得来 —— 它是"你听到的
+ * 不是文件本来要的东西"，一条需要读一遍的说明，不是一声警报。
+ */
+.s2-inst-warn {
+    padding: var(--s2-2) var(--s2-3);
+    border-radius: var(--s2-r-sm);
+    background: var(--s2-danger-wash);
+    color: var(--g-text);
+    font-size: var(--s2-fs-dim);
+    line-height: 1.5;
+}
+
+/*
+ * 「变体退回了」那个星号。
+ *
+ * 一个字符而不是图标：它跟在乐器名后面，图标会把那一行的基线搞乱。用 danger
+ * 色但不加粗 —— 需要被看见，但不该比乐器名本身还抢眼。
+ */
+.s2-arr-head-inst-alt {
+    flex: 0 0 auto;
+    color: var(--g-danger);
+    font-size: var(--s2-fs-dim);
+    cursor: help;
+}
+
+/* 拖着音频文件悬在画布上：一圈高亮，告诉用户松手会落进来。 */
+.s2-arr-grid.is-drop {
+    outline: 2px dashed var(--g-accent);
+    outline-offset: -2px;
+}
+
+/* ======================================================================
+ * 混音曲线槽
+ *
+ * 复用卷帘那条（`.s2-auto`，样式在 roll.css）。这里只补编曲台特有的一条：
+ * 档位可能很多（一个三段均衡就是七个参数，再加两个效果就二十来个），一行
+ * 排不下时**横向滚**，不换行 —— 换行会让这条 28px 的标题栏涨成三行，把下面
+ * 的画布挤掉一截，而那是用户真正在看的地方。
+ * ==================================================================== */
+
+.s2-arr-main > .s2-auto .s2-auto-kinds {
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    scrollbar-width: none;
+}
+
+.s2-arr-main > .s2-auto .s2-auto-kinds::-webkit-scrollbar {
+    display: none;
+}
+
+.s2-arr-main > .s2-auto .s2-auto-kind {
+    flex: 0 0 auto;
+    white-space: nowrap;
+}
+
+.s2-arr-main > .s2-auto .s2-auto-title {
+    flex: 0 0 auto;
+    max-width: 180px;
+    overflow: hidden;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/*
+ * 混音台开着时浮条让位。
+ *
+ * 抽屉是从底边升上来的，正好盖住浮条所在的左下角 —— 留着它就是一排看得见、
+ * 点不着的按钮（包括"混音"自己，于是那个开关看起来像坏了）。淡出并且交出
+ * 指针事件，关掉抽屉它自己回来；抽屉的关闭按钮在它自己的标题栏上。
+ */
+.s2-arr .s2-float.is-arr-tools.is-away {
+    opacity: 0;
+    pointer-events: none;
+}
+
+/*
+ * 乐器选择器里的「做一个新的」。
+ *
+ * 用强调色的描边而不是实心：它和下面那些乐器是**不同性质**的东西（一个是
+ * 动作，其余是选项），但又不该抢过整列的视觉重量 —— 大多数时候人是来选的，
+ * 不是来做的。
+ *
+ * `justify-content` 要盖掉：`.s2-inst-item` 是"名字靠左、勾靠右"的两端对齐，
+ * 用在这里就是加号钉在最左、文字甩到最右，中间一大条空 —— 截图里那一条正是
+ * 这么来的。这里是一个图标加一句话，该挨在一起。
+ */
+.s2-inst-item.is-make {
+    justify-content: flex-start;
+    gap: var(--s2-2);
+    margin-bottom: var(--s2-1);
+    border: 1px dashed var(--g-accent);
+    color: var(--g-accent);
+}
+
+.s2-inst-item.is-make:hover {
+    background: var(--s2-accent-wash);
+}
+
+/*
+ * 「我的乐器」空着时的右栏。
+ *
+ * 撑满整栏并居中 —— 这一栏空着是常态（大多数人还没做过乐器），它就是这个
+ * 界面平常的样子，不能画成"左上角挤一个按钮，底下吊半屏空白"。
+ */
+.s2-inst-blank {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: var(--s2-2);
+    align-items: center;
+    justify-content: center;
+    padding: var(--s2-4) var(--s2-3);
+    color: var(--g-text-dim);
+    text-align: center;
+}
+
+.s2-inst-blank-main {
+    color: var(--g-text);
+    font-size: var(--s2-fs-base);
+}
+
+.s2-inst-blank-tip {
+    max-width: 26ch;
+    font-size: var(--s2-fs-dim);
+    line-height: 1.6;
+}
+
+
+/* ======================================================================
+ * 窄屏（手机）
+ *
+ * 分两档，量的都是编曲台自己的宽度：
+ *
+ * - **560px 以下**：轨道头砍到 152px。236px 是按"名字 + 乐器 + M/S + 音量
+ *   都要放得下"定的，那是桌面的账；390px 的屏上它一个人就吃掉六成，右边的
+ *   片段区反而没地方了 —— 而片段区才是编曲台本身。
+ * - **420px 以下**：再砍到 116px，并且把第二行（乐器名 + 音量）整个收起来。
+ *   这一行是"这轨用什么音色"，在手机上它让位给"这轨的片段摆在哪"；换音色走
+ *   片段的右键菜单，那条路本来就在。
+ *
+ * 手指不是鼠标：行高同时加高，M/S 那两个键也放大 —— 44px 是能稳定按中的下限。
+ * ==================================================================== */
+
+@container s2arr (max-width: 560px) {
+    /*
+     * 改的是**轨道头这一列自己**，不是在 `.s2-arr` 上重设那个变量。
+     *
+     * 容器查询只能作用于容器的**后代**，容器自己量不到自己 —— 写成
+     * `.s2-arr { --s2-arr-head: … }` 的话这条规则永远不匹配（第一版就是这么
+     * 写的：第二行藏起来了，列宽纹丝不动）。
+     */
+    .s2-arr-heads {
+        flex-basis: 152px;
+    }
+
+    /* 一行的高度给手指留够。桌面上 28px 够点，手指按十次能歪三次。 */
+    .s2-arr-head .s2-btn {
+        min-width: 30px;
+        height: 30px;
+    }
+
+    .s2-arr-head-vol {
+        flex: 0 1 64px;
+        min-width: 40px;
+        width: 64px;
+    }
+}
+
+@container s2arr (max-width: 420px) {
+    .s2-arr-heads {
+        flex-basis: 116px;
+    }
+
+    /*
+     * 第二行整个不画。
+     *
+     * 不是压扁 —— 压扁之后乐器名剩两个字、音量条剩三十像素，两样都成了摆设，
+     * 还占着一行的高度。手机上一屏能看见几条轨比每条轨显示多少信息重要。
+     */
+    .s2-arr-head-line.is-second {
+        display: none;
+    }
+
+    /* 名字那一行独占整个轨道头，垂直居中。 */
+    .s2-arr-head {
+        justify-content: center;
+    }
+
+    /* 「加轨道」在这个宽度下只放得下一个图标。 */
+    .s2-arr-heads-foot .s2-btn {
+        width: 100%;
+        justify-content: center;
+    }
+}

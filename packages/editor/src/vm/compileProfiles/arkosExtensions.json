@@ -1,0 +1,17 @@
+{
+    "id": "arkosExtensions",
+    "blocks": {
+        "defaultValue": {
+            "sync": true
+        },
+        "differenceBetweenDirections": {
+            "sync": true
+        },
+        "disFromAToB": {
+            "sync": true
+        },
+        "getDirFromAToB": {
+            "sync": true
+        }
+    }
+}

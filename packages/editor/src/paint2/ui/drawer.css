@@ -1,0 +1,171 @@
+/*
+ * 可收起的浮动面板；行为和用意见 Drawer.tsx。
+ *
+ * 三面（左/右/下）共用同一套：面板整个滑出去，贴边留一条感应带，鼠标碰到就
+ * 滑回来。把手负责「钉住」，钉住了就一直开着。
+ */
+
+.p2-drawer {
+    position: absolute;
+    z-index: 9;
+    display: contents;
+}
+
+/* ---- 面板本体 ---------------------------------------------------------- */
+
+.p2-drawer-panel {
+    position: absolute;
+    z-index: 9;
+    /* 收着的时候滑出画面。展开的位置由外面那层 .is-* 规则摆。 */
+    transform: var(--p2-drawer-away);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform calc(220ms * var(--g-motion)) ease, opacity calc(160ms * var(--g-motion)) ease;
+}
+
+/* 钉住了就展开 —— 这一条跟设置无关，点把手钉住是任何时候都管用的那条路。 */
+.p2-drawer.is-open .p2-drawer-panel {
+    transform: none;
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/*
+ * 鼠标碰到感应带、或者已经走在面板上：也展开。
+ *
+ * 这两条归设置里的「靠近自动展开」管（见 ui/uiFlags.ts）。关掉之后鼠标路过
+ * 画布左边不再有任何反应，要看图层就点把手。
+ */
+html:not([data-hover-expand="off"]):not([data-hover-hold]) .p2-drawer-edge:hover + .p2-drawer-panel,
+html:not([data-hover-expand="off"]):not([data-hover-hold]) .p2-drawer-panel:hover {
+    transform: none;
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/* ---- 感应带 ------------------------------------------------------------ */
+
+/*
+ * 完全看不见 —— 把手就在旁边，已经把「这里能展开」说清楚了，再画一条线
+ * 只是在画布边上多摆一道装饰。
+ */
+.p2-drawer-edge {
+    position: absolute;
+    z-index: 8;
+}
+
+/* 关了自动展开，感应带就没用了，别再占着画布边上那一条。 */
+html[data-hover-expand="off"] .p2-drawer-edge {
+    display: none;
+}
+
+/* ---- 把手 -------------------------------------------------------------- */
+
+.p2-drawer-handle {
+    position: absolute;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    color: var(--g-text-dim);
+    background: color-mix(in srgb, var(--g-panel) 78%, transparent);
+    -webkit-backdrop-filter: blur(calc(16px * var(--g-blur)));
+    backdrop-filter: blur(calc(16px * var(--g-blur)));
+    border: 1px solid var(--p2-hairline);
+    cursor: pointer;
+    transition:
+        left calc(220ms * var(--g-motion)) ease, right calc(220ms * var(--g-motion)) ease, bottom calc(220ms * var(--g-motion)) ease,
+        color calc(130ms * var(--g-motion)) ease, background calc(130ms * var(--g-motion)) ease;
+}
+
+.p2-drawer-handle:hover {
+    color: var(--g-text);
+    background: color-mix(in srgb, var(--g-panel) 94%, transparent);
+}
+
+/* ---- 左 ---------------------------------------------------------------- */
+
+.p2-drawer.is-left .p2-drawer-panel {
+    left: var(--p2-edge, 12px);
+    top: 14px;
+    bottom: 14px;
+}
+
+.p2-drawer.is-left .p2-drawer-edge {
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: calc(var(--p2-edge, 12px) + 10px);
+}
+
+
+
+.p2-drawer.is-left .p2-drawer-handle {
+    top: 50%;
+    left: var(--p2-edge, 12px);
+    width: 16px;
+    height: 48px;
+    transform: translateY(-50%);
+    border-radius: calc(9px * var(--g-radius));
+}
+
+/*
+ * 把手不跟着面板跑。
+ *
+ * 以前展开时会把它推到面板的另一侧（左边这块推到面板右缘），于是同一个按钮在两种
+ * 状态下位置差了一整个面板宽 —— 想再收起来得先找它去哪了。现在无论开合都贴着屏幕
+ * 边：位置固定，肌肉记忆才立得住。
+ *
+ * 面板展开时会盖住它，所以把手的 z-index 要比面板高（见 .p2-drawer-handle）。
+ */
+
+/* ---- 右 ---------------------------------------------------------------- */
+
+.p2-drawer.is-right .p2-drawer-panel {
+    right: var(--p2-edge, 12px);
+    top: 14px;
+    bottom: 14px;
+}
+
+.p2-drawer.is-right .p2-drawer-edge {
+    right: 0;
+    top: 0;
+    bottom: 0;
+    width: calc(var(--p2-edge, 12px) + 10px);
+}
+
+
+
+.p2-drawer.is-right .p2-drawer-handle {
+    top: 50%;
+    right: var(--p2-edge, 12px);
+    width: 16px;
+    height: 48px;
+    transform: translateY(-50%);
+    border-radius: calc(9px * var(--g-radius));
+}
+
+/* 右边同理：把手钉在屏幕右缘，不随面板移动。 */
+
+/* ---- 下 ---------------------------------------------------------------- */
+
+.p2-drawer.is-bottom .p2-drawer-edge {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: calc(var(--p2-edge, 12px) + 10px);
+}
+
+
+
+.p2-drawer.is-bottom .p2-drawer-handle {
+    left: 50%;
+    bottom: var(--p2-edge, 12px);
+    width: 48px;
+    height: 16px;
+    transform: translateX(-50%);
+    border-radius: calc(9px * var(--g-radius));
+}
+
+/* 下面同理：把手钉在屏幕下缘。 */

@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions & ideas / 提问与讨论
+    url: https://github.com/kukemc/gandi3/discussions
+    about: Ask how to do something, share what you made, or discuss ideas. / 问用法、晒作品、聊想法。
+  - name: Documentation / 文档
+    url: https://gandi.kuke.ink/docs/
+    about: Every feature, with screenshots. / 每个功能一篇，配截图。
+  - name: Security vulnerability / 安全漏洞
+    url: https://github.com/kukemc/gandi3/security/advisories/new
+    about: Report privately. Please don't open a public issue. / 请私下报告，不要开公开 Issue。

@@ -1,0 +1,519 @@
+/*
+ * Naming a variable.
+ *
+ * The same shape and the same movement as the make-a-block form
+ * (custom-block.css): they are asked in the same place, about the same kind of
+ * thing, and two dialogs that behave differently in one editor read as two
+ * editors.  What differs is the colour, because it is the colour of the block
+ * about to appear -- the variables orange, or the lists orange-red.
+ */
+
+.vd-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 82;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: rgb(6 8 12 / 52%);
+    backdrop-filter: blur(calc(6px * var(--g-blur)));
+    animation: vd-veil calc(180ms * var(--g-motion)) ease both;
+}
+
+.vd-backdrop.is-closing {
+    animation: vd-veil calc(140ms * var(--g-motion)) ease both reverse;
+}
+
+@keyframes vd-veil {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.vd {
+    /* Blockly.Colours.data */
+    --vd-ink: var(--g-cat-data);
+    --vd-ink-dark: var(--g-cat-data-2);
+    --vd-ink-deep: var(--g-cat-data-3);
+    --vd-stage: var(--g-blocks-workspace);
+    --vd-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    width: min(460px, 100%);
+    padding: 22px 24px 20px;
+    color: var(--g-text);
+    background: var(--g-panel);
+    border: 1px solid var(--g-line);
+    border-radius: calc(16px * var(--g-radius));
+    box-shadow: 0 24px 64px rgb(0 0 0 / calc(42% * var(--g-shadow))), 0 2px 8px rgb(0 0 0 / calc(20% * var(--g-shadow)));
+    animation: vd-rise calc(260ms * var(--g-motion)) var(--vd-ease) both;
+}
+
+/* Blockly.Colours.data_lists */
+.vd.is-list {
+    --vd-ink: var(--g-cat-data_lists);
+    --vd-ink-dark: var(--g-cat-data_lists-2);
+    --vd-ink-deep: var(--g-cat-data_lists-3);
+}
+
+/* 广播是事件那一类的黄色 —— 里面那块积木就是将要出现在事件里的那块。 */
+.vd.is-broadcast {
+    --vd-ink: var(--g-cat-event);
+    --vd-ink-dark: var(--g-cat-event-2);
+    --vd-ink-deep: var(--g-cat-event-3);
+}
+
+.vd-backdrop.is-closing .vd {
+    animation: vd-sink calc(140ms * var(--g-motion)) ease both;
+}
+
+@keyframes vd-rise {
+    from { opacity: 0; transform: translateY(18px) scale(0.96); }
+    to { opacity: 1; transform: none; }
+}
+
+@keyframes vd-sink {
+    from { opacity: 1; transform: none; }
+    to { opacity: 0; transform: translateY(8px) scale(0.98); }
+}
+
+.vd-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.vd-head h2 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+}
+
+.vd-x {
+    width: 28px;
+    height: 28px;
+    font-size: 19px;
+    line-height: 1;
+    color: var(--vd-ink);
+    background: none;
+    border: 0;
+    border-radius: calc(8px * var(--g-radius));
+    cursor: pointer;
+    transition: color calc(140ms * var(--g-motion)) ease, background calc(140ms * var(--g-motion)) ease;
+}
+
+.vd-x:hover {
+    color: var(--g-text);
+    background: var(--g-hover);
+}
+
+/* The block being named ---------------------------------------------------- */
+
+.vd-stage {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 104px;
+    padding: 26px 20px;
+    background:
+        radial-gradient(circle at 1px 1px, var(--g-blocks-grid) 1px, transparent 0) 0 0 / 16px 16px,
+        var(--vd-stage);
+    border: 1px solid var(--g-line);
+    border-radius: calc(12px * var(--g-radius));
+}
+
+/*
+ * A variable reporter, at the size it is drawn on a block: 32 units tall, fully
+ * rounded, the name centred in it.
+ */
+.vd-block {
+    display: inline-flex;
+    align-items: center;
+    min-height: 34px;
+    padding: 0 6px;
+    font-size: 16px;
+    font-weight: 600;
+    color: #fff;
+    background: linear-gradient(180deg, var(--vd-ink) 0%, var(--vd-ink-dark) 100%);
+    border-radius: 999px;
+    box-shadow:
+        0 0 0 1px var(--vd-ink-deep),
+        0 3px 6px rgb(0 0 0 / calc(24% * var(--g-shadow)));
+    transition: box-shadow calc(200ms * var(--g-motion)) ease, transform calc(200ms * var(--g-motion)) var(--vd-ease);
+}
+
+.vd-block:focus-within {
+    box-shadow:
+        0 0 0 1px var(--vd-ink-deep),
+        0 0 0 4px color-mix(in srgb, var(--vd-ink) 34%, transparent),
+        0 3px 6px rgb(0 0 0 / calc(24% * var(--g-shadow)));
+}
+
+.vd-block.is-wrong {
+    box-shadow:
+        0 0 0 1px var(--g-danger),
+        0 0 0 4px rgb(250 89 76 / 26%),
+        0 3px 6px rgb(0 0 0 / calc(24% * var(--g-shadow)));
+    animation: vd-shake calc(260ms * var(--g-motion)) ease;
+}
+
+@keyframes vd-shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+}
+
+/* An input as wide as its text, so the block grows with the name. */
+.vd-fit {
+    position: relative;
+    display: inline-block;
+    box-sizing: border-box;
+    padding: 8px 14px;
+}
+
+.vd-fit-ghost {
+    display: block;
+    min-width: 5em;
+    white-space: pre;
+    visibility: hidden;
+}
+
+.vd-fit input {
+    position: absolute;
+    inset: 0;
+    box-sizing: border-box;
+    width: 100%;
+    padding: inherit;
+    font: inherit;
+    color: inherit;
+    text-align: center;
+    background: none;
+    border: 0;
+    outline: none;
+}
+
+.vd-fit input::placeholder {
+    color: #fff;
+    opacity: 0.6;
+}
+
+/* Who it is for ------------------------------------------------------------ */
+
+.vd-scopes {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.vd-scope {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 14px;
+    font: inherit;
+    text-align: left;
+    color: var(--g-text);
+    background: var(--g-btn);
+    border: 1px solid var(--g-line);
+    border-radius: calc(12px * var(--g-radius));
+    cursor: pointer;
+    transition:
+        border-color calc(180ms * var(--g-motion)) ease,
+        background calc(180ms * var(--g-motion)) ease,
+        box-shadow calc(180ms * var(--g-motion)) ease;
+}
+
+.vd-scope:hover:not(.is-off) {
+    border-color: var(--g-line-strong);
+    background: var(--g-hover);
+}
+
+.vd-scope.is-on {
+    background: color-mix(in srgb, var(--vd-ink) 10%, var(--g-btn));
+    border-color: var(--vd-ink);
+}
+
+.vd-scope.is-off {
+    cursor: default;
+    opacity: 0.45;
+}
+
+/*
+ * 三档的图形在 VariableDialog.tsx 里画（淡底块 = 场景 / 角色，压在上面那条 = 值）。
+ * 这里只管它多大、什么颜色。
+ *
+ * 三张都用橙色 —— 这个对话框里的积木、选中框、勾都是橙的，图标变灰会把整排的暖色
+ * 打断。没选中的淡一档，够了。
+ */
+.vd-mark {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 24px;
+    color: var(--vd-ink);
+    transition: opacity calc(240ms * var(--g-motion)) var(--vd-ease);
+}
+
+/* 没选中的那两张淡一档就够了 —— 变灰会把整排的暖色打断，选中态本来就有边框和勾。 */
+.vd-scope:not(.is-on) .vd-mark {
+    opacity: 0.72;
+}
+
+.vd-scope:hover:not(.is-off) .vd-mark {
+    opacity: 1;
+}
+
+.vd-mark svg {
+    display: block;
+    overflow: visible;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .vd-mark {
+        transition: none;
+    }
+}
+
+.vd-scope-words {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.vd-scope-name {
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.vd-scope-hint {
+    overflow: hidden;
+    font-size: 11px;
+    color: var(--g-text-dim);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* A tick, so the chosen one says so in more than colour. */
+.vd-tick {
+    position: relative;
+    flex: none;
+    width: 18px;
+    height: 18px;
+    border: 1.5px solid var(--g-line-strong);
+    border-radius: 999px;
+    transition: background calc(180ms * var(--g-motion)) ease, border-color calc(180ms * var(--g-motion)) ease;
+}
+
+.vd-tick::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 5.5px;
+    width: 4px;
+    height: 8px;
+    border: solid #fff;
+    border-width: 0 2px 2px 0;
+    opacity: 0;
+    transform: rotate(45deg) scale(0.5);
+    transition: opacity calc(180ms * var(--g-motion)) ease, transform calc(180ms * var(--g-motion)) var(--vd-ease);
+}
+
+.vd-scope.is-on .vd-tick {
+    background: var(--vd-ink);
+    border-color: var(--vd-ink);
+}
+
+.vd-scope.is-on .vd-tick::after {
+    opacity: 1;
+    transform: rotate(45deg) scale(1);
+}
+
+/* Foot --------------------------------------------------------------------- */
+
+.vd-category {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+}
+
+.vd-category label {
+    margin-right: 4px;
+    font-size: 12px;
+    color: var(--g-text-dim);
+}
+
+.vd-category input {
+    width: 130px;
+    height: 28px;
+    padding: 0 8px;
+    font: inherit;
+    font-size: 12px;
+    color: var(--g-text);
+    background: var(--g-surface-2);
+    border: 1px solid var(--g-line);
+    border-radius: calc(6px * var(--g-radius));
+    outline: none;
+}
+
+.vd-category input:focus {
+    border-color: var(--g-accent);
+}
+
+.vd-category-chip {
+    max-width: 120px;
+    height: 24px;
+    padding: 0 8px;
+    overflow: hidden;
+    font: inherit;
+    font-size: 12px;
+    color: var(--g-text-dim);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+    background: transparent;
+    border: 1px solid var(--g-line);
+    border-radius: calc(12px * var(--g-radius));
+}
+
+.vd-category-chip:hover {
+    color: var(--g-text);
+    background: var(--g-hover);
+}
+
+.vd-category-chip.is-on {
+    color: var(--g-text);
+    border-color: var(--g-accent);
+}
+
+.vd-foot {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-top: 2px;
+}
+
+.vd-error {
+    flex: 1;
+    font-size: 12px;
+    color: var(--g-danger);
+    opacity: 0;
+    transform: translateY(4px);
+    transition: opacity calc(200ms * var(--g-motion)) ease, transform calc(200ms * var(--g-motion)) var(--vd-ease);
+}
+
+.vd-error.is-shown {
+    opacity: 1;
+    transform: none;
+}
+
+/* 没有报错时的那句提示：一直在，但比报错淡 */
+.vd-error.is-hint {
+    opacity: 1;
+    transform: none;
+    color: var(--g-text-dim);
+}
+
+.vd-foot button {
+    padding: 9px 24px;
+    font: inherit;
+    font-size: 13px;
+    border-radius: calc(10px * var(--g-radius));
+    cursor: pointer;
+    transition: transform calc(150ms * var(--g-motion)) var(--vd-ease), filter calc(150ms * var(--g-motion)) ease, color calc(150ms * var(--g-motion)) ease;
+}
+
+.vd-foot button:active {
+    transform: scale(0.97);
+}
+
+.vd-foot .is-ghost {
+    color: var(--g-text-dim);
+    background: none;
+    border: 1px solid var(--g-line-strong);
+}
+
+.vd-foot .is-ghost:hover {
+    color: var(--g-text);
+}
+
+.vd-foot .is-primary {
+    color: #fff;
+    background: var(--g-accent);
+    border: 0;
+    box-shadow: 0 4px 12px rgb(45 140 255 / 30%);
+}
+
+.vd-foot .is-primary:hover {
+    filter: brightness(1.08);
+}
+
+.vd-foot .is-primary:disabled {
+    cursor: default;
+    box-shadow: none;
+    opacity: 0.45;
+}
+
+/* ---- 改作用域那一张 ---------------------------------------------------------- */
+
+/*
+ * 名字不能改的那块积木。
+ *
+ * 和输入框那一版占一样的地方（`.vd-fit` 的内边距），不然同一个对话框换个来路，
+ * 中间那块积木会突然缩一圈。
+ */
+.vd-static {
+    display: inline-block;
+    min-width: 5em;
+    padding: 8px 14px;
+    text-align: center;
+    white-space: pre;
+}
+
+/* 「现在」：哪一档是当下这一档，比让人从别处推出来快。 */
+.vd-now {
+    margin-left: 6px;
+    padding: 1px 5px;
+    font-size: 10px;
+    font-style: normal;
+    font-weight: 500;
+    color: var(--g-text-dim);
+    vertical-align: 1px;
+    background: var(--g-hover);
+    border-radius: calc(5px * var(--g-radius));
+}
+
+/*
+ * 选中那一档意味着什么。
+ *
+ * 新建时这一行是空的（错了才出现红字），改的时候它一直有话说 —— 每一档都有代价，
+ * 而代价换过去之后就问不到了。做不了的那一句也走这里，红着，同时把「确定」灰掉。
+ */
+.vd-said {
+    flex: 1;
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--g-text-dim);
+}
+
+.vd-said.is-bad {
+    color: var(--g-danger);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .vd,
+    .vd-backdrop,
+    .vd *,
+    .vd *::before,
+    .vd *::after {
+        transition-duration: calc(1ms * var(--g-motion)) !important;
+        animation-duration: calc(1ms * var(--g-motion)) !important;
+    }
+}

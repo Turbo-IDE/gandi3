@@ -1,0 +1,27 @@
+name: Feature request / 功能建议
+description: Suggest something Gandi 3 should be able to do. / 建议 Gandi 3 加一个功能。
+labels: ["enhancement", "needs triage"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to make? / 你想做什么？
+      description: Describe the game or project and what got in your way. The problem matters more than the solution. / 讲讲你在做的游戏或作品，以及卡在了哪里。问题比解法更重要。
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: How could Gandi 3 help? / Gandi 3 可以怎么帮你？
+      description: Your idea for a block, panel or behaviour. Mention other engines (Godot, Unity, GameMaker…) if they do it well. / 你设想的积木、面板或行为。如果别的引擎（Godot、Unity、GameMaker…）做得好，也可以提一下。
+  - type: textarea
+    id: workaround
+    attributes:
+      label: Current workaround / 现在怎么绕过
+      description: How do you do it today, if at all? / 现在你是怎么凑合实现的（如果有的话）？
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Contributing / 参与
+      options:
+        - label: I'd like to help build this. / 我愿意参与实现。

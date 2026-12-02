@@ -1,0 +1,398 @@
+/*
+ * 混音台。贴着编曲台底边滑上来的一块抽屉，里面是**左右两栏**：通道条 + 详情。
+ *
+ * 版式的两条硬规矩：
+ *
+ * 1. **两栏各滚各的。** 通道条横向滚、详情纵向滚，谁都不挡谁。上一版把效果
+ *    编辑做成浮在通道条上面的小窗，结果是你正在编的那条轨被自己的面板挡住。
+ * 2. **通道条上的每一格都定高。** 表要拿来横向比较，一排推子高低错落就废了
+ *    —— 所以名字、效果指示、表+推子这三块的高度都写死，不跟着内容长。
+ *
+ * 动效只有一条：整块从下面滑上来 + 淡入，用全站那条 `--s2-out`。不给每条通道
+ * 条排队入场 —— 二十条各延迟 30ms 就是大半秒才停下来，混音是要立刻上手的地方。
+ */
+
+/* 面板自己也隔离一层：里面的重绘不该让编曲台跟着重合成。 */
+.s2-mx {
+    contain: layout paint;
+    position: absolute;
+    right: var(--s2-float);
+    bottom: var(--s2-float);
+    left: var(--s2-float);
+    z-index: 40;
+    display: flex;
+    overflow: hidden;
+    flex-direction: column;
+    max-height: 72%;
+    border: var(--s2-border);
+    border-radius: var(--s2-r-lg);
+    background: var(--s2-glass);
+    box-shadow: var(--s2-shadow);
+    animation: s2-slide-up var(--s2-t-slow) var(--s2-out) backwards;
+}
+
+.s2-mx-head {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--s2-2) var(--s2-3);
+    border-bottom: var(--s2-border);
+}
+
+.s2-mx-title {
+    font-size: var(--s2-fs);
+    font-weight: 600;
+}
+
+/* 两栏。 */
+.s2-mx-main {
+    display: flex;
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+/* ======================================================================
+ * 左栏：通道条
+ * ==================================================================== */
+
+/*
+ * 横向滚，纵向不滚。
+ *
+ * 通道条的高度是定死的（下面每一格都写了高度），装不下就是版式出了问题，
+ * 而不是该让用户滚 —— 纵向滚会把推子滚出视野，那是最没用的滚动方向。
+ */
+.s2-mx-strips {
+    display: flex;
+    overflow-x: auto;
+    overflow-y: hidden;
+    flex: 1 1 auto;
+    align-items: flex-start;
+    gap: var(--s2-1);
+    padding: var(--s2-3);
+}
+
+.s2-mx-strip {
+    display: flex;
+    width: 76px;
+    flex: 0 0 auto;
+    flex-direction: column;
+    align-items: center;
+    padding: var(--s2-2) var(--s2-1);
+    border: 1px solid transparent;
+    border-radius: var(--s2-r);
+    gap: var(--s2-2);
+    cursor: pointer;
+    transition: background var(--s2-fast), border-color var(--s2-fast);
+}
+
+.s2-mx-strip:hover {
+    background: var(--s2-raised);
+}
+
+/* 选中的那条：详情栏画的就是它。 */
+.s2-mx-strip.is-on {
+    border-color: var(--s2-ring);
+    background: var(--s2-wash);
+}
+
+.s2-mx-strip.is-bus {
+    background: color-mix(in srgb, var(--g-text) 3%, transparent);
+}
+
+/*
+ * 主输出条钉在最右边。
+ *
+ * `position: sticky` 而不是排在滚动区外面：它得跟着那一排一起排版（等高、
+ * 同一个 gap），但拉到第二十条轨时还要留在视野里 —— 爆表了看不见是最糟的。
+ */
+.s2-mx-strip.is-master {
+    position: sticky;
+    right: 0;
+    margin-left: var(--s2-3);
+    padding-left: var(--s2-3);
+    border-left: var(--s2-border);
+    background: var(--s2-panel);
+}
+
+.s2-mx-cap {
+    width: 100%;
+    height: 3px;
+    flex: 0 0 auto;
+    border-radius: 999px;
+}
+
+/*
+ * 名字**定高一行**，放不下就省略号，全名在 title 里。
+ *
+ * 允许换行的话，名字长的那条会把它下面的一切往下推 —— 一排推子就此错位。
+ */
+.s2-mx-name {
+    overflow: hidden;
+    width: 100%;
+    height: 15px;
+    flex: 0 0 auto;
+    font-size: var(--s2-fs-dim);
+    line-height: 15px;
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* ---- 效果指示 ---- */
+
+/*
+ * 一个效果一小格。**不写名字** —— 76px 宽放不下"均衡"再加一个旁通按钮，
+ * 上一版硬塞的结果是插槽区被裁成半行。想知道是什么就点这条轨，右边全都有。
+ */
+.s2-mx-dots {
+    display: flex;
+    width: 100%;
+    height: 6px;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+}
+
+.s2-mx-dots.is-empty::after {
+    /* 一个效果都没有时留一道虚线，占位、也说明这里本来有东西可放。 */
+    width: 100%;
+    height: 0;
+    border-top: 1px dashed var(--s2-hairline);
+    content: '';
+}
+
+.s2-mx-dot {
+    width: 7px;
+    height: 4px;
+    border-radius: calc(1px * var(--g-radius));
+    background: var(--g-accent);
+}
+
+/* 旁通：空心。它还在链上，只是此刻不出声 —— 所以不是"没有"，是"空的"。 */
+.s2-mx-dot.is-off {
+    background: none;
+    box-shadow: inset 0 0 0 1px var(--g-accent);
+    opacity: 0.6;
+}
+
+.s2-mx-dots-more {
+    font-size: 9px;
+    line-height: 1;
+    opacity: 0.6;
+}
+
+/* ---- 表和推子 ---- */
+
+/*
+ * **定高，不拉伸。** 让它 `flex: 1` 的话，通道条下面有几行东西就决定了这块有
+ * 多高 —— 主输出条没有声像那一行，它的表就会比别人长一截，两条表的刻度对不上，
+ * 一眼看过去的比较全错。表是拿来横向比较的，高度必须是同一个。
+ */
+.s2-mx-body {
+    display: flex;
+    height: 132px;
+    flex: 0 0 auto;
+    align-items: stretch;
+    justify-content: center;
+    gap: var(--s2-2);
+}
+
+/*
+ * `contain: strict` 不是可有可无的。
+ *
+ * 十七根表每秒重画三十次，而每一次重画默认都会把祖先那一整块面板标脏 ——
+ * 面板有阴影、有圆角、上面还压着编曲台，重合成一次不便宜。`contain` 告诉
+ * 浏览器"这块画布的内容影响不到外面"，重绘就止步于这 8×132 像素。
+ *
+ * 用 `strict`（= layout + paint + size + style）而不是只 `paint`：尺寸由 CSS
+ * 写死，不需要浏览器为它回头量任何东西。
+ */
+.s2-mx-meter {
+    contain: strict;
+    display: block;
+    width: 8px;
+    height: 100%;
+    border-radius: calc(2px * var(--g-radius));
+    background: var(--s2-well);
+    box-shadow: inset 0 0 0 1px var(--s2-hairline);
+}
+
+.s2-mx-fader {
+    display: flex;
+    width: var(--s2-h);
+    justify-content: center;
+}
+
+.s2-mx-read {
+    height: 14px;
+    flex: 0 0 auto;
+    font-size: var(--s2-fs-dim);
+    font-variant-numeric: tabular-nums;
+    line-height: 14px;
+    opacity: 0.72;
+}
+
+.s2-mx-pan {
+    display: flex;
+    width: 100%;
+    height: 30px;
+    flex: 0 0 auto;
+    flex-direction: column;
+    align-items: center;
+}
+
+.s2-mx-pan .s2-slider {
+    width: 100%;
+    height: 16px;
+}
+
+.s2-mx-pan-read {
+    font-size: var(--s2-fs-dim);
+    font-variant-numeric: tabular-nums;
+    line-height: 12px;
+    opacity: 0.6;
+}
+
+.s2-mx-foot {
+    display: flex;
+    height: var(--s2-h-sm);
+    flex: 0 0 auto;
+    gap: var(--s2-1);
+}
+
+.s2-mx-foot .s2-btn {
+    width: 26px;
+    padding: 0;
+    font-weight: 600;
+}
+
+.s2-mx-add {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: flex-start;
+    padding-top: 18px;
+    padding-left: var(--s2-2);
+}
+
+/* ======================================================================
+ * 右栏：详情
+ * ==================================================================== */
+
+/*
+ * 定宽 296px —— 和右栏检查器同宽。里面装的是同一套 `EffectRow`，两处宽度一样，
+ * 那些参数滑块和说明文字的折行位置才一致（同一个效果在两个地方长得不一样，
+ * 是最没必要的一种不一致）。
+ */
+.s2-mx-detail {
+    display: flex;
+    width: 296px;
+    flex: 0 0 auto;
+    flex-direction: column;
+    min-height: 0;
+    border-left: var(--s2-border);
+    background: var(--s2-panel);
+}
+
+.s2-mx-detail-head {
+    overflow: hidden;
+    flex: 0 0 auto;
+    padding: var(--s2-2) var(--s2-3);
+    border-bottom: var(--s2-border);
+    font-size: var(--s2-fs);
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.s2-mx-detail-body {
+    display: flex;
+    overflow-y: auto;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: var(--s2-2);
+    padding: var(--s2-3);
+}
+
+/* 小标题。比正文淡、比正文小，用来分段，不抢内容。 */
+.s2-mx-sec {
+    margin-top: var(--s2-2);
+    color: var(--g-text-dim);
+    font-size: var(--s2-fs-dim);
+    letter-spacing: 0.04em;
+}
+
+.s2-mx-sec:first-child {
+    margin-top: 0;
+}
+
+.s2-mx-empty {
+    color: var(--g-text-dim);
+    font-size: var(--s2-fs-dim);
+}
+
+/* 加效果时那一排按钮，正常参与排版（详情栏是可滚的，不怕它撑高）。 */
+.s2-mx-pick {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s2-1);
+}
+
+/* ---- 发送 ---- */
+
+.s2-mx-send {
+    display: flex;
+    align-items: center;
+    gap: var(--s2-2);
+}
+
+.s2-mx-send-name {
+    overflow: hidden;
+    width: 72px;
+    flex: 0 0 auto;
+    font-size: var(--s2-fs-dim);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.s2-mx-send .s2-slider {
+    flex: 1 1 auto;
+}
+
+.s2-mx-send-read {
+    width: 26px;
+    flex: 0 0 auto;
+    font-size: var(--s2-fs-dim);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    opacity: 0.7;
+}
+
+/* 有人把系统动画关了就别动。 */
+@media (prefers-reduced-motion: reduce) {
+    .s2-mx {
+        animation: none;
+    }
+}
+
+/*
+ * 「↳ 鼓组」那一行。**永远占位**：没编组时写一个孤零零的箭头并淡到几乎看不见，
+ * 但高度还在 —— 编了组的那几条否则会比别人高一行，一排推子就此错开。
+ */
+.s2-mx-group {
+    overflow: hidden;
+    width: 100%;
+    height: 12px;
+    flex: 0 0 auto;
+    font-size: 10px;
+    line-height: 12px;
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--g-accent);
+}
+
+.s2-mx-group.is-none {
+    opacity: 0.16;
+}

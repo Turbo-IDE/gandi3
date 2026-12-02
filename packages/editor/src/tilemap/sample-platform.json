@@ -1,0 +1,362 @@
+{
+ "tile": 16,
+ "columns": 16,
+ "rows": 9,
+ "tiles": {
+  "1": {
+   "collide": "solid"
+  },
+  "2": {
+   "collide": "solid"
+  },
+  "3": {
+   "collide": "solid"
+  },
+  "4": {
+   "collide": "solid"
+  },
+  "5": {
+   "collide": "solid"
+  },
+  "6": {
+   "collide": "solid"
+  },
+  "7": {
+   "collide": "solid"
+  },
+  "8": {
+   "collide": "platform"
+  },
+  "9": {
+   "collide": "platform"
+  },
+  "10": {
+   "name": "木平台",
+   "collide": "platform"
+  },
+  "11": {
+   "collide": "platform"
+  },
+  "12": {
+   "collide": "solid"
+  },
+  "13": {
+   "collide": "solid"
+  },
+  "14": {
+   "collide": "solid"
+  },
+  "15": {
+   "collide": "solid"
+  },
+  "17": {
+   "collide": "solid"
+  },
+  "18": {
+   "collide": "solid"
+  },
+  "19": {
+   "collide": "solid"
+  },
+  "20": {
+   "collide": "solid"
+  },
+  "21": {
+   "collide": "solid"
+  },
+  "22": {
+   "collide": "solid"
+  },
+  "23": {
+   "collide": "solid"
+  },
+  "24": {
+   "collide": "platform"
+  },
+  "25": {
+   "collide": "platform"
+  },
+  "26": {
+   "collide": "platform"
+  },
+  "27": {
+   "collide": "platform"
+  },
+  "28": {
+   "collide": "solid"
+  },
+  "29": {
+   "collide": "solid"
+  },
+  "30": {
+   "collide": "solid"
+  },
+  "31": {
+   "collide": "solid"
+  },
+  "33": {
+   "collide": "solid"
+  },
+  "34": {
+   "collide": "solid"
+  },
+  "35": {
+   "collide": "solid"
+  },
+  "36": {
+   "collide": "solid"
+  },
+  "37": {
+   "collide": "solid"
+  },
+  "38": {
+   "collide": "solid"
+  },
+  "39": {
+   "collide": "solid"
+  },
+  "40": {
+   "collide": "platform"
+  },
+  "41": {
+   "collide": "platform"
+  },
+  "42": {
+   "collide": "platform"
+  },
+  "43": {
+   "collide": "platform"
+  },
+  "44": {
+   "collide": "solid"
+  },
+  "45": {
+   "collide": "solid"
+  },
+  "46": {
+   "name": "砖",
+   "collide": "solid"
+  },
+  "47": {
+   "collide": "solid"
+  },
+  "49": {
+   "collide": "solid"
+  },
+  "50": {
+   "collide": "solid"
+  },
+  "51": {
+   "collide": "solid"
+  },
+  "52": {
+   "collide": "solid"
+  },
+  "53": {
+   "collide": "solid"
+  },
+  "54": {
+   "collide": "solid"
+  },
+  "55": {
+   "collide": "solid"
+  },
+  "56": {
+   "collide": "platform"
+  },
+  "57": {
+   "collide": "platform"
+  },
+  "58": {
+   "collide": "platform"
+  },
+  "59": {
+   "collide": "platform"
+  },
+  "60": {
+   "collide": "solid"
+  },
+  "61": {
+   "collide": "solid"
+  },
+  "62": {
+   "collide": "solid"
+  },
+  "63": {
+   "collide": "solid"
+  },
+  "65": {
+   "collide": "solid"
+  },
+  "66": {
+   "collide": "solid"
+  },
+  "67": {
+   "collide": "solid"
+  },
+  "68": {
+   "collide": "solid"
+  },
+  "69": {
+   "name": "土",
+   "collide": "solid"
+  },
+  "70": {
+   "collide": "solid"
+  },
+  "71": {
+   "collide": "solid"
+  },
+  "72": {
+   "name": "右上坡",
+   "shape": "slope-r",
+   "collide": "solid"
+  },
+  "73": {
+   "name": "左上坡",
+   "shape": "slope-l",
+   "collide": "solid"
+  },
+  "74": {
+   "name": "右缓坡 1",
+   "shape": "slope-r-low",
+   "collide": "solid"
+  },
+  "75": {
+   "name": "右缓坡 2",
+   "shape": "slope-r-high",
+   "collide": "solid"
+  },
+  "76": {
+   "name": "左缓坡 2",
+   "shape": "slope-l-high",
+   "collide": "solid"
+  },
+  "77": {
+   "name": "左缓坡 1",
+   "shape": "slope-l-low",
+   "collide": "solid"
+  },
+  "78": {
+   "name": "尖刺",
+   "tags": [
+    "危险"
+   ]
+  },
+  "79": {
+   "name": "箱子",
+   "collide": "solid"
+  },
+  "80": {
+   "name": "天空"
+  },
+  "81": {
+   "collide": "solid"
+  },
+  "82": {
+   "collide": "solid"
+  },
+  "83": {
+   "collide": "solid"
+  },
+  "84": {
+   "collide": "solid"
+  },
+  "85": {
+   "collide": "solid"
+  },
+  "86": {
+   "collide": "solid"
+  },
+  "87": {
+   "collide": "solid"
+  },
+  "88": {
+   "name": "金币",
+   "frames": 4,
+   "duration": 120,
+   "tags": [
+    "金币"
+   ]
+  },
+  "92": {
+   "name": "草丛"
+  },
+  "93": {
+   "name": "旗子",
+   "span": [
+    1,
+    2
+   ],
+   "origin": [
+    0,
+    -16
+   ]
+  },
+  "94": {
+   "name": "云",
+   "span": [
+    2,
+    1
+   ],
+   "origin": [
+    0,
+    0
+   ]
+  },
+  "97": {
+   "collide": "solid"
+  },
+  "98": {
+   "collide": "solid"
+  },
+  "99": {
+   "collide": "solid"
+  },
+  "100": {
+   "collide": "solid"
+  },
+  "101": {
+   "collide": "solid"
+  },
+  "102": {
+   "collide": "solid"
+  },
+  "103": {
+   "collide": "solid"
+  }
+ },
+ "terrains": [
+  {
+   "name": "地面",
+   "mode": "blob",
+   "at": 1,
+   "outside": "same",
+   "joins": [
+    72,
+    73,
+    74,
+    75,
+    76,
+    77
+   ]
+  },
+  {
+   "name": "木平台",
+   "mode": "edge",
+   "at": 8,
+   "outside": "empty",
+   "joins": []
+  },
+  {
+   "name": "砖墙",
+   "mode": "edge",
+   "at": 12,
+   "outside": "empty",
+   "joins": []
+  }
+ ],
+ "tags": [
+  "金币"
+ ]
+}

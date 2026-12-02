@@ -1,0 +1,557 @@
+/*
+ * 波形 / 频谱两个形态的版式。
+ *
+ * 规范在 ../../UI-SPEC.md，数字全部从 tokens.css 的 --s2-* 取，颜色一律
+ * var(--g-*) —— 一个色值字面量都不写，写了就跟不上主题切换。
+ *
+ * 第一版这两块错在版式不在零件：主区一整块纯黑、没有空状态、十个编辑按钮平铺
+ * 一排。这一版按 UI-SPEC §0 的方向重排：
+ *   1. **画布满铺做底** —— 根元素就是 .s2-stage 那块矩形，不套边框圆角盒子；
+ *   2. **工具浮在画布上** —— 用 layout.css 的 .s2-float.is-tools，默认 35%
+ *      透明、鼠标进画布才淡入，放不下的收进 ⋯ / ⚙ 弹出层；
+ *   3. **每个可见区域都有话说** —— 空文档、太短、分析中各有各的一句话。
+ *
+ * 一条贯穿始终的做法：画布不是一张，是叠起来的几张。波形是 标尺 / 波形 /
+ * 播放头 三层，频谱是 刻度 / 底图 / 选区+播放头 三层。所以这份文件里
+ * position: absolute 特别多 —— 那不是偷懒，是"播放头动一下不许重画整屏"这条
+ * 性能约束在布局上的样子。
+ */
+
+/* ======================================================================
+ * 两个形态共用的骨架
+ * ==================================================================== */
+
+/*
+ * 根元素填满 .s2-stage。
+ *
+ * position: relative 是给浮岛用的：.s2-float 按最近的定位祖先算坐标，而这个根
+ * 和 .s2-stage 是同一个矩形（stage 没有内边距），所以 layout.css 里那套
+ * top/left 照样对得上，不用再抄一遍数字。
+ */
+.s2-wave,
+.s2-sp {
+    position: relative;
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+}
+
+/*
+ * 浮条淡入。
+ *
+ * layout.css 已经写了 .s2-stage:hover 那条；这里再补一条按自己的根算的 ——
+ * 组件被摆在别的容器里（比如分屏预览）时，浮条不至于一直停在 35% 上没法点。
+ */
+.s2-wave:hover .s2-float.is-tools,
+.s2-sp:hover .s2-float.is-tools {
+    opacity: 1;
+}
+
+/*
+ * 浮岛的坐标基准是**这个组件的根**，不是外壳那块 .s2-stage。
+ *
+ * layout.css 里 .is-tools 的 top/left 是按 stage 算的（要让开浮在上面的走带条
+ * 和左栏），而外壳实际上是把画布宿主整块内缩了 —— 两边各自都说得通，叠在一起
+ * 就是把同一个偏移量算了两遍。1600 宽的窗口实测：浮条被推到画布正中间，右移了
+ * 220px（12 + 左栏 200 + 8），看着像一块飘在波形上的孤岛。
+ *
+ * 所以一律回到"离自己这块画布的边 12px"。左栏收起、右栏展开这些，宿主自己会
+ * 变宽变窄，这里不用再跟着算第二遍。
+ */
+.s2-wave .s2-float.is-tools,
+.s2-sp .s2-float.is-tools {
+    top: var(--s2-float);
+    left: var(--s2-float);
+}
+
+/*
+ * bits 的 <Empty> 图标是 40px，UI-SPEC §7 要 ≤32px。bits.tsx 是冻结文件，
+ * 只能在这里收一档。
+ */
+.s2-wave > .s2-empty > svg,
+.s2-sp > .s2-empty > svg {
+    width: 32px;
+    height: 32px;
+    opacity: 0.45;
+}
+
+/* 空状态的两行字：一句话说清楚，第二行说下一步做什么。都不许截断。 */
+.s2-wave .s2-empty-title,
+.s2-sp .s2-empty-title {
+    color: var(--g-text);
+}
+
+.s2-wave .s2-empty-hint,
+.s2-sp .s2-empty-hint {
+    max-width: 240px;
+    margin-top: var(--s2-2);
+    color: var(--g-text-dim);
+    font-size: var(--s2-fs-dim);
+    line-height: 1.6;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+/*
+ * 弹出层里的按钮。
+ *
+ * .s2-overflow 是一列，按钮默认居中对齐 —— 一列居中的文字读起来像广告牌，
+ * 改成左对齐、撑满一列。宽度靠 min-width 兜底，**不写死 width**：写死了长一点
+ * 的文案就会被 nowrap 顶出去，那就是 UI-SPEC 铁律 3 说的截断。
+ */
+.s2-wave .s2-overflow > .s2-btn,
+.s2-sp .s2-overflow > .s2-btn {
+    justify-content: flex-start;
+    width: 100%;
+}
+
+/* 弹出层里的小标题，和 .s2-section 一个字号，但不可点。 */
+.s2-wave .s2-pop-title,
+.s2-sp .s2-pop-title {
+    color: var(--g-text-dim);
+    font-size: var(--s2-fs-dim);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+}
+
+/* 只有一个 ⋯ / ⚙ 字形的按钮，给它一个方一点的下限。 */
+.s2-wave .s2-btn.s2-more,
+.s2-sp .s2-btn.s2-more {
+    min-width: var(--s2-h-sm);
+}
+
+/* 画布上的读数小牌：说话但不抢注意力，也不吃指针事件。 */
+.s2-wave .s2-badge,
+.s2-sp .s2-badge {
+    position: absolute;
+    z-index: 5;
+    padding: var(--s2-1) var(--s2-3);
+    border: var(--s2-border);
+    border-radius: var(--s2-r);
+    background: var(--s2-glass);
+    color: var(--g-text-dim);
+    font-size: var(--s2-fs-dim);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    pointer-events: none;
+}
+
+.s2-wave .s2-dim,
+.s2-sp .s2-dim {
+    opacity: 0.65;
+}
+
+/* ======================================================================
+ * 波形形态
+ * ==================================================================== */
+
+/* 画布满铺：三层叠在整块 stage 上，不留边框、不留圆角。 */
+.s2-wave-stage {
+    position: absolute;
+    inset: 0;
+    /* 拖动时不要选中页面文字，也不要触发触屏滚动。 */
+    touch-action: none;
+    outline: none;
+}
+
+.s2-wave-stage:focus-visible::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 1px solid var(--s2-ring);
+    pointer-events: none;
+}
+
+/*
+ * 三层画布。
+ *
+ * **每一层的宽高都必须显式写出来，绝不靠 left/right 或 top/bottom 撑开。**
+ *
+ * `<canvas>` 是替换元素，有内在尺寸（就是 `canvas.width`/`canvas.height` 那个
+ * 后备存储）。CSS 2.1 §10.3.8/§10.6.5 说：绝对定位的替换元素，宽高是 auto 时
+ * 取**内在尺寸**，然后把 `right`/`bottom` 当成过约束丢掉。而 `fitCanvas()` 每帧
+ * 把后备存储设成 `clientWidth * dpr` —— 于是元素大一点 → 后备存储大一点 →
+ * 内在尺寸大一点 → 元素又大一点，在 2 倍屏上每帧翻一番。
+ *
+ * 所以 width 写死 100%，剩下那两层要减掉标尺 / 刻度条的部分由 TSX 内联下发。
+ */
+.s2-wave-layer {
+    position: absolute;
+    left: 0;
+    display: block;
+    width: 100%;
+    /* 指针事件统一交给外面那个 div —— 三层各自处理只会互相盖住。 */
+    pointer-events: none;
+}
+
+.s2-wave-ruler {
+    top: 0;
+    /* 高度由 WaveView.tsx 的 RULER_H 内联下发，免得两处各写一个数字。 */
+}
+
+/* 波形那层（.s2-wave-base）的 top 和 height 都由 RULER_H 算出来内联下发。 */
+
+/* 播放头那层压在最上面，而且铺满整块 —— 那根线要一路穿过标尺。 */
+.s2-wave-over {
+    top: 0;
+    bottom: 0;
+    height: 100%;
+}
+
+/*
+ * 选区读数：贴底边居中。右下角留给外壳的[存回声音]和渲染进度，不去挤它。
+ *
+ * 窄了就换行，**不裁**（UI-SPEC 铁律 3）—— 宁可占两行也不许出现半个数字。
+ */
+.s2-wave-badge {
+    left: 50%;
+    bottom: var(--s2-float);
+    transform: translateX(-50%);
+    max-width: calc(100% - var(--s2-6));
+    white-space: normal;
+    text-align: center;
+}
+
+/*
+ * 包络模式下的那句话，浮在工具条正下方。
+ *
+ * 不放画布左下角：左边那一整条被 .s2-float.is-lane 的声音列表盖着，放过去等于
+ * 写在卡片背面。
+ */
+.s2-wave-note {
+    position: absolute;
+    z-index: 5;
+    top: calc(var(--s2-float) + var(--s2-h-lg) + var(--s2-3));
+    left: var(--s2-float);
+    padding: var(--s2-1) var(--s2-3);
+    border: var(--s2-border);
+    border-radius: var(--s2-r);
+    background: var(--s2-glass);
+    color: var(--g-text-dim);
+    font-size: var(--s2-fs-dim);
+    pointer-events: none;
+}
+
+/*
+ * ⋯ 弹出层往右开。
+ *
+ * .s2-overflow 默认贴着宿主右边缘往左展开，而这条工具条本来就靠左，往左展开会
+ * 压到声音列表那张卡片上。
+ *
+ * 选择器带上根类是为了**压过 layout.css 的 .s2-overflow**：两边都是一个类，
+ * 同权重时谁赢只看两份 CSS 谁后进 bundle。实测就吃过这个亏 —— 下面那条
+ * .s2-sp-more 的 min-width 被 .s2-overflow 的 220px 压住了，量出来一直是 220。
+ */
+.s2-wave .s2-wave-more {
+    right: auto;
+    left: 0;
+}
+
+/* ======================================================================
+ * 频谱形态
+ * ==================================================================== */
+
+.s2-sp-stage {
+    position: absolute;
+    inset: 0;
+    touch-action: none;
+    outline: none;
+}
+
+.s2-sp-stage:focus-visible::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 1px solid var(--s2-ring);
+    pointer-events: none;
+}
+
+/* 左边那条频率刻度。宽度由 SpectrogramView.tsx 的 AXIS_W 内联下发。 */
+.s2-sp-axis {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: block;
+    height: 100%;
+    border-right: var(--s2-border);
+    background: var(--s2-well);
+    pointer-events: none;
+}
+
+/*
+ * 频谱那两层。
+ *
+ * height 显式写 100%、width 由 AXIS_W 算出来内联下发，**不靠 left + right 撑**：
+ * 绝对定位的替换元素宽度是 auto 时取内在尺寸（就是 canvas.width）、把 right 当
+ * 过约束丢掉，而 fitAt() 每帧按 clientWidth 重设 canvas.width —— 那是一个每帧
+ * 放大一次的正反馈。理由同 .s2-wave-layer 上面那段。
+ */
+.s2-sp-canvas {
+    position: absolute;
+    top: 0;
+    display: block;
+    height: 100%;
+    pointer-events: none;
+}
+
+/* 笔刷读数贴左下角 —— 底边中间留给选区动作浮条。 */
+.s2-sp-badge {
+    left: var(--s2-float);
+    bottom: var(--s2-float);
+}
+
+/*
+ * 显示设置（⚙）单独一个小岛，贴右上角。
+ *
+ * 不并进左上那条工具浮条：那条是 SpectralTools 画的，而这几个设置的状态在
+ * SpectrogramView 里，跨组件塞进同一个 flex 行只能靠加 props，那是把整合的人
+ * 也拖下水。
+ *
+ * 右边要让开外壳那条 40px 的右栏图标带：画布宿主的右边缘和 stage 是平齐的
+ * （左边和上边才内缩），那条图标带就压在宿主的右上角上。
+ */
+.s2-sp .s2-float.is-tools.s2-sp-gear {
+    left: auto;
+    right: calc(var(--s2-float) + var(--s2-rail-tab) + var(--s2-3));
+}
+
+/*
+ * 设置弹出层：贴着齿轮右对齐往下开，够放一行"标签 + 滑块 + 读数"。
+ *
+ * 给 min-width 不给 width：写死宽度的话，box-sizing 是 content-box 还是
+ * border-box 就成了两种结果，而且长一点的提示语会被挤成很多行。
+ */
+.s2-sp .s2-sp-pop {
+    min-width: 264px;
+}
+
+/* 左上角工具条的 ⋯ 弹出层：往右开，同 .s2-wave-more。 */
+.s2-sp .s2-sp-more {
+    right: auto;
+    left: 0;
+    min-width: 288px;
+}
+
+.s2-sp-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--s2-2);
+    margin-top: var(--s2-1);
+}
+
+/* ---- 覆盖膜 ---- */
+
+/*
+ * SpectralTools 整个是一层覆盖膜：自己不吃指针事件，只有浮岛本身吃。
+ *
+ * 不这么做的话，浮条铺开的那块透明区域会把拖拽整个吞掉 —— 表现就是"画布左上角
+ * 一块地方拖不动"，还特别难查。
+ */
+.s2-sp-tools {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: block;
+    height: auto;
+    pointer-events: none;
+}
+
+.s2-sp-tools > * {
+    pointer-events: auto;
+}
+
+/*
+ * 选区动作浮条：贴底边居中，宽度跟着内容走。
+ *
+ * 借 .s2-float 的玻璃和阴影，只把方向掰成竖排 —— 浮岛的表面只该有一处定义
+ * （UI-SPEC §5），在这里再拌一份毛玻璃就是第二种浮岛。
+ */
+.s2-float.s2-sp-float {
+    left: 50%;
+    bottom: var(--s2-float);
+    transform: translateX(-50%);
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--s2-2);
+    max-width: calc(100% - var(--s2-6));
+    padding: var(--s2-3) var(--s2-4);
+    border-radius: var(--s2-r-lg);
+}
+
+/*
+ * 一律允许换行。
+ *
+ * 窄窗口下不换行的话，浮条要么被 max-width 裁掉、要么把按钮上的字顶出去 ——
+ * 两个都是 UI-SPEC 铁律 3 的截断。宁可高一行。
+ */
+.s2-sp-float-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s2-2);
+}
+
+/* 浮条里的滑块不该抢空间，给一段够拖的就行。 */
+.s2-sp-float-row > .s2-slider {
+    flex: 0 1 148px;
+    min-width: 88px;
+}
+
+.s2-sp-label {
+    flex: 0 0 auto;
+    color: var(--g-text-dim);
+    font-size: var(--s2-fs-dim);
+    white-space: nowrap;
+}
+
+.s2-sp-num {
+    flex: 0 0 auto;
+    min-width: 48px;
+    color: var(--g-text-dim);
+    font-size: var(--s2-fs-dim);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+/*
+ * 没选中东西时贴底边的那句话 —— 空着不说话是第一版最大的毛病。
+ *
+ * 选择器写成 `> .s2-sp-tip` 是为了压过上面那条 `.s2-sp-tools > *`：那条给覆盖膜
+ * 的每个直接子节点开了指针事件，而这块牌子只是一句话，开着会挡住底下的画布。
+ */
+.s2-sp-tools > .s2-sp-tip {
+    left: 50%;
+    bottom: var(--s2-float);
+    transform: translateX(-50%);
+    max-width: calc(100% - var(--s2-6));
+    white-space: normal;
+    text-align: center;
+    pointer-events: none;
+}
+
+/* 分析中的那层加载态里，图标轻轻呼吸一下，表示没卡死。 */
+.s2-sp .s2-loading-icon {
+    animation: s2-breathe calc(1.4s * var(--g-motion)) ease-in-out infinite;
+}
+
+/*
+ * 分析进度条。
+ *
+ * 呼吸的图标只说明"还活着"，说不了"还要多久"。204 秒的曲子分析一次是三秒钟，
+ * 这三秒里人要看得见它在往前走 —— 一条会长的杠比任何一句话都直接。
+ */
+.s2-sp .s2-sp-bar {
+    /* .s2-loading 是个居中的 flex 行，不写死就会被那句话挤扁。 */
+    flex: none;
+    width: 120px;
+    height: 3px;
+    border-radius: calc(2px * var(--g-radius));
+    overflow: hidden;
+    background: var(--s2-well);
+}
+
+.s2-sp .s2-sp-bar > i {
+    display: block;
+    height: 100%;
+    background: var(--g-accent);
+    transition: width calc(120ms * var(--g-motion)) linear;
+}
+
+@keyframes s2-breathe {
+    0%, 100% {
+        opacity: 0.35;
+    }
+
+    50% {
+        opacity: 1;
+    }
+}
+
+/* ======================================================================
+ * 效果面板
+ *
+ * 一键效果（回声、混响、变速、机器人…）的那一块。是**网格不是列表**：八个
+ * 效果各自独立、没有先后关系，排成一列会让人从上往下读一遍才知道有什么；
+ * 排成两列一眼就是"一共这些"。
+ *
+ * 每一格都带一句人话，不是只有名字 —— 一个十岁的人看见「机器人」能猜到大概，
+ * 「电话音」和「混响」猜不到（设计文档那条硬规矩）。
+ * ==================================================================== */
+
+.s2-fx-panel {
+    position: absolute;
+    top: calc(100% + var(--s2-2));
+    left: 0;
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    gap: var(--s2-2);
+    width: 420px;
+    max-width: min(420px, calc(100vw - 2 * var(--s2-4)));
+    padding: var(--s2-3);
+    border: var(--s2-border);
+    border-radius: var(--s2-r);
+    background: var(--s2-glass-strong);
+    box-shadow: var(--s2-shadow);
+    transform-origin: top left;
+    animation: s2-pop var(--s2-t-slow) var(--s2-out) backwards;
+}
+
+.s2-fx-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--s2-2);
+}
+
+.s2-fx-cell {
+    display: grid;
+    grid-template-columns: 18px 1fr;
+    grid-template-rows: auto auto;
+    gap: 0 var(--s2-2);
+    padding: var(--s2-2) var(--s2-3) var(--s2-3);
+    border: var(--s2-border);
+    border-radius: var(--s2-r-sm);
+    background: var(--s2-panel);
+    color: var(--g-text);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition:
+        background var(--s2-fast),
+        border-color var(--s2-fast),
+        transform var(--s2-fast);
+}
+
+.s2-fx-cell:hover {
+    border-color: var(--g-accent);
+    background: var(--s2-wash);
+    transform: translate3d(0, -1px, 0);
+}
+
+.s2-fx-cell:active {
+    transform: none;
+    transition-duration: calc(60ms * var(--g-motion));
+}
+
+.s2-fx-cell > .s2-icon {
+    grid-row: 1;
+    align-self: center;
+    color: var(--g-accent);
+}
+
+.s2-fx-label {
+    grid-column: 2;
+    font-size: var(--s2-fs);
+    line-height: 18px;
+}
+
+/* 说明那一行跨到图标底下：两行文字左边缘对齐，比缩进一格好读。 */
+.s2-fx-hint {
+    grid-column: 1 / -1;
+    color: var(--g-text-dim);
+    font-size: var(--s2-fs-dim);
+    line-height: 1.35;
+}

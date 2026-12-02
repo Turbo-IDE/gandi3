@@ -1,0 +1,307 @@
+/*
+ * 轨道列的排版。
+ *
+ * 外面那块浮起来的卡片是 layout.css 的 `.s2-float.is-lane`，头/身/脚三段的
+ * 骨架（高度、内边距、分隔线、脚上的按钮铺满）也在那边。**这份文件只管一行
+ * 轨道长什么样**，不重复画卡片。
+ *
+ * 第一版的错在这里：一轨一个带边框的圆角盒子，八条轨道就是八张卡片浮在空白
+ * 里。这一版是一张列表 —— 行与行之间一条发丝线，当前行靠底色和左边那条轨道
+ * 色竖条认出来，没有任何一行有自己的边框。
+ *
+ * 只写布局。尺寸从 tokens.css 的 `--s2-*` 取，颜色只用 theme.css 的 `--g-*`，
+ * 轨道色由 JS 从 render/palette.ts 内联进来 —— 这份文件里一个色值字面量都没有。
+ */
+
+/* ======================================================================
+ * 三段骨架
+ * ==================================================================== */
+
+/*
+ * 组件的根。它是 `.s2-float.is-lane` 里唯一的孩子，所以要把自己撑满 ——
+ * `flex: 1 1 auto` 由 tokens.css 的 `.s2 .s2` 给了，这里只补方向。
+ */
+.s2-trk {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+/*
+ * Empty 把 children 裹进一个普通的 div，那层没有间距，文案会和按钮糊在一起。
+ * 空状态是规范点名要有的（UI-SPEC §7），所以在这儿把它排开。
+ */
+.s2-trk-list .s2-empty > div {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--s2-4);
+}
+
+/* ======================================================================
+ * 一轨一行
+ * ==================================================================== */
+
+.s2-trk-row {
+    display: flex;
+    align-items: stretch;
+    gap: var(--s2-3);
+    min-width: 0;
+    /* 右边留一点，别让 S 按钮贴着滚动条。 */
+    padding-right: var(--s2-1);
+    cursor: pointer;
+    transition: background var(--s2-fast), opacity var(--s2-fast);
+}
+
+/*
+ * 行之间的发丝线。
+ *
+ * `.s2-lane-body` 给了 2px 的 flex gap（那是给声音列表那种独立条目用的），
+ * 用负 margin 把它抵掉，让分隔线真的是"两行之间的一条线"而不是浮在缝里。
+ */
+.s2-trk-row + .s2-trk-row {
+    margin-top: calc(0px - var(--s2-1));
+    border-top: var(--s2-border);
+}
+
+.s2-trk-row:hover {
+    background: var(--g-hover);
+}
+
+/* 当前轨 —— 这是"正在发生的事"，值得一层强调色的底。不加边框：加了就成卡片。 */
+.s2-trk-row.is-on {
+    background: var(--s2-wash);
+}
+
+/* 静音的、被别人独奏盖过的：听不见就该看着也淡一点。 */
+.s2-trk-row.is-dim {
+    opacity: 0.45;
+}
+
+/*
+ * 拖动排序时的落点。
+ *
+ * 用内阴影不用 border：第一行没有 border-top 可改，而且改边框会把下面所有行
+ * 顶偏一像素。
+ */
+.s2-trk-row.is-drop {
+    box-shadow: inset 0 2px 0 var(--g-accent);
+}
+
+/* 身份色。整行高（展开混音时也一路到底），行首那条竖线就是"这一轨是谁"。 */
+.s2-trk-colour {
+    flex: 0 0 3px;
+    align-self: stretch;
+    margin: var(--s2-2) 0;
+    border-radius: var(--s2-r-xs);
+}
+
+.s2-trk-stack {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-width: 0;
+}
+
+/* ---- 名字这一行 ---- */
+
+.s2-trk-line {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: var(--s2-2);
+    height: var(--s2-h);
+    min-width: 0;
+}
+
+.s2-trk-kind {
+    flex: 0 0 auto;
+    color: var(--g-text-dim);
+    opacity: 0.8;
+}
+
+/*
+ * 名字。
+ *
+ * 长度是用户说了算的，一行放不下时收进 tooltip（`title` 里是全名）——
+ * UI-SPEC 铁律 3 允许的那条出路。换行会把 28px 的行撑破，整列就参差了。
+ */
+.s2-trk-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.s2 .s2-input.s2-trk-rename {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: var(--s2-h-sm);
+}
+
+/* ---- M / S ---- */
+
+.s2 .s2-btn.s2-trk-flag {
+    flex: 0 0 auto;
+    width: var(--s2-h-sm);
+    padding: 0;
+    font-size: var(--s2-fs-dim);
+    letter-spacing: 0;
+}
+
+/*
+ * 关着的 M/S 只是两个字母，不画按钮框。
+ *
+ * 八条轨道十六个小方块，那一列看着就像块面包板 —— chrome 越淡，内容越突出。
+ * 开着的时候仍然是完整的 is-on 样式，一眼看得出哪轨哑了。
+ */
+.s2 .s2-btn.s2-trk-flag:not(.is-on) {
+    border-color: transparent;
+    background: none;
+    color: var(--g-text-dim);
+}
+
+.s2 .s2-btn.s2-trk-flag:not(.is-on):hover:not(:disabled) {
+    border-color: var(--s2-hairline);
+    background: var(--g-hover);
+    color: var(--g-text);
+}
+
+/* ---- 展开的混音（只有当前轨有） ---- */
+
+.s2-trk-mix {
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: column;
+    min-width: 0;
+    padding-bottom: var(--s2-2);
+}
+
+/*
+ * 一根滑块一行，不是两根挤一行。
+ *
+ * 左栏净宽只有一百七十来像素，两根并排每根不到七十像素 —— 那个精度下拖不准
+ * 音量。展开的只有一轨，纵向管够。
+ */
+.s2-trk-mix-row {
+    display: flex;
+    align-items: center;
+    gap: var(--s2-2);
+    min-width: 0;
+    height: var(--s2-h-sm);
+}
+
+.s2-trk-mix-icon {
+    flex: 0 0 auto;
+    color: var(--g-text-dim);
+}
+
+.s2-trk-mix .s2-slider {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: var(--s2-h-sm);
+}
+
+/* ======================================================================
+ * 右键菜单
+ * ==================================================================== */
+
+/*
+ * 固定定位挂在指针上。卡片和每一行的数都照着 ui/context-menu.css 抄（全编辑器的右键
+ * 菜单一个样子，片段那张 .s2-arr-menu 也是）：12px 圆角、上下 8px、行 8px 16px、
+ * 14px 字、悬停铺强调色、删除是红字。里面有色板，换不成那边的组件，所以只对齐数值。
+ */
+.s2-trk-menu {
+    position: fixed;
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    min-width: 208px;
+    max-height: calc(100vh - 16px);
+    padding: 8px 0;
+    overflow: hidden auto;
+    border: 1px solid var(--theme-color-200);
+    border-radius: calc(12px * var(--g-radius));
+    background: var(--theme-color-300);
+    box-shadow: 0 4px 15px 2px rgb(0 0 0 / calc(20% * var(--g-shadow)));
+}
+
+.s2 .s2-btn.s2-trk-menu-item {
+    flex: 0 0 auto;
+    justify-content: flex-start;
+    gap: 10px;
+    width: 100%;
+    height: auto;
+    padding: 8px 16px;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    color: var(--theme-text-primary);
+    font-size: 14px;
+    line-height: 20px;
+}
+
+.s2 .s2-btn.s2-trk-menu-item:hover:not(:disabled) {
+    background: var(--theme-brand-color);
+    color: var(--g-on-accent);
+}
+
+.s2 .s2-btn.s2-trk-menu-item:active:not(:disabled) {
+    transform: none;
+}
+
+.s2 .s2-btn.s2-trk-menu-item.is-danger {
+    color: var(--theme-error-color);
+}
+
+.s2 .s2-btn.s2-trk-menu-item.is-danger:hover:not(:disabled) {
+    background: var(--theme-error-color-p3);
+    color: var(--theme-text-primary);
+}
+
+/* 色板：四列两行，比一排八个更不容易点错。 */
+.s2-trk-swatches {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--s2-2);
+    margin: 4px 0;
+    padding: 10px 16px;
+    border-top: 1px solid var(--theme-color-200);
+    border-bottom: 1px solid var(--theme-color-200);
+    justify-items: center;
+}
+
+/* 色块：把按钮压成一颗圆点，颜色由 JS 从 palette() 内联进来。 */
+.s2 .s2-btn.s2-trk-swatch {
+    width: 18px;
+    height: 18px;
+    min-width: 0;
+    padding: 0;
+    border-color: transparent;
+    border-radius: 50%;
+    transition: transform var(--s2-fast), border-color var(--s2-fast);
+}
+
+.s2 .s2-btn.s2-trk-swatch:hover:not(:disabled) {
+    border-color: var(--g-text);
+    transform: scale(1.12);
+}
+
+/* ======================================================================
+ * 动效。关键帧在 css/motion.css。
+ * ==================================================================== */
+
+.s2-trk-row {
+    transition: background var(--s2-fast), box-shadow var(--s2-fast), opacity var(--s2-fast);
+}
+
+/* 新加一条轨道时它自己浮进来 —— 不然一整列会整体"跳"一下位置。 */
+.s2-trk-row {
+    animation: s2-rise var(--s2-t-slow) var(--s2-out) backwards;
+}
+
+/* 拖到轨道之间的那条落点线要立刻出现，慢一帧就跟不上鼠标。 */
+.s2-trk-row.is-drop {
+    transition-duration: calc(0ms * var(--g-motion));
+}

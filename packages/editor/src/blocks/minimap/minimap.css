@@ -1,0 +1,148 @@
+/*
+ * 代码小地图。
+ *
+ * 停在工作区四个角之一，默认右下。右下那个角是 Blockly 缩放按钮的地界（32 宽、
+ * 离边 20，见 zoom_controls.js），所以停在右边时往左让出 64px 挨着它们排，右下角
+ * 还是那组按钮的；停在左边不用让。内置积木栏在哪一侧，那一侧的角就跟着让开它的
+ * 宽度，和缩放按钮同一条 transition。
+ */
+.blocks-minimap {
+    position: absolute;
+    z-index: 4;
+    border-radius: calc(10px * var(--g-radius, 1));
+    /*
+     * 实心底，不做毛玻璃。两个原因：一是缩略图本来就小，后面那些积木透上来就认不
+     * 出形状了；二是 backdrop-filter 盖在工作区上，工作区一滚合成器就得把底下重新
+     * 模糊一遍，为一块缩略图付这份钱不值。
+     */
+    background: var(--g-panel);
+    border: 1px solid var(--g-border);
+    box-shadow: 0 6px 20px rgb(0 0 0 / 22%);
+    overflow: hidden;
+    cursor: crosshair;
+    touch-action: none;
+    /* 出现和消失：淡入并微微升起，走主题的动效倍率。 */
+    animation: blocks-minimap-in calc(160ms * var(--g-motion)) cubic-bezier(0.2, 0.8, 0.2, 1);
+    transition: transform calc(240ms * var(--g-motion)) cubic-bezier(0.2, 0.8, 0.2, 1),
+        box-shadow calc(160ms * var(--g-motion)) ease,
+        border-color calc(160ms * var(--g-motion)) ease;
+}
+
+@keyframes blocks-minimap-in {
+    from {
+        opacity: 0;
+        transform: translateY(6px) scale(0.97);
+    }
+}
+
+.blocks-minimap:hover {
+    border-color: var(--g-line-strong);
+    box-shadow: 0 8px 24px rgb(0 0 0 / 28%);
+}
+
+/* 拖大小的时候不要再跟着做过渡，手感会发黏。 */
+.blocks-minimap.is-resizing {
+    transition: none;
+    animation: none;
+    border-color: var(--g-accent);
+}
+
+.blocks-minimap-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/*
+ * 改大小的把手。
+ *
+ * 在靠工作区里侧的那个角 —— 地图贴着右下，把手就在左上，往左上拖是变大。平时几乎
+ * 看不见，悬停才显出来：地图本身已经是块贴在角落的东西，再挂一个常亮的手柄就太吵
+ * 了。斜纹的方向就是拖动能去的方向。
+ */
+.blocks-minimap-grip {
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    opacity: 0;
+    background:
+        linear-gradient(var(--g-minimap-grip, 135deg),
+            var(--g-text-dim) 0 1.5px, transparent 1.5px 4px,
+            var(--g-text-dim) 4px 5.5px, transparent 5.5px 8px,
+            var(--g-text-dim) 8px 9.5px, transparent 9.5px);
+    transition: opacity calc(120ms * var(--g-motion)) ease;
+}
+
+.blocks-minimap:hover .blocks-minimap-grip,
+.blocks-minimap.is-resizing .blocks-minimap-grip {
+    opacity: 0.75;
+}
+
+/* 四个角。右侧两个让开 Blockly 的缩放按钮。 */
+.blocks-minimap.is-bottom-right {
+    right: 64px;
+    bottom: 20px;
+}
+
+.blocks-minimap.is-bottom-left {
+    left: 20px;
+    bottom: 20px;
+}
+
+.blocks-minimap.is-top-right {
+    right: 64px;
+    top: 20px;
+}
+
+.blocks-minimap.is-top-left {
+    left: 20px;
+    top: 20px;
+}
+
+.blocks-minimap.is-bottom-right .blocks-minimap-grip {
+    left: 0;
+    top: 0;
+    cursor: nwse-resize;
+}
+
+.blocks-minimap.is-bottom-left .blocks-minimap-grip {
+    right: 0;
+    top: 0;
+    left: auto;
+    cursor: nesw-resize;
+    --g-minimap-grip: 45deg;
+}
+
+.blocks-minimap.is-top-right .blocks-minimap-grip {
+    left: 0;
+    bottom: 0;
+    top: auto;
+    cursor: nesw-resize;
+    --g-minimap-grip: 45deg;
+}
+
+.blocks-minimap.is-top-left .blocks-minimap-grip {
+    right: 0;
+    bottom: 0;
+    left: auto;
+    top: auto;
+    cursor: nwse-resize;
+}
+
+/* 内置积木栏盖住哪一侧，那一侧的地图就让开它的宽度。 */
+.blocks-area.has-toolbox-right .blocks-minimap.is-bottom-right,
+.blocks-area.has-toolbox-right .blocks-minimap.is-top-right {
+    transform: translateX(calc(-1 * var(--toolbox-w, 0px)));
+}
+
+.blocks-area.has-toolbox-left .blocks-minimap.is-bottom-left,
+.blocks-area.has-toolbox-left .blocks-minimap.is-top-left {
+    transform: translateX(var(--toolbox-w, 0px));
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .blocks-minimap {
+        animation: none;
+        transition: none;
+    }
+}

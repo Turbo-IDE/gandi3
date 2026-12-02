@@ -1,0 +1,97 @@
+/* Asking for one name. */
+
+.name-dialog-backdrop {
+    position: fixed;
+    inset: 0;
+    /* Confirmation can originate from settings (z-index 300/320). Keep real
+       consent controls above their caller; never bypass pointer checks. */
+    z-index: 400;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgb(0 0 0 / 45%);
+}
+
+.name-dialog {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: min(380px, 90vw);
+    padding: 20px;
+    background: var(--g-panel);
+    border: 1px solid var(--g-line-strong);
+    border-radius: calc(12px * var(--g-radius));
+    box-shadow: 0 20px 50px rgb(0 0 0 / calc(45% * var(--g-shadow)));
+}
+
+.name-dialog-head {
+    font-size: 15px;
+    font-weight: 600;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.name-dialog-label {
+    font-size: 12px;
+    color: var(--g-text-dim);
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.name-dialog input {
+    padding: 9px 12px;
+    font: inherit;
+    font-size: 13px;
+    color: var(--g-text);
+    background: var(--g-page);
+    border: 1px solid var(--g-line-strong);
+    border-radius: calc(8px * var(--g-radius));
+}
+
+.name-dialog input:focus {
+    border-color: var(--g-accent);
+    outline: none;
+}
+
+.name-dialog-foot {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.name-dialog-foot button {
+    padding: 7px 20px;
+    font: inherit;
+    font-size: 13px;
+    border-radius: calc(8px * var(--g-radius));
+    cursor: pointer;
+}
+
+.name-dialog-foot.is-detailed {display: grid;}
+.name-dialog-foot.is-detailed button {display: grid;justify-items: start;text-align: left;padding: 9px 12px;}
+.name-dialog-foot.is-detailed small {font-size: 11px;opacity: .78;font-weight: 400;}
+
+.name-dialog-foot .is-ghost {
+    color: var(--g-text-dim);
+    background: none;
+    border: 1px solid var(--g-line-strong);
+}
+
+.name-dialog-foot .is-ghost:hover {
+    color: var(--g-text);
+}
+
+.name-dialog-foot .is-primary {
+    color: var(--g-on-accent);
+    background: var(--g-accent);
+    border: 0;
+}
+
+.name-dialog-foot button:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+.name-dialog-foot .is-primary:not(:disabled):hover {
+    filter: brightness(1.1);
+}

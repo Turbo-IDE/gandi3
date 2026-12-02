@@ -1,0 +1,281 @@
+/*
+ * 右栏「属性」页的版式。
+ *
+ * 这一页被塞进 layout.css 的 `.s2-rail-body` 里，所以这份文件**不画壳**：
+ * 没有边框、没有阴影、没有标题栏、没有滚动容器 —— 那些都是外壳的事，
+ * 在这里再画一层就会变成"面板套面板"，第一版右栏就是那个样子。
+ *
+ * 唯一要一直记着的数字：**内容宽度只有 272px**（296 的右栏减两边各 12 的
+ * 内边距）。第一版把检查器、和弦、走向、键盘四块一起堆在 260px 里，靠截断
+ * 收场。这一版靠的是"同时只展开一个分区"，而不是把字挤小。
+ *
+ * 所以这里的每一条规则要么是**排列**（谁占一行、谁并排），要么是**兜底**
+ * （放不下时折行，不许出省略号，UI-SPEC 铁律 3）。
+ *
+ * 每一条都从 `.s2-ins` 起头，不是洁癖：chrome.css 里还留着第一版的
+ * `.s2-fx` / `.s2-ins-*`（圆角卡片 + `text-overflow: ellipsis`），一旦有谁
+ * 把它 import 进来，同权重就只能看加载顺序 —— 而那两条恰好是这一轮要修掉
+ * 的东西。多写一个类，谁先谁后都不用管。
+ *
+ * 尺寸和颜色全部来自 tokens.css 的 --s2-* / theme.css 的 --g-*，
+ * 一个色值字面量都没有。
+ */
+
+/* ======================================================================
+ * 根
+ * ==================================================================== */
+
+/*
+ * 分区之间的距离由 tokens.css 的 `.s2-sec + .s2-sec`（发丝线 + 8px）负责，
+ * 这里再给一个 gap 就会把线推到一边，看着像线粘在了下一块上。
+ */
+.s2-ins {
+    gap: 0;
+    min-width: 0;
+}
+
+/* ======================================================================
+ * 标题：你选中的是什么
+ * ==================================================================== */
+
+.s2-ins .s2-ins-title {
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: column;
+    gap: 1px;
+    padding: 0 0 var(--s2-3);
+    font-size: var(--s2-fs);
+}
+
+/*
+ * 轨道名是用户自己起的，"和弦垫（副歌）"这种一定放不下。
+ * 换行，不截断 —— 截掉后半截等于没写。
+ */
+.s2-ins .s2-ins-title-name {
+    color: var(--g-text);
+    font-weight: 600;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.s2-ins .s2-ins-title-kind {
+    color: var(--g-text-dim);
+    font-size: var(--s2-fs-dim);
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+/* ======================================================================
+ * 分区里的排列
+ * ==================================================================== */
+
+/*
+ * 分区体是一列拉伸的 flex，按钮不该跟着拉成一整条 —— 一个 272px 宽的
+ * [编辑音色] 会看起来像这一段的主操作，它不是。
+ */
+.s2-ins .s2-section-body > .s2-btn {
+    align-self: flex-start;
+}
+
+/* 乐器下拉自己占一整行：和按钮挤一行的话，长一点的乐器名会被 select 截掉。 */
+.s2-ins .s2-ins-wide {
+    width: 100%;
+}
+
+/* 静音 / 独奏：并排均分。 */
+.s2-ins .s2-ins-pair {
+    display: flex;
+    gap: var(--s2-2);
+}
+
+.s2-ins .s2-ins-pair > .s2-btn {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+/* 移调的四个小键，靠右贴着读数。 */
+.s2-ins .s2-ins-steps {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--s2-1);
+    min-width: 0;
+}
+
+/*
+ * 兜底：标签和读数默认是 max-content 且不收缩（tokens.css），正常宽度下
+ * 绰绰有余。真遇到超长的（换了语言、加了新参数），宁可折行也不许顶穿右栏。
+ * min-width 由 tokens.css 兜着，所以折行前它们仍然对得齐。
+ */
+.s2-ins .s2-row > .s2-label,
+.s2-ins .s2-row > .s2-value {
+    flex-shrink: 1;
+    overflow-wrap: anywhere;
+}
+
+/* ======================================================================
+ * 效果链
+ * ==================================================================== */
+
+/*
+ * 一条效果就是一行，**不套圆角卡片**（UI-SPEC §5）。272px 宽的一列里
+ * 叠六张小卡片，就是第一版那种"杂乱无章"；发丝线 + 缩进已经够分清层次。
+ */
+.s2-fx-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.s2-fx {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s2-2);
+    padding: var(--s2-1) 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+}
+
+.s2-fx + .s2-fx {
+    border-top: var(--s2-border);
+}
+
+/* 旁通掉的效果压暗，但**不隐藏** —— 它还在链上，只是没接进去。 */
+.s2-fx.is-off {
+    opacity: 0.5;
+}
+
+.s2-fx-head {
+    display: flex;
+    align-items: center;
+    gap: var(--s2-2);
+    min-width: 0;
+}
+
+/*
+ * 效果那一族的样式**不限定在 `.s2-ins` 下面**。
+ *
+ * 原来写的是 `.s2-ins .s2-fx-*`，于是同一个 `EffectRow` 搬到混音台的详情栏里
+ * 之后一条样式都没命中 —— 折叠箭头是个满尺寸的按钮、旁通是个填充的蓝块、
+ * 名字没有 flex，三个控件挤在一行抢位置。样式属于组件，不属于它此刻挂在谁
+ * 底下。
+ */
+
+/* 效果名换行，不省略号。名字都很短，这条是给别的语言留的。 */
+.s2-fx-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+/*
+ * 头上那三个键去掉边框和底色：一行三个方框，读起来像工具栏而不像列表项。
+ * `:not(.is-on)` 是必须的 —— 旁通开着的时候要留住 tokens.css 给的高亮底。
+ */
+/*
+ * 头上那两个按钮**两种状态都是幽灵**，包括"效果开着"那一档。
+ *
+ * 原来"没旁通"是 `is-on`，画成一个填充的蓝块 —— 四五个效果排下来就是一列蓝
+ * 方块，比效果名还抢眼，而它们表达的只是"一切正常"。开关状态交给整行去说：
+ * 旁通了整行淡下去（`.s2-fx.is-off`），那是**默认状态不着色、异常状态才着色**
+ * 的常规做法。
+ */
+/*
+ * `.is-on` 要显式写出来。
+ *
+ * 只写 `.s2-fx-head .s2-btn` 的话权重是 (0,2,0)，和 tokens.css 里那条
+ * `.s2-btn.is-on` 一样 —— 谁赢只看两份文件谁后进 bundle，那是靠不住的。
+ * 带上 `.is-on` 之后是 (0,3,0)，确定地赢。
+ */
+.s2-fx-head .s2-btn,
+.s2-fx-head .s2-btn.is-on {
+    border-color: transparent;
+    background: none;
+    color: var(--g-text-dim);
+}
+
+.s2-fx-head .s2-btn:hover:not(:disabled),
+.s2-fx-head .s2-btn.is-on:hover:not(:disabled) {
+    border-color: transparent;
+    background: var(--g-hover);
+    color: var(--g-text);
+}
+
+.s2-fx-caret svg {
+    transition: transform var(--s2-fast);
+}
+
+.s2-fx-caret.is-open svg {
+    transform: rotate(90deg);
+}
+
+/* 参数缩进一格，好看出它们属于上面那条效果；只缩 8px，滑块还要够长。 */
+.s2-fx-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s2-2);
+    min-width: 0;
+    padding: 0 0 var(--s2-2) var(--s2-3);
+}
+
+/* 加效果：六种一次全摆出来，放不下就换行，不做二级菜单。 */
+.s2-fx-add {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s2-2);
+}
+
+/* ======================================================================
+ * 动效。关键帧在 css/motion.css。
+ * ==================================================================== */
+
+/*
+ * 右栏里每一块面板浮进来。
+ *
+ * 右栏是"点开才有"的抽屉，里面几块面板同时出现时，整块一起硬切会让人一时
+ * 找不到刚才点的是哪一项。
+ */
+.s2-rail-body > * {
+    animation: s2-rise var(--s2-t-slow) var(--s2-out) backwards;
+}
+
+/* ======================================================================
+ * 参数行与说明栏
+ * ==================================================================== */
+
+/*
+ * 一个参数一块（滑块 + 读数）。做成一块而不是裸的 `.s2-row`，是为了有个够大的
+ * 悬停区 —— 说明栏跟着它换内容，命中区只有滑块那一条的话，鼠标从标签移到滑块
+ * 的路上说明会闪一下。
+ */
+.s2-fx-p {
+    margin: 0 -4px;
+    padding: 0 4px;
+    border-radius: var(--s2-r-xs);
+    transition: background var(--s2-fast);
+}
+
+.s2-fx-p:hover {
+    background: var(--s2-raised);
+}
+
+/*
+ * 说明栏。
+ *
+ * **留足两行的高度**：内容跟着鼠标换，但这一块的高度不变 —— 否则每换一句
+ * 整条效果就长高或者缩短一次，指针底下的滑块会跟着跳。绝大多数说明在 296px
+ * 宽下正好两行以内。
+ */
+.s2-fx-tip {
+    margin-top: var(--s2-2);
+    padding-top: var(--s2-2);
+    border-top: 1px dashed var(--s2-hairline);
+    color: var(--g-text-dim);
+    font-size: var(--s2-fs-dim);
+    line-height: 1.5;
+    min-height: calc(var(--s2-fs-dim) * 1.5 * 2);
+}

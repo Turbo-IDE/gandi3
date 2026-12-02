@@ -1,0 +1,64 @@
+/*
+ * 终端。半透明毛玻璃的控制台，悬浮在工作区上。
+ *
+ * 只有一条标题栏 —— dock 悬浮窗自带的那条（标题 + 最小化/关闭）。这里不再自己
+ * 加一条，整块就是控制台本体。xterm 自己带一份 CSS（组件里 import 的那份），背
+ * 景设成透明，让下面这层半透明透出来。
+ */
+
+.term-win {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+    /*
+     * 一直是深色 —— 终端本来就深底浅字，不跟界面明暗走（浅色模式白底配绿字很
+     * 猎奇）。半透明 + 毛玻璃，隐约能看到底下的工作区。
+     */
+    background: rgba(18, 22, 30, 0.86);
+    backdrop-filter: blur(calc(14px * var(--g-blur)));
+    -webkit-backdrop-filter: blur(calc(14px * var(--g-blur)));
+}
+
+/* xterm 外面那个盒子 */
+.term {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 10px 12px 6px;
+    overflow: hidden;
+}
+
+.term .xterm,
+.term .xterm .xterm-viewport {
+    background: transparent !important;
+}
+
+/* 加载中：xterm 分块还在下载时别留白 */
+.term-loading {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    font-size: 13px;
+    color: #9ca3af;
+    background: inherit;
+}
+
+.term-spinner {
+    width: 16px;
+    height: 16px;
+    border: 2px solid color-mix(in srgb, var(--g-text-dim) 40%, transparent);
+    border-top-color: var(--g-accent);
+    border-radius: 50%;
+    animation: term-spin calc(0.8s * var(--g-motion)) linear infinite;
+}
+
+@keyframes term-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}

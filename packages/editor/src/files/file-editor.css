@@ -1,0 +1,560 @@
+/* 代码文件编辑器：路径条、状态栏、Monaco 外观。颜色一律读 --g-* 令牌。 */
+
+/*
+ * 编辑区的底色：比周围的面板更深一档，像个编辑器。
+ *
+ * 取面板色往 --g-bg-solid（不透明版的 --g-bg，主题里最深的那层）靠近一半：只比面板深
+ * 一小档，不压到全黑；浅色主题里反过来，取面板白往背景灰靠一点的纸色，路径条和状态栏
+ * 留在面板色上，上下夹着它。用 -solid 是因为铺了背景图时 --g-bg / --g-panel 是带 alpha 的，
+ * Monaco 不能透。
+ */
+:root {
+    --gf-code: color-mix(in srgb, var(--g-panel-solid) 55%, var(--g-bg-solid));
+}
+
+:root[data-theme='light'] {
+    --gf-code: color-mix(in srgb, var(--g-panel-solid) 78%, var(--g-bg-solid));
+}
+
+/* 路径条和状态栏之间、它们和编辑区之间的细线：比 --g-line 再弱一点。 */
+.gf {
+    --gf-hair: color-mix(in srgb, var(--g-line) 70%, transparent);
+}
+
+/* 路径条 ------------------------------------------------------------------ */
+
+.gf-bar {
+    display: flex;
+    flex: 0 0 auto;
+    gap: 2px;
+    align-items: center;
+    height: 32px;
+    padding: 0 6px 0 10px;
+    background: var(--g-panel);
+    border-bottom: 1px solid var(--gf-hair);
+}
+
+.gf-open {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    font-size: 12px;
+    color: var(--g-text-dim);
+}
+
+.fe-crumbs {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+}
+
+.fe-crumbs.is-empty {
+    color: var(--g-text-dim);
+}
+
+.fe-crumb-icon {
+    display: inline-flex;
+    flex: 0 0 auto;
+    margin-right: 5px;
+}
+
+/* 窄了：角色和文件夹这几段先缩成省略号，文件名永远留全。 */
+.fe-crumb {
+    flex: 0 1 auto;
+    min-width: 1.6em;
+    padding: 2px 6px;
+    overflow: hidden;
+    font: inherit;
+    font-size: 12px;
+    color: var(--g-text-dim);
+    text-overflow: ellipsis;
+    background: transparent;
+    border: 0;
+    border-radius: calc(5px * var(--g-radius));
+    transition: color calc(120ms * var(--g-motion)) ease, background calc(120ms * var(--g-motion)) ease;
+}
+
+button.fe-crumb {
+    cursor: pointer;
+}
+
+button.fe-crumb:hover {
+    color: var(--g-text);
+    background: var(--g-hover);
+}
+
+.fe-crumb.is-file {
+    flex: 0 0 auto;
+    font-weight: 600;
+    color: var(--g-text);
+}
+
+.fe-crumb-sep {
+    flex: 0 0 auto;
+    margin: 0 -1px;
+    font-size: 13px;
+    color: var(--g-text-dim);
+    opacity: 0.45;
+}
+
+/* 右边的小图标按钮：28px 热区，悬停才有底。 */
+.gf-tool {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    color: var(--g-text-dim);
+    cursor: pointer;
+    background: transparent;
+    border: 0;
+    border-radius: calc(6px * var(--g-radius));
+    transition: color calc(120ms * var(--g-motion)) ease, background calc(120ms * var(--g-motion)) ease;
+}
+
+.gf-tool:hover {
+    color: var(--g-text);
+    background: var(--g-hover);
+}
+
+.gf-tool:focus-visible {
+    outline: 1px solid var(--g-accent);
+    outline-offset: -1px;
+}
+
+/* 装进作品：文字按钮，描边 + 主色字，不铺主色块。 */
+.gf-install {
+    flex: 0 0 auto;
+    height: 24px;
+    padding: 0 10px;
+    margin-right: 4px;
+    font: inherit;
+    font-size: 11.5px;
+    color: var(--g-accent);
+    cursor: pointer;
+    background: transparent;
+    border: 1px solid color-mix(in srgb, var(--g-accent) 45%, transparent);
+    border-radius: calc(6px * var(--g-radius));
+    transition: background calc(120ms * var(--g-motion)) ease;
+}
+
+.gf-install:hover {
+    background: color-mix(in srgb, var(--g-accent) 12%, transparent);
+}
+
+/* 状态栏 ------------------------------------------------------------------ */
+
+.fe-status {
+    display: flex;
+    flex: 0 0 auto;
+    gap: 2px;
+    align-items: center;
+    height: 24px;
+    padding: 0 6px;
+    overflow: hidden;
+    font-size: 11.5px;
+    color: var(--g-text-dim);
+    white-space: nowrap;
+    background: var(--g-panel);
+    border-top: 1px solid var(--gf-hair);
+}
+
+.fe-status-fill {
+    flex: 1 1 auto;
+}
+
+.fe-status-item {
+    display: inline-flex;
+    flex: 0 0 auto;
+    gap: 6px;
+    align-items: center;
+    height: 20px;
+    padding: 0 6px;
+}
+
+.fe-status-pos {
+    font-variant-numeric: tabular-nums;
+}
+
+/* 窄了先省略靠前的选中，右边这一组保住。 */
+.fe-status-selection {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.fe-status-item.is-warn {
+    color: var(--g-warn);
+}
+
+/* 保存状态：已保存只是一个弱灰的点，保存中点着主色呼吸，出错变红并写出字。 */
+.fe-save-dot {
+    width: 7px;
+    height: 7px;
+    background: var(--g-text-dim);
+    border-radius: 50%;
+    opacity: 0.5;
+}
+
+.fe-save.is-saving .fe-save-dot {
+    background: var(--g-accent);
+    opacity: 1;
+    animation: fe-save-pulse calc(1000ms * var(--g-motion)) ease-in-out infinite alternate;
+}
+
+.fe-save.is-error {
+    color: var(--g-danger);
+}
+
+.fe-save.is-error .fe-save-dot {
+    background: var(--g-danger);
+    opacity: 1;
+}
+
+@keyframes fe-save-pulse {
+    from {
+        opacity: 0.35;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+/* 协作里同在这个文件的人：小头像叠着排。 */
+.fe-peers {
+    gap: 0;
+}
+
+.fe-peer {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    margin-left: -4px;
+    font-size: 9px;
+    font-style: normal;
+    font-weight: 600;
+    color: #fff;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1.5px var(--g-panel-solid);
+}
+
+.fe-peer:first-child {
+    margin-left: 0;
+}
+
+.fe-peers-more {
+    margin-left: 4px;
+}
+
+/* 状态栏上能点的几项：缩进、编码、换行符、语言。平时和文字一样，悬停才像按钮。 */
+.fe-status-btn {
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    background: transparent;
+    border: 0;
+    border-radius: calc(5px * var(--g-radius));
+    transition: color calc(120ms * var(--g-motion)) ease, background calc(120ms * var(--g-motion)) ease;
+}
+
+.fe-status-btn:hover {
+    color: var(--g-text);
+    background: var(--g-hover);
+}
+
+/* Monaco ------------------------------------------------------------------ */
+
+/*
+ * 底色和行号栏在这里按文件编辑器的深度盖掉，不改 Monaco 主题：那份主题粒子编辑器也在用，
+ * 它的底要留在面板色上。下面凡是调外观的，都是改 Monaco 写在 .monaco-editor 上的
+ * --vscode-* 变量，只在这个窗口里生效。
+ */
+.gf-editor .monaco-editor,
+.gf-editor .monaco-editor .monaco-editor-background,
+.gf-editor .monaco-editor .margin,
+.gf-editor .monaco-editor .margin-view-overlays,
+.gf-editor .monaco-editor .inputarea.ime-input,
+.fcmp-body .monaco-editor,
+.fcmp-body .monaco-editor .monaco-editor-background,
+.fcmp-body .monaco-editor .margin {
+    background-color: var(--gf-code);
+    --vscode-editor-background: var(--gf-code);
+    --vscode-editorGutter-background: var(--gf-code);
+}
+
+.gf-editor .monaco-editor,
+.fcmp-body .monaco-editor {
+    /* 行号栏比正文再退一步：弱灰，当前行的行号提亮。 */
+    --vscode-editorLineNumber-foreground: color-mix(in srgb, var(--g-text-dim) 55%, transparent);
+    --vscode-editorLineNumber-activeForeground: var(--g-text);
+    --vscode-editorGutter-foldingControlForeground: var(--g-text-dim);
+
+    /* 当前行：主色淡淡一抹，不是灰块；没有边框。 */
+    --vscode-editor-lineHighlightBackground: color-mix(in srgb, var(--g-accent) 6%, transparent);
+    --vscode-editor-lineHighlightBorder: transparent;
+
+    /* 选区和同词高亮：柔和。 */
+    --vscode-editor-selectionBackground: color-mix(in srgb, var(--g-accent) 26%, transparent);
+    --vscode-editor-inactiveSelectionBackground: color-mix(in srgb, var(--g-accent) 14%, transparent);
+    --vscode-editor-selectionHighlightBackground: color-mix(in srgb, var(--g-accent) 12%, transparent);
+    --vscode-editor-wordHighlightBackground: color-mix(in srgb, var(--g-accent) 10%, transparent);
+    --vscode-editor-wordHighlightStrongBackground: color-mix(in srgb, var(--g-accent) 16%, transparent);
+    --vscode-editor-findMatchHighlightBackground: color-mix(in srgb, var(--g-warn) 22%, transparent);
+    --vscode-editor-findMatchBackground: color-mix(in srgb, var(--g-warn) 38%, transparent);
+
+    /* 缩进参考线弱灰，当前这一层略亮。 */
+    --vscode-editorIndentGuide-background1: color-mix(in srgb, var(--g-line) 55%, transparent);
+    --vscode-editorIndentGuide-activeBackground1: color-mix(in srgb, var(--g-text-dim) 55%, transparent);
+
+    /* 括号配对：着色褪一点（往文字色掺），匹配的那对只留淡底和细边。 */
+    --vscode-editorBracketHighlight-foreground1: color-mix(in srgb, var(--g-cat-motion) 70%, var(--g-text));
+    --vscode-editorBracketHighlight-foreground2: color-mix(in srgb, var(--g-cat-looks) 70%, var(--g-text));
+    --vscode-editorBracketHighlight-foreground3: color-mix(in srgb, var(--g-cat-control) 70%, var(--g-text));
+    --vscode-editorBracketHighlight-foreground4: color-mix(in srgb, var(--g-cat-event) 70%, var(--g-text));
+    --vscode-editorBracketHighlight-foreground5: color-mix(in srgb, var(--g-cat-sensing) 70%, var(--g-text));
+    --vscode-editorBracketHighlight-foreground6: color-mix(in srgb, var(--g-cat-operators) 70%, var(--g-text));
+    --vscode-editorBracketMatch-background: color-mix(in srgb, var(--g-accent) 14%, transparent);
+    --vscode-editorBracketMatch-border: color-mix(in srgb, var(--g-accent) 38%, transparent);
+
+    /* 浮层的阴影、边线、选中行。 */
+    --vscode-widget-shadow: rgb(0 0 0 / calc(30% * var(--g-shadow)));
+    --vscode-editorWidget-border: var(--g-line-strong);
+    --vscode-editorSuggestWidget-border: var(--g-line-strong);
+    --vscode-editorHoverWidget-border: var(--g-line-strong);
+    --vscode-editorSuggestWidget-selectedBackground: color-mix(in srgb, var(--g-accent) 22%, transparent);
+
+    /* 滚动条和小地图滑块：半透明的弱灰。 */
+    --vscode-scrollbarSlider-background: color-mix(in srgb, var(--g-text-dim) 22%, transparent);
+    --vscode-scrollbarSlider-hoverBackground: color-mix(in srgb, var(--g-text-dim) 40%, transparent);
+    --vscode-scrollbarSlider-activeBackground: color-mix(in srgb, var(--g-text-dim) 52%, transparent);
+    --vscode-minimapSlider-background: color-mix(in srgb, var(--g-text-dim) 12%, transparent);
+    --vscode-minimapSlider-hoverBackground: color-mix(in srgb, var(--g-text-dim) 22%, transparent);
+    --vscode-minimapSlider-activeBackground: color-mix(in srgb, var(--g-text-dim) 30%, transparent);
+}
+
+/*
+ * 滚动条：细，悬停加粗。Monaco 把滑块的位置和粗细写在行内样式里，只能 !important 盖。
+ * 轨道本身还是 12px，热区不变，只是看得见的滑块细一圈。
+ */
+.gf-editor .monaco-scrollable-element > .scrollbar > .slider {
+    background: var(--vscode-scrollbarSlider-background);
+    border-radius: 6px;
+    transition: left calc(120ms * var(--g-motion)) ease, top calc(120ms * var(--g-motion)) ease,
+        width calc(120ms * var(--g-motion)) ease, height calc(120ms * var(--g-motion)) ease;
+}
+
+.gf-editor .monaco-scrollable-element > .scrollbar.vertical > .slider {
+    left: 4px !important;
+    width: 5px !important;
+}
+
+.gf-editor .monaco-scrollable-element > .scrollbar.vertical:hover > .slider,
+.gf-editor .monaco-scrollable-element > .scrollbar.vertical > .slider.active {
+    left: 2px !important;
+    width: 9px !important;
+}
+
+.gf-editor .monaco-scrollable-element > .scrollbar.horizontal > .slider {
+    top: 4px !important;
+    height: 5px !important;
+}
+
+.gf-editor .monaco-scrollable-element > .scrollbar.horizontal:hover > .slider,
+.gf-editor .monaco-scrollable-element > .scrollbar.horizontal > .slider.active {
+    top: 2px !important;
+    height: 9px !important;
+}
+
+/* 查找替换、补全、悬停这些浮层：圆角、阴影都跟主题。 */
+.gf-editor .monaco-editor .find-widget,
+.gf-editor .monaco-editor .suggest-widget,
+.gf-editor .monaco-editor .monaco-hover,
+.gf-editor .monaco-editor .parameter-hints-widget {
+    border-radius: calc(8px * var(--g-radius));
+}
+
+.gf-editor .monaco-editor .suggest-widget,
+.gf-editor .monaco-editor .monaco-hover,
+.gf-editor .monaco-editor .parameter-hints-widget,
+.gf-editor .monaco-editor .find-widget.visible {
+    box-shadow: 0 6px 20px rgb(0 0 0 / calc(30% * var(--g-shadow)));
+}
+
+/* 收起的查找框停在编辑区上沿外面，不带阴影，不然浅色主题里会在顶上漏一道灰。 */
+.gf-editor .monaco-editor .find-widget:not(.visible) {
+    box-shadow: none;
+}
+
+.gf-editor .monaco-editor .find-widget {
+    padding: 2px 4px;
+}
+
+.gf-editor .monaco-editor .suggest-widget .monaco-list .monaco-list-row {
+    border-radius: calc(4px * var(--g-radius));
+}
+
+/* 状态栏点开的小卡片：浮在按钮上方。 */
+.fe-pop {
+    position: fixed;
+    z-index: 250;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 180px;
+    max-width: 260px;
+    padding: 8px;
+    font-size: 12px;
+    color: var(--g-text);
+    background: var(--g-panel);
+    border: 1px solid var(--g-line-strong);
+    border-radius: calc(8px * var(--g-radius));
+    box-shadow: 0 6px 20px rgb(0 0 0 / calc(30% * var(--g-shadow)));
+}
+
+.fe-pop-note {
+    padding: 2px 4px;
+    line-height: 1.6;
+    color: var(--g-text-dim);
+}
+
+.fe-pop-row {
+    display: flex;
+    gap: 4px;
+}
+
+.fe-pop-item {
+    flex: 1 1 auto;
+    padding: 4px 8px;
+    font: inherit;
+    color: var(--g-text);
+    text-align: left;
+    cursor: pointer;
+    background: transparent;
+    border: 0;
+    border-radius: calc(5px * var(--g-radius));
+}
+
+.fe-pop-item.is-width {
+    text-align: center;
+}
+
+.fe-pop-item:hover {
+    background: var(--g-hover);
+}
+
+.fe-pop-item.is-on {
+    color: var(--g-on-accent);
+    background: var(--g-accent);
+}
+
+.fe-pop-input {
+    padding: 5px 8px;
+    font: inherit;
+    color: var(--g-text);
+    background: var(--g-input);
+    border: 1px solid var(--g-line-strong);
+    border-radius: calc(6px * var(--g-radius));
+    outline: none;
+}
+
+.fe-pop-input:focus {
+    border-color: var(--g-accent);
+}
+
+.fe-pop-list {
+    display: flex;
+    flex-direction: column;
+    max-height: 240px;
+    overflow-y: auto;
+}
+
+/* 从「在文件中搜索」跳过来：命中的那段字闪一下（Monaco 的装饰）。 */
+.fe-goto-hit {
+    background: color-mix(in srgb, var(--g-accent) 38%, transparent);
+    border-radius: 2px;
+}
+
+/* 标签：文件名太长截断（悬停看全路径）；还没写回的文件在名字后挂一个小圆点。 */
+.dock-tab[data-panel-id^="file#"] .dock-tab-title {
+    max-width: 180px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.dock-tab[data-dirty] .dock-tab-btn {
+    order: 2;
+}
+
+.dock-tab[data-dirty]::after {
+    order: 1;
+    flex: 0 0 auto;
+    width: 6px;
+    height: 6px;
+    margin-left: 4px;
+    content: '';
+    background: var(--g-text-dim);
+    border-radius: 50%;
+}
+
+.dock-tab[data-dirty="error"]::after {
+    background: var(--g-danger);
+}
+
+/* 没有打开文件：居中一枚弱灰图标、一句话、一个键帽提示。 */
+.gf-empty {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: center;
+    width: min(260px, 80%);
+    color: var(--g-text-dim);
+    text-align: center;
+    pointer-events: none;
+    transform: translate(-50%, -54%);
+}
+
+.gf-empty svg {
+    opacity: 0.45;
+}
+
+.gf-empty strong {
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.gf-empty-hint {
+    display: inline-flex;
+    gap: 3px;
+    align-items: center;
+    font-size: 11.5px;
+    opacity: 0.8;
+}
+
+.gf-empty-hint kbd,
+.fsr kbd,
+.file-picker kbd {
+    padding: 0 5px;
+    font: inherit;
+    font-size: 11px;
+    line-height: 17px;
+    color: var(--g-text-dim);
+    background: var(--g-input);
+    border: 1px solid var(--g-line-strong);
+    border-bottom-width: 2px;
+    border-radius: calc(4px * var(--g-radius));
+}
+
+.gf-empty-hint kbd:last-of-type {
+    margin-right: 5px;
+}

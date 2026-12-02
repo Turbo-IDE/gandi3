@@ -1,0 +1,196 @@
+/* 代码模式：工作区右上角的切换控件、盖在积木上的代码视图。颜色只读 --g-* 令牌。 */
+
+/* 代码视图盖在积木视图上，和文件预览（.ws-file）同一种叠法。 */
+.ws-code {
+    position: absolute;
+    inset: 0;
+    background: var(--g-panel);
+    /*
+     * Monaco 里面的层自带 z-index（小地图是 5），不圈起来就和外面的「积木 | 代码」（4）比，
+     * 小地图会盖在切换控件上。圈成自己的层叠上下文，整块代码视图都在控件下面。
+     */
+    isolation: isolate;
+}
+
+.cm-view {
+    width: 100%;
+}
+
+.cm-loading {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    font-size: 12px;
+    color: var(--g-text-dim);
+    transform: translate(-50%, -50%);
+}
+
+/*
+ * 「积木 | 代码」：浮在工作区右上角的小分段控件。
+ *
+ * 右边让出滚动条（积木工作区和 Monaco 的都贴着右边）；压在工作区内容上面，但在浮窗（z-index 100 起）下面 ——
+ * 舞台浮窗拖到这里时盖住它是对的，那是用户自己摆的。
+ */
+.ws-switch {
+    position: absolute;
+    top: 8px;
+    right: 18px;
+    z-index: 4;
+    display: flex;
+    gap: 2px;
+    padding: 2px;
+    background: var(--g-panel-head);
+    border: 1px solid var(--g-line);
+    border-radius: calc(8px * var(--g-radius));
+    box-shadow: 0 2px 8px rgb(0 0 0 / calc(18% * var(--g-shadow)));
+}
+
+.ws-switch-item {
+    display: inline-flex;
+    gap: 5px;
+    align-items: center;
+    height: 24px;
+    padding: 0 9px;
+    font: inherit;
+    font-size: 12px;
+    line-height: 1;
+    color: var(--g-text-dim);
+    white-space: nowrap;
+    cursor: pointer;
+    background: transparent;
+    border: 0;
+    border-radius: calc(6px * var(--g-radius));
+    transition: color calc(120ms * var(--g-motion)) ease, background calc(120ms * var(--g-motion)) ease;
+}
+
+.ws-switch-item:hover {
+    color: var(--g-text);
+}
+
+/* 选中的那一边是中性抬起的一块，不铺主色：它是视图的状态，不是一个动作。 */
+.ws-switch-item.is-on {
+    color: var(--g-text);
+    background: var(--g-hover);
+}
+
+.ws-switch-item:focus-visible {
+    outline: 1px solid var(--g-accent);
+    outline-offset: -1px;
+}
+
+.cm-pending-dot {
+    flex-shrink: 0;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--g-warn);
+}
+
+.cm-view .monaco-editor .cm-navigation-flash {
+    background: color-mix(in srgb, var(--g-accent) 20%, transparent);
+    box-shadow: inset 3px 0 var(--g-accent);
+    animation: cm-navigation-fade calc(1200ms * var(--g-motion)) ease-out both;
+}
+@keyframes cm-navigation-fade {
+    from { background: color-mix(in srgb, var(--g-accent) 32%, transparent); }
+    to { background: color-mix(in srgb, var(--g-accent) 8%, transparent); }
+}
+.cm-status .cm-collaborators {
+    min-width: 0;
+    max-width: 220px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* 状态栏 ------------------------------------------------------------------ */
+
+.cm-status .cm-state .fe-save-dot {
+    opacity: 0.5;
+}
+
+.cm-status .cm-odd {
+    color: var(--g-warn);
+}
+
+
+
+.ws-code[hidden] { display: none; }
+.cm-view .gf-main { position: relative; }
+.cm-status button, .cm-conflict button, .cm-unapplied button, .cm-compare button {
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    background: transparent;
+    border: 0;
+}
+.cm-status button:hover, .cm-conflict button:hover, .cm-unapplied button:hover, .cm-compare button:hover {
+    background: var(--g-hover);
+}
+.cm-view button:focus-visible, .cm-unapplied button:focus-visible {
+    outline: 1px solid var(--g-accent);
+    outline-offset: -1px;
+}
+.cm-view button:disabled { cursor: default; opacity: 0.45; }
+.cm-status.is-pending .cm-state { color: var(--g-warn); }
+.cm-status.is-unapplied .cm-state { color: var(--g-danger, var(--g-warn)); }
+.cm-status.is-pending .fe-save-dot, .cm-status.is-unapplied .fe-save-dot { background: currentColor; opacity: 1; }
+.cm-conflicts { max-height: 120px; overflow: auto; padding-top: 40px; background: var(--g-panel-head); }
+.cm-conflict, .cm-unapplied {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 10px;
+    font-size: 12px;
+    color: var(--g-warn);
+    background: var(--g-panel-head);
+    border-bottom: 1px solid var(--g-line);
+}
+.cm-conflict .cm-message, .cm-unapplied > span { flex: 1; min-width: 100px; text-align: left; }
+.cm-conflict button, .cm-unapplied button, .cm-compare button { padding: 4px 7px; border-radius: calc(4px * var(--g-radius)); }
+.cm-unapplied { position: absolute; top: 44px; right: 18px; left: 10px; z-index: 3; box-shadow: 0 2px 8px rgb(0 0 0 / calc(18% * var(--g-shadow))); }
+.cm-diagnostics { flex-shrink: 0; max-height: 112px; overflow: auto; border-top: 1px solid var(--g-line); }
+.cm-diagnostics button {
+    display: flex;
+    width: 100%;
+    gap: 10px;
+    padding: 5px 12px;
+    font: inherit;
+    font-size: 12px;
+    text-align: left;
+    color: var(--g-danger, var(--g-warn));
+    cursor: pointer;
+    background: var(--g-panel);
+    border: 0;
+}
+.cm-diagnostics button:hover { background: var(--g-hover); }
+.cm-diagnostics button.is-warning { color: var(--g-warn); }
+.cm-diagnostics button > span:first-child { flex-shrink: 0; font-variant-numeric: tabular-nums; }
+.cm-compare { position: absolute; inset: 42px 8px 26px; z-index: 3; display: flex; flex-direction: column; background: var(--g-panel); border: 1px solid var(--g-line); }
+.cm-compare-head { display: flex; justify-content: space-between; gap: 10px; padding: 6px 10px; font-size: 12px; color: var(--g-text); background: var(--g-panel-head); }
+.cm-diff { flex: 1; min-height: 0; }
+.cm-view .monaco-editor .cm-error-mark, .cm-view .monaco-editor .cm-conflict-mark, .cm-view .monaco-editor .cm-dirty-mark {
+    width: 3px !important; margin-left: 3px; background: var(--g-danger, var(--g-warn));
+}
+.cm-view .monaco-editor .cm-conflict-mark { background: var(--g-warn); }
+.cm-view .monaco-editor .cm-dirty-mark { background: var(--g-accent); }
+
+.cm-intro { display: flex; flex-shrink: 0; align-items: center; gap: 8px; padding: 7px 12px; font-size: 12px; color: var(--g-text-dim); border-top: 1px solid var(--g-line); background: var(--g-panel-head); }
+.cm-intro span { flex: 1; }
+.cm-intro button { padding: 3px 7px; font: inherit; color: var(--g-text); cursor: pointer; border: 0; border-radius: calc(4px * var(--g-radius)); background: var(--g-hover); }
+.cm-status .cm-debug-control { color: var(--g-accent); }
+
+/* 往返自检没过的段：行号右边一条弱灰的细线，悬停说原因。 */
+.cm-view .monaco-editor .cm-readonly-mark {
+    width: 2px !important;
+    margin-left: 3px;
+    background: color-mix(in srgb, var(--g-text-dim) 55%, transparent);
+}
+
+/* 写不成代码的段：第一行后面跟一句说明，样子像注释。 */
+.cm-view .monaco-editor .cm-problem-note {
+    font-style: italic;
+    color: var(--g-warn);
+    opacity: 0.85;
+}

@@ -1,0 +1,937 @@
+/*
+ * 装配编辑器。
+ *
+ * 画布、工具组、缩放、抽屉、属性栏、造型条全是造型编辑器的样式（paint2.css / paint.css）；
+ * 这里只有装配自己的几样零件：盖在画布上的手柄层、物体树里多出来的两级缩进、
+ * 「设为物体」那颗药丸、工具组下面的提示条、属性栏里的摘要列表。
+ */
+
+.rig-empty {
+    display: grid;
+    place-items: center;
+    height: 100%;
+    padding: 24px;
+    font-size: 12.5px;
+    color: var(--g-text-dim);
+}
+
+/*
+ * 紧跟在页签后面：还没装的那几个引擎扩展，点一下装进作品。
+ * 和页签一样高、一样的圆角，只是虚线框 —— 「这一页你还没有」。
+ *
+ * 挤不下时它们先让位，而且是整颗整颗地让：折行 + 只留一行高，放不下的那颗掉到第二行
+ * 被裁掉，不会剩半颗在那儿。
+ */
+.rig-pages-add {
+    display: inline-flex;
+    flex: 0 1 auto;
+    flex-wrap: wrap;
+    gap: 4px;
+    align-items: center;
+    min-width: 0;
+    height: 24px;
+    margin-left: 6px;
+    overflow: hidden;
+}
+
+.rig-page-add {
+    flex: none;
+    height: 24px;
+    padding: 0 10px;
+    font: inherit;
+    font-size: 12px;
+    color: var(--g-text-dim);
+    white-space: nowrap;
+    background: none;
+    border: 1px dashed var(--g-line);
+    border-radius: calc(6px * var(--g-radius));
+    cursor: pointer;
+}
+
+.rig-page-add:hover:not(:disabled) {
+    color: var(--g-text);
+    background: var(--g-hover);
+    border-style: solid;
+}
+
+.rig-page-add:disabled {
+    cursor: default;
+    opacity: 0.6;
+}
+
+/* 一个引擎扩展都没装时，装配台里画的那块引导 */
+.rig-onboard {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+.rig-onboard-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--g-text);
+}
+
+.rig-onboard-sub {
+    max-width: 30em;
+    color: var(--g-text-dim);
+}
+
+.rig-onboard-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 2px;
+}
+
+.rig-onboard-btn {
+    height: 30px;
+    padding: 0 14px;
+    font: inherit;
+    color: var(--g-text);
+    background: var(--g-btn);
+    border: 1px solid var(--g-line);
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+.rig-onboard-btn:hover:not(:disabled) {
+    background: var(--g-hover);
+}
+
+.rig-onboard-btn:disabled {
+    cursor: default;
+    opacity: 0.6;
+}
+
+.rig-onboard-more {
+    font: inherit;
+    font-size: 12px;
+    color: var(--g-text-dim);
+    background: none;
+    border: 0;
+    cursor: pointer;
+}
+
+.rig-onboard-more:hover {
+    color: var(--g-text);
+    text-decoration: underline;
+}
+
+/* 整页接管的页把画布搬进自己的容器时：填满那个容器 */
+.rig-stage-mounted {
+    position: absolute;
+    inset: 0;
+}
+
+/* ---------- 手柄层 ---------- */
+
+/* 盖在 .p2-canvas 上；指针事件穿过去给画布，命中测试宿主自己按记下来的手柄做 */
+.rig-gizmo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+}
+
+.rig-gizmo [data-handle] {
+    pointer-events: auto;
+}
+
+/* ---------- 工具组 ---------- */
+
+/* 扩展的工具带自己的色：平时图标就是那个色，选中时整块按钮是那个色 */
+.rig .p2-tool[style*='--tint'] {
+    color: color-mix(in srgb, var(--tint) 78%, var(--g-text));
+}
+
+.rig .p2-tool[style*='--tint']:hover {
+    color: var(--tint);
+}
+
+.rig .p2-tool[style*='--tint'].is-on {
+    color: #fff;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--tint) 84%, #fff), var(--tint));
+    box-shadow: 0 3px 10px -4px color-mix(in srgb, var(--tint) 60%, transparent);
+}
+
+.rig .p2-tool svg {
+    width: 18px;
+    height: 18px;
+}
+
+/* 工具组下面那条：正在改哪一件，颜色跟那一件走 */
+.rig-nodebar {
+    gap: 8px;
+    padding-left: 10px;
+    border-color: color-mix(in srgb, var(--hue, var(--g-accent)) 45%, transparent);
+}
+
+.rig-nodebar b {
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.rig-nodebar-ico {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    color: var(--hue, var(--g-accent));
+}
+
+.rig-nodebar-ico svg {
+    width: 16px;
+    height: 16px;
+}
+
+.rig-done {
+    height: 24px;
+    padding: 0 10px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--g-on-accent);
+    background: var(--hue, var(--g-accent));
+    border: 0;
+    border-radius: 999px;
+    cursor: pointer;
+}
+
+.rig .p2-zoom button svg {
+    width: 17px;
+    height: 17px;
+}
+
+/* ---------- 物体树 ---------- */
+
+.rig-tree {
+    flex: 0 0 auto;
+    padding-bottom: 6px;
+}
+
+.rig-tree.rig-folders {
+    flex: 1 1 auto;
+}
+
+.rig-row {
+    padding-left: 8px;
+    outline: none;
+}
+
+.rig-row.lv2 {
+    padding-left: 30px;
+}
+
+.rig-row.lv3 {
+    padding-left: 50px;
+}
+
+.rig-row.is-folder {
+    cursor: default;
+}
+
+.rig-row.is-folder:hover {
+    background: none;
+}
+
+.rig-row .p2-caret {
+    display: inline-flex;
+    flex: 0 0 auto;
+    width: 12px;
+    height: 12px;
+    color: var(--g-text-dim);
+    transition: transform calc(140ms * var(--g-motion)) ease;
+}
+
+.rig-row .p2-caret svg {
+    width: 12px;
+    height: 12px;
+}
+
+.rig-row .p2-caret.is-open {
+    transform: rotate(90deg);
+}
+
+.rig-row .p2-layer-icon svg,
+.rig-summary-row .p2-layer-icon svg,
+.rig-svg-icon svg {
+    display: block;
+    width: 16px;
+    height: 16px;
+}
+
+.rig-svg-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.rig-text-icon {
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.rig-count {
+    flex: 0 0 auto;
+    margin-left: auto;
+    font-size: 10.5px;
+    color: var(--g-text-dim);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+/* 文件夹右边那颗「设为物体」 */
+.rig-mark {
+    flex: 0 0 auto;
+    height: 18px;
+    margin-left: auto;
+    padding: 0 7px;
+    font: inherit;
+    font-size: 10.5px;
+    color: var(--g-text-dim);
+    background: none;
+    border: 1px solid var(--g-line);
+    border-radius: 999px;
+    cursor: pointer;
+    transition: color calc(120ms * var(--g-motion)) ease, background calc(120ms * var(--g-motion)) ease, border-color calc(120ms * var(--g-motion)) ease;
+}
+
+.rig-mark:hover {
+    color: var(--g-text);
+    border-color: var(--g-line-strong);
+}
+
+.rig-mark.is-on {
+    color: var(--g-on-accent);
+    background: var(--g-accent);
+    border-color: transparent;
+}
+
+/* ---------- 属性栏 ---------- */
+
+.rig-what-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.rig-summary {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+}
+
+.rig-summary-row {
+    display: flex;
+    gap: 7px;
+    align-items: center;
+    width: 100%;
+    height: 28px;
+    padding: 0 6px;
+    font: inherit;
+    font-size: 12px;
+    color: var(--g-text);
+    text-align: left;
+    background: none;
+    border: 0;
+    border-radius: var(--p2-r-sm);
+    cursor: pointer;
+}
+
+.rig-summary-row:hover {
+    background: var(--g-hover);
+}
+
+.rig-summary-row .p2-layer-name {
+    flex: 0 1 auto;
+}
+
+.rig-summary-row .rig-count {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.rig-icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    font: inherit;
+    color: var(--g-text-dim);
+    background: none;
+    border: 0;
+    border-radius: var(--p2-r-sm);
+    cursor: pointer;
+}
+
+.rig-icon-btn svg {
+    width: 16px;
+    height: 16px;
+}
+
+.rig-icon-btn:hover {
+    color: var(--g-text);
+    background: var(--g-hover);
+}
+
+.rig-icon-btn:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+.rig-framenav {
+    align-items: center;
+}
+
+.rig-framenav-pos {
+    min-width: 40px;
+    font-size: 12px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
+.rig-holder {
+    display: inline-flex;
+    gap: 4px;
+    align-items: center;
+}
+
+.rig-holder svg {
+    width: 13px;
+    height: 13px;
+}
+
+.rig-name-input {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+/* 拉框 */
+.rig-band {
+    fill: color-mix(in srgb, var(--g-accent) 12%, transparent);
+    stroke: var(--g-accent);
+    stroke-width: 1;
+    stroke-dasharray: 4 3;
+}
+
+/* ---------- 帧条：只管切帧，位置和造型编辑器的时间轴一样 ---------- */
+
+.rig-strip {
+    position: absolute;
+    right: var(--p2-lane-r);
+    bottom: var(--p2-edge);
+    left: var(--p2-lane-l);
+    z-index: 6;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    min-height: 44px;
+    padding: 6px 8px 6px 12px;
+    background: var(--p2-glass);
+    -webkit-backdrop-filter: blur(calc(16px * var(--g-blur))) saturate(1.5);
+    backdrop-filter: blur(calc(16px * var(--g-blur))) saturate(1.5);
+    border: 1px solid var(--p2-hairline);
+    border-radius: var(--p2-r);
+    box-shadow: var(--p2-shadow);
+    transition: left calc(200ms * var(--g-motion)) ease, right calc(200ms * var(--g-motion)) ease;
+}
+
+.rig-strip-label {
+    display: inline-flex;
+    flex: none;
+    gap: 6px;
+    align-items: center;
+    padding-right: 10px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    border-right: 1px solid var(--p2-hairline);
+}
+
+.rig-strip-label svg {
+    width: 14px;
+    height: 14px;
+    color: var(--g-accent);
+}
+
+.rig-strip-frames {
+    display: flex;
+    flex: 1 1 auto;
+    gap: 6px;
+    align-items: center;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.rig-strip-frames::-webkit-scrollbar {
+    display: none;
+}
+
+.rig-frame {
+    position: relative;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    overflow: hidden;
+    background: var(--g-thumb);
+    border: 2px solid transparent;
+    border-radius: var(--p2-r-sm);
+    cursor: pointer;
+    transition: border-color calc(120ms * var(--g-motion)) ease, opacity calc(120ms * var(--g-motion)) ease;
+}
+
+.rig-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.rig-frame:hover {
+    border-color: var(--g-line-strong);
+}
+
+.rig-frame.is-on {
+    border-color: var(--g-accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--g-accent) 22%, transparent);
+}
+
+/* 别的物体的帧：灰一点，点了就切过去 */
+.rig-frame.is-other {
+    opacity: 0.45;
+}
+
+.rig-num {
+    position: absolute;
+    right: 3px;
+    bottom: 2px;
+    padding: 0 3px;
+    font-size: 9.5px;
+    line-height: 13px;
+    color: var(--g-text);
+    background: color-mix(in srgb, var(--g-panel) 80%, transparent);
+    border-radius: 3px;
+    font-variant-numeric: tabular-nums;
+}
+
+.rig-strip-nav {
+    display: inline-flex;
+    flex: none;
+    gap: 2px;
+    padding-left: 8px;
+    border-left: 1px solid var(--p2-hairline);
+}
+
+.rig-strip-nav button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    color: var(--g-text-dim);
+    background: none;
+    border: 0;
+    border-radius: var(--p2-r-sm);
+    cursor: pointer;
+}
+
+.rig-strip-nav button svg {
+    width: 16px;
+    height: 16px;
+}
+
+.rig-strip-nav button:hover {
+    color: var(--g-text);
+    background: var(--g-hover);
+}
+
+/* 关掉的挂件在树里灰一点 */
+.rig-row.is-hidden .p2-layer-name,
+.rig-row.is-hidden .p2-layer-icon {
+    opacity: 0.45;
+}
+
+.rig .p2-what .rig-icon-btn {
+    margin-left: auto;
+}
+
+/* ---------- 造型文件管理器 ---------- */
+
+.rig-thumb {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    overflow: hidden;
+    background: var(--g-thumb);
+    border-radius: 5px;
+}
+
+.rig-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.rig-costume[draggable='true'] {
+    cursor: grab;
+}
+
+.rig-folder .p2-layer-icon {
+    color: var(--g-text-dim);
+}
+
+.rig-folder.is-marked .p2-layer-name {
+    color: var(--g-text);
+    font-weight: 600;
+}
+
+.rig-folder.is-drop,
+.rig-tree.is-drop {
+    box-shadow: inset 0 0 0 1px var(--g-accent);
+    background: color-mix(in srgb, var(--g-accent) 8%, transparent);
+}
+
+.rig-tree-card .p2-layers-head .rig-icon-btn {
+    width: 22px;
+    height: 22px;
+}
+
+/* ---------- 提示卡 ---------- */
+
+/*
+ * 悬停 350 ms 后冒出来的小卡（engine/Tip.tsx），画在 body 上，位置由脚本算。
+ * 260 和右键菜单一档：它可能从设置、抽屉那些弹层上面的按钮冒出来。
+ */
+.rig-tip {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 260;
+    max-width: 240px;
+    padding: 7px 9px 7px 8px;
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--g-text);
+    pointer-events: none;
+    background: var(--theme-color-300);
+    border: 1px solid var(--theme-color-200);
+    border-radius: calc(8px * var(--g-radius));
+    box-shadow: 0 4px 15px 2px rgb(0 0 0 / calc(18% * var(--g-shadow)));
+    animation: rig-tip-in calc(90ms * var(--g-motion)) ease;
+}
+
+@keyframes rig-tip-in {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+.rig-tip-head {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+
+.rig-tip-ico {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    color: var(--g-text-dim);
+}
+
+.rig-tip-ico svg,
+.rig-tip-ico .rig-svg-icon svg {
+    width: 16px;
+    height: 16px;
+}
+
+.rig-tip-name {
+    font-weight: 600;
+}
+
+/* 键位 chip：和设置页的键帽同一套写法，只是小一号 */
+.rig-tip-key {
+    margin-left: 4px;
+    padding: 1px 5px;
+    font-family: var(--g-font-mono);
+    font-size: 11px;
+    color: var(--g-text-dim);
+    background: var(--g-surface-2, rgb(255 255 255 / 6%));
+    border: 1px solid var(--g-line);
+    border-bottom-width: 2px;
+    border-radius: calc(4px * var(--g-radius));
+}
+
+.rig-tip-hint {
+    margin-top: 3px;
+    color: var(--g-text-dim);
+}
+
+/* ---------- 回车才算数的文本框 ---------- */
+
+/* 提交了空串：还原，抖一下告诉人「不行」 */
+.rig-textrow.is-bad {
+    border-color: var(--g-danger, #e5484d);
+    animation: rig-shake calc(300ms * var(--g-motion)) ease;
+}
+
+@keyframes rig-shake {
+    20% {
+        transform: translateX(-3px);
+    }
+
+    40% {
+        transform: translateX(3px);
+    }
+
+    60% {
+        transform: translateX(-2px);
+    }
+
+    80% {
+        transform: translateX(2px);
+    }
+}
+
+/* ---------- 出错的那一块 ---------- */
+
+/* ErrorBoundary 的默认样子：一句话加一颗重试，占的就是原来那块的位置 */
+.rig-broken {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    padding: 8px 10px;
+    color: var(--g-danger, #e5484d);
+    background: color-mix(in srgb, var(--g-danger, #e5484d) 8%, transparent);
+    border: 1px solid color-mix(in srgb, var(--g-danger, #e5484d) 30%, transparent);
+    border-radius: calc(6px * var(--g-radius));
+}
+
+.rig-broken-msg {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.rig-broken .eng-btn {
+    flex: none;
+}
+
+/* ---------- 鼠标底下那一件 ---------- */
+
+/*
+ * 悬停高亮：线粗一点、亮一点就够了。手柄层是一整段 innerHTML，React 一重画就没了，
+ * 所以这个 class 由指针事件直接加回去（见 RigEditor 的 paintHover）。
+ */
+.rig-gizmo g.is-hover path,
+.rig-gizmo g.is-hover circle,
+.rig-gizmo g.is-hover line,
+.rig-gizmo g.is-hover rect {
+    stroke-width: 2.2px;
+    opacity: 1;
+}
+
+.rig-gizmo g.is-hover text {
+    opacity: 1;
+}
+
+/* ---------- 空物体 ---------- */
+
+/* 画布中间那张卡：这个物体还什么都没装时，直接给入口 */
+.rig-empty-card {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 232px;
+    padding: 16px;
+    background: var(--g-panel, #23262d);
+    border: 1px solid var(--g-line, rgb(255 255 255 / 10%));
+    border-radius: calc(12px * var(--g-radius));
+    box-shadow: 0 12px 32px rgb(0 0 0 / 28%);
+    transform: translate(-50%, -50%);
+}
+
+.rig-empty-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--g-text, #e8eaed);
+}
+
+.rig-empty-tools {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.rig-empty-tool {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    padding: 9px 10px;
+    font: inherit;
+    color: var(--g-text, #e8eaed);
+    cursor: pointer;
+    background: var(--g-panel-2, rgb(255 255 255 / 4%));
+    border: 1px solid var(--g-line, rgb(255 255 255 / 10%));
+    border-radius: calc(8px * var(--g-radius));
+}
+
+.rig-empty-tool:hover {
+    background: color-mix(in srgb, var(--tint, var(--g-accent)) 14%, transparent);
+    border-color: color-mix(in srgb, var(--tint, var(--g-accent)) 45%, transparent);
+}
+
+.rig-empty-tool .rig-empty-ico {
+    display: flex;
+    flex: none;
+    color: var(--tint, var(--g-accent));
+}
+
+.rig-empty-tool .rig-empty-key {
+    flex: none;
+    margin-left: auto;
+    font-size: 11px;
+    color: var(--g-text-dim, rgb(255 255 255 / 45%));
+}
+
+/* ---------- 拖动时的读数 ---------- */
+
+/* 模式条右边那个数：拖到哪儿了、多大、多少度 —— 拖的时候才出现 */
+.rig-readout {
+    padding: 2px 7px;
+    margin-left: 6px;
+    font-variant-numeric: tabular-nums;
+    color: var(--g-text, #e8eaed);
+    background: rgb(255 255 255 / 8%);
+    border-radius: calc(5px * var(--g-radius));
+}
+
+/* ---------- 拖动时的对齐线 ---------- */
+
+/* 吸到挂点 / 别的件 / 造型边上时画一条；抬手就收掉 */
+.rig-guides line {
+    stroke: var(--g-accent);
+    stroke-dasharray: 4 4;
+    stroke-width: 1;
+    opacity: 0.8;
+    vector-effect: non-scaling-stroke;
+}
+
+/* 多选时整体框一圈：一眼看出选了哪几件 */
+.rig-bbox {
+    fill: none;
+    stroke: var(--g-accent);
+    stroke-dasharray: 5 4;
+    stroke-width: 1;
+    opacity: 0.7;
+    vector-effect: non-scaling-stroke;
+}
+
+/* ---------- 分页 ---------- */
+
+/*
+ * 碰撞 / 光照 / 粒子各一页：画碰撞箱时不该看见灯的手柄，调灯时不该被顶点挡着。
+ * 一个引擎扩展一页，装了几个就有几页。
+ *
+ * 这一行从左往右：页签 → 还没装的页（虚线）…… 舞台显示 → 这个物体的状态。只有一页时
+ * 页签也画，它是这一行的开头。
+ */
+.rig-pages {
+    display: flex;
+    flex: none;
+    gap: 2px;
+    align-items: center;
+    padding: 5px 8px;
+    background: var(--g-panel, #23262d);
+    border-bottom: 1px solid var(--g-line, rgb(255 255 255 / 8%));
+}
+
+.rig-page {
+    flex: none;
+    padding: 4px 11px;
+    font: inherit;
+    font-size: 12px;
+    color: var(--g-text-dim, rgb(255 255 255 / 55%));
+    cursor: pointer;
+    background: none;
+    border: none;
+    border-radius: calc(6px * var(--g-radius));
+}
+
+.rig-page:hover {
+    color: var(--g-text, #e8eaed);
+    background: rgb(255 255 255 / 6%);
+}
+
+.rig-page.is-on {
+    color: var(--g-text, #e8eaed);
+    background: color-mix(in srgb, var(--g-accent) 18%, transparent);
+}
+
+.rig-pages-rest {
+    display: flex;
+    flex: none;
+    gap: 6px;
+    align-items: center;
+    padding-left: 12px;
+    margin-left: auto;
+}
+
+/* 页头右边那句状态：扩展自己报的（碰撞页说这个物体画了几个形状） */
+.rig-page-state {
+    padding: 2px 8px;
+    font-size: 11px;
+    color: var(--g-text-dim, rgb(255 255 255 / 55%));
+    background: rgb(255 255 255 / 6%);
+    border-radius: 999px;
+}
+
+.rig-page-state.is-ok {
+    color: var(--g-ok, #4ec9a0);
+    background: color-mix(in srgb, var(--g-ok, #4ec9a0) 14%, transparent);
+}
+
+.rig-page-state.is-warn {
+    color: var(--g-warn, #e2b341);
+    background: color-mix(in srgb, var(--g-warn, #e2b341) 14%, transparent);
+}
+
+/*
+ * 静的那层（没选中的那些件）单独一张 <svg>，压在动的那层下面。
+ * 分开是为了栅格化：动的那层每帧都改，合在一起的话几百条没动的路径也跟着重画。
+ */
+.rig-gizmo-static {
+    z-index: 0;
+    contain: paint;
+}
+
+/* 命中测试是宿主自己按记下来的手柄做的：这一层几百个元素不必参与浏览器的命中 */
+.rig-gizmo-static [data-handle] {
+    pointer-events: none;
+}

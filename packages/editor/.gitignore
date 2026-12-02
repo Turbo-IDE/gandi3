@@ -1,0 +1,25 @@
+node_modules
+dist
+.vite
+# dev server 的输出。开着的时候删不掉（进程占着），所以挡在这里，别误提交。
+*.log
+# 部署密码在 deploy.local 里（`*.local` 已经挡住了，这条只是写明白别删）。
+deploy.local
+*.local
+
+# 无损音色库，205 MB。
+#
+# **必须挡住**：这个目录会被 gandi3/sync-from-local.ps1 整个 robocopy 进那个
+# 同步到 GitHub 的 monorepo 再 `git add -A`，而 GitHub 硬性拒绝任何超过 100 MB
+# 的文件 —— 提交能过，push 会整个失败，而且失败的是那一次 push 里的全部改动。
+#
+# 它也不是源码，是 MuseScore 官方文件的原样拷贝。少了它只会让"无损"那一档
+# 下载 404（界面上会说"没加载成功"），别的音色一切照常。要补回来：
+#
+#     curl -L -o public/soundfonts/musescore-general.sf2 \
+#       https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/MuseScore_General.sf2
+#
+# 文件很大，不进仓库；部署时单独上传。
+public/soundfonts/musescore-general.sf2
+# 以 --base=/editor/ 构建的公网产物
+dist-editor/

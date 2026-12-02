@@ -1,0 +1,550 @@
+/*
+ * The palette's settings page.
+ *
+ * Editor chrome, so it follows the theme rather than Scratch's own colours --
+ * except for the blocks themselves, which are drawn by Blockly and are the one
+ * thing here that has to look exactly as it does in the palette.
+ *
+ * 层级靠间距、字重和对比度，不靠框：控制条是一行，列表行平时没有底色，
+ * 只有悬停、选中、拖着的时候才有。
+ */
+
+.tbs-backdrop {
+    position: fixed;
+    inset: 0;
+    /* 对话框这一档（见 CLAUDE.md「界面弹层的层级档位」）。画在 body 上，见 ToolboxSettings。 */
+    z-index: 80;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgb(0 0 0 / 45%);
+    /* 背后的编辑器退开一点，和「设置」对话框一样（settings.css 的 .settings-backdrop）。 */
+    backdrop-filter: blur(calc(6px * var(--g-blur))) saturate(0.9);
+    -webkit-backdrop-filter: blur(calc(6px * var(--g-blur))) saturate(0.9);
+    animation: tbs-fade calc(160ms * var(--g-motion)) ease both;
+}
+
+.tbs-backdrop.is-closing {
+    animation: tbs-fade calc(160ms * var(--g-motion)) ease both reverse;
+}
+
+@keyframes tbs-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.tbs {
+    display: flex;
+    flex-direction: column;
+    width: min(820px, calc(100vw - 16px));
+    height: min(620px, calc(100vh - 16px));
+    overflow: hidden;
+    background: var(--g-panel);
+    border: 1px solid var(--g-line-strong);
+    border-radius: calc(14px * var(--g-radius));
+    box-shadow: 0 24px 70px rgb(0 0 0 / calc(45% * var(--g-shadow)));
+    animation: tbs-rise calc(200ms * var(--g-motion)) cubic-bezier(0.2, 0, 0, 1) both;
+}
+
+.is-closing .tbs {
+    animation: tbs-rise calc(160ms * var(--g-motion)) ease both reverse;
+}
+
+@keyframes tbs-rise {
+    from { opacity: 0; transform: translateY(10px) scale(0.975); }
+    to { opacity: 1; transform: none; }
+}
+
+.tbs-head {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 12px 4px 20px;
+}
+
+.tbs-head h2 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--g-text);
+}
+
+.tbs-close {
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    font-size: 13px;
+    color: var(--g-text-dim);
+    background: none;
+    border: 0;
+    border-radius: calc(8px * var(--g-radius));
+    cursor: pointer;
+    transition: background calc(140ms * var(--g-motion)) ease, color calc(140ms * var(--g-motion)) ease;
+}
+
+.tbs-close:hover {
+    color: var(--g-text);
+    background: var(--g-hover);
+}
+
+/* 控制条：摆法（分段控件）+ 三颗开关，一行；窄了自己换行。 */
+.tbs-bar {
+    display: flex;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 20px;
+    padding: 8px 20px 12px;
+    border-bottom: 1px solid var(--g-line);
+}
+
+.tbs-layouts {
+    display: flex;
+    gap: 2px;
+    padding: 2px;
+    background: var(--g-hover);
+    border-radius: calc(9px * var(--g-radius));
+}
+
+.tbs-layout {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 28px;
+    padding: 0 12px 0 9px;
+    font: inherit;
+    font-size: 12px;
+    color: var(--g-text-dim);
+    background: none;
+    border: 0;
+    border-radius: calc(7px * var(--g-radius));
+    cursor: pointer;
+    transition: color calc(120ms * var(--g-motion)) ease, background calc(120ms * var(--g-motion)) ease;
+}
+
+.tbs-layout:hover {
+    color: var(--g-text);
+}
+
+.tbs-layout.is-on {
+    color: var(--g-text);
+    background: var(--g-panel);
+    box-shadow: 0 1px 3px rgb(0 0 0 / calc(22% * var(--g-shadow)));
+}
+
+.tbs-switches {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 16px;
+}
+
+.tbs-switch {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 32px;
+    cursor: pointer;
+}
+
+.tbs-switch-name {
+    font-size: 12px;
+    color: var(--g-text);
+    white-space: nowrap;
+}
+
+/* 对话框里的开关比设置页那颗小一档。 */
+.tbs .settings-toggle {
+    width: 30px;
+    height: 18px;
+}
+
+.tbs .settings-toggle span {
+    top: 3px;
+    left: 3px;
+    width: 12px;
+    height: 12px;
+}
+
+.tbs .settings-toggle.is-on span {
+    transform: translateX(12px);
+}
+
+.tbs-switch.is-disabled {
+    cursor: default;
+}
+
+.tbs-switch.is-disabled .settings-toggle,
+.tbs-switch.is-disabled .tbs-switch-name {
+    opacity: 0.42;
+    cursor: default;
+}
+
+.tbs-body {
+    display: grid;
+    flex: 1 1 auto;
+    grid-template-columns: 236px 1fr;
+    min-height: 0;
+}
+
+.tbs-pane {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding: 12px 8px 4px 12px;
+}
+
+.tbs-categories {
+    border-right: 1px solid var(--g-line);
+}
+
+.tbs-pane h3 {
+    flex-shrink: 0;
+    margin: 0 0 6px 8px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--g-text-dim);
+}
+
+.tbs-pane .tbs-list {
+    flex: 1 1 auto;
+    gap: 1px;
+    min-height: 0;
+    padding: 0 4px 0 0;
+}
+
+.tbs-note {
+    margin: 0 8px;
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--g-text-dim);
+}
+
+/* A category row ------------------------------------------------------- */
+
+.tbs-cat,
+.tbs-block {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 4px 4px 2px;
+    border: 1px solid transparent;
+    border-radius: calc(9px * var(--g-radius));
+    cursor: pointer;
+    transition: background calc(140ms * var(--g-motion)) ease, border-color calc(140ms * var(--g-motion)) ease,
+        box-shadow calc(160ms * var(--g-motion)) ease, opacity calc(160ms * var(--g-motion)) ease;
+}
+
+.tbs-cat:hover,
+.tbs-block:hover {
+    background: var(--g-hover);
+}
+
+.tbs-cat.is-open,
+.tbs-cat.is-open:hover {
+    background: color-mix(in srgb, var(--g-accent) 15%, transparent);
+}
+
+.tbs-cat.is-hidden,
+.tbs-block.is-hidden {
+    opacity: 0.42;
+}
+
+/* Lifted while it is being carried, so it reads as being above the list. */
+.tbs-cat.is-carried,
+.tbs-block.is-carried {
+    background: var(--g-panel);
+    border-color: var(--g-accent);
+    box-shadow: 0 10px 26px rgb(0 0 0 / calc(35% * var(--g-shadow)));
+    transform: scale(1.015);
+}
+
+.tbs-dot {
+    position: relative;
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    color: rgb(255 255 255 / 88%);
+    border-radius: 50%;
+}
+
+/* The category icons are line drawings tinted for the theme, which is the
+   wrong ink on a coloured disc -- so on the disc they are drawn white. */
+.tbs-dot img {
+    width: 13px;
+    height: 13px;
+    filter: brightness(0) invert(1);
+    opacity: 0.92;
+}
+
+.tbs-dot svg {
+    width: 12px;
+    height: 12px;
+}
+
+.tbs-cat-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 13px;
+    color: var(--g-text);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.tbs-count {
+    flex-shrink: 0;
+    font-size: 11px;
+    color: var(--g-text-dim);
+    opacity: 0.7;
+    font-variant-numeric: tabular-nums;
+}
+
+/* A block row ---------------------------------------------------------- */
+
+.tbs-block {
+    cursor: default;
+}
+
+.tbs-thumb-well {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    min-width: 0;
+    min-height: 30px;
+    overflow: hidden;
+}
+
+.tbs-thumb {
+    display: block;
+    overflow: visible;
+}
+
+.tbs-block.is-hidden .tbs-thumb {
+    filter: grayscale(0.85);
+}
+
+/* Buttons -------------------------------------------------------------- */
+
+.tbs-icon {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    color: var(--g-text-dim);
+    background: none;
+    border: 0;
+    border-radius: calc(7px * var(--g-radius));
+    cursor: pointer;
+    opacity: 0.55;
+    transition: background calc(140ms * var(--g-motion)) ease, color calc(140ms * var(--g-motion)) ease, opacity calc(140ms * var(--g-motion)) ease;
+}
+
+.tbs-cat:hover .tbs-icon,
+.tbs-block:hover .tbs-icon {
+    opacity: 1;
+}
+
+.tbs-icon:hover {
+    background: var(--g-hover);
+}
+
+.tbs-icon.is-on {
+    color: var(--g-text);
+    opacity: 0.9;
+}
+
+.tbs-star.is-on {
+    color: #ffbf00;
+    opacity: 1;
+}
+
+/* Footer --------------------------------------------------------------- */
+
+.tbs-foot {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px;
+    border-top: 1px solid var(--g-line);
+}
+
+.tbs-reset,
+.tbs-done {
+    padding: 7px 16px;
+    font: inherit;
+    font-size: 12px;
+    border-radius: calc(8px * var(--g-radius));
+    cursor: pointer;
+    transition: background calc(140ms * var(--g-motion)) ease, color calc(140ms * var(--g-motion)) ease;
+}
+
+.tbs-reset {
+    padding-left: 8px;
+    padding-right: 8px;
+    color: var(--g-text-dim);
+    background: none;
+    border: 0;
+}
+
+.tbs-reset:hover {
+    color: var(--g-text);
+    background: var(--g-hover);
+}
+
+.tbs-done {
+    color: var(--g-on-accent);
+    background: var(--g-accent);
+    border: 0;
+}
+
+.tbs-done:hover {
+    filter: brightness(1.08);
+}
+
+/* 键盘焦点：每个能点的都有一圈。 */
+.tbs-layout:focus-visible,
+.tbs-icon:focus-visible,
+.tbs-close:focus-visible,
+.tbs-reset:focus-visible,
+.tbs-done:focus-visible {
+    outline: 2px solid var(--g-accent);
+    outline-offset: -2px;
+}
+
+/* 触屏：热区放大，行不再靠悬停亮起。 */
+@media (pointer: coarse) {
+    .tbs-icon {
+        width: 34px;
+        height: 34px;
+        opacity: 0.8;
+    }
+
+    .tbs-layout {
+        height: 34px;
+    }
+
+    .tbs-switch {
+        min-height: 40px;
+    }
+
+    .tbs-close {
+        width: 36px;
+        height: 36px;
+    }
+
+    .tbs-reset,
+    .tbs-done {
+        padding-top: 10px;
+        padding-bottom: 10px;
+    }
+}
+
+/* 手机宽度：分类收窄成一条，数字让位。 */
+@media (max-width: 640px) {
+    .tbs-bar {
+        padding: 6px 12px 8px;
+        gap: 4px 14px;
+    }
+
+    .tbs-head {
+        padding-left: 14px;
+    }
+
+    .tbs-body {
+        grid-template-columns: 132px 1fr;
+    }
+
+    .tbs-pane {
+        padding: 10px 2px 4px 6px;
+    }
+
+    .tbs-count {
+        display: none;
+    }
+
+    .tbs-cat,
+    .tbs-block {
+        gap: 4px;
+    }
+
+    .tbs-dot {
+        display: none;
+    }
+
+    .tbs-thumb-well {
+        overflow-x: auto;
+    }
+}
+
+/* The way in, sitting on the palette itself. */
+.toolbox-settings-button {
+    position: absolute;
+    bottom: 10px;
+    left: 10px;
+    z-index: 4;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    color: var(--g-text-dim);
+    background: color-mix(in srgb, var(--g-panel) 90%, transparent);
+    border: 1px solid var(--g-line-strong);
+    border-radius: 50%;
+    cursor: pointer;
+    transition: color calc(160ms * var(--g-motion)) ease, background calc(160ms * var(--g-motion)) ease, transform calc(220ms * var(--g-motion))
+        cubic-bezier(0.2, 0, 0, 1);
+}
+
+.toolbox-settings-button:hover {
+    color: var(--g-text);
+    background: var(--g-hover);
+    transform: rotate(60deg);
+}
+
+/*
+ * 快捷添加按钮（#222）：积木栏右上角一颗放大镜。
+ *
+ * 列表摆法（靠左 / 靠右，独立和内置都是）里它压在顶部那条头部上，头部左边是折叠键、
+ * 右边空着；网格摆法里挪到搜索栏右端、设置按钮左边（搜索栏是积木区上面的一条，不压积木）。
+ */
+.toolbox-quickadd-button {
+    position: absolute;
+    top: 2px;
+    right: 6px;
+    z-index: 4;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    color: var(--g-text-dim);
+    background: none;
+    border: 0;
+    border-radius: calc(6px * var(--g-radius));
+    cursor: pointer;
+    transition: color calc(160ms * var(--g-motion)) ease, background calc(160ms * var(--g-motion)) ease;
+}
+
+.toolbox-quickadd-button:hover {
+    color: var(--g-text);
+    background: var(--g-hover);
+}
+
+.toolbox-area.is-palette-grid > .toolbox-quickadd-button {
+    top: 6px;
+    right: 38px;
+    width: 26px;
+    height: 26px;
+}

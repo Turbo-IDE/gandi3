@@ -1,0 +1,1464 @@
+/*
+ * The extension library.
+ *
+ * Laid out as Gandi 2.0 lays it out -- search box, category pills, a grid of
+ * cards four across -- and animated the way 2.0's never was.  This is the one
+ * screen in the editor that is a shop window rather than a tool, so it is worth
+ * the frames.
+ *
+ * Two rules held throughout:
+ *
+ *   - Only `transform`, `opacity` and `filter` are animated.  Nothing here asks
+ *     the browser to lay the page out again, which is what lets ninety-odd
+ *     cards animate at once without dropping a frame.
+ *   - `will-change` is set on hover and nowhere else.  Set on every card it
+ *     would ask for ninety-odd compositor layers before anything had moved.
+ *
+ * Colours come from the theme rather than being written in, so unlike 2.0's
+ * this follows the light theme too; the glows are mixed from --g-accent so they
+ * follow it as well.
+ */
+
+.extlib {
+    position: absolute;
+    inset: 0;
+    z-index: 60;
+    background: var(--g-page);
+
+    /*
+     * 这一页的配色，两支。
+     *
+     * 一冷一暖，而不是蓝配紫再配绿。蓝紫渐变是 2020 年那一批 AI 落地页用滥了的
+     * 配方，三种颜色一起上更是直接变成彩虹；真正显贵的是**几乎不上色** —— 大面
+     * 积的冷调里透出一点暖，像暗房里的一盏灯，而不是几团颜料。
+     *
+     * 冷的那支从产品强调色调出来，所以换主题、换强调色它跟着走，页面不会突然
+     * 变成一个跟编辑器无关的东西。
+     */
+    --x-cool: color-mix(in srgb, var(--g-accent) 62%, #22d3ee);
+    --x-warm: #fb923c;
+
+    /*
+     * 恒不透明：主题工作室的「面板透明度」是给背景图透出来用的，扩展库是盖满整个编辑器的
+     * 整页，透出去就是在一堆卡片后面看到别人的背景图，字看不清。把会带 alpha 的几个面
+     * 令牌在这一页里换回不透明版本。
+     */
+    --g-page: var(--g-opaque-page);
+    --g-panel: var(--g-opaque-panel);
+    --g-panel-head: var(--g-opaque-panel-head);
+
+    /* 整页从后面浮出来。0.16/1/0.3/1 是 expo-out：起手快、收尾慢，
+       停下来的那一下最像实物。 */
+    animation: extlib-enter calc(460ms * var(--g-motion)) cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+@keyframes extlib-enter {
+    from { opacity: 0; transform: scale(0.985); filter: blur(6px); }
+    to { opacity: 1; transform: none; filter: none; }
+}
+
+/* Aurora ----------------------------------------------------------------- */
+
+/*
+ * 背景。三团慢慢飘的光,加一层网格。
+ *
+ * 光团是 blur 过的径向渐变,动画只有 transform —— blur 是静态的,不会每帧重算。
+ * 30 秒左右一圈,慢到你不会盯着它看,但页面不会显得是死的。
+ */
+.extlib-aurora {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    contain: strict;
+}
+
+/*
+ * 淡。比看着该有的还要淡。
+ *
+ * 上一版是 0.42，那个亮度下它就不是氛围了，是三团摆在背景上的颜色，卡片浮在
+ * 一片紫蓝上面 —— 这正是「土」的来源，跟色相关系还小一些。压到 0.2 上下之后，
+ * 你不会注意到它，但把它关掉页面立刻变死。
+ */
+/*
+ * 小贴图，放大着用。
+ *
+ * 这几团光看着有九百像素宽，但**模糊是按元素的真实尺寸算的**：一个 832px 的方块
+ * 加 110px 模糊，要光栅化的面积是 (832+220)² ≈ 110 万像素，三团就是三百多万。
+ * 而模糊过的径向渐变里没有任何高频细节 —— 用一张 360px 的贴图糊 44px，再交给
+ * 合成器放大 2.5 倍，肉眼完全看不出区别，光栅面积却只有 (360+88)² ≈ 20 万，少了
+ * 五倍半。
+ *
+ * 更要紧的是关键帧里**只剩平移，没有缩放**。缩放会让浏览器按新尺寸重新光栅化
+ * 那张糊过的贴图，三团一起、每帧一次；纯平移则是合成器挪一张现成的纹理，主线程
+ * 一点事都没有。scale 写在每一帧里且数值相同，就是为了让它保持不变。
+ */
+.extlib-blob {
+    position: absolute;
+    width: 360px;
+    height: 360px;
+    border-radius: 50%;
+    filter: blur(44px);
+    will-change: transform;
+}
+
+.extlib-blob.is-a {
+    top: 3%;
+    left: 5%;
+    opacity: 0.22;
+    background: radial-gradient(circle at 50% 50%, var(--x-cool), transparent 68%);
+    animation: extlib-drift-a calc(34s * var(--g-motion)) steps(160) infinite;
+}
+
+/* 唯一的暖色，而且只有一点点：全冷调看着像块金属，掺一点暖才像有光。 */
+.extlib-blob.is-b {
+    top: 26%;
+    left: 77%;
+    opacity: 0.12;
+    background: radial-gradient(circle at 50% 50%, var(--x-warm), transparent 66%);
+    animation: extlib-drift-b calc(41s * var(--g-motion)) steps(160) infinite;
+}
+
+.extlib-blob.is-c {
+    top: 66%;
+    left: 41%;
+    opacity: 0.14;
+    background: radial-gradient(circle at 50% 50%,
+        color-mix(in srgb, var(--x-cool) 60%, #0f172a), transparent 70%);
+    animation: extlib-drift-c calc(47s * var(--g-motion)) steps(160) infinite;
+}
+
+
+/*
+ * 一秒只挪几次，不是六十次。
+ *
+ * 这几团光要花三四十秒才漂过十几个 vw —— 换算下来每帧位移不到一个像素，而它们
+ * 是糊了 44 像素（放大后一百多像素）的柔光。也就是说，六十分之一秒里那点变化，
+ * 眼睛根本分辨不出来，但合成器每一帧都要为它重合成一次整屏。
+ *
+ * `steps(160)` 把整段动画量化成 160 段，于是三十几秒里只更新 160 次（约每秒 5
+ * 次），每次挪一两个像素 —— 在一团柔光上完全看不出跳，代价却降到十几分之一。
+ * 实测这一条在滚动时省 17%、悬停时省 14%。
+ *
+ * scale 在每一帧里都一样 —— 变的只有位移，见 .extlib-blob 上那段。
+ */
+@keyframes extlib-drift-a {
+    0%, 100% { transform: translate3d(0, 0, 0) scale(2.5); }
+    50% { transform: translate3d(10vw, 8vh, 0) scale(2.5); }
+}
+
+@keyframes extlib-drift-b {
+    0%, 100% { transform: translate3d(0, 0, 0) scale(2.5); }
+    50% { transform: translate3d(-12vw, 12vh, 0) scale(2.5); }
+}
+
+@keyframes extlib-drift-c {
+    0%, 100% { transform: translate3d(0, 0, 0) scale(2.5); }
+    50% { transform: translate3d(8vw, -10vh, 0) scale(2.5); }
+}
+
+/*
+ * 网格和四周的暗角，合在同一个元素上。
+ *
+ * 本来是两个铺满视口的半透明图层（一个带 mask 的网格 + 一个当暗角的 ::after），
+ * 都压在会动的光团上面，于是每一帧都要各自跟底下重新混合一次。合成一层就少一次。
+ *
+ * 网格原来靠 `mask` 收边，现在不用了 —— 暗角这一层本身就是从中间的透明渐到边上
+ * 的页面底色，画在网格上面正好把边缘盖住，一举两得。线条的淡是直接调进颜色里的，
+ * 不能用 `opacity`，那会把暗角一起调淡。
+ *
+ * 暗角用页面自己的底色往中间收，而不是压一层黑 —— 浅色主题下压黑会变成一圈脏灰。
+ */
+.extlib-mesh {
+    position: absolute;
+    inset: 0;
+    background-image:
+        radial-gradient(ellipse 78% 66% at 50% 34%, transparent 34%, var(--g-page) 100%),
+        linear-gradient(to right,
+            color-mix(in srgb, var(--g-text) 5%, transparent) 1px, transparent 1px),
+        linear-gradient(to bottom,
+            color-mix(in srgb, var(--g-text) 5%, transparent) 1px, transparent 1px);
+    background-size: auto, 46px 46px, 46px 46px;
+}
+
+/* 页面本身盖在极光上面。 */
+.extlib-scroll {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    padding: 0 32px 64px;
+    overflow: auto;
+}
+
+/* 带字的关闭按钮，不是一个 34 像素的叉；见 ExtensionLibrary 里那段注释。 */
+.extlib-close {
+    position: absolute;
+    top: 16px;
+    right: 22px;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    height: 34px;
+    padding: 0 12px;
+    font: inherit;
+    font-size: 13px;
+    color: var(--g-text-dim);
+    /* 这里原来有 backdrop-filter，去掉了 —— 原因写在 .extlib-search 那一段。 */
+    background: color-mix(in srgb, var(--g-panel) 88%, transparent);
+    border: 1px solid var(--g-line);
+    border-radius: calc(10px * var(--g-radius));
+    cursor: pointer;
+    transition: color calc(180ms * var(--g-motion)) ease, background calc(180ms * var(--g-motion)) ease, border-color calc(180ms * var(--g-motion)) ease,
+        transform calc(260ms * var(--g-motion)) cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.extlib-close svg {
+    transition: transform calc(320ms * var(--g-motion)) cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.extlib-close:hover {
+    color: var(--g-text);
+    background: var(--g-hover);
+    border-color: color-mix(in srgb, var(--g-accent) 40%, transparent);
+    transform: translateY(-1px);
+}
+
+.extlib-close:hover svg {
+    transform: rotate(90deg);
+}
+
+.extlib-kbd {
+    padding: 1px 5px;
+    font-family: inherit;
+    font-size: 10px;
+    line-height: 1.5;
+    color: var(--g-text-dim);
+    background: color-mix(in srgb, var(--g-text) 10%, transparent);
+    border-radius: calc(4px * var(--g-radius));
+}
+
+@media screen and (max-width: 700px) {
+    /* 窄屏上字和键位提示都收掉，回到一个叉。 */
+    .extlib-close-text,
+    .extlib-kbd { display: none; }
+
+    .extlib-close { padding: 0 9px; }
+}
+
+/* Header ----------------------------------------------------------------- */
+
+.extlib-top {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 46px;
+}
+
+/* 入场：头部三样东西依次浮上来。 */
+.extlib-heading,
+.extlib-docs,
+.extlib-search {
+    animation: extlib-rise calc(620ms * var(--g-motion)) cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+.extlib-heading { animation-delay: calc(40ms * var(--g-motion)); }
+.extlib-docs { animation-delay: calc(110ms * var(--g-motion)); }
+.extlib-search { animation-delay: calc(170ms * var(--g-motion)); }
+
+@keyframes extlib-rise {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: none; }
+}
+
+.extlib-heading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 4px;
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+
+/*
+ * 标题里那条流动的光。
+ *
+ * 渐变比字宽一倍，用 background-position 推着走 —— 文字本身不动，只是那束高光
+ * 从字上扫过去。
+ *
+ * **但它是这一页最贵的一样东西**，贵到出乎意料：`background-position` 是要重绘的
+ * 属性，而这里的背景还被 `background-clip: text` 裁成了字形，等于每一帧都要把
+ * 文字重新画成一张遮罩再把渐变透过去。四倍降速下实测，光这一条就把整页空闲时的
+ * 帧率从 59 拖到 32 —— 页面什么都没做的时候，主线程 98% 在忙这个。
+ *
+ * 试过的无效方案：`will-change`、`translateZ(0)` 提层、`contain: paint`，都没用，
+ * 因为成本在重绘本身而不在合成。
+ *
+ * 有效的是**让它别一直动**：一个 9 秒的周期里只有前 14% 在扫，剩下 86% 停在原处。
+ * 计算值不变的那些帧浏览器会跳过重绘，于是成本降到约七分之一（实测 56fps）。
+ * 观感上还更好 —— 标题上常年闪着不是高级，是噪音；隔几秒过一道光才是。
+ */
+.extlib-heading-text {
+    background: linear-gradient(100deg,
+        var(--g-text) 0%,
+        var(--g-text) 34%,
+        color-mix(in srgb, var(--g-accent) 85%, #fff) 50%,
+        var(--g-text) 66%,
+        var(--g-text) 100%);
+    background-size: 220% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: extlib-shine calc(9s * var(--g-motion)) linear infinite;
+}
+
+@keyframes extlib-shine {
+    /* 扫过去，然后停住等下一轮 —— 停着的那些帧不重绘，见上面。 */
+    0% { background-position: 130% 0; }
+    14% { background-position: -30% 0; }
+    14.001%, 100% { background-position: 130% 0; }
+}
+
+.extlib-heading-count {
+    padding: 2px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--g-accent);
+    background: color-mix(in srgb, var(--g-accent) 14%, transparent);
+    border: 1px solid color-mix(in srgb, var(--g-accent) 30%, transparent);
+    border-radius: 100px;
+}
+
+.extlib-docs {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-bottom: 18px;
+    font-size: 12px;
+    color: var(--g-accent);
+    text-decoration: none;
+    opacity: 0.9;
+    transition: opacity calc(160ms * var(--g-motion)) ease;
+}
+
+.extlib-docs svg {
+    transition: transform calc(240ms * var(--g-motion)) cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.extlib-docs:hover {
+    opacity: 1;
+}
+
+.extlib-docs:hover svg {
+    transform: translateX(3px);
+}
+
+.extlib-search {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    max-width: 620px;
+    padding: 0 14px;
+    color: var(--g-text-dim);
+    /*
+     * 半透明就够了，**不要 backdrop-filter**。
+     *
+     * 本来是想要玻璃感。但 backdrop-filter 的做法是「把身后那块读回来、模糊、再
+     * 画上去」，而只要身后的东西变了就得重来一遍 —— 它身后正是一直在飘的极光，
+     * 于是这件事每帧都在发生。实测悬停时它一个人占掉 26% 的 CPU。
+     *
+     * 而它糊的对象本来就是几团糊过的柔光，糊不糊肉眼分不出来。改成稍微加厚一点
+     * 的半透明底色，看着一样，代价归零。
+     */
+    background: color-mix(in srgb, var(--g-panel) 92%, transparent);
+    border: 1px solid var(--g-line);
+    border-radius: calc(12px * var(--g-radius));
+    transition: border-color calc(220ms * var(--g-motion)) ease, box-shadow calc(320ms * var(--g-motion)) ease,
+        transform calc(320ms * var(--g-motion)) cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.extlib-search:focus-within {
+    border-color: color-mix(in srgb, var(--g-accent) 65%, transparent);
+    box-shadow:
+        0 0 0 3px color-mix(in srgb, var(--g-accent) 16%, transparent),
+        0 8px 30px color-mix(in srgb, var(--g-accent) 22%, transparent);
+    transform: translateY(-1px);
+}
+
+.extlib-search-icon {
+    flex: 0 0 auto;
+    transition: color calc(220ms * var(--g-motion)) ease, transform calc(320ms * var(--g-motion)) cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.extlib-search:focus-within .extlib-search-icon {
+    color: var(--g-accent);
+    transform: scale(1.08);
+}
+
+.extlib-search input {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 12px 10px;
+    font: inherit;
+    font-size: 14px;
+    color: var(--g-text);
+    background: none;
+    border: 0;
+    outline: none;
+}
+
+.extlib-search input::placeholder {
+    color: var(--g-text-dim);
+}
+
+.extlib-search-clear {
+    flex: 0 0 auto;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    font-size: 12px;
+    line-height: 1;
+    color: inherit;
+    background: none;
+    border: 0;
+    border-radius: calc(6px * var(--g-radius));
+    cursor: pointer;
+    animation: extlib-pop calc(220ms * var(--g-motion)) cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+.extlib-search-clear:hover {
+    color: var(--g-text);
+    background: var(--g-hover);
+}
+
+@keyframes extlib-pop {
+    from { opacity: 0; transform: scale(0.6); }
+    to { opacity: 1; transform: none; }
+}
+
+/* Pills ------------------------------------------------------------------ */
+
+.extlib-tags {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin: 26px auto 0;
+    max-width: 1200px;
+}
+
+.extlib-tag {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 8px 7px 16px;
+    font: inherit;
+    font-size: 13px;
+    color: var(--g-text-dim);
+    background: color-mix(in srgb, var(--g-panel) 70%, transparent);
+    border: 1px solid var(--g-line-strong);
+    border-radius: 100px;
+    cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+    isolation: isolate;
+    transition: color calc(220ms * var(--g-motion)) ease, border-color calc(220ms * var(--g-motion)) ease,
+        transform calc(280ms * var(--g-motion)) cubic-bezier(0.16, 1, 0.3, 1),
+        box-shadow calc(280ms * var(--g-motion)) ease;
+    animation: extlib-rise calc(560ms * var(--g-motion)) cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    animation-delay: calc(220ms + var(--i, 0) * 26ms);
+}
+
+/*
+ * 选中时那层填充从中间长出来,不是直接换个底色。
+ *
+ * 它是一层 ::before 在做 scaleX,所以是合成器的事;真去改 background 的话,
+ * 每一帧都是一次重绘。
+ */
+.extlib-tag::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(120deg,
+        var(--g-accent),
+        var(--x-cool));
+    transform: scaleX(0);
+    transform-origin: center;
+    transition: transform calc(340ms * var(--g-motion)) cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.extlib-tag:hover {
+    color: var(--g-text);
+    border-color: color-mix(in srgb, var(--g-accent) 45%, transparent);
+    transform: translateY(-1px);
+}
+
+.extlib-tag.is-on {
+    color: var(--g-on-accent);
+    border-color: transparent;
+    box-shadow: 0 6px 20px color-mix(in srgb, var(--g-accent) 34%, transparent);
+}
+
+.extlib-tag.is-on::before {
+    transform: scaleX(1);
+}
+
+.extlib-tag-count {
+    padding: 1px 7px;
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    background: color-mix(in srgb, var(--g-text) 10%, transparent);
+    border-radius: 100px;
+    transition: background calc(220ms * var(--g-motion)) ease;
+}
+
+.extlib-tag.is-on .extlib-tag-count {
+    background: rgb(255 255 255 / 22%);
+}
+
+.extlib-error {
+    max-width: 1200px;
+    margin: 18px auto 0;
+    padding: 10px 14px;
+    font-size: 13px;
+    color: var(--g-danger);
+    background: color-mix(in srgb, var(--g-danger) 12%, transparent);
+    border: 1px solid color-mix(in srgb, var(--g-danger) 30%, transparent);
+    border-radius: calc(10px * var(--g-radius));
+    animation: extlib-pop calc(260ms * var(--g-motion)) cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+/* Cards ------------------------------------------------------------------ */
+
+.extlib-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 24px;
+    margin: 34px auto 0;
+    max-width: 1200px;
+    /*
+     * 这里**不能**写 perspective。
+     *
+     * 父级的 `perspective` 有一个共用的灭点,在这一格的正中间 —— 于是离中间越远
+     * 的卡片投影越斜,还没转就已经被拉成了梯形;再叠上卡片自己那个
+     * `transform: perspective(...)`,等于透视做了两遍,鼠标一放上去整张卡像被
+     * 掰折了。
+     *
+     * 每张卡片自己带 perspective,灭点就在它自己中心,倾斜才是「这张卡朝你转了
+     * 一点」而不是「这张卡在一个大盒子里被压扁了」。
+     */
+}
+
+@media screen and (max-width: 1400px) {
+    .extlib-grid { grid-template-columns: repeat(3, 1fr); max-width: 900px; }
+}
+
+@media screen and (max-width: 1040px) {
+    .extlib-grid { grid-template-columns: repeat(2, 1fr); max-width: 600px; }
+}
+
+@media screen and (max-width: 700px) {
+    .extlib-grid { grid-template-columns: 1fr; max-width: 290px; }
+}
+
+/*
+ * 卡片外面那一格：悬停和倾斜都认它，不认卡片自己。
+ *
+ * 卡片悬停时会抬起、放大、跟着指针倾斜，指针停在边上时，挪开的卡片就不在指针底下了 ——
+ * 悬停一掉卡片落回原位，又回到指针底下，于是一秒抖几十下。这一格不动，命中范围就不跟着变。
+ */
+.extlib-cell {
+    display: grid;
+    min-width: 0;
+}
+
+.extlib-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    /*
+     * 屏幕外的卡片交给浏览器跳过。
+     *
+     * **前提是每张卡片一样高**，而这是靠说明固定两行做到的（见 .extlib-desc）。
+     * 第一次加这一条时高度还是浮动的，`contain-intrinsic-size` 只能给 `auto`，
+     * 于是每张卡进出视野都要量一次真高度、在 grid 里就是整行重排 —— 布局耗时从
+     * 45ms 涨到 206ms，滚动从 26fps 掉到 17，比不加还差。等高之后 336 这个数永远
+     * 是对的，量不量都一样，重排也就没有了。
+     *
+     * 写 `auto 336px` 而不是光写 336px：万一换了字体或者缩放导致真实高度不是 336，
+     * `auto` 会记住量到的那个值，不至于让滚动条越滚越偏。
+     */
+    content-visibility: auto;
+    contain-intrinsic-size: auto 336px;
+    background: color-mix(in srgb, var(--g-panel) 88%, transparent);
+    border: 1px solid var(--g-line);
+    border-radius: calc(14px * var(--g-radius));
+    overflow: hidden;
+    isolation: isolate;
+    /*
+     * 卡片上**不要** backdrop-filter。
+     *
+     * 一张卡片一个 backdrop root,九十三张就是九十三次「把身后那块重新采样再
+     * 模糊」,滚动时每帧都要做 —— 实测掉到 55fps。而身后本来就是几团 blur 过的
+     * 极光,再糊一次肉眼看不出区别。半透明底色留着,极光照样透过来。
+     * 搜索框那种独一份的地方才值得用它。
+     */
+    /*
+     * --tx / --ty 是指针在卡片里的位置,-1..1,由 ExtensionLibrary 每帧写一次。
+     * 没有指针在上面时它们不存在,fallback 0,卡片就是平的。
+     */
+    /*
+     * 倾斜走 `transform`，抬起和放大走 `translate` / `scale` —— 分开是为了**只让
+     * 后者有过渡**。
+     *
+     * 它们本来都挤在 `transform` 里，而那条属性上挂着 240ms 的过渡：于是指针每动
+     * 一帧，浏览器就要把一条正在跑的过渡按新目标值重新起一遍。每秒六十次重定向
+     * 过渡是很贵的，实测占掉悬停时 27% 的 CPU 和 40% 的样式重算
+     * （5821→4225ms / 1354→824ms，四倍降速下 150 帧）。
+     *
+     * 而倾斜本来就不该有过渡：它跟着指针走，指针自己就是最好的缓动，加了反而是
+     * 「慢半拍地追着鼠标晃」。抬起那一下才需要软化，那是进出卡片时发生一次的事。
+     *
+     * CSS 的独立变换属性正好能分开写，不用为此多包一层元素。
+     */
+    transform:
+        perspective(900px)
+        rotateX(calc(var(--ty, 0) * -7deg))
+        rotateY(calc(var(--tx, 0) * 7deg));
+    translate: 0 0;
+    scale: 1;
+    transition:
+        translate calc(240ms * var(--g-motion)) cubic-bezier(0.22, 0.8, 0.3, 1),
+        scale calc(240ms * var(--g-motion)) cubic-bezier(0.22, 0.8, 0.3, 1),
+        box-shadow calc(420ms * var(--g-motion)) ease,
+        border-color calc(320ms * var(--g-motion)) ease;
+    animation: extlib-card-in calc(620ms * var(--g-motion)) cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    animation-delay: calc(var(--i, 0) * 30ms);
+}
+
+@keyframes extlib-card-in {
+    from { opacity: 0; transform: translateY(22px) scale(0.97); }
+    to { opacity: 1; transform: none; }
+}
+
+.extlib-cell:hover > .extlib-card {
+    /* 抬起和放大在这儿（有过渡）；倾斜留在基础规则的 transform 里（没有过渡）。 */
+    translate: 0 -8px;
+    scale: 1.022;
+    border-color: color-mix(in srgb, var(--g-accent) 34%, transparent);
+    /*
+     * 影子是固定的，不跟着指针偏。
+     *
+     * 试过让它跟：光源不动、卡片转了，影子确实该往另一边落，看着也更像一块板子。
+     * 但 box-shadow 是要重绘的 —— 44 像素的模糊每帧重算一遍，指针在卡片上划动时
+     * 从 60fps 掉到 53。倾斜的立体感靠封面的视差已经够了，这一点点写实换掉七帧
+     * 不值。
+     */
+    box-shadow:
+        0 18px 44px rgb(0 0 0 / calc(38% * var(--g-shadow))),
+        0 0 34px color-mix(in srgb, var(--g-accent) 20%, transparent);
+    will-change: transform;
+    z-index: 1;
+}
+
+/*
+ * 跟着指针走的那束光。
+ *
+ * --mx/--my 是指针在卡片里的像素坐标。默认 opacity 0,鼠标进来才亮 ——
+ * 九十几张卡片同时画这个渐变是没必要的开销。
+ */
+/*
+ * 光斑是**挪一张现成的圆**，不是每帧重画一个渐变。
+ *
+ * 上一版是 `radial-gradient(260px circle at var(--mx) var(--my))` 铺满整张卡片 ——
+ * 指针一动，那个渐变的圆心就变了，于是整块区域重绘一次，每帧一次。实测四倍降速
+ * 下光这一条就吃掉 14fps（22 → 36）。
+ *
+ * 现在渐变是**静止**的：一个 520 像素的方块，圆画死在中间，靠 transform 挪到指针
+ * 底下。位图只光栅化一次，之后每帧只是合成器把它搬个位置 —— 不重绘。负 margin
+ * 是把它的中心对到自己的原点上，这样 translate 的量正好等于指针在卡片里的坐标。
+ */
+/*
+ * 没被指向的时候，它是 0×0。
+ *
+ * 这块光斑有 520 像素见方，而卡片有九十几张 —— 哪怕 opacity 是 0，那也是九十几个
+ * 比卡片还大、还要被卡片圆角裁一道的盒子，滚动时每一帧都得过一遍。实测滚动因此
+ * 少了七帧（31 → 24），是这一页里单项最贵的。
+ *
+ * 收成 0×0 之后，闲着的卡片上它什么都不是；鼠标进来才撑开。撑开是这一个绝对定位
+ * 元素自己的事，不牵动任何兄弟节点，所以不算重排。
+ */
+.extlib-spot {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 2;
+    width: 0;
+    height: 0;
+    background: radial-gradient(circle closest-side,
+        color-mix(in srgb, var(--g-accent) 30%, transparent),
+        color-mix(in srgb, var(--g-accent) 8%, transparent) 40%,
+        transparent 66%);
+    transform: translate3d(var(--mx, 50px), var(--my, 50px), 0);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity calc(320ms * var(--g-motion)) ease;
+}
+
+.extlib-cell:hover > .extlib-card .extlib-spot {
+    width: 520px;
+    height: 520px;
+    margin: -260px 0 0 -260px;
+    opacity: 1;
+}
+
+/* 边上那圈会转的渐变光环,只在鼠标进来时显形。 */
+.extlib-ring {
+    position: absolute;
+    /* 0,不是 -1px:卡片自己是 `overflow: hidden` 的,再往外一像素就整圈被裁掉,
+       光环画了等于没画。 */
+    inset: 0;
+    z-index: 4;
+    border-radius: inherit;
+    padding: 1.4px;
+    background: conic-gradient(from var(--a, 0deg),
+        transparent 0deg,
+        color-mix(in srgb, var(--g-accent) 90%, transparent) 60deg,
+        color-mix(in srgb, var(--x-warm) 80%, transparent) 120deg,
+        transparent 200deg,
+        transparent 360deg);
+    /* 只留边框那一圈:两层 mask 相减。 */
+    mask:
+        linear-gradient(#000 0 0) content-box,
+        linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    -webkit-mask:
+        linear-gradient(#000 0 0) content-box,
+        linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    /*
+     * 没被指向就整个不在渲染树里。
+     *
+     * `opacity: 0` 是「画出来再擦掉」—— 元素照样参与布局和绘制，而这是九十几个
+     * 带遮罩的锥形渐变。`display: none` 才是真的不要。代价是没有淡入了，但它本来
+     * 就是随 hover 出现的东西，而且自己还在转，直接出现看不出突兀。
+     */
+    display: none;
+    opacity: 0.85;
+    pointer-events: none;
+}
+
+.extlib-cell:hover > .extlib-card .extlib-ring {
+    display: block;
+    animation: extlib-spin calc(3.4s * var(--g-motion)) linear infinite;
+}
+
+@property --a {
+    syntax: "<angle>";
+    inherits: false;
+    initial-value: 0deg;
+}
+
+/*
+ * 指针那四个变量必须声明成 `inherits: false`。
+ *
+ * 自定义属性默认是**继承**的，所以在卡片上写一次 `--mx`，浏览器就得把这张卡片
+ * 底下每一个后代（封面、图、标题、说明、按钮、几个 span……十几个元素）的样式全
+ * 部重算一遍 —— 而这件事每帧发生一次。实测：指针在卡片上划动的三秒里，光样式
+ * 重算就吃掉 666ms。
+ *
+ * 声明成不继承之后，写谁只影响谁。代价是后代读不到父级的值了，所以
+ * ExtensionLibrary 改成分别写在真正用它的那三个元素上（卡片、光斑、封面图）。
+ * 同一次 rAF 里三次写入，比一次写入连累十几个元素便宜得多。
+ */
+@property --mx {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 50px;
+}
+
+@property --my {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 50px;
+}
+
+@property --tx {
+    syntax: "<number>";
+    inherits: false;
+    initial-value: 0;
+}
+
+@property --ty {
+    syntax: "<number>";
+    inherits: false;
+    initial-value: 0;
+}
+
+@keyframes extlib-spin {
+    to { --a: 360deg; }
+}
+
+.extlib-cover {
+    position: relative;
+    flex: 0 0 auto;
+    height: 160px;
+    overflow: hidden;
+    background: var(--g-thumb);
+}
+
+/* Not `.extlib-cover img`: that would also match the inset icon and blow it
+   up to the whole cover. */
+.extlib-art {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    /*
+     * 同上：视差走 translate，推近走 scale。两个用同一条过渡：平移比放大先到的那几帧，
+     * 封面边缘会被挪进卡片里，露出底下的 --g-thumb（一道白边）。
+     */
+    translate: 0 0;
+    scale: 1.001;
+    transition:
+        scale calc(320ms * var(--g-motion)) cubic-bezier(0.22, 0.8, 0.3, 1),
+        translate calc(320ms * var(--g-motion)) cubic-bezier(0.22, 0.8, 0.3, 1);
+}
+
+/*
+ * 封面往指针的**反**方向挪一点，卡片才有厚度。
+ *
+ * 卡片是 `overflow: hidden` 的，`transform-style: preserve-3d` 在它身上会被
+ * 强制拍平，所以做不了真的分层 —— 但把底下这层往反方向平移几像素，眼睛读到的
+ * 就是「封面在玻璃底下」。放大到 1.09 是为了留出挪动的余量，不然会露出边。
+ */
+.extlib-cell:hover > .extlib-card .extlib-art {
+    translate: calc(var(--tx, 0) * -7px) calc(var(--ty, 0) * -5px);
+    scale: 1.09;
+}
+
+/* 掠过封面的那道光。同上，闲着的时候不在渲染树里。 */
+.extlib-sheen {
+    display: none;
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(105deg,
+        transparent 38%,
+        rgb(255 255 255 / 22%) 48%,
+        rgb(255 255 255 / 6%) 56%,
+        transparent 64%);
+    transform: translateX(-120%);
+    pointer-events: none;
+}
+
+.extlib-cell:hover > .extlib-card .extlib-sheen {
+    display: block;
+    animation: extlib-sweep calc(900ms * var(--g-motion)) cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes extlib-sweep {
+    to { transform: translateX(120%); }
+}
+
+/*
+ * The extension's own icon, tucked into the corner of its cover.
+ *
+ * Positioned against the card rather than the cover, and measured from the top:
+ * it has to hang below the cover's bottom edge, and the cover clips (that is
+ * what lets the picture zoom and the sheen sweep).  160 is the cover's height,
+ * 18 is half the icon.
+ */
+.extlib-inset {
+    position: absolute;
+    left: 12px;
+    top: calc(160px - 18px);
+    z-index: 3;
+    width: 36px;
+    height: 36px;
+    padding: 6px;
+    object-fit: contain;
+    background: var(--g-panel-head);
+    border: 1px solid var(--g-line);
+    border-radius: calc(10px * var(--g-radius));
+    transition:
+        transform calc(420ms * var(--g-motion)) cubic-bezier(0.16, 1, 0.3, 1),
+        box-shadow calc(420ms * var(--g-motion)) ease;
+}
+
+.extlib-cell:hover > .extlib-card .extlib-inset {
+    transform: translateY(-3px) scale(1.06);
+    box-shadow: 0 6px 18px color-mix(in srgb, var(--g-accent) 34%, transparent);
+}
+
+/*
+ * 收藏星。封面右上角，按卡片定位（理由同 .extlib-inset：封面会裁、会晃）。
+ *
+ * 没收藏的卡片上它是隐形的，卡片悬停时才浮出来 —— 九十几张卡每张都亮一颗灰星，
+ * 网格就成了一片星星，而真正收了的那几颗反而认不出来。收了的常亮，用暖色那支：
+ * 这一页别的强调都是冷色，一颗暖星一眼就能挑出来。
+ *
+ * 只动 opacity / transform / fill，跟这一页其它地方一个规矩。
+ */
+.extlib-fav {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 4;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    color: var(--g-on-accent);
+    background: rgb(0 0 0 / 38%);
+    border: 1px solid rgb(255 255 255 / 18%);
+    border-radius: 100px;
+    cursor: pointer;
+    opacity: 0;
+    transform: translateY(-4px) scale(0.9);
+    transition:
+        opacity calc(200ms * var(--g-motion)) ease,
+        transform calc(280ms * var(--g-motion)) cubic-bezier(0.16, 1, 0.3, 1),
+        background calc(200ms * var(--g-motion)) ease;
+}
+
+.extlib-fav-star {
+    fill: transparent;
+    stroke: currentColor;
+    transition: fill calc(200ms * var(--g-motion)) ease, stroke calc(200ms * var(--g-motion)) ease, transform calc(320ms * var(--g-motion)) cubic-bezier(0.34, 1.56, 0.64, 1);
+    transform-origin: center;
+}
+
+.extlib-cell:hover > .extlib-card .extlib-fav,
+.extlib-fav:focus-visible,
+.extlib-fav.is-on {
+    opacity: 1;
+    transform: none;
+}
+
+.extlib-fav:hover {
+    background: rgb(0 0 0 / 56%);
+}
+
+.extlib-fav:hover .extlib-fav-star {
+    transform: scale(1.12);
+}
+
+.extlib-fav.is-on {
+    color: var(--x-warm);
+    background: rgb(0 0 0 / 46%);
+    border-color: color-mix(in srgb, var(--x-warm) 45%, transparent);
+}
+
+.extlib-fav.is-on .extlib-fav-star {
+    fill: currentColor;
+}
+
+/* 按下去缩一下，抬手弹回来：给「收上了」一个手感。 */
+.extlib-fav.is-on:active .extlib-fav-star {
+    transform: scale(0.8);
+}
+
+.extlib-body {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    padding: 26px 16px 16px;
+}
+
+.extlib-name {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--g-text);
+}
+
+.extlib-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.extlib-doc {
+    display: flex;
+    flex: 0 0 auto;
+    opacity: 0.7;
+    transition: opacity calc(180ms * var(--g-motion)) ease, transform calc(240ms * var(--g-motion)) cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.extlib-doc:hover {
+    opacity: 1;
+    transform: translateY(-1px);
+}
+
+.extlib-flag {
+    flex: 0 0 auto;
+    padding: 1px 7px;
+    font-size: 10px;
+    font-weight: 400;
+    color: var(--g-text-dim);
+    background: var(--g-btn);
+    border-radius: 100px;
+}
+
+/*
+ * 说明固定两行，多的截掉。
+ *
+ * 这不只是排版 —— 它是让每张卡片一样高的手段，而一样高才能把跳过屏幕外卡片这件事
+ * 交给浏览器（见 .extlib-card 上的 content-visibility）。原来说明有一到三行，卡片
+ * 高度在 316 到 355 之间飘，`contain-intrinsic-size` 就只能给 `auto`，于是每张卡
+ * 进出视野都要重新量、在 grid 里就是整行重排，反而更慢。
+ *
+ * 顺带也更齐整：一行是九十三张里的四十八张，两行四十一张，三行只有四张 —— 为了
+ * 那四张让所有行都参差不齐不划算。
+ */
+.extlib-desc {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    flex: 0 0 auto;
+    /* 2 行 × 1.6 行高 = 3.2em，短的也占满，所以每张卡等高。 */
+    height: 3.2em;
+    margin-top: 6px;
+    overflow: hidden;
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--g-text-dim);
+}
+
+/* 说明定高之后，撑开卡片剩余高度的活儿交给它 —— 但每张卡的剩余高度都一样，
+   所以结果仍然是所有卡片等高。 */
+.extlib-by {
+    flex: 1 1 auto;
+    margin: 10px 0 8px;
+    font-size: 11px;
+    text-align: right;
+    color: var(--g-text-dim);
+    min-height: 14px;
+}
+
+/* 有主页的署名点得进去；下划线只在悬停时出现，平时它就是一行灰字 */
+.extlib-by-link {
+    color: inherit;
+    text-decoration: none;
+    border-radius: 3px;
+}
+
+.extlib-by-link:hover {
+    color: var(--g-text);
+    text-decoration: underline;
+}
+
+.extlib-by-link:focus-visible {
+    outline: 2px solid var(--g-accent);
+    outline-offset: 2px;
+}
+
+/* 几位作者之间是一道竖线（Gandi 2 就是这样），不是点号 */
+.extlib-by-sep {
+    display: inline-block;
+    width: 1px;
+    height: 11px;
+    margin: 0 7px;
+    vertical-align: -1px;
+    background: currentcolor;
+    opacity: 0.4;
+}
+
+/* Install button --------------------------------------------------------- */
+
+.extlib-btn {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    width: 100%;
+    padding: 9px;
+    font: inherit;
+    font-size: 13px;
+    color: var(--g-on-accent);
+    background: linear-gradient(120deg,
+        var(--g-accent),
+        var(--x-cool));
+    border: 0;
+    border-radius: calc(8px * var(--g-radius));
+    cursor: pointer;
+    overflow: hidden;
+    isolation: isolate;
+    transition:
+        transform calc(260ms * var(--g-motion)) cubic-bezier(0.16, 1, 0.3, 1),
+        box-shadow calc(260ms * var(--g-motion)) ease,
+        background calc(260ms * var(--g-motion)) ease;
+}
+
+/* 按钮上的高光,跟封面那道一样是扫过去而不是亮一下。 */
+.extlib-btn::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(105deg,
+        transparent 40%, rgb(255 255 255 / 34%) 50%, transparent 60%);
+    transform: translateX(-120%);
+    pointer-events: none;
+}
+
+.extlib-btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 22px color-mix(in srgb, var(--g-accent) 45%, transparent);
+}
+
+.extlib-btn:hover:not(:disabled)::after {
+    animation: extlib-sweep calc(780ms * var(--g-motion)) cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.extlib-btn:active:not(:disabled) {
+    transform: translateY(0) scale(0.985);
+}
+
+.extlib-btn.is-installed {
+    color: var(--g-text-dim);
+    background: var(--g-btn);
+}
+
+/* An installed card offers removal on hover, which is where 2.0 puts it. */
+.extlib-cell:hover > .extlib-card .extlib-btn.is-installed {
+    color: var(--g-on-accent);
+    background: var(--g-danger);
+}
+
+/*
+ * 「已安装」和「卸载」两个词都在按钮里，露哪个由这条规则说了算。
+ *
+ * 换词跟换颜色本来就是同一件事（上面那条），却曾经分在两处做：颜色归 CSS，
+ * 词归一个 React 状态 —— 鼠标进一张卡片就 setState 一次，整格卡片重渲染一遍。
+ * 锁住卸不掉的那种卡片按钮上没有 .is-installed，所以永远停在「已安装」。
+ */
+.extlib-btn-hot {
+    display: none;
+}
+
+.extlib-cell:hover > .extlib-card .extlib-btn.is-installed .extlib-btn-idle {
+    display: none;
+}
+
+.extlib-cell:hover > .extlib-card .extlib-btn.is-installed .extlib-btn-hot {
+    display: inline;
+}
+
+.extlib-btn:disabled {
+    color: color-mix(in srgb, #fff 78%, transparent);
+    background: var(--g-btn);
+    cursor: default;
+}
+
+/* 安装中:三个点轮着亮,比转圈更安静,也不会跟旁边的按钮抢注意力。 */
+.extlib-btn-dots {
+    display: inline-flex;
+    gap: 3px;
+}
+
+.extlib-btn-dots i {
+    width: 4px;
+    height: 4px;
+    background: currentColor;
+    border-radius: 50%;
+    animation: extlib-blink calc(1.05s * var(--g-motion)) ease-in-out infinite;
+}
+
+.extlib-btn-dots i:nth-child(2) { animation-delay: calc(150ms * var(--g-motion)); }
+.extlib-btn-dots i:nth-child(3) { animation-delay: calc(300ms * var(--g-motion)); }
+
+@keyframes extlib-blink {
+    0%, 80%, 100% { opacity: 0.25; transform: scale(0.8); }
+    40% { opacity: 1; transform: scale(1); }
+}
+
+/* 装的时候整张卡片沿着底边跑一条进度光。 */
+.extlib-card.is-working::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 4;
+    height: 2px;
+    background: linear-gradient(90deg,
+        transparent, var(--g-accent), var(--x-cool), transparent);
+    background-size: 40% 100%;
+    background-repeat: no-repeat;
+    animation: extlib-progress calc(1.15s * var(--g-motion)) ease-in-out infinite;
+}
+
+@keyframes extlib-progress {
+    0% { background-position: -45% 0; }
+    100% { background-position: 145% 0; }
+}
+
+/* 装好了,一圈光扩出去,一次就够。 */
+.extlib-card.is-cheering::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    border: 2px solid var(--g-accent);
+    border-radius: inherit;
+    pointer-events: none;
+    animation: extlib-cheer calc(900ms * var(--g-motion)) cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes extlib-cheer {
+    0% { opacity: 0.9; transform: scale(1); }
+    100% { opacity: 0; transform: scale(1.06); }
+}
+
+/* 「还有 N 个」，分批渲染的尾巴；见 ExtensionLibrary。 */
+.extlib-more {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 28px;
+    font-size: 12px;
+    color: var(--g-text-dim);
+}
+
+.extlib-more-dots {
+    display: inline-flex;
+    gap: 3px;
+}
+
+.extlib-more-dots i {
+    width: 4px;
+    height: 4px;
+    background: currentColor;
+    border-radius: 50%;
+    animation: extlib-blink calc(1.05s * var(--g-motion)) ease-in-out infinite;
+}
+
+.extlib-more-dots i:nth-child(2) { animation-delay: calc(150ms * var(--g-motion)); }
+.extlib-more-dots i:nth-child(3) { animation-delay: calc(300ms * var(--g-motion)); }
+
+/* Empty ------------------------------------------------------------------ */
+
+.extlib-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    padding: 70px;
+    text-align: center;
+    font-size: 14px;
+    color: var(--g-text-dim);
+    animation: extlib-rise calc(480ms * var(--g-motion)) cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+.extlib-empty-mark {
+    width: 46px;
+    height: 46px;
+    border: 2px dashed color-mix(in srgb, var(--g-text) 24%, transparent);
+    border-radius: 50%;
+    animation: extlib-slowspin calc(9s * var(--g-motion)) linear infinite;
+}
+
+@keyframes extlib-slowspin {
+    to { transform: rotate(360deg); }
+}
+
+/* ------------------------------------------------------------------------ */
+
+/*
+ * 关掉所有装饰性的动。
+ *
+ * 前庭功能敏感的人看这种飘来飘去的背景是会难受的,而这一整页的动画没有一处
+ * 是必需的 —— 全停掉,页面照样完整可用。
+ */
+@media (prefers-reduced-motion: reduce) {
+    .extlib,
+    .extlib-heading,
+    .extlib-docs,
+    .extlib-search,
+    .extlib-tag,
+    .extlib-card,
+    .extlib-empty,
+    .extlib-search-clear,
+    .extlib-error {
+        animation: none !important;
+    }
+
+    .extlib-blob,
+    .extlib-heading-text,
+    .extlib-empty-mark,
+    .extlib-btn-dots i,
+    .extlib-card.is-working::after,
+    .extlib-card.is-cheering::before,
+    .extlib-cell:hover > .extlib-card .extlib-ring,
+    .extlib-cell:hover > .extlib-card .extlib-sheen,
+    .extlib-btn:hover:not(:disabled)::after {
+        animation: none !important;
+    }
+
+    .extlib-card,
+    .extlib-cell:hover > .extlib-card {
+        transform: none !important;
+    }
+
+    .extlib-cell:hover > .extlib-card .extlib-art {
+        transform: none;
+    }
+}
+
+/* In-page URL prompt ------------------------------------------------------ */
+.extlib-prompt-backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    background: rgb(0 0 0 / 42%);
+}
+
+.extlib-prompt {
+    width: min(440px, 100%);
+    padding: 24px;
+    color: var(--g-text);
+    background: var(--g-panel);
+    border: 1px solid var(--g-line);
+    border-radius: calc(14px * var(--g-radius));
+    box-shadow: 0 18px 60px rgb(0 0 0 / 35%);
+}
+
+.extlib-prompt h2 {
+    margin: 0 0 10px;
+    font-size: 18px;
+}
+
+.extlib-prompt p {
+    margin: 0 0 16px;
+    color: var(--g-text-dim);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.extlib-prompt input {
+    box-sizing: border-box;
+    width: 100%;
+    height: 38px;
+    padding: 0 11px;
+    color: var(--g-text);
+    font: inherit;
+    background: var(--g-page);
+    border: 1px solid var(--g-line);
+    border-radius: calc(8px * var(--g-radius));
+}
+
+.extlib-prompt input:focus {
+    outline: 2px solid color-mix(in srgb, var(--g-accent) 65%, transparent);
+    outline-offset: 2px;
+}
+
+.extlib-prompt-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 18px;
+}
+
+.extlib-prompt-actions button {
+    min-height: 34px;
+    padding: 0 13px;
+    color: var(--g-text);
+    font: inherit;
+    border: 1px solid var(--g-line);
+    border-radius: calc(8px * var(--g-radius));
+    cursor: pointer;
+}
+
+.extlib-prompt-cancel {
+    background: transparent;
+}
+
+.extlib-prompt-submit {
+    color: var(--g-on-accent) !important;
+    background: var(--g-accent);
+    border-color: transparent !important;
+}
+
+/* ------------------------------------------------------------------------ */
+
+/*
+ * 精简动效（设置 · 通用 · 编辑器里的那个开关，见 ui/uiFlags.ts）。
+ *
+ * 上面那一段是给前庭敏感的人的，按「别晃」来取舍；这一段是给跑不动的机器的，
+ * 按「别花钱」来取舍 —— 两者要停的东西大半重合，但这里还要多停几样不算「晃」
+ * 却很贵的：那三团糊了 44 像素的光（哪怕停住不动，合成器每帧仍要把它们和网格、
+ * 页面混一遍）、悬停时那块 520 像素见方的光斑、封面的推近和扫光。
+ *
+ * 封面图、配色、布局一样不动 —— 精简的是动效，不是内容。
+ */
+html[data-reduced-effects="on"] .extlib,
+html[data-reduced-effects="on"] .extlib-heading,
+html[data-reduced-effects="on"] .extlib-heading-text,
+html[data-reduced-effects="on"] .extlib-docs,
+html[data-reduced-effects="on"] .extlib-search,
+html[data-reduced-effects="on"] .extlib-tag,
+html[data-reduced-effects="on"] .extlib-card,
+html[data-reduced-effects="on"] .extlib-empty,
+html[data-reduced-effects="on"] .extlib-empty-mark,
+html[data-reduced-effects="on"] .extlib-search-clear,
+html[data-reduced-effects="on"] .extlib-error {
+    animation: none !important;
+}
+
+/* 光团整个不画。停掉动画还不够：它们仍是三张糊过的大贴图，压在网格和页面底下。 */
+html[data-reduced-effects="on"] .extlib-blob {
+    display: none;
+}
+
+/* 卡片是平的，也不抬起来。倾斜的那个 transform 一并去掉，指针跟踪也就没人读了。 */
+html[data-reduced-effects="on"] .extlib-card {
+    transform: none;
+    transition: border-color calc(160ms * var(--g-motion)) ease;
+}
+
+html[data-reduced-effects="on"] .extlib-cell:hover > .extlib-card {
+    translate: 0 0;
+    scale: 1;
+    box-shadow: none;
+    will-change: auto;
+}
+
+/* 悬停时的光斑、封面推近、扫光、图标抬起：一个都不做。描边变色留着 —— 得看得出
+   鼠标在哪张卡上。 */
+html[data-reduced-effects="on"] .extlib-cell:hover > .extlib-card .extlib-spot {
+    width: 0;
+    height: 0;
+    margin: 0;
+    opacity: 0;
+}
+
+html[data-reduced-effects="on"] .extlib-cell:hover > .extlib-card .extlib-sheen {
+    display: none;
+}
+
+html[data-reduced-effects="on"] .extlib-cell:hover > .extlib-card .extlib-art {
+    translate: 0 0;
+    scale: 1.001;
+}
+
+html[data-reduced-effects="on"] .extlib-cell:hover > .extlib-card .extlib-inset {
+    transform: none;
+    box-shadow: none;
+}

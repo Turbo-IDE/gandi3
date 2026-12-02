@@ -1,0 +1,88 @@
+/*
+ * 舞台取色的浮层（stage/eyedropper.ts）。
+ *
+ * 这一层盖在舞台上，包括变量监视器和提问框 —— 取色的时候那些都不该能点，而且
+ * 监视器挡住的那块像素也得能取到。所以层级排在 panels.css 里那张表的最上面。
+ */
+
+.eyedropper-layer {
+    z-index: 20;
+    cursor: none;
+}
+
+.eyedropper-loupe {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: none;
+    width: 120px;
+    height: 120px;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+}
+
+.eyedropper-loupe.is-on {
+    display: block;
+}
+
+/*
+ * 圆形的放大镜。白环 + 投影，为的是在任何底色上都还看得出边界；画布本身要
+ * overflow 裁成圆，所以圆角给在 canvas 上而不是外框。
+ */
+.eyedropper-loupe canvas {
+    display: block;
+    width: 120px;
+    height: 120px;
+    background: var(--g-bg-solid, #16191f);
+    border: 2px solid #fff;
+    border-radius: 50%;
+    box-shadow:
+        0 4px 16px rgb(0 0 0 / 45%),
+        0 0 0 1px rgb(0 0 0 / 35%);
+}
+
+/*
+ * 取到的值，贴在放大镜下面。底是深色的、色块单独一格 —— 把颜色直接铺成这块牌子
+ * 的底，遇到浅色就读不出上面的字了。
+ */
+.eyedropper-chip {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 50%;
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    padding: 3px 8px;
+    font-family: var(--g-font-mono, ui-monospace, Consolas, monospace);
+    font-size: 11px;
+    color: #fff;
+    white-space: nowrap;
+    background: rgb(0 0 0 / 72%);
+    border-radius: 6px;
+    box-shadow: 0 2px 8px rgb(0 0 0 / 45%);
+    transform: translateX(-50%);
+}
+
+.eyedropper-chip i {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 45%);
+}
+
+.eyedropper-hint {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    padding: 4px 10px;
+    font-family: var(--g-font, system-ui, sans-serif);
+    font-size: 12px;
+    color: #fff;
+    white-space: nowrap;
+    background: rgb(0 0 0 / 62%);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    border-radius: 999px;
+    transform: translateX(-50%);
+    pointer-events: none;
+}

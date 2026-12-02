@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Canvas rendering probe</title>
+<style>
+  html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#e8ecf2}
+  #wrap{position:absolute;inset:0;will-change:transform}
+  canvas{display:block}
+</style>
+</head>
+<body>
+<div id="wrap"><canvas id="c"></canvas></div>
+<script>
+'use strict';
+
+// Draw a Scratch-like workload: N stack blocks, each a rounded rect with a
+// notch, a coloured fill, a stroke, and one or two labels.  Counts match what
+// the SVG editor actually has on screen with 8000 blocks loaded: ~910 paths
+// and ~860 text nodes.
+var PATHS = 910, TEXTS = 860;
+var DPR = window.devicePixelRatio;
+var W = window.innerWidth, H = window.innerHeight;
+
+var canvas = document.getElementById('c');
+var ctx = canvas.getContext('2d');
+function sizeCanvas() {
+  canvas.width = Math.round(W * DPR);
+  canvas.height = Math.round(H * DPR);
+  canvas.style.width = W + 'px';
+  canvas.style.height = H + 'px';
+}
+sizeCanvas();
+
+var COLOURS = ['#4C97FF', '#FFAB19', '#9966FF', '#CF63CF', '#4CBFE6', '#FFBF00'];
+var LABELS = ['move 10 steps', 'turn 15 degrees', 'wait 1 seconds',
+              'go to x: 0 y: 0', 'say Hello for 2 seconds', 'if on edge, bounce',
+              'repeat 10', 'when flag clicked'];
+
+// Layout: 6 columns of stacked blocks, like the real project.
+var blocks = [];
+(function build() {
+  var i = 0;
+  for (var col = 0; col < 6 && i < PATHS; col++) {
+    for (var row = 0; row < Math.ceil(PATHS / 6) && i < PATHS; row++) {
+      blocks.push({
+        x: 40 + col * 280,
+        y: 20 + row * 11,
+        w: 150 + (i % 5) * 40,
+        h: 32,
+        colour: COLOURS[i % COLOURS.length],
+        label: LABELS[i % LABELS.length],
+        hasField: i % 3 !== 0
+      });
+      i++;
+    }
+  }
+})();
+
+/** One Scratch statement block outline: rounded rect with a bottom notch. */
+function blockPath(p, w, h) {
+  var r = 4, n = 16, nw = 12;
+  p.moveTo(r, 0);
+  p.lineTo(n, 0); p.lineTo(n + 4, 4); p.lineTo(n + 4 + nw - 8, 4); p.lineTo(n + nw, 0);
+  p.lineTo(w - r, 0);
+  p.quadraticCurveTo(w, 0, w, r);
+  p.lineTo(w, h - r);
+  p.quadraticCurveTo(w, h, w - r, h);
+  p.lineTo(n + nw, h); p.lineTo(n + nw - 4, h + 4); p.lineTo(n + 4, h + 4); p.lineTo(n, h);
+  p.lineTo(r, h);
+  p.quadraticCurveTo(0, h, 0, h - r);
+  p.lineTo(0, r);
+  p.quadraticCurveTo(0, 0, r, 0);
+  p.closePath();
+}
+
+var pathCache = Object.create(null);
+function getPath(w, h) {
+  var key = w + 'x' + h;
+  var p = pathCache[key];
+  if (!p) {
+    p = new Path2D();
+    blockPath(p, w, h);
+    pathCache[key] = p;
+  }
+  return p;
+}
+
+var textsDrawn = 0;
+
+/** Full immediate-mode redraw of everything in view. */
+function drawAll(offsetX, offsetY, scale) {
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  ctx.save();
+  ctx.translate(offsetX, offsetY);
+  ctx.scale(scale, scale);
+  ctx.lineWidth = 1;
+  ctx.font = '600 12pt "Helvetica Neue", Helvetica, sans-serif';
+  ctx.textBaseline = 'middle';
+  textsDrawn = 0;
+  var viewW = W / scale, viewH = H / scale;
+  for (var i = 0; i < blocks.length; i++) {
+    var b = blocks[i];
+    var bx = b.x + offsetX / scale, by = b.y + offsetY / scale;
+    // Cull to the viewport, the way the SVG version does.
+    if (b.x * scale + offsetX > W || b.y * scale + offsetY > H ||
+        (b.x + b.w) * scale + offsetX < 0 || (b.y + b.h) * scale + offsetY < 0) {
+      continue;
+    }
+    ctx.save();
+    ctx.translate(b.x, b.y);
+    var p = getPath(b.w, b.h);
+    ctx.fillStyle = b.colour;
+    ctx.fill(p);
+    ctx.strokeStyle = 'rgba(0,0,0,0.15)';
+    ctx.stroke(p);
+    if (b.hasField) {
+      ctx.fillStyle = '#fff';
+      ctx.beginPath();
+      ctx.roundRect(b.w - 60, 6, 48, 20, 10);
+      ctx.fill();
+    }
+    ctx.fillStyle = '#fff';
+    ctx.fillText(b.label, 10, b.h / 2);
+    textsDrawn++;
+    if (b.hasField) {
+      ctx.fillStyle = '#575E75';
+      ctx.fillText('10', b.w - 48, b.h / 2);
+      textsDrawn++;
+    }
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+/** Per-block bitmap cache: draw each block once, then blit. */
+var tileCache = Object.create(null);
+function getTile(b, scale) {
+  var key = b.w + 'x' + b.h + '@' + scale.toFixed(2) + '#' + b.colour + b.label;
+  var t = tileCache[key];
+  if (t) return t;
+  var pad = 6;
+  var tw = Math.ceil((b.w + pad * 2) * scale * DPR);
+  var th = Math.ceil((b.h + pad * 2) * scale * DPR);
+  var oc = document.createElement('canvas');
+  oc.width = tw; oc.height = th;
+  var octx = oc.getContext('2d');
+  octx.setTransform(DPR * scale, 0, 0, DPR * scale, pad * scale * DPR, pad * scale * DPR);
+  octx.lineWidth = 1;
+  octx.font = '600 12pt "Helvetica Neue", Helvetica, sans-serif';
+  octx.textBaseline = 'middle';
+  var p = getPath(b.w, b.h);
+  octx.fillStyle = b.colour; octx.fill(p);
+  octx.strokeStyle = 'rgba(0,0,0,0.15)'; octx.stroke(p);
+  if (b.hasField) {
+    octx.fillStyle = '#fff';
+    octx.beginPath(); octx.roundRect(b.w - 60, 6, 48, 20, 10); octx.fill();
+  }
+  octx.fillStyle = '#fff';
+  octx.fillText(b.label, 10, b.h / 2);
+  if (b.hasField) {
+    octx.fillStyle = '#575E75';
+    octx.fillText('10', b.w - 48, b.h / 2);
+  }
+  t = {canvas: oc, pad: pad};
+  tileCache[key] = t;
+  return t;
+}
+
+function drawCached(offsetX, offsetY, scale) {
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  for (var i = 0; i < blocks.length; i++) {
+    var b = blocks[i];
+    if (b.x * scale + offsetX > W || b.y * scale + offsetY > H ||
+        (b.x + b.w) * scale + offsetX < 0 || (b.y + b.h) * scale + offsetY < 0) {
+      continue;
+    }
+    var t = getTile(b, scale);
+    ctx.drawImage(t.canvas,
+        Math.round((b.x * scale + offsetX - t.pad * scale) * DPR),
+        Math.round((b.y * scale + offsetY - t.pad * scale) * DPR));
+  }
+}
+
+// --- measurement harness -------------------------------------------------
+
+function runFrames(frames, step) {
+  var times = [], js = [];
+  var last = performance.now(), i = 0;
+  return new Promise(function(resolve) {
+    function tick() {
+      var now = performance.now();
+      times.push(now - last); last = now;
+      if (i >= frames) {
+        times.shift(); js.shift();
+        var s = times.reduce(function(a, b) { return a + b; }, 0);
+        var sj = js.reduce(function(a, b) { return a + b; }, 0);
+        times.sort(function(a, b) { return a - b; });
+        resolve({avgMs: s / times.length, jsMs: sj / js.length,
+                 medianMs: times[Math.floor(times.length / 2)],
+                 p95Ms: times[Math.floor(times.length * 0.95)]});
+        return;
+      }
+      var t0 = performance.now();
+      step(i);
+      js.push(performance.now() - t0);
+      i++;
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  });
+}
+
+var wrap = document.getElementById('wrap');
+
+window.probe = {
+  info: function() {
+    return {dpr: DPR, viewport: W + 'x' + H,
+            devicePixels: (W * DPR * H * DPR / 1e6).toFixed(1) + 'M',
+            paths: PATHS, textsDrawn: textsDrawn};
+  },
+  // Pan by fully redrawing every frame.
+  panRedraw: function(frames) {
+    return runFrames(frames || 60, function(i) {
+      drawAll(-40 + i * 7, -40 + i * 5, 0.675);
+    });
+  },
+  // Pan by redrawing from cached per-block bitmaps.
+  panCached: function(frames) {
+    drawCached(-40, -40, 0.675);
+    return runFrames(frames || 60, function(i) {
+      drawCached(-40 + i * 7, -40 + i * 5, 0.675);
+    });
+  },
+  // Pan by moving the canvas element with a compositor transform.
+  panTransform: function(frames) {
+    drawAll(-40, -40, 0.675);
+    return runFrames(frames || 60, function(i) {
+      wrap.style.transform = 'translate3d(' + (i * 7) + 'px,' + (i * 5) + 'px,0)';
+    }).then(function(r) { wrap.style.transform = ''; return r; });
+  },
+  // Zoom by fully redrawing every frame.
+  zoomRedraw: function(frames) {
+    frames = frames || 40;
+    var half = Math.floor(frames / 2);
+    var scale = 0.675;
+    return runFrames(frames, function(i) {
+      scale *= (i < half ? 1 / 1.1 : 1.1);
+      drawAll(-40, -40, scale);
+    });
+  },
+  // Zoom with a compositor transform on the canvas element.
+  zoomTransform: function(frames) {
+    frames = frames || 40;
+    drawAll(-40, -40, 0.675);
+    var half = Math.floor(frames / 2);
+    var s = 1;
+    return runFrames(frames, function(i) {
+      s *= (i < half ? 1 / 1.1 : 1.1);
+      wrap.style.transform = 'scale(' + s + ')';
+    }).then(function(r) { wrap.style.transform = ''; return r; });
+  },
+  idle: function(frames) {
+    return runFrames(frames || 40, function() {});
+  }
+};
+probe.ready = true;
+drawAll(-40, -40, 0.675);
+</script>
+</body>
+</html>

@@ -1,0 +1,319 @@
+/*
+ * 视频播放器（VideoFilePreview）：画面 + 底下一条进度条 + 一行控制。颜色一律读 --g-* 令牌。
+ * 根上的类名 .video-editor 别改：协作的「谁在看哪儿」按它认面板（collab/where.ts）。
+ */
+
+.video-editor {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    font-size: 12px;
+    color: var(--g-text);
+    background: var(--g-bg);
+    outline: none;
+}
+
+.fm.is-video > .video-editor {
+    flex: 1;
+    align-self: stretch;
+    min-height: 0;
+}
+
+.video-editor-empty {
+    display: grid;
+    place-items: center;
+    height: 100%;
+    color: var(--g-text-dim);
+    background: var(--g-bg);
+}
+
+/* 独立面板才有的那一条：返回、文件名、尺寸、大小 */
+.video-editor-head {
+    display: flex;
+    flex: none;
+    gap: 10px;
+    align-items: center;
+    height: 34px;
+    padding: 0 12px 0 6px;
+    background: var(--g-panel);
+    border-bottom: 1px solid var(--g-line);
+}
+
+.video-editor-head strong {
+    min-width: 0;
+    overflow: hidden;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.video-editor-head > span {
+    flex: none;
+    font-variant-numeric: tabular-nums;
+    color: var(--g-text-dim);
+    white-space: nowrap;
+}
+
+/* ---------- 画面 ---------- */
+
+.video-editor-stage {
+    position: relative;
+    display: grid;
+    flex: 1;
+    place-items: center;
+    min-height: 0;
+    overflow: hidden;
+    touch-action: none;
+    cursor: grab;
+    /* 比面板深一档的纯色：视频没有透明区，用不着棋盘格 */
+    background: var(--g-page, var(--g-bg));
+}
+
+.video-editor-stage:active {
+    cursor: grabbing;
+}
+
+.video-editor-stage video {
+    max-width: 92%;
+    max-height: 92%;
+    object-fit: contain;
+    pointer-events: none;
+    background: #000;
+    border-radius: calc(4px * var(--g-radius));
+    box-shadow: 0 0 0 1px var(--g-line), 0 10px 36px rgb(0 0 0 / calc(32% * var(--g-shadow, 1)));
+}
+
+/* 盖在画面上的一句话：解码不了、正在读时长、播放失败 */
+.video-editor-note {
+    position: absolute;
+    bottom: 14px;
+    left: 50%;
+    z-index: 2;
+    max-width: 80%;
+    padding: 6px 12px;
+    color: var(--g-text-dim);
+    cursor: default;
+    background: var(--g-panel);
+    border: 1px solid var(--g-line);
+    border-radius: calc(8px * var(--g-radius));
+    transform: translateX(-50%);
+}
+
+.video-editor-note.is-error {
+    color: var(--g-danger);
+}
+
+/* ---------- 进度条 ---------- */
+
+.video-editor-controls {
+    flex: none;
+    background: var(--g-panel);
+    border-top: 1px solid var(--g-line);
+}
+
+/*
+ * 一整条 14px 高的热区，里面的轨只有 4px（悬停、拖动时 6px）。位置走 --vp-pos（0–1），
+ * 播放时每帧由脚本直接写，所以填充和圆点都不加过渡 —— 加了反而拖在后面。
+ */
+.video-editor-track {
+    --vp-pos: 0;
+    --vp-hover: 0;
+
+    position: relative;
+    height: 14px;
+    margin-top: -7px;
+    cursor: pointer;
+    touch-action: none;
+}
+
+.video-editor-track.is-off {
+    pointer-events: none;
+    opacity: 0.5;
+}
+
+.video-editor-rail {
+    position: absolute;
+    top: 50%;
+    right: 0;
+    left: 0;
+    height: 4px;
+    overflow: hidden;
+    background: var(--g-line-strong, var(--g-line));
+    transform: translateY(-50%);
+    transition: height calc(100ms * var(--g-motion, 1)) ease;
+}
+
+.video-editor-rail i {
+    position: absolute;
+    inset: 0;
+    background: var(--g-accent);
+    transform: scaleX(var(--vp-pos));
+    transform-origin: left center;
+}
+
+.video-editor-track:hover .video-editor-rail,
+.video-editor-track.is-scrubbing .video-editor-rail {
+    height: 6px;
+}
+
+.video-editor-thumb {
+    position: absolute;
+    top: 50%;
+    left: calc(var(--vp-pos) * 100%);
+    width: 12px;
+    height: 12px;
+    margin: -6px 0 0 -6px;
+    background: var(--g-accent);
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px var(--g-panel);
+    opacity: 0;
+    transform: scale(0.6);
+    transition: opacity calc(100ms * var(--g-motion, 1)) ease, transform calc(100ms * var(--g-motion, 1)) ease;
+}
+
+.video-editor-track:hover .video-editor-thumb,
+.video-editor-track.is-scrubbing .video-editor-thumb {
+    opacity: 1;
+    transform: scale(1);
+}
+
+/* 指针底下是第几秒 */
+.video-editor-tip {
+    position: absolute;
+    bottom: 16px;
+    left: clamp(28px, calc(var(--vp-hover) * 100%), calc(100% - 28px));
+    padding: 2px 6px;
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    color: var(--g-text);
+    white-space: nowrap;
+    pointer-events: none;
+    background: var(--g-panel);
+    border: 1px solid var(--g-line);
+    border-radius: calc(5px * var(--g-radius));
+    opacity: 0;
+    transform: translateX(-50%);
+}
+
+.video-editor-track:hover .video-editor-tip:not(:empty),
+.video-editor-track.is-scrubbing .video-editor-tip:not(:empty) {
+    opacity: 1;
+}
+
+/* ---------- 控制行 ---------- */
+
+.video-editor-bar {
+    display: flex;
+    gap: 2px;
+    align-items: center;
+    height: 38px;
+    padding: 0 8px 3px;
+}
+
+.video-editor-btn {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    min-width: 28px;
+    height: 28px;
+    padding: 0;
+    font: inherit;
+    color: var(--g-text-dim);
+    cursor: pointer;
+    background: none;
+    border: 0;
+    border-radius: calc(6px * var(--g-radius));
+    transition: color calc(120ms * var(--g-motion, 1)) ease, background calc(120ms * var(--g-motion, 1)) ease;
+}
+
+.video-editor-btn:hover:not(:disabled) {
+    color: var(--g-text);
+    background: var(--g-hover);
+}
+
+.video-editor-btn:disabled {
+    cursor: default;
+    opacity: 0.4;
+}
+
+.video-editor-btn.is-play {
+    color: var(--g-text);
+}
+
+.video-editor-btn.is-on {
+    color: var(--g-accent);
+}
+
+/* 速度：一颗写着倍数的按钮，点一下换下一档 */
+.video-editor-btn.is-text {
+    min-width: 36px;
+    padding: 0 6px;
+    font-size: 11.5px;
+    font-variant-numeric: tabular-nums;
+}
+
+.video-editor-time {
+    display: inline-flex;
+    flex: none;
+    gap: 5px;
+    margin-left: 8px;
+    font-variant-numeric: tabular-nums;
+    color: var(--g-text-dim);
+    white-space: nowrap;
+}
+
+.video-editor-time > span {
+    color: var(--g-text);
+}
+
+.video-editor-time > i {
+    font-style: normal;
+    opacity: 0.5;
+}
+
+.video-editor-gap {
+    flex: 1;
+    min-width: 8px;
+}
+
+.video-editor-sep {
+    flex: none;
+    width: 1px;
+    height: 16px;
+    margin: 0 6px;
+    background: var(--g-line);
+}
+
+.video-editor-zoom {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+}
+
+.video-editor-zoom > span {
+    min-width: 40px;
+    font-size: 11.5px;
+    font-variant-numeric: tabular-nums;
+    color: var(--g-text-dim);
+    text-align: center;
+}
+
+/* 面板很窄时：先收缩放那一组，再收时间 */
+.video-editor {
+    container-type: inline-size;
+}
+
+@container (max-width: 420px) {
+    .video-editor-zoom,
+    .video-editor-sep {
+        display: none;
+    }
+}
+
+@container (max-width: 300px) {
+    .video-editor-time {
+        display: none;
+    }
+}

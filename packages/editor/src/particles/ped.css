@@ -1,0 +1,2177 @@
+/*
+ * 粒子编辑器。骨架和控件用造型画板的那一套（.p2-dock / .p2-group / .p2-field / .p2-number / .p2-seg /
+ * .p2-select / .p2-zoom / .p2-layers-card / .p2-layer …，变量 --p2-glass 等，都在 paint2.css 里，全局的），
+ * 这里只有画板没有的东西。颜色只读 --g-* / --p2-*；圆角、阴影、毛玻璃、时长一律乘主题倍数。
+ *
+ * 例外是画在预览上面的东西（手柄、舞台框、预览的底色）：预览是一块独立的画面，底色由「预览背景」定，
+ * 不跟着主题走，所以它们的颜色是写死的。
+ *
+ * 弹层（AnchorPop）是挂到 body 上的：弹层里用的类一律不带 .ped 前缀。
+ */
+
+.ped {
+    position: relative;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+    color: var(--g-text);
+    background: var(--g-bg, var(--g-panel));
+    font-size: 12px;
+    font-feature-settings: 'tnum' 1;
+    outline: none;
+    --p2-edge: 12px;
+    --p2-layers-w: 208px;
+    --p2-dock-w: 304px;
+    --p2-lane-l: calc(var(--p2-layers-w) + var(--p2-edge) * 2);
+    --p2-lane-r: calc(var(--p2-dock-w) + var(--p2-edge) * 2);
+}
+
+/* 卡片收着（或者这一页窄到卡片只能盖在画布上）：HUD 和播放条不用给它让位 */
+.ped.is-left-off { --p2-lane-l: 30px; }
+.ped.is-right-off { --p2-lane-r: 30px; }
+
+/* ---- 预览：铺满整页，卡片都浮在它上面 ---- */
+
+.ped-stage,
+.ped-canvas {
+    position: absolute;
+    inset: 0;
+}
+
+.pe-stage {
+    overflow: hidden;
+}
+
+.pe-stage.is-dark {
+    background:
+        linear-gradient(rgb(255 255 255 / 4%) 1px, transparent 1px) 0 0 / 24px 24px,
+        linear-gradient(90deg, rgb(255 255 255 / 4%) 1px, transparent 1px) 0 0 / 24px 24px,
+        #15181f;
+}
+
+.pe-stage.is-light {
+    background:
+        linear-gradient(rgb(0 0 0 / 5%) 1px, transparent 1px) 0 0 / 24px 24px,
+        linear-gradient(90deg, rgb(0 0 0 / 5%) 1px, transparent 1px) 0 0 / 24px 24px,
+        #f4f5f8;
+}
+
+.pe-stage.is-checker {
+    background: repeating-conic-gradient(#bfc3cb 0% 25%, #e6e8ec 0% 50%) 0 0 / 16px 16px;
+}
+
+.pe-stage.is-stage {
+    background: #15181f;
+}
+
+.pe-canvas {
+    position: absolute;
+    inset: 0;
+}
+
+.pe-canvas canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+/* 手柄 */
+.pe-gizmo {
+    position: absolute;
+    inset: 0;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+}
+
+.pe-gizmo:active { cursor: grabbing; }
+.pe-gizmo.is-place { cursor: crosshair; }
+
+.pe-gz-stage {
+    fill: none;
+    stroke: rgb(255 255 255 / 28%);
+    stroke-width: 1;
+    stroke-dasharray: 6 5;
+    pointer-events: none;
+}
+
+.pe-stage.is-light .pe-gz-stage,
+.pe-stage.is-checker .pe-gz-stage {
+    stroke: rgb(0 0 0 / 30%);
+}
+
+.pe-gz-shape {
+    fill: rgb(255 154 77 / 8%);
+    stroke: #ff9a4d;
+    stroke-width: 1.5;
+    stroke-dasharray: 5 4;
+    pointer-events: none;
+}
+
+.pe-gz-shape.is-ring { fill: none; }
+.pe-gz-shape.is-dashed { stroke-dasharray: 5 4; }
+.pe-gz-shape.is-path { stroke-width: 2; }
+
+.pe-gz-wedge {
+    fill: rgb(255 154 77 / 10%);
+    stroke: rgb(255 154 77 / 55%);
+    stroke-width: 1;
+    pointer-events: none;
+}
+
+.pe-gz-wedge.is-wide {
+    fill: none;
+    stroke: rgb(255 154 77 / 40%);
+    stroke-dasharray: 4 4;
+}
+
+.pe-gz-arrow {
+    stroke: #ff9a4d;
+    stroke-width: 2;
+    pointer-events: none;
+}
+
+.pe-gz-gravity {
+    stroke: #5ec8ff;
+    stroke-width: 1.8;
+    pointer-events: none;
+}
+
+.pe-gz-gravity.is-zero {
+    stroke-dasharray: 2 3;
+    opacity: 0.6;
+}
+
+.pe-gz-handle {
+    fill: #fff;
+    stroke: #ff9a4d;
+    stroke-width: 2;
+    cursor: pointer;
+}
+
+.pe-gz-handle.is-gravity { stroke: #5ec8ff; }
+
+.pe-gz-handle.is-shape {
+    fill: #ff9a4d;
+    stroke: #fff;
+}
+
+.pe-gz-handle:hover,
+.pe-gz-handle.is-on {
+    r: 8;
+}
+
+.pe-gz-emitter { cursor: move; }
+
+.pe-gz-emitter circle {
+    fill: rgb(20 22 30 / 1%);
+    stroke: #ff9a4d;
+    stroke-width: 2;
+}
+
+.pe-gz-emitter.is-sel circle {
+    fill: rgb(255 154 77 / 1%);
+    stroke-width: 2.5;
+}
+
+.pe-gz-emitter .pe-gz-emitter-dot {
+    fill: #fff;
+    stroke: none;
+}
+
+.pe-gz-emitter text {
+    font-size: 11px;
+    fill: #fff;
+    paint-order: stroke;
+    stroke: rgb(0 0 0 / 60%);
+    stroke-width: 3px;
+    pointer-events: none;
+}
+
+.pe-gz-force circle {
+    fill: rgb(21 24 31 / 70%);
+    stroke: #6fd38a;
+    stroke-width: 1.5;
+    cursor: move;
+}
+
+.pe-gz-force path {
+    stroke-width: 1.5;
+    pointer-events: none;
+}
+
+.pe-gz-force.is-on circle,
+.pe-gz-force:hover circle {
+    fill: color-mix(in srgb, #6fd38a 30%, transparent);
+}
+
+.pe-gz-force-range {
+    fill: none;
+    stroke: #6fd38a;
+    stroke-width: 1;
+    stroke-dasharray: 3 5;
+    opacity: 0.6;
+    pointer-events: none;
+}
+
+.pe-error {
+    display: none;
+}
+
+/* ---- 右上：HUD（和画板同一颗 .p2-zoom），画路径时左边多一条 ---- */
+
+.ped-lane > * {
+    pointer-events: auto;
+}
+
+.ped-pathbar {
+    gap: 8px;
+    margin-right: auto;
+    padding: 5px 5px 5px 12px;
+    color: var(--g-text);
+}
+
+.ped-pathbar > svg { color: var(--g-accent); }
+
+/* ---- 两张卡片 ---- */
+
+/* 预览多半是深底：卡片用实一点的毛玻璃，浅色主题下字才看得清。HUD 和底部条照旧 --p2-glass。 */
+.ped .p2-dock,
+.ped .p2-layers-card {
+    background: var(--p2-glass-strong);
+}
+
+.ped .p2-drawer.is-left .p2-drawer-panel,
+.ped .p2-drawer.is-right .p2-drawer-panel {
+    top: var(--p2-edge);
+    bottom: var(--p2-edge);
+}
+
+/*
+ * 把手贴在卡片朝画布的那一边。画板里它钉在屏幕边上、压着卡片；这里卡片贴边就是层的小图和行名，
+ * 压上去会挡住中间那一行。收起之后回到屏幕边（画板的原样）。
+ */
+.ped .p2-drawer.is-left.is-open .p2-drawer-handle {
+    left: calc(var(--p2-edge) + var(--p2-layers-w) + 2px);
+}
+
+.ped .p2-drawer.is-right.is-open .p2-drawer-handle {
+    right: calc(var(--p2-edge) + var(--p2-dock-w) + 2px);
+}
+
+/* ---- 左卡片：效果 → 层 → 参数 → 放到角色上 ---- */
+
+.ped-left-inner {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.ped-effect {
+    display: flex;
+    flex: 0 0 auto;
+    gap: 8px;
+    align-items: center;
+    height: 46px;
+    padding: 0 8px 0 10px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--g-text);
+    text-align: left;
+    background: none;
+    border: 0;
+    border-bottom: 1px solid color-mix(in srgb, var(--g-line) 45%, transparent);
+    cursor: pointer;
+}
+
+.ped-effect:hover,
+.ped-effect.is-open {
+    background: var(--g-hover);
+}
+
+.ped-effect.is-renaming {
+    cursor: default;
+}
+
+.ped-effect.is-renaming:hover {
+    background: none;
+}
+
+.ped-effect-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ped-effect > svg {
+    flex: 0 0 auto;
+    color: var(--g-text-dim);
+}
+
+.ped-effect-input,
+.ped-layer-input {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 24px;
+    padding: 0 6px;
+    font: inherit;
+    color: var(--g-text);
+    background: var(--g-input);
+    border: 1px solid var(--g-accent);
+    border-radius: calc(6px * var(--g-radius));
+    outline: none;
+}
+
+.ped-layer-input {
+    height: 22px;
+    font-size: 12px;
+}
+
+/* 小图：引擎现画的（深底），效果的缩略图、层的那一颗粒子 */
+.ped-thumb {
+    display: block;
+    flex: 0 0 auto;
+    width: 26px;
+    height: 26px;
+    overflow: hidden;
+    background: #15181f;
+    border-radius: calc(6px * var(--g-radius));
+    box-shadow: inset 0 0 0 1px var(--p2-hairline);
+}
+
+.ped-thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* 造型当贴图：带透明的画，垫浅底、留一圈边 */
+.ped-thumb.is-costume {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--p2-well);
+}
+
+.ped-thumb.is-costume img {
+    width: 82%;
+    height: 82%;
+    object-fit: contain;
+}
+
+.ped .p2-layers-head {
+    width: auto;
+}
+
+.ped .p2-layers-list {
+    width: auto;
+}
+
+.ped-layer.p2-layer {
+    gap: 8px;
+    height: 34px;
+    font-size: 12px;
+}
+
+.ped-layer .ped-thumb {
+    width: 22px;
+    height: 22px;
+}
+
+.ped-layer.is-hidden .ped-thumb,
+.ped-layer.is-hidden .p2-layer-name {
+    opacity: 0.45;
+}
+
+.ped-layer.is-dragging {
+    opacity: 0.4;
+}
+
+.ped-layer.is-drop-above {
+    box-shadow: inset 0 2px 0 var(--g-accent);
+}
+
+.ped-layer .p2-layer-name {
+    min-width: 0;
+}
+
+.ped-kid-mark {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    width: 12px;
+    margin-right: -4px;
+    color: var(--g-text-dim);
+    opacity: 0.7;
+}
+
+.ped-layer .p2-layer-btn {
+    padding: 0;
+}
+
+.ped-layer:hover .p2-layer-btn,
+.ped-layer.is-on .p2-layer-btn,
+.ped-layer .p2-layer-btn.is-off {
+    opacity: 1;
+}
+
+.ped-layer .p2-layer-btn:hover {
+    color: var(--g-text);
+    background: var(--g-hover);
+}
+
+/* 定位用的那一层（放到角色上时位置、方向跟着它）：只在多层时出现的小锚 */
+.ped-anchor {
+    display: flex;
+    flex: 0 0 auto;
+    color: var(--g-text-dim);
+}
+
+.ped-params {
+    flex: 0 1 auto;
+    min-height: 34px;
+    max-height: 38%;
+    padding-bottom: 6px;
+    overflow-y: auto;
+    scrollbar-width: none;
+    border-top: 1px solid color-mix(in srgb, var(--g-line) 45%, transparent);
+}
+
+.ped-params::-webkit-scrollbar {
+    display: none;
+}
+
+.ped-param.p2-layer {
+    gap: 8px;
+    height: 30px;
+    padding-left: 14px;
+    font-size: 12px;
+    outline: none;
+}
+
+.ped-param.p2-layer:focus-visible {
+    box-shadow: inset 0 0 0 1px var(--p2-ring);
+}
+
+.ped-param-dot {
+    flex: 0 0 auto;
+    width: 8px;
+    height: 8px;
+    background: var(--g-text-dim);
+    border-radius: 2px;
+    transform: rotate(45deg);
+}
+
+.ped-param.is-on .ped-param-dot,
+.ped-param-dot.is-on {
+    background: var(--g-accent);
+}
+
+.ped-param-v {
+    flex: 0 0 auto;
+    padding-right: 6px;
+    color: var(--g-text-dim);
+    font-variant-numeric: tabular-nums;
+}
+
+.ped-param-chip {
+    flex: 0 0 auto;
+    width: 14px;
+    height: 14px;
+    margin-right: 6px;
+    border-radius: calc(4px * var(--g-radius));
+    box-shadow: inset 0 0 0 1px var(--p2-hairline);
+}
+
+.ped-left-foot {
+    flex: 0 0 auto;
+    padding: 8px 10px 10px;
+    border-top: 1px solid color-mix(in srgb, var(--g-line) 45%, transparent);
+}
+
+.ped-place {
+    justify-content: center;
+    width: 100%;
+    height: 30px;
+}
+
+.ped-place > span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* ---- 右卡片：选中的是谁，下面几节 ---- */
+
+.ped .p2-what .ped-thumb {
+    width: 26px;
+    height: 26px;
+}
+
+.ped-what-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 26px;
+    margin-left: -5px;
+    padding: 0 5px;
+    overflow: hidden;
+    font: inherit;
+    color: var(--g-text);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    background: none;
+    border: 1px solid transparent;
+    border-radius: calc(6px * var(--g-radius));
+    outline: none;
+}
+
+input.ped-what-name:hover {
+    background: var(--p2-well);
+}
+
+input.ped-what-name:focus {
+    background: var(--g-input);
+    border-color: var(--g-accent);
+}
+
+.ped-what-name.is-static {
+    display: flex;
+    align-items: center;
+    margin-left: 0;
+    padding: 0;
+}
+
+/* 这一层是别的层生出来的：名字后面说从哪来。也用在收着的节标题右边那句话上 */
+.ped-origin {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--g-text-dim);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ped-group .p2-group-right {
+    min-width: 0;
+}
+
+/* 开着但里面还什么都没有的一节（没有子粒子）：只有标题那一行，下面不留空 */
+.ped-group.is-empty .p2-group-head,
+.ped-group.is-collapsed .p2-group-head {
+    margin-bottom: 0;
+}
+
+.ped .p2-field {
+    min-height: 30px;
+}
+
+.ped .p2-field-label {
+    flex-basis: 56px;
+    line-height: 1.25;
+}
+
+.ped .p2-field > .p2-seg {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.ped .p2-field > .p2-seg button,
+.ped-multi button {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 0 2px;
+    white-space: nowrap;
+}
+
+/* 一行：左名字右控件。行尾的「⋯」平时看不见，鼠标到这一行才出来：这一行的数能做成参数、写式子、随时间变 */
+.ped-row {
+    position: relative;
+}
+
+.ped-row-more {
+    position: absolute;
+    top: 50%;
+    right: -14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 13px;
+    height: 22px;
+    padding: 0;
+    color: var(--g-text-dim);
+    background: none;
+    border: 0;
+    border-radius: calc(4px * var(--g-radius));
+    opacity: 0;
+    transform: translateY(-50%);
+    cursor: pointer;
+    transition: opacity calc(120ms * var(--g-motion)) ease;
+}
+
+.ped-row:hover > .ped-row-more,
+.ped-row-more:focus-visible {
+    opacity: 1;
+}
+
+.ped-row-more:hover {
+    color: var(--g-text);
+    background: var(--g-hover);
+}
+
+/* 一个数占的那一格（里面可能是数字框、挂着的参数、一行式子，后面可能跟一颗「随时间变」的小钮） */
+.ped-cell {
+    display: flex;
+    flex: 1 1 0;
+    gap: 4px;
+    align-items: center;
+    min-width: 0;
+}
+
+.ped-cell > .p2-number {
+    min-width: 0;
+}
+
+.ped-dash {
+    flex: 0 0 auto;
+    margin: 0 -1px;
+    color: var(--g-text-dim);
+}
+
+/* 一行文字 */
+.ped-text {
+    cursor: text;
+}
+
+.ped-text input {
+    width: 100%;
+    cursor: text;
+}
+
+.ped-text.is-mono input,
+.ped-code-name {
+    font-family: Consolas, 'Cascadia Mono', ui-monospace, monospace;
+    font-size: 11.5px;
+}
+
+.ped-code-name {
+    padding: 2px 6px;
+    color: var(--g-text);
+    background: var(--p2-well);
+    border-radius: calc(5px * var(--g-radius));
+}
+
+input.ped-text-input {
+    flex: 1 1 0;
+    min-width: 0;
+    font: inherit;
+    font-size: 12px;
+    color: var(--g-text);
+    cursor: text;
+    outline: none;
+}
+
+input.ped-text-input:focus {
+    border-color: var(--g-accent);
+    box-shadow: 0 0 0 3px var(--p2-ring);
+}
+
+/* 这一格不是一个数：写了式子 */
+.ped-expr {
+    position: relative;
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.ped-expr input {
+    width: 100%;
+    height: 30px;
+    padding: 0 8px;
+    font: 11.5px/1 Consolas, 'Cascadia Mono', ui-monospace, monospace;
+    color: var(--g-text);
+    background: color-mix(in srgb, var(--g-accent) 10%, var(--g-input));
+    border: 1px solid transparent;
+    border-radius: var(--p2-r-sm);
+    outline: none;
+}
+
+.ped-expr input:focus {
+    border-color: var(--g-accent);
+    box-shadow: 0 0 0 3px var(--p2-ring);
+}
+
+.ped-expr.is-error input {
+    border-color: var(--g-danger);
+}
+
+.ped-expr-error {
+    padding: 3px 2px 0;
+    font-size: 11px;
+    line-height: 1.4;
+    color: var(--g-danger);
+}
+
+/* 这一格挂在一个参数上 */
+.ped-bound {
+    display: flex;
+    flex: 1 1 0;
+    gap: 6px;
+    align-items: center;
+    min-width: 0;
+    height: 30px;
+    padding: 0 8px;
+    font: inherit;
+    font-size: 12px;
+    color: var(--g-text);
+    text-align: left;
+    background: color-mix(in srgb, var(--g-accent) 14%, var(--g-input));
+    border: 1px solid transparent;
+    border-radius: var(--p2-r-sm);
+    cursor: pointer;
+}
+
+.ped-bound:hover {
+    border-color: var(--g-line);
+}
+
+.ped-bound .ped-param-dot {
+    background: var(--g-accent);
+}
+
+.ped-bound-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ped-bound-k {
+    flex: 0 0 auto;
+    color: var(--g-text-dim);
+    font-variant-numeric: tabular-nums;
+}
+
+/* 颜色：一条渐变就是整个控件，单色时是一条纯色 */
+.ped-grad {
+    flex: 1 1 0;
+    min-width: 0;
+    height: 30px;
+    padding: 0;
+    background-color: var(--g-input);
+    border: 1px solid var(--p2-hairline);
+    border-radius: var(--p2-r-sm);
+    cursor: pointer;
+}
+
+.ped-grad:hover {
+    border-color: var(--g-line);
+}
+
+.ped-grad.is-open,
+.ped-bound.is-open,
+.ped-icon-select.is-open,
+.ped-look.is-open {
+    border-color: var(--g-accent);
+    box-shadow: 0 0 0 3px var(--p2-ring);
+}
+
+/* 带小图的下拉（样子、形状、生成哪一层） */
+.ped-look .ped-thumb,
+.ped-icon-select .ped-thumb,
+.ped-select-opt .ped-thumb {
+    width: 20px;
+    height: 20px;
+    margin-left: -3px;
+    border-radius: calc(5px * var(--g-radius));
+}
+
+.ped-look .p2-select-value,
+.ped-icon-select .p2-select-value {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-align: left;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ped-chev-down {
+    transform: rotate(90deg);
+}
+
+.ped-shape-icon {
+    flex: 0 0 auto;
+    color: var(--g-text-dim);
+}
+
+.anchor-pop.ped-select-pop {
+    gap: 1px;
+    padding: 5px;
+}
+
+.ped-select-opt {
+    gap: 7px;
+}
+
+.ped-select-opt:hover {
+    background: var(--g-hover);
+}
+
+.ped-select-opt.is-on {
+    background: var(--p2-raise);
+}
+
+.ped-select-opt.has-border {
+    margin-top: 5px;
+    position: relative;
+}
+
+.ped-select-opt.has-border::before {
+    position: absolute;
+    top: -3px;
+    right: 4px;
+    left: 4px;
+    height: 1px;
+    content: '';
+    background: var(--p2-hairline);
+}
+
+/* 可以同时开几个的一排小钮（子粒子带着什么） */
+.ped-multi {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.ped-multi button.is-on {
+    color: var(--g-text);
+    background: var(--p2-raise-hi);
+}
+
+/* 碰撞分组：16 个小格 */
+.ped-groups16 {
+    display: grid;
+    flex: 1 1 0;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 3px;
+}
+
+.ped-groups16 button {
+    height: 22px;
+    padding: 0;
+    font: inherit;
+    font-size: 10.5px;
+    color: var(--g-text-dim);
+    background: none;
+    border: 1px solid var(--g-line);
+    border-radius: calc(6px * var(--g-radius));
+    cursor: pointer;
+}
+
+.ped-groups16 button.is-on {
+    color: var(--g-text);
+    background: var(--p2-raise-hi);
+    border-color: transparent;
+}
+
+/* 多张随机：一排小图，每张右上角一个去掉 */
+.ped-chips {
+    display: flex;
+    flex: 1 1 0;
+    flex-wrap: wrap;
+    gap: 5px;
+    min-width: 0;
+}
+
+.ped-chip {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    font: inherit;
+    font-size: 10px;
+    color: var(--g-text-dim);
+    background: var(--p2-well);
+    border: 0;
+    border-radius: calc(7px * var(--g-radius));
+}
+
+.ped-chip img {
+    width: 82%;
+    height: 82%;
+    object-fit: contain;
+}
+
+.ped-chip > button {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 14px;
+    height: 14px;
+    padding: 0;
+    color: var(--g-text);
+    background: var(--g-panel);
+    border: 1px solid var(--g-line);
+    border-radius: 50%;
+    cursor: pointer;
+}
+
+.ped-chip:hover > button {
+    display: flex;
+}
+
+.ped-chip.is-add {
+    background: none;
+    box-shadow: inset 0 0 0 1px var(--g-line);
+    cursor: pointer;
+}
+
+.ped-chip.is-add:hover {
+    color: var(--g-text);
+    box-shadow: inset 0 0 0 1px var(--g-text-dim);
+}
+
+/* 节内「更多」：收着时后面跟一句里面有什么 / 改了什么 */
+.ped-more {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    min-width: 0;
+    height: 24px;
+    margin: 0 -6px;
+    padding: 0 6px;
+    font: inherit;
+    font-size: 11px;
+    color: var(--g-text-dim);
+    text-align: left;
+    background: none;
+    border: 0;
+    border-radius: calc(7px * var(--g-radius));
+    cursor: pointer;
+}
+
+.ped-more:hover {
+    color: var(--g-text);
+    background: var(--g-hover);
+}
+
+.ped-more > span {
+    flex: 0 0 auto;
+}
+
+.ped-more .p2-caret.is-open {
+    transform: rotate(90deg);
+}
+
+.ped-more .ped-more-sum {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    opacity: 0.7;
+}
+
+.ped-more .ped-more-sum.is-set {
+    color: var(--g-text);
+    opacity: 1;
+}
+
+.ped-more.is-inner {
+    margin: 0;
+}
+
+/* 一列东西竖着排（力场、定时爆发、粒子变量、变化） */
+.ped-stack {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+/* 一列里的一项：一行摘要，点开在原地展开 */
+.ped-item {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    min-width: 0;
+    height: 30px;
+    padding: 0 2px 0 8px;
+    font: inherit;
+    font-size: 12px;
+    color: var(--g-text);
+    text-align: left;
+    background: var(--p2-well);
+    border: 0;
+    border-radius: var(--p2-r-sm);
+    outline: none;
+    cursor: pointer;
+}
+
+.ped-item:hover {
+    background: var(--p2-raise);
+}
+
+.ped-item:focus-visible {
+    box-shadow: 0 0 0 2px var(--p2-ring);
+}
+
+.ped-item.is-open {
+    background: var(--p2-raise);
+    border-radius: var(--p2-r-sm) var(--p2-r-sm) 0 0;
+}
+
+.ped-item.is-off > :not(.ped-item-eye) {
+    opacity: 0.45;
+}
+
+.ped-item.is-drop {
+    box-shadow: inset 0 2px 0 var(--g-accent);
+}
+
+.ped-item.is-link {
+    width: 100%;
+    padding-right: 8px;
+}
+
+.ped-item-when {
+    flex: 0 0 auto;
+    color: var(--g-text-dim);
+}
+
+.ped-item .ped-thumb {
+    width: 20px;
+    height: 20px;
+    border-radius: calc(5px * var(--g-radius));
+}
+
+.ped-item-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ped-item-n {
+    flex: 0 0 auto;
+    color: var(--g-text-dim);
+    font-variant-numeric: tabular-nums;
+}
+
+.ped-item-spark {
+    display: flex;
+    flex: 0 0 auto;
+    color: var(--g-text-dim);
+}
+
+.ped-item-eye {
+    width: 24px;
+    height: 24px;
+    opacity: 0;
+}
+
+.ped-item:hover .ped-item-eye,
+.ped-item.is-off .ped-item-eye,
+.ped-item-eye:focus-visible {
+    opacity: 1;
+}
+
+.ped-item-body {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: -8px;
+    padding: 8px;
+    background: var(--p2-well);
+    border-radius: 0 0 var(--p2-r-sm) var(--p2-r-sm);
+}
+
+.ped-stack > .ped-item-body {
+    margin-top: -6px;
+}
+
+.ped-item-body .p2-field-label {
+    flex-basis: 48px;
+}
+
+.ped-add {
+    display: flex;
+    flex: 1 1 0;
+    gap: 5px;
+    align-items: center;
+    min-height: 30px;
+    padding: 0 8px;
+    font: inherit;
+    font-size: 12px;
+    color: var(--g-text-dim);
+    background: none;
+    border: 1px dashed var(--g-line);
+    border-radius: var(--p2-r-sm);
+    cursor: pointer;
+}
+
+.ped-add:hover:not(:disabled) {
+    color: var(--g-text);
+    border-color: var(--g-text-dim);
+}
+
+.ped-add:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+.ped-note {
+    font-size: 11px;
+    line-height: 1.6;
+    color: var(--g-text-dim);
+}
+
+.ped-note.is-error {
+    color: var(--g-danger);
+}
+
+.ped-slider {
+    flex: 1 1 0;
+    min-width: 0;
+    accent-color: var(--g-accent);
+}
+
+/* ---- 底部：状态、播放的那一条，写代码时它往上长 ---- */
+
+.ped-bottom {
+    position: absolute;
+    right: var(--p2-lane-r);
+    bottom: var(--p2-edge);
+    left: var(--p2-lane-l);
+    z-index: 6;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    pointer-events: none;
+    transition: left calc(200ms * var(--g-motion)) ease, right calc(200ms * var(--g-motion)) ease;
+}
+
+.ped-status {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    min-height: 0;
+    font-size: 11.5px;
+}
+
+.ped-status .p2-chip {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.ped-status .p2-chip.is-error {
+    color: var(--g-danger);
+}
+
+.ped-play {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    color: var(--g-text);
+    background: var(--p2-glass);
+    -webkit-backdrop-filter: blur(calc(22px * var(--g-blur))) saturate(1.6);
+    backdrop-filter: blur(calc(22px * var(--g-blur))) saturate(1.6);
+    border: 1px solid var(--p2-hairline);
+    border-radius: calc(13px * var(--g-radius));
+    box-shadow: var(--p2-shadow);
+    pointer-events: auto;
+}
+
+/* 写代码时底下是一整块字，毛玻璃太透看不清 */
+.ped-play.has-code {
+    background: var(--p2-glass-strong);
+}
+
+.ped-play-row {
+    display: flex;
+    flex: 0 0 auto;
+    gap: 4px;
+    align-items: center;
+    height: 42px;
+    padding: 0 10px 0 8px;
+}
+
+.ped-play-row .p2-icon {
+    width: 30px;
+    height: 30px;
+}
+
+.ped-track {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 40px;
+    height: 18px;
+    margin: 0 8px;
+    outline: none;
+    cursor: pointer;
+    touch-action: none;
+}
+
+.ped-track::before {
+    position: absolute;
+    top: 7px;
+    right: 0;
+    left: 0;
+    height: 4px;
+    content: '';
+    background: var(--p2-raise);
+    border-radius: 2px;
+}
+
+.ped-track-fill {
+    position: absolute;
+    top: 7px;
+    left: 0;
+    height: 4px;
+    background: var(--g-text-dim);
+    border-radius: 2px;
+    pointer-events: none;
+}
+
+.ped-track-head {
+    position: absolute;
+    top: 3px;
+    width: 12px;
+    height: 12px;
+    margin-left: -6px;
+    background: var(--g-text);
+    border-radius: 50%;
+    box-shadow: 0 1px 3px rgb(0 0 0 / calc(40% * var(--g-shadow)));
+    pointer-events: none;
+}
+
+/* 爆发的那几刻：轨上的小刻度 */
+.ped-track-tick {
+    position: absolute;
+    top: 4px;
+    width: 2px;
+    height: 10px;
+    margin-left: -1px;
+    background: var(--g-text-dim);
+    border-radius: 1px;
+    pointer-events: none;
+}
+
+.ped-time,
+.ped-count {
+    flex: 0 0 auto;
+    font-size: 11.5px;
+    color: var(--g-text-dim);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.ped-count {
+    min-width: 44px;
+    margin-left: 6px;
+    text-align: right;
+}
+
+.ped-count.is-capped {
+    color: var(--g-warn);
+}
+
+.ped-speed {
+    flex: 0 0 auto;
+    min-width: 34px;
+    height: 26px;
+    padding: 0 6px;
+    font: inherit;
+    font-size: 11.5px;
+    color: var(--g-text-dim);
+    background: none;
+    border: 0;
+    border-radius: calc(7px * var(--g-radius));
+    cursor: pointer;
+    font-variant-numeric: tabular-nums;
+}
+
+.ped-speed:hover {
+    color: var(--g-text);
+    background: var(--g-hover);
+}
+
+/* 「放一次」：这个效果自己会结束，预览放完隔一会儿重来 */
+.ped-once {
+    flex: 0 0 auto;
+    padding: 2px 8px;
+    font-size: 11px;
+    color: var(--g-text-dim);
+    background: var(--p2-well);
+    border-radius: 999px;
+}
+
+/* 写代码 / 着色器的地方 */
+.ped-code {
+    position: relative;
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: column;
+    min-height: 0;
+    border-bottom: 1px solid color-mix(in srgb, var(--g-line) 45%, transparent);
+}
+
+.ped-code-grip {
+    position: absolute;
+    top: -3px;
+    right: 0;
+    left: 0;
+    z-index: 3;
+    height: 8px;
+    cursor: ns-resize;
+    touch-action: none;
+}
+
+.ped-code-head {
+    display: flex;
+    flex: 0 0 auto;
+    gap: 6px;
+    align-items: center;
+    min-width: 0;
+    height: 36px;
+    padding: 0 6px 0 14px;
+    font-size: 12px;
+    border-bottom: 1px solid color-mix(in srgb, var(--g-line) 45%, transparent);
+}
+
+.ped-code-head b {
+    flex: 0 0 auto;
+    font-weight: 600;
+}
+
+.ped-code-head .p2-text-button {
+    flex: 0 0 auto;
+    height: 26px;
+    padding: 0 9px;
+}
+
+.ped-code-layer {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--g-text-dim);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ped-code-state {
+    flex: 0 1 auto;
+    min-width: 0;
+    margin-left: 6px;
+    overflow: hidden;
+    font-size: 11.5px;
+    color: var(--g-text-dim);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ped-code-state.is-error {
+    color: var(--g-danger);
+}
+
+.ped-code-sp {
+    flex: 1 1 auto;
+}
+
+.ped-code-body {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.ped-code-body .pe-code,
+.ped-code-body .pe-code-host {
+    position: absolute;
+    inset: 0;
+}
+
+.ped-code-body .pe-code-loading {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-size: 12px;
+    color: var(--g-text-dim);
+}
+
+/* ---- 弹层里的东西（弹层挂在 body 上，不带 .ped 前缀） ---- */
+
+.ped-pop-scroll {
+    max-height: 264px;
+    margin: -2px;
+    padding: 2px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+}
+
+.ped-swatches {
+    display: flex;
+    gap: 6px;
+}
+
+.ped-swatch {
+    flex: 1 1 0;
+    height: 22px;
+    padding: 0;
+    border: 1px solid var(--p2-hairline);
+    border-radius: calc(6px * var(--g-radius));
+    cursor: pointer;
+}
+
+.ped-swatch:hover {
+    border-color: var(--g-text-dim);
+}
+
+.ped-grad-pop .p2-stops {
+    flex: 0 0 auto;
+    margin: 2px 7px 4px;
+}
+
+.ped-grad-pop .p2-seg button {
+    flex: 1 1 0;
+}
+
+.ped-backdrops {
+    display: flex;
+    gap: 6px;
+}
+
+.ped-backdrops .crv-shape {
+    min-width: 52px;
+}
+
+.ped-bg-chip {
+    display: block;
+    width: 22px;
+    height: 16px;
+    border-radius: calc(4px * var(--g-radius));
+    box-shadow: inset 0 0 0 1px var(--p2-hairline);
+}
+
+.ped-bg-chip.is-dark { background: #15181f; }
+.ped-bg-chip.is-light { background: #f4f5f8; }
+.ped-bg-chip.is-checker { background: repeating-conic-gradient(#bfc3cb 0% 25%, #e6e8ec 0% 50%) 0 0 / 8px 8px; }
+.ped-bg-chip.is-stage { background: linear-gradient(#7fc4ff 55%, #5fb36a 0); }
+
+.p2-text-button.ped-danger:not(:disabled) {
+    color: var(--g-danger);
+}
+
+/* ---- 第一屏：还没打开哪个效果 ---- */
+
+.ped-gallery {
+    position: absolute;
+    inset: 0;
+    padding: 6px 36px 40px;
+    overflow-y: auto;
+}
+
+.ped-gallery h3 {
+    margin: 26px 0 12px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--g-text-dim);
+    letter-spacing: 0.06em;
+}
+
+.ped-gallery .pick-card-name {
+    font-size: 12px;
+}
+
+/* ---- 没装扩展 ---- */
+
+.ped-empty {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    align-items: center;
+    justify-content: center;
+    color: var(--g-text-dim);
+}
+
+.ped-empty-title {
+    font-size: 13px;
+    color: var(--g-text);
+}
+
+.ped-empty-note {
+    margin-top: -8px;
+    font-size: 12px;
+}
+
+.ped-primary {
+    height: 32px;
+    padding: 0 16px;
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--g-on-accent, #fff);
+    background: var(--g-accent);
+    border: 0;
+    border-radius: var(--p2-r-sm);
+    cursor: pointer;
+}
+
+.ped-primary:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+
+/* ======================================================================
+ * 三栏固定布局（2026-10 重做）：左栏 · 中间（工具栏 / 预览 / 播放条 / 写代码时的编辑器）· 右栏。
+ * 上面那些按「卡片浮在预览上」写的规则，凡是位置、玻璃、阴影的，都在这里盖掉。
+ * ==================================================================== */
+
+.ped {
+    display: grid;
+    grid-template-columns: var(--rig-left, 252px) minmax(0, 1fr) var(--rig-right, 300px);
+    grid-template-rows: 42px minmax(0, 1fr) auto;
+    grid-template-areas:
+        'left bar right'
+        'left stage right'
+        'left play right';
+    flex: 1 1 auto;
+    min-width: 0;
+    background: var(--g-panel);
+}
+
+.ped.is-coding {
+    grid-template-rows: 42px minmax(140px, 1fr) auto var(--ped-code-h, 380px);
+    grid-template-areas:
+        'left bar right'
+        'left stage right'
+        'left play right'
+        'left code right';
+}
+
+/* 页宽分档（EffectEditor 的 tierOf）：先左栏变窄，再收左栏，最后收右栏（右栏不缩：混合模式那排五个选项要 300）。收起的栏宽 0，
+ * 工具条两头的钮把它放回来——放回来仍是停靠的一栏，挤窄预览，不盖在预览上。 */
+.ped[data-w='mid'],
+.ped[data-w='narrow'],
+.ped[data-w='tiny'] {
+    grid-template-columns: var(--rig-left, 216px) minmax(0, 1fr) var(--rig-right, 300px);
+}
+
+.ped.no-left {
+    grid-template-columns: 0 minmax(0, 1fr) var(--rig-right, 300px);
+}
+
+.ped.no-right {
+    grid-template-columns: var(--rig-left, 216px) minmax(0, 1fr) 0;
+}
+
+.ped.no-left.no-right {
+    grid-template-columns: 0 minmax(0, 1fr) 0;
+}
+
+.ped.no-left > .ped-left,
+.ped.no-right > .ped-right {
+    display: none;
+}
+
+.ped-fold {
+    display: inline-grid;
+    flex: 0 0 auto;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    color: var(--g-text-dim);
+    cursor: pointer;
+    background: none;
+    border: 0;
+    border-radius: calc(6px * var(--g-radius));
+}
+
+.ped-fold:hover {
+    color: var(--g-text);
+    background: var(--g-hover);
+}
+
+.ped-fold.is-on {
+    color: var(--g-accent);
+    background: color-mix(in srgb, var(--g-accent) 14%, transparent);
+}
+
+.ped-fold svg {
+    display: block;
+}
+
+/* 第一屏（效果库）和「没装扩展」那一屏不是三栏 */
+.ped:has(> .ped-gallery),
+.ped:has(> .ped-empty) {
+    display: block;
+}
+
+.ped > .ped-left,
+.ped > .ped-right {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    background: var(--g-panel);
+}
+
+.ped > .ped-left {
+    grid-area: left;
+    border-right: 1px solid var(--g-line);
+}
+
+.ped > .ped-right {
+    grid-area: right;
+    border-left: 1px solid var(--g-line);
+}
+
+.ped > .ped-right > .p2-dock-props {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden auto;
+}
+
+/* ---- 中间上面一条：撤销重做、预览背景、缩放（画板那颗 .p2-zoom，去掉玻璃和阴影） ---- */
+
+.ped > .ped-bar {
+    display: flex;
+    grid-area: bar;
+    gap: 8px;
+    align-items: center;
+    min-width: 0;
+    padding: 0 10px;
+    border-bottom: 1px solid var(--g-line);
+}
+
+.ped-bar-gap {
+    flex: 1 1 auto;
+}
+
+.ped-bar .p2-hud {
+    position: static;
+    inset: auto;
+}
+
+.ped-bar .p2-zoom {
+    gap: 2px;
+    padding: 0;
+    background: none;
+    border: 0;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+}
+
+.ped-bar .p2-zoom button {
+    width: 28px;
+    height: 28px;
+}
+
+.ped-bar .p2-zoom .p2-zoom-pct {
+    width: auto;
+    min-width: 46px;
+}
+
+.ped-bar .p2-zoom button svg {
+    display: block;
+}
+
+.ped > .ped-bar .ped-pathbar {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+/* ---- 预览 ---- */
+
+.ped > .ped-stage {
+    position: relative;
+    inset: auto;
+    grid-area: stage;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    isolation: isolate;
+}
+
+.ped > .ped-stage .ped-status {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    left: 12px;
+    z-index: 4;
+    pointer-events: none;
+}
+
+/* ---- 播放条：贴在预览下面的一条，不再是浮着的药丸 ---- */
+
+.ped > .ped-play {
+    grid-area: play;
+    overflow: visible;
+    background: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border: 0;
+    border-top: 1px solid var(--g-line);
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.ped > .ped-play .ped-play-row {
+    height: 40px;
+    padding: 0 12px 0 8px;
+}
+
+.ped > .ped-play .p2-icon svg {
+    display: block;
+}
+
+/* ---- 写代码：预览下面一整块 ---- */
+
+.ped > .ped-code-cell {
+    position: relative;
+    display: flex;
+    grid-area: code;
+    min-width: 0;
+    min-height: 0;
+    border-top: 1px solid var(--g-line);
+}
+
+.ped-code-cell .ped-code {
+    flex: 1 1 auto;
+    height: auto !important;
+    border-bottom: 0;
+}
+
+.ped-code-cell .ped-code-head {
+    height: 38px;
+    padding: 0 10px 0 14px;
+    background: color-mix(in srgb, var(--g-text) 3%, transparent);
+}
+
+.ped-code-done {
+    flex: 0 0 auto;
+    height: 26px;
+    padding: 0 14px;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--g-on-accent, #fff);
+    cursor: pointer;
+    background: var(--g-accent);
+    border: 0;
+    border-radius: calc(6px * var(--g-radius));
+}
+
+.ped-code-done:hover {
+    filter: brightness(1.08);
+}
+
+.pe-code-loading.is-error {
+    display: flex !important;
+    flex-direction: column;
+    gap: 8px;
+    align-items: center;
+    justify-content: center;
+    color: var(--g-danger);
+}
+
+/* ---- 右栏写代码时：参考 ---- */
+
+.ped-right-head {
+    display: flex;
+    flex: 0 0 auto;
+    gap: 8px;
+    align-items: baseline;
+    height: 42px;
+    padding: 0 14px;
+    line-height: 42px;
+    border-bottom: 1px solid var(--g-line);
+}
+
+.ped-right-title {
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.ped-right-sub {
+    font-size: 11.5px;
+    color: var(--g-text-dim);
+}
+
+.ped-ref {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.ped-ref-search {
+    display: flex;
+    flex: 0 0 auto;
+    gap: 6px;
+    align-items: center;
+    height: 30px;
+    margin: 10px 12px 4px;
+    padding: 0 10px;
+    color: var(--g-text-dim);
+    background: var(--g-input);
+    border-radius: calc(6px * var(--g-radius));
+}
+
+.ped-ref-search svg {
+    display: block;
+    flex: 0 0 auto;
+}
+
+.ped-ref-search input {
+    flex: 1 1 auto;
+    min-width: 0;
+    font: inherit;
+    font-size: 12px;
+    color: var(--g-text);
+    background: none;
+    border: 0;
+    outline: none;
+}
+
+.ped-ref-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 4px 8px 16px;
+    overflow: hidden auto;
+}
+
+.ped-ref-group h4 {
+    margin: 12px 6px 4px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--g-text-dim);
+    letter-spacing: 0.06em;
+}
+
+.ped-ref-entry {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    width: 100%;
+    padding: 6px 8px;
+    font: inherit;
+    color: var(--g-text);
+    text-align: left;
+    cursor: pointer;
+    background: none;
+    border: 0;
+    border-radius: calc(5px * var(--g-radius));
+}
+
+.ped-ref-entry:hover:not(:disabled) {
+    background: var(--g-hover);
+}
+
+.ped-ref-sig {
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+    min-width: 0;
+}
+
+.ped-ref-sig code,
+.ped-ref-code {
+    font-family: 'JetBrains Mono', 'Cascadia Code', Consolas, monospace;
+}
+
+.ped-ref-sig code {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    font-size: 12px;
+    color: var(--g-text);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ped-ref-type {
+    flex: 0 0 auto;
+    margin-left: auto;
+    font-family: 'JetBrains Mono', 'Cascadia Code', Consolas, monospace;
+    font-size: 10.5px;
+    color: var(--g-accent);
+}
+
+.ped-ref-desc {
+    font-size: 11.5px;
+    line-height: 1.45;
+    color: var(--g-text-dim);
+}
+
+.ped-ref-snippet {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 4px 0 8px;
+    padding: 8px 10px 10px;
+    border: 1px solid var(--g-line);
+    border-radius: calc(6px * var(--g-radius));
+}
+
+.ped-ref-snippet-head {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.ped-ref-snippet-title {
+    flex: 1 1 auto;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.ped-ref-insert,
+.ped-ref-template {
+    flex: 0 0 auto;
+    height: 24px;
+    padding: 0 10px;
+    font: inherit;
+    font-size: 11.5px;
+    color: var(--g-text);
+    cursor: pointer;
+    background: var(--p2-raise, var(--g-input));
+    border: 0;
+    border-radius: calc(5px * var(--g-radius));
+}
+
+.ped-ref-insert:hover:not(:disabled),
+.ped-ref-template:hover:not(:disabled) {
+    background: var(--g-hover);
+}
+
+.ped-ref-code {
+    max-height: 132px;
+    margin: 2px 0 0;
+    padding: 8px 10px;
+    overflow: auto;
+    font-size: 11px;
+    line-height: 1.5;
+    color: var(--g-text);
+    white-space: pre;
+    background: var(--g-input);
+    border-radius: calc(4px * var(--g-radius));
+}
+
+.ped-ref-templates {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 2px 6px 4px;
+}
+
+/* 序列帧（多张造型）：一条帧片，同动画片段的时间轴，片宽就是拍数（groups/FrameStrip.tsx） */
+.ped-seq {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.ped-seq-lane {
+    position: relative;
+    display: flex;
+    gap: 3px;
+    align-items: stretch;
+    min-width: 0;
+    height: 46px;
+    padding: 4px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    background: var(--p2-well);
+    border-radius: calc(6px * var(--g-radius));
+    outline: none;
+    scrollbar-width: thin;
+}
+
+.ped-seq-lane:focus-visible {
+    box-shadow: inset 0 0 0 1px var(--g-accent);
+}
+
+.ped-seq-frame {
+    position: relative;
+    flex: 0 0 auto;
+    box-sizing: border-box;
+    overflow: hidden;
+    cursor: grab;
+    background: var(--g-surface-2, var(--g-input));
+    border-radius: calc(5px * var(--g-radius));
+    box-shadow: inset 0 0 0 1px var(--g-line-strong);
+}
+
+.ped-seq-frame:hover {
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--g-text) 40%, transparent);
+}
+
+.ped-seq-frame.is-sel {
+    background-color: color-mix(in srgb, var(--g-accent) 14%, var(--g-surface-2, var(--g-input)));
+    box-shadow: inset 0 0 0 2px var(--g-accent);
+}
+
+.ped-seq-frame.is-lifted {
+    opacity: 0.3;
+}
+
+.ped-seq-frame img {
+    position: absolute;
+    inset: 3px 2px;
+    width: calc(100% - 4px);
+    height: calc(100% - 6px);
+    object-fit: contain;
+    pointer-events: none;
+    image-rendering: pixelated;
+}
+
+.ped-seq-missing {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-size: 10px;
+    color: var(--g-text-dim);
+}
+
+.ped-seq-no,
+.ped-seq-d {
+    position: absolute;
+    padding: 0 3px;
+    font-family: var(--g-font-mono, ui-monospace, monospace);
+    font-size: 9.5px;
+    line-height: 13px;
+    pointer-events: none;
+    background: color-mix(in srgb, var(--g-page, var(--g-bg)) 72%, transparent);
+    border-radius: 3px;
+}
+
+.ped-seq-no {
+    top: 2px;
+    left: 2px;
+    color: var(--g-text-dim);
+}
+
+.ped-seq-frame.is-sel .ped-seq-no {
+    color: var(--g-on-accent);
+    background: var(--g-accent);
+}
+
+.ped-seq-d {
+    right: 8px;
+    bottom: 2px;
+    color: var(--g-text);
+}
+
+.ped-seq-d::before {
+    content: '×';
+    color: var(--g-text-dim);
+}
+
+/* 右边缘的把手：拖它改时长 */
+.ped-seq-trim {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 8px;
+    cursor: ew-resize;
+}
+
+.ped-seq-trim::after {
+    position: absolute;
+    top: 50%;
+    right: 2px;
+    width: 3px;
+    height: 46%;
+    content: '';
+    background: var(--g-text-dim);
+    border-radius: 2px;
+    opacity: 0;
+    transform: translateY(-50%);
+    transition: opacity calc(100ms * var(--g-motion));
+}
+
+.ped-seq-frame:hover .ped-seq-trim::after {
+    opacity: 0.8;
+}
+
+.ped-seq-frame.is-sel .ped-seq-trim::after {
+    background: var(--g-accent);
+    opacity: 1;
+}
+
+.ped-seq-insert {
+    position: absolute;
+    top: 2px;
+    bottom: 2px;
+    z-index: 2;
+    width: 2px;
+    margin-left: 4px;
+    pointer-events: none;
+    background: var(--g-accent);
+    border-radius: 1px;
+}
+
+.ped-seq-add {
+    display: grid;
+    flex: 0 0 30px;
+    place-items: center;
+    padding: 0;
+    color: var(--g-text-dim);
+    cursor: pointer;
+    background: none;
+    border: 1px dashed var(--g-line-strong);
+    border-radius: calc(5px * var(--g-radius));
+}
+
+.ped-seq-add:hover {
+    color: var(--g-text);
+    background: var(--g-hover);
+}
+
+.ped-seq-sum {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    font-size: 11px;
+    color: var(--g-text-dim);
+    text-align: right;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}

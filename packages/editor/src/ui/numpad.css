@@ -1,0 +1,113 @@
+/*
+ * 触屏数字小键盘（ui/numpad.tsx）。长相跟贴着控件弹出的浮层（.anchor-pop）一家：毛玻璃、
+ * 发丝线、软阴影；键是中性的抬起方块，只有「确定」用强调色。层级压过设置对话框内部的
+ * 弹层（320），低于拾色器（420），见 CLAUDE.md 的层级档位。
+ */
+.g-numpad {
+    position: fixed;
+    z-index: 330;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 236px;
+    padding: 10px;
+    color: var(--g-text);
+    font-family: inherit;
+    background: var(--p2-glass-strong, var(--g-panel));
+    -webkit-backdrop-filter: blur(calc(18px * var(--g-blur))) saturate(1.5);
+    backdrop-filter: blur(calc(18px * var(--g-blur))) saturate(1.5);
+    border: 1px solid var(--p2-hairline, var(--g-line));
+    border-radius: var(--p2-r, calc(12px * var(--g-radius)));
+    box-shadow:
+        0 14px 40px -12px rgb(0 0 0 / calc(60% * var(--g-shadow))),
+        0 2px 6px -2px rgb(0 0 0 / calc(35% * var(--g-shadow)));
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* 框里现在是什么：框本身常常很窄、又被手指挡着，这里放大写一遍。 */
+.g-numpad-display {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    height: 38px;
+    padding: 0 12px;
+    overflow: hidden;
+    font-size: 18px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    background: var(--g-input);
+    border-radius: var(--p2-r-sm, calc(8px * var(--g-radius)));
+}
+
+/* 刚弹出、还没按过：第一下会替掉整串，字用暗一档提示「这是原来的值」。 */
+.g-numpad-display.is-fresh {
+    color: var(--g-text-dim);
+}
+
+.g-numpad-display::after {
+    content: '';
+    width: 1.5px;
+    height: 20px;
+    margin-left: 2px;
+    background: var(--g-accent);
+    animation: g-numpad-caret 1s steps(1) infinite;
+}
+
+@keyframes g-numpad-caret {
+    50% { opacity: 0; }
+}
+
+.g-numpad-keys {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+}
+
+.g-numpad-key {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 44px;
+    padding: 0;
+    font: inherit;
+    font-size: 17px;
+    font-weight: 500;
+    color: var(--g-text);
+    background: var(--p2-raise, var(--g-hover));
+    border: 0;
+    border-radius: var(--p2-r-sm, calc(8px * var(--g-radius)));
+    cursor: pointer;
+    transition: background calc(100ms * var(--g-motion)) ease;
+}
+
+.g-numpad-key:active {
+    background: var(--p2-raise-hi, var(--g-line));
+}
+
+/* 退格、加减、正负号、换键盘：功能键退一档，不跟数字抢眼。 */
+.g-numpad-key.is-op {
+    color: var(--g-text-dim);
+    background: transparent;
+    box-shadow: inset 0 0 0 1px var(--p2-hairline, var(--g-line));
+}
+
+.g-numpad-key.is-op:active {
+    background: var(--g-hover);
+}
+
+.g-numpad-key.is-ok {
+    grid-column: 1 / -1;
+    height: 40px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--g-on-accent);
+    background: var(--g-accent);
+}
+
+.g-numpad-key.is-ok:active {
+    filter: brightness(1.1);
+}

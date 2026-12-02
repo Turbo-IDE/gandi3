@@ -1,0 +1,459 @@
+/*
+ * 新手引导。颜色、圆角、动效全走主题变量：用户换了主题，引导不能还是另一套样子。
+ *
+ * 取向是克制：强调色只留给主按钮，别的层次靠明度和细线分。圈和卡片都不抢画面，
+ * 主角是被圈住的那块真界面。
+ */
+.tour {
+    --tour-dim: color-mix(in srgb, var(--g-text) 66%, transparent);
+    position: fixed;
+    inset: 0;
+    z-index: 600;
+    pointer-events: none;
+    font-family: var(--g-font);
+    color: var(--g-text);
+}
+
+.tour-block-t, .tour-block-b, .tour-block-l, .tour-block-r {
+    position: fixed;
+    pointer-events: auto;
+}
+.tour-block-t { left: 0; right: 0; top: 0; }
+.tour-block-b { left: 0; right: 0; bottom: 0; }
+.tour-block-l { left: 0; }
+.tour-block-r { right: 0; }
+
+/* 遮罩就是圈的外阴影：圈从一处滑到另一处时，暗下去的范围跟着走，不用另画。 */
+.tour-ring {
+    position: fixed;
+    border-radius: calc(8px * var(--g-radius));
+    box-shadow: 0 0 0 200vmax rgb(5 7 10 / 52%);
+    transition:
+        left calc(460ms * var(--g-motion)) cubic-bezier(0.22, 1, 0.36, 1),
+        top calc(460ms * var(--g-motion)) cubic-bezier(0.22, 1, 0.36, 1),
+        width calc(460ms * var(--g-motion)) cubic-bezier(0.22, 1, 0.36, 1),
+        height calc(460ms * var(--g-motion)) cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* 一道细白线，不用强调色描边：蓝框一圈太像选中态，也太抢。 */
+.tour-ring.has-target::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    border: 1px solid color-mix(in srgb, var(--g-text) 45%, transparent);
+}
+
+.tour-card {
+    position: fixed;
+    pointer-events: auto;
+    box-sizing: border-box;
+    overflow: hidden;
+    /* 毛玻璃：底色压得够深才保得住字的对比度，舞台是白的，从后面透上来很亮。 */
+    background: color-mix(in srgb, var(--g-panel-solid) 68%, transparent);
+    -webkit-backdrop-filter: blur(calc(28px * var(--g-blur))) saturate(170%);
+    backdrop-filter: blur(calc(28px * var(--g-blur))) saturate(170%);
+    border: 1px solid color-mix(in srgb, var(--g-text) 14%, transparent);
+    border-radius: calc(12px * var(--g-radius));
+    box-shadow:
+        inset 0 1px 0 color-mix(in srgb, var(--g-text) 12%, transparent),
+        0 calc(8px * var(--g-shadow)) calc(24px * var(--g-shadow)) rgb(0 0 0 / 35%);
+    transition:
+        left calc(460ms * var(--g-motion)) cubic-bezier(0.22, 1, 0.36, 1),
+        top calc(460ms * var(--g-motion)) cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 整屏展示时卡片背后可能是彩色封面、白舞台：底色压深，不然糊成一片、字也看不清。 */
+.tour-card.is-full { background: color-mix(in srgb, var(--g-panel-solid) 88%, transparent); }
+
+.tour-content {
+    padding: 20px 20px 0;
+    animation: tour-in calc(320ms * var(--g-motion)) ease-out both;
+}
+@keyframes tour-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+/*
+ * 欢迎页：顶上不铺颜色，品牌色只由标志本身带着。渐变试过，压在毛玻璃上发脏。
+ * 正文居中对齐品牌标，和后面靠左的说明卡是两种节奏：这一页是门面，不是说明。
+ */
+.tour-hero {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 112px;
+    padding-top: 12px;
+    box-sizing: border-box;
+    color: var(--g-text);
+}
+.tour-hero-logo { display: flex; align-items: center; gap: 8px; }
+.tour-hero-logo .app-brand-logo { width: 150px; height: 48px; }
+.tour-hero-logo .app-brand-ver { width: 49px; height: 48px; color: #12e8e0; }
+
+.is-welcome .tour-content { padding: 4px 36px 0; text-align: center; }
+.is-welcome .tour-title { margin: 0 0 10px; font-size: 22px; line-height: 30px; }
+.is-welcome .tour-body { font-size: 14px; line-height: 23px; }
+
+.tour-welcome-foot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 24px 36px 20px;
+}
+
+.tour-eyebrow {
+    margin-bottom: 6px;
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--tour-dim);
+    font-variant-numeric: tabular-nums;
+}
+.tour-title {
+    margin: 0 24px 8px 0;
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: 600;
+}
+.tour-body {
+    margin: 0;
+    font-size: 13px;
+    line-height: 21px;
+    color: color-mix(in srgb, var(--g-text) 76%, transparent);
+}
+.tour-versus {
+    margin: 14px 0 0;
+    padding-top: 12px;
+    border-top: 1px solid color-mix(in srgb, var(--g-text) 8%, transparent);
+    font-size: 12px;
+    line-height: 19px;
+    color: var(--tour-dim);
+}
+.tour-versus span {
+    display: block;
+    margin-bottom: 2px;
+    color: color-mix(in srgb, var(--g-text) 76%, transparent);
+}
+
+.tour-highlights {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin: 24px 0 0;
+    padding: 0;
+    list-style: none;
+}
+.tour-highlights li {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 16px 8px 14px;
+    background: color-mix(in srgb, var(--g-text) 6%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--g-text) 7%, transparent);
+    border-radius: calc(8px * var(--g-radius));
+}
+.tour-highlights svg { width: 20px; height: 20px; color: color-mix(in srgb, var(--g-text) 76%, transparent); stroke-width: 1.5; }
+.tour-highlights b { display: block; font-size: 13px; line-height: 20px; font-weight: 600; }
+.tour-highlights span { display: block; font-size: 12px; line-height: 18px; color: var(--tour-dim); }
+
+.tour-foot {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 16px 20px 16px;
+}
+.tour-spacer { flex: 1; }
+
+/* 字重不加粗：Windows 上中文的伪粗体糊，按钮小字尤其明显。 */
+.tour-btn {
+    height: 30px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: calc(6px * var(--g-radius));
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background calc(120ms * var(--g-motion)), color calc(120ms * var(--g-motion));
+}
+.tour-btn.is-main { background: var(--g-accent); color: var(--g-on-accent); }
+.tour-btn.is-main:hover { background: color-mix(in srgb, var(--g-accent) 88%, #fff); }
+.tour-btn.is-quiet { margin-left: -10px; padding: 0 10px; background: transparent; color: var(--tour-dim); }
+.tour-btn.is-quiet:hover { color: var(--g-text); }
+.tour-btn.is-wide { width: 200px; height: 36px; font-size: 14px; }
+.tour-btn.is-link { height: 28px; background: transparent; color: var(--tour-dim); font-size: 12px; }
+.tour-btn.is-link:hover { color: var(--g-text); }
+.tour-btn:focus-visible, .tour-close:focus-visible {
+    outline: 2px solid var(--g-accent);
+    outline-offset: 2px;
+}
+
+.tour-close {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    border-radius: calc(5px * var(--g-radius));
+    background: transparent;
+    color: var(--tour-dim);
+    font-size: 15px;
+    cursor: pointer;
+}
+.tour-close:hover { background: var(--g-elev); color: var(--g-text); }
+
+/* 快捷操作：三行细线分开，像一张说明表 */
+.tour-keys { margin: 16px 0 0; }
+.tour-keys div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-top: 1px solid color-mix(in srgb, var(--g-text) 8%, transparent);
+}
+.tour-keys dd { margin: 0; order: -1; font-size: 13px; color: color-mix(in srgb, var(--g-text) 76%, transparent); }
+.tour-keys dt { display: flex; gap: 4px; }
+.tour-keys kbd {
+    min-width: 12px;
+    padding: 1px 6px;
+    text-align: center;
+    font: 11px/18px var(--g-font);
+    color: color-mix(in srgb, var(--g-text) 76%, transparent);
+    background: color-mix(in srgb, var(--g-text) 6%, transparent);
+    border-radius: calc(4px * var(--g-radius));
+}
+
+/* 拖积木的小演示：两扇小工作区，长得和真面板一样有标题条和点阵 */
+.tour-drag {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    height: 148px;
+    margin: 6px 0 16px;
+    overflow: hidden;
+    background: color-mix(in srgb, var(--g-text) 10%, transparent);
+    border: 1px solid color-mix(in srgb, var(--g-text) 10%, transparent);
+    border-radius: calc(6px * var(--g-radius));
+}
+.tour-pane { display: flex; flex-direction: column; min-width: 0; background: var(--g-bg-solid); }
+.tour-pane b {
+    padding: 0 10px;
+    font-size: 11px;
+    line-height: 24px;
+    font-weight: 400;
+    color: var(--tour-dim);
+    background: var(--g-panel-solid);
+}
+.tour-pane-body {
+    flex: 1;
+    padding: 12px 0 0 12px;
+    background: var(--g-blocks-workspace);
+}
+.tour-pane-body svg { display: block; }
+.tour-flying {
+    position: absolute;
+    left: var(--pane-left);
+    filter: drop-shadow(0 3px 5px rgb(0 0 0 / 45%));
+    animation: tour-fly calc(3600ms * var(--g-motion)) cubic-bezier(0.5, 0, 0.2, 1) infinite;
+}
+.tour-flying > svg:first-child { display: block; }
+.tour-cursor { position: absolute; right: -6px; bottom: -4px; }
+@keyframes tour-fly {
+    0%, 14% { left: var(--pane-left); opacity: 1; }
+    62%, 90% { left: calc(50% + 0.5px + var(--pane-left)); opacity: 1; }
+    100% { left: calc(50% + 0.5px + var(--pane-left)); opacity: 0; }
+}
+
+/* 真的在动的那几步：一排选项，当前项下面一条细线走完就换下一个 */
+.tour-full-block { position: fixed; inset: 0; pointer-events: auto; }
+.tour-live { margin-top: 14px; }
+.tour-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.tour-chip {
+    position: relative;
+    height: 28px;
+    padding: 0 10px;
+    overflow: hidden;
+    border: 0;
+    border-radius: calc(5px * var(--g-radius));
+    background: color-mix(in srgb, var(--g-text) 6%, transparent);
+    color: var(--tour-dim);
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+    transition: color calc(160ms * var(--g-motion)), background calc(160ms * var(--g-motion));
+}
+.tour-chip:hover { color: var(--g-text); }
+.tour-chip.is-on { color: var(--g-text); background: color-mix(in srgb, var(--g-text) 14%, transparent); }
+.tour-chip i {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 2px;
+    background: var(--g-accent);
+    transform-origin: left;
+    animation: tour-chip-run linear both;
+}
+@keyframes tour-chip-run {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+}
+
+/*
+ * 功能展示：左边一列功能，当前项展开说明；右边是固定的一扇截图。
+ * 截图本身不做动画（不缩放、不漂移）：人是来看内容的，只在换图时短促地淡入。
+ */
+.tour-show {
+    display: grid;
+    grid-template-columns: 216px minmax(0, 1fr);
+    gap: 20px;
+    margin-top: 16px;
+}
+.tour-show-list { display: flex; flex-direction: column; gap: 2px; }
+.tour-show-item {
+    position: relative;
+    display: block;
+    width: 100%;
+    padding: 8px 10px 8px 14px;
+    overflow: hidden;
+    border: 0;
+    border-radius: calc(6px * var(--g-radius));
+    background: transparent;
+    color: var(--tour-dim);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: background calc(160ms * var(--g-motion)), color calc(160ms * var(--g-motion));
+}
+.tour-show-item:hover { color: var(--g-text); }
+.tour-show-item.is-on {
+    color: var(--g-text);
+    background: color-mix(in srgb, var(--g-text) 7%, transparent);
+}
+.tour-show-item b { display: block; font-size: 13px; line-height: 20px; font-weight: 400; }
+.tour-show-item.is-on b { font-weight: 600; }
+.tour-show-item span {
+    display: block;
+    margin-top: 2px;
+    font-size: 12px;
+    line-height: 18px;
+    color: var(--tour-dim);
+    animation: tour-in calc(280ms * var(--g-motion)) ease-out both;
+}
+/* 左边一条竖线走完就换下一项 */
+.tour-show-item i {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: var(--g-accent);
+    transform-origin: top;
+    animation: tour-show-run linear both;
+}
+@keyframes tour-show-run {
+    from { transform: scaleY(0); }
+    to { transform: scaleY(1); }
+}
+.tour-show-view {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background: #16191f;
+    border: 1px solid color-mix(in srgb, var(--g-text) 12%, transparent);
+    border-radius: calc(8px * var(--g-radius));
+}
+.tour-show-view img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    visibility: hidden;
+}
+.tour-show-view img.is-on {
+    opacity: 1;
+    visibility: visible;
+    animation: tour-show-in calc(360ms * var(--g-motion)) cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes tour-show-in {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: none; }
+}
+@media (max-width: 900px) {
+    .tour-show { grid-template-columns: 1fr; }
+    .tour-show-list { flex-direction: row; flex-wrap: wrap; }
+    .tour-show-item { width: auto; }
+    .tour-show-item span { display: none; }
+}
+
+/* 场景示意：三个小舞台轮流成为当前场景 */
+.tour-scenes {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin: 18px 0 16px;
+}
+.tour-scene {
+    animation: tour-scene-dim calc(7500ms * var(--g-motion)) linear infinite;
+}
+.tour-scene.is-level { animation-delay: calc(2500ms * var(--g-motion)); }
+.tour-scene.is-boss { animation-delay: calc(5000ms * var(--g-motion)); }
+.tour-scene b {
+    display: block;
+    margin-top: 6px;
+    text-align: center;
+    font-size: 12px;
+    line-height: 18px;
+    font-weight: 400;
+    color: color-mix(in srgb, var(--g-text) 76%, transparent);
+}
+.tour-scene-stage {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border-radius: calc(5px * var(--g-radius));
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--g-text) 14%, transparent);
+    animation: tour-scene-ring calc(7500ms * var(--g-motion)) linear infinite;
+    animation-delay: inherit;
+}
+/* 动画的前三分之一是「当前」，其余时间压暗。 */
+@keyframes tour-scene-dim {
+    0%, 30% { opacity: 1; }
+    34%, 96% { opacity: 0.42; }
+    100% { opacity: 1; }
+}
+@keyframes tour-scene-ring {
+    0%, 30% { box-shadow: 0 0 0 2px var(--g-accent); }
+    34%, 96% { box-shadow: 0 0 0 1px color-mix(in srgb, var(--g-text) 14%, transparent); }
+    100% { box-shadow: 0 0 0 2px var(--g-accent); }
+}
+.tour-scene-stage i { position: absolute; display: block; }
+.is-menu .tour-scene-stage { background: #2b3a67; }
+.is-menu .s-title { left: 20%; right: 20%; top: 20%; height: 12%; border-radius: 2px; background: #fff; }
+.is-menu .s-sub { left: 32%; right: 32%; top: 38%; height: 5%; border-radius: 2px; background: rgb(255 255 255 / 55%); }
+.is-menu .s-btn { left: 34%; right: 34%; top: 60%; height: 16%; border-radius: 3px; background: #ffb454; }
+.is-level .tour-scene-stage { background: #8fc7ee; }
+.is-level .s-ground { left: 0; right: 0; bottom: 0; height: 22%; background: #5da34e; }
+.is-level .s-plat { left: 52%; width: 34%; bottom: 44%; height: 7%; border-radius: 2px; background: #7a5a3a; }
+.is-level .s-coin { left: 66%; bottom: 58%; width: 8%; aspect-ratio: 1; border-radius: 50%; background: #ffd23f; }
+.tour-scene-stage .s-hero { left: 16%; bottom: 22%; width: 13%; height: 22%; border-radius: 3px 3px 1px 1px; background: #fff; }
+.is-boss .tour-scene-stage { background: #2a1620; }
+.is-boss .s-ground { left: 0; right: 0; bottom: 0; height: 22%; background: #4a2432; }
+.is-boss .s-boss { right: 12%; bottom: 22%; width: 38%; height: 56%; border-radius: 45% 45% 8% 8%; background: #d6455d; }
+
+@media (prefers-reduced-motion: reduce) {
+    .tour-scene, .tour-scene-stage { animation: none !important; }
+    .tour-ring, .tour-card, .tour-content, .tour-flying, .tour-show-view img.is-on, .tour-show-item span {
+        animation: none !important;
+        transition: none !important;
+    }
+}

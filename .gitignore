@@ -1,0 +1,40 @@
+# 依赖（pnpm install 装出来的）
+**/node_modules/
+**/__pycache__/
+
+# 构建产物
+packages/editor/dist/
+packages/editor/dist-editor/
+packages/editor/dist-embed/
+packages/fx/dist/
+**/.vite/
+
+# build-core.mjs / build-blocks.mjs 每次构建都重新生成的 flagfile，一千多行
+# **本机绝对路径**。跟进来的话两个人各构建一次就互相覆盖对方的路径，
+# diff 全是噪音、合并全是冲突，而内容对谁都没用 —— 构建时按本地路径重新生成即可。
+packages/blocks/build/core.flags
+packages/blocks/build/blocks.flags
+
+# 日志 / 临时 / 本地配置
+*.log
+npm-debug.log*
+*.local
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+_logs/
+
+# 一次性的验证脚本和它们的中间产物（正式的浏览器验收在 tests/e2e/）
+packages/editor/probe-*.mjs
+packages/editor/probe-*.py
+packages/editor/probe-tmp/
+tests/e2e/out/
+tests/e2e/.profile/
+
+# 编辑器 / 系统
+.idea/
+.vscode/
+*~
+*.stackdump

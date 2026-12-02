@@ -1,0 +1,291 @@
+// 能力契约不表示权限；权限与实现由宿主负责。
+export interface LeaveGuardDocument {
+    isDirty: () => boolean;
+    save: () => Promise<void>;
+}
+
+/** 宿主打开的一个云变量会话；值的格式、限流、重连都由宿主负责。 */
+export type HostPanelKind = 'achievements' | 'leaderboard' | 'data';
+
+/** 宿主画面板时知道的事：编辑器现在是深色还是浅色、什么语言。变了会先卸载再重新挂。 */
+export interface HostPanelContext {
+    theme: 'dark' | 'light';
+    locale: string;
+}
+
+/** 往 el 里画面板（el 已经铺满面板），返回卸载函数；面板关掉、切走时调。 */
+export type HostPanel = (el: HTMLElement, context: HostPanelContext) => () => void;
+
+/** 云背包里能放的四种东西，格式和 Scratch / Gandi 2 的背包一样，几个编辑器之间互通。 */
+export type BackpackKind = 'sprite' | 'costume' | 'sound' | 'script';
+
+export interface BackpackEntry {
+    /** 宿主那边的 id，原样当字符串用（CCW 的 id 是 19 位数字，转成 number 会丢精度）。 */
+    id: string;
+    kind: BackpackKind | 'folder';
+    name: string;
+    /** 内容的地址：角色是 .sprite3，造型是图片，声音是音频，脚本是积木 JSON。文件夹没有。 */
+    body: string | null;
+    /** 缩略图地址。 */
+    thumbnail: string | null;
+    /** 字节数；不知道就是 null。 */
+    size: number | null;
+    /** 放进来的时间（毫秒）；不知道就是 null。 */
+    createdAt: number | null;
+}
+
+/** 存进背包的一件东西。 */
+export interface BackpackUpload {
+    kind: BackpackKind;
+    name: string;
+    /** 造型、声音是原文件的类型（image/svg+xml、audio/wav…），角色是 application/zip，脚本是 application/json。 */
+    mime: string;
+    body: Blob;
+    /** PNG 缩略图。 */
+    thumbnail: Blob;
+}
+
+/**
+ * 云背包：东西存在宿主的服务器上，跟着账号走。编辑器只管界面和拖放，存取由宿主做。
+ * 文件夹用 id 认，null 是最外层。
+ */
+export interface HostCloudBackpack {
+    /** 当前账号；null 表示没登录（面板只显示一个登录按钮）。 */
+    account: () => Promise<{name: string} | null>;
+    signIn: () => Promise<void>;
+    onAccountChanged?: (handler: () => void) => () => void;
+    /** 一个文件夹里的东西（文件夹排在前面）。给了 kind 或 name 时在整个背包里找，不分文件夹。 */
+    list: (query: {folder: string | null; kind?: BackpackKind; name?: string; page: number; perPage: number}) =>
+        Promise<{entries: BackpackEntry[]; total: number}>;
+    /** 一个文件夹下面的文件夹，「移动到…」用。 */
+    folders: (parent: string | null) => Promise<BackpackEntry[]>;
+    quota: () => Promise<{used: number; total: number} | null>;
+    rename: (id: string, name: string) => Promise<void>;
+    remove: (ids: string[]) => Promise<void>;
+    move: (ids: string[], folder: string | null) => Promise<void>;
+    add: (items: BackpackUpload[], folder: string | null) => Promise<void>;
+    /** 在 parent 里建一个空文件夹。不给就不露「新建文件夹」。 */
+    createFolder?: (name: string, parent: string | null) => Promise<void>;
+    /** 宿主自己的云背包管理页，面板底部给一个去那里的链接。只认 http(s)。 */
+    manageUrl?: string;
+}
+
+export interface HostCloudSession {
+    create: (name: string, value: unknown) => void;
+    set: (name: string, value: unknown) => void;
+    rename: (oldName: string, newName: string) => void;
+    remove: (name: string) => void;
+    close: () => void;
+}
+
+/**
+ * 宿主管理协作账号时提供：编辑器不显示自己的登录，改用宿主的账号；开不开得了协作也由宿主说了算。
+ */
+export interface HostCollaboration {
+    /** 宿主当前账号；null 表示宿主还没登录。 */
+    account: () => Promise<{name: string; avatar: string} | null>;
+    /** 让宿主打开它自己的登录界面。 */
+    signIn: () => Promise<void>;
+    /** 用宿主账号换一个协作会话（宿主去问协作服务，编辑器拿不到宿主凭证）。 */
+    session: () => Promise<{token: string; profile: {uid: string; name: string; avatar: string}}>;
+    /** 当前作品能不能开启协作；不能时给一句原因和一个宿主动作（比如先切换为在线作品）。 */
+    startGate: () => Promise<{ok: true} | {ok: false; reason: string; action?: {label: string}}>;
+    /** 执行 startGate 给出的动作。 */
+    runGateAction?: () => Promise<void>;
+    /** 协作开启后通知宿主（宿主据此锁定作品的编辑器选择等）。 */
+    onRoomCreated?: (roomId: string) => void;
+    /** 宿主账号变了。 */
+    onAccountChanged?: (handler: () => void) => () => void;
+}
+
+/** 宿主的导出能力；设置的形状见 client/exportSettings。 */
+export interface HostExportFormat {
+    value: string;
+    label: string;
+    /** 一句话说明，显示在格式卡片上。 */
+    hint: string;
+    /** 选了这个格式才出现的设置页，如 'desktop' / 'android'。 */
+    pages?: string[];
+}
+
+export interface HostExport {
+    formats: HostExportFormat[];
+    unsupported: string[];
+    /** 两种开场动画的预览图（宿主随打包器带的真实截图）；不给就画一个色块。 */
+    introPreviews?: {classic?: string; unity?: string};
+    settings?: {
+        load: () => Promise<unknown | null>;
+        save: (value: unknown) => Promise<void>;
+    };
+    run: (data: {
+        title: string;
+        sb3: ArrayBuffer;
+        cover: string | null;
+        settings: unknown;
+        onProgress: (stage: string, progress?: number) => void;
+        signal: AbortSignal;
+    }) => Promise<{canceled: boolean}>;
+}
+
+/** 宿主那边存着的一个版本（云端版本）。 */
+export interface HostCloudVersion {
+    id: string;
+    /** 毫秒 */
+    at: number;
+    /** 存的时候写的说明 */
+    desc: string;
+    /** 自动存的（定期上传）还是手动的 */
+    auto: boolean;
+    /** 谁存的（协作作品） */
+    author?: {name: string; avatar?: string};
+}
+
+/** 作品发布过的一个版本。 */
+export interface HostRelease {
+    id: string;
+    at: number;
+    /** 版本号（v1.2） */
+    version: string;
+    /** 发布说明，纯文本 */
+    notes?: string;
+}
+
+/**
+ * 版本历史里宿主那两类：云端版本、发布记录。编辑器管本机版本、预览、还原；宿主只管存取。
+ * 作品还没有存进宿主（没有文档）时 available() 返回 false，界面上这两类就不出现。
+ */
+export interface HostHistory {
+    available: () => boolean;
+    /** 新的在前；page 从 1 起 */
+    listCloud: (page: number) => Promise<{items: HostCloudVersion[]; total: number}>;
+    /** 存一个云端版本：一份完整的 .sb3 */
+    saveCloud: (data: {sb3: ArrayBuffer; desc: string; auto: boolean; at: number}) => Promise<HostCloudVersion>;
+    deleteCloud: (id: string) => Promise<void>;
+    /** 取回一个云端版本的 .sb3 */
+    loadCloud: (id: string) => Promise<ArrayBuffer>;
+    listReleases?: (page: number) => Promise<{items: HostRelease[]; total: number}>;
+    loadRelease?: (id: string) => Promise<ArrayBuffer>;
+    /** 作品的文档变了（第一次存进宿主、换了作品）：云端那两类要重新拉 */
+    onDocumentChanged?: (handler: () => void) => () => void;
+}
+
+/** 宿主替编辑器按账号存一份偏好。 */
+export interface HostPreferences {
+    /** 当前账号的 id，没登录是 null。偏好按它分开，换号时经 onAccountChanged 通知。 */
+    account: () => string | null;
+    /** 这个账号存过的那份原文；从没存过返回 null。读不到（断网等）就拒绝。 */
+    load: () => Promise<string | null>;
+    /** 整份覆盖写。 */
+    save: (text: string) => Promise<void>;
+    /** 账号变了（登录、退出、切号）。不给就只在打开编辑器时对一次。 */
+    onAccountChanged?: (handler: () => void) => () => void;
+}
+
+/** 宿主准备作品的阶段；failed 的 message 是给人看的一句话。 */
+export type HostProjectLoadState =
+    | {state: 'preparing'; title?: string}
+    | {state: 'failed'; message: string};
+
+export interface GandiClientBridge {
+    /*
+     * 作品里没带、只记了 md5 的素材从哪里取（`<assetHost>/<md5>.<ext>`）。不给就用构建时的
+     * VITE_GANDI_ASSET_HOST，那个也没有就只问 Scratch 官方的素材站。编辑器启动时读一次。
+     */
+    assetHost?: string;
+    /*
+     * 下面三项和 assetHost 一样是「这个部署连哪里」，规则见 config/site.ts：宿主给了用宿主的，
+     * 没给用构建时的 VITE_GANDI_*，都没有就是没有这项功能。编辑器启动时读一次。
+     *  - extensionServiceURLs：官方扩展服务（一个注册一批扩展的脚本包）的地址；
+     *  - extensionMarketplace：社区扩展集市，lookup / page 是带 `{id}` 的地址模板；
+     *  - extensionDocsURL：扩展库「文档中心」链接。
+     */
+    extensionServiceURLs?: string[];
+    extensionMarketplace?: {lookup: string; page?: string};
+    extensionDocsURL?: string;
+    preparePublishDialog?: (data: {title: string}) => Promise<void>;
+    openPublishDialog?: (data: {title: string; sb3: ArrayBuffer; cover: string | null}) => Promise<{opened: boolean}>;
+    /*
+     * 导出成可独立运行的作品（网页、桌面程序、安卓应用…）。设置界面在编辑器里（跟着主题走），
+     * 宿主只说它能做什么、怎么做：
+     *  - formats：宿主能出的格式；
+     *  - unsupported：宿主不支持的选项（设置里的点路径，如 'compiler.precompile'），界面置灰并提示仅支持 Gandi 2；
+     *  - settings：设置按作品存哪里（不给就不记）；
+     *  - run：用设置打包并交付，onProgress 报进度，signal 取消。
+     */
+    exportProject?: HostExport;
+    // 文档绑定、权限与版本冲突由宿主处理；编辑器只交付本次保存的完整快照。
+    // cover 是舞台截图（PNG data URL），宿主可用作文件列表缩略图，可为空。
+    // auto：这次是定时自动保存（见 autoSaveInterval），宿主可以不弹登录之类的界面、失败不打扰人。
+    // 存不了时拒绝。错误上带 `handled: true` 表示宿主已经跟用户说过了（比如弹了登录框），编辑器不再提示一遍。
+    saveDocument?: (data: {title: string; bytes: ArrayBuffer; operationId: string; cover?: string | null;
+        auto?: boolean}) => Promise<{revision: string}>;
+    // 「文件 → 新作品」交给宿主：宿主的一份文档对应编辑器里的一个作品，原地清空的话下一次保存会写进原来那份。
+    // 宿主自己开一份新文档（比如跳到新建页）。不填就在编辑器里清空。
+    newProject?: () => void;
+    // 有改动时每隔几秒自动存一次（调 saveDocument，auto 为 true）。不给就不自动存。
+    autoSaveInterval?: number;
+    // 宿主必须等待接收回调完成后才认为文档已装载；拒绝表示装载失败。
+    onProjectReceived?: (handler: (file: File) => Promise<void> | void) => () => void;
+    /*
+     * 宿主要交一份作品过来时，编辑器从第一帧起就盖着加载界面，而不是先露出一个空作品再等。
+     * 宿主给出的是「这次有没有作品要载入」和准备阶段的状态：
+     *  - expectsProject：这个页面打开就会收到一份作品（打开已有作品时为 true，新建空作品为 false）。
+     *    它要在编辑器渲染之前就能读到，所以是同步的。
+     *  - onProjectLoadState：宿主准备作品（下载、解码…）期间的状态；'failed' 带一句原因，
+     *    编辑器把它显示在加载界面上，不在页面角落另放一行字。
+     * 两项都可以不给；不给就和以前一样，直接进入编辑器。
+     */
+    expectsProject?: boolean;
+    onProjectLoadState?: (handler: (state: HostProjectLoadState) => void) => () => void;
+    // 宿主管理的插件：只给源码，编辑器按 Gandi 3 插件格式装；装不上的跳过，不影响其它。
+    // 返回的取消函数在宿主那边列表变了时由编辑器调用。
+    getHostPlugins?: () => Promise<Array<{id: string; name?: string; code: string}>>;
+    onHostPluginsChanged?: (handler: () => void) => () => void;
+    // 扩展问宿主要的东西（用户资料、作品编号之类）：宿主给哪个名字就用哪个，其余照编辑器默认。
+    // 编辑器给 VM 用的那几个（扩展地址、宿主舞台、VM 本身）不能被替换。
+    extensionApi?: Record<string, (...args: unknown[]) => unknown>;
+    // 宿主那边的账号或作品变了（登录、切号、作品载入）时通知；编辑器让扩展重新读用户和作品信息。
+    onExtensionContextChanged?: (handler: () => void) => () => void;
+    // 扩展按自己的 id 到 getOnlineExtensionsConfig() 里取服务（如 {api: {...}}）。宿主可以按扩展 id 补这些段，
+    // 扩展脚本从哪里加载（fileSrc）不由宿主改；服务地址走下面的 extensionHosts。
+    extensionServices?: () => Record<string, unknown>;
+    // 扩展连的云服务地址（getOnlineExtensionsConfig().hosts），宿主决定给哪些；值只能是 http(s)/ws(s) 地址。
+    extensionHosts?: () => Record<string, string>;
+    // 作品里有云变量时编辑器来要会话；宿主按自己的规则决定给不给（返回 null 就是不给）。
+    cloudVariables?: {
+        connect: (handlers: {onUpdate: (name: string, value: unknown) => void}) =>
+            Promise<HostCloudSession | null> | HostCloudSession | null;
+    };
+    collaboration?: HostCollaboration;
+    // 成就、排行榜、数据管理这几个应用面板要用站点自己的账号和后端，编辑器只给一块地方，由宿主往里画。
+    // 给了哪个就用哪个，没给的照旧显示「不可用」。
+    hostPanels?: Partial<Record<HostPanelKind, HostPanel>>;
+    // 云背包：给了就用宿主的（跟着账号走），没给就是存在这台机器上的本地背包。
+    cloudBackpack?: HostCloudBackpack;
+    // 编辑器偏好（设置、主题、插件、键位等）跟着账号存在宿主那里，换台电脑也是同一套。不给就只存在这台机器上。
+    // 内容是编辑器自己的一段 JSON 文本，宿主原样存取，不用懂。见 client/prefsSync.ts。
+    preferences?: HostPreferences;
+    // 版本历史里的云端版本和发布记录。不给就只有本机版本。见 history/。
+    history?: HostHistory;
+    // 填 false 时编辑器不露协作的入口（顶栏的协作按钮、在线的人、评论）。不填就是有。
+    offerCollaboration?: boolean;
+    // 作品只开放查看源码（社区站「仅查看源码」）：能看、能运行，但存到电脑、导出（作品、角色、场景、素材、
+    // 代码文件）、打包、放进本地背包、连本机 CLI 都关掉。见 client/sourcePolicy.ts。
+    sourceReadOnly?: boolean;
+    // 编辑器把「拍当前作品快照」交给宿主，宿主需要时自己调（比如把本地作品转存到别处）。返回取消函数。
+    provideSnapshot?: (take: () => Promise<{title: string; bytes: ArrayBuffer; cover: string | null}>) => () => void;
+    documentNamespace?: string;
+    onTitleChanged?: (title: string) => void | Promise<unknown>;
+    // 公告由宿主给（比如后台配置的）。给了就以它为准，不再读包里的 announcements.json；格式见 announcements/store.ts。
+    // 返回的内容只当纯文本显示，链接只认 http(s)。
+    announcements?: () => Promise<unknown> | unknown;
+    // 编辑器告诉宿主有没有未保存的改动、怎么保存；询问方式与离开策略由宿主决定。
+    installLeaveGuard?: (document: LeaveGuardDocument) => () => void;
+    // 点击左上角品牌标返回首页；给了 goHome 就调它，否则跳 homeUrl（只认 http(s) 或以 / 开头的站内路径）。
+    homeUrl?: string;
+    goHome?: () => void;
+}
+
+type HostWindow = Window & {GandiEditorHost?: GandiClientBridge};
+export const clientBridge = (host: HostWindow = window as HostWindow): GandiClientBridge | null =>
+    host.GandiEditorHost || null;

@@ -1,0 +1,7 @@
+{
+  "此修复暂不可用；请在积木视图中创建变量，或重新检查诊断": "This fix is currently unavailable. Create the variable in Blocks view, or check the diagnostic again.",
+  "创建缺少的变量：{statement}": "Create missing variable: {statement}",
+  "创建变量": "Create variable",
+  "修复建议：{fix}": "Suggested fix: {fix}",
+  "此建议需要手动处理，不会自动替换代码": "This suggestion requires a manual change; it will not replace code automatically."
+}

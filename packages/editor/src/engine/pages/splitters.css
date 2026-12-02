@@ -1,0 +1,125 @@
+/* 装配编辑器各页栏间的拖动把手（splitters.ts）。把手是页根网格的子元素，贴在那一栏的边上：
+ * 平时看不见（栏间那条线就是它），指上去线变亮，拖着时整页不选字、光标不变。 */
+
+.rig-split {
+    position: relative;
+    z-index: 6;
+    touch-action: none;
+}
+
+.rig-split.is-x {
+    width: 7px;
+    cursor: col-resize;
+}
+
+.rig-split.is-y {
+    height: 7px;
+    cursor: row-resize;
+}
+
+.rig-split::after {
+    position: absolute;
+    content: '';
+    background: var(--g-accent);
+    opacity: 0;
+    transition: opacity calc(120ms * var(--g-motion));
+}
+
+.rig-split.is-x::after {
+    top: 0;
+    bottom: 0;
+    left: 3px;
+    width: 1px;
+}
+
+.rig-split.is-y::after {
+    top: 3px;
+    right: 0;
+    left: 0;
+    height: 1px;
+}
+
+.rig-split:hover::after,
+.rig-split.is-dragging::after {
+    opacity: 1;
+    transition-delay: calc(80ms * var(--g-motion));
+}
+
+.is-splitting {
+    user-select: none;
+}
+
+.is-splitting-x,
+.is-splitting-x * {
+    cursor: col-resize !important;
+}
+
+.is-splitting-y,
+.is-splitting-y * {
+    cursor: row-resize !important;
+}
+
+/* ---- 光与粒子 / 动画（.fx 网格：left / bar / stage / frames / right） ---- */
+
+.fx > .rig-split.is-left {
+    grid-area: left;
+    justify-self: end;
+    margin-right: -4px;
+}
+
+.fx > .rig-split.is-right {
+    grid-area: right;
+    justify-self: start;
+    margin-left: -4px;
+}
+
+.fx > .rig-split.is-bottom {
+    grid-area: frames;
+    align-self: start;
+    margin-top: -4px;
+}
+
+.fx.no-left > .rig-split.is-left,
+.fx.no-right > .rig-split.is-right,
+.fx:not(.has-frames) > .rig-split.is-bottom,
+.fx.is-pick > .rig-split.is-bottom {
+    display: none;
+}
+
+/* ---- 粒子效果页（.ped：left / bar / stage / play / code / right） ---- */
+
+.ped > .rig-split.is-left {
+    grid-area: left;
+    justify-self: end;
+    margin-right: -4px;
+}
+
+.ped > .rig-split.is-right {
+    grid-area: right;
+    justify-self: start;
+    margin-left: -4px;
+}
+
+.ped.no-left > .rig-split.is-left,
+.ped.no-right > .rig-split.is-right {
+    display: none;
+}
+
+/* ---- 碰撞页（.cbox-pg：head / left / rail / canvas / right） ---- */
+
+.cbox-pg > .rig-split.is-left {
+    grid-area: left;
+    justify-self: end;
+    margin-right: -4px;
+}
+
+.cbox-pg > .rig-split.is-right {
+    grid-area: right;
+    justify-self: start;
+    margin-left: -4px;
+}
+
+.cbox-pg[data-w='sm'] > .rig-split.is-left,
+.cbox-pg[data-w='xs'] > .rig-split {
+    display: none;
+}

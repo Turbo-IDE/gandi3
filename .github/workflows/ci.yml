@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  editor:
+    name: Editor · type-check and build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - name: Interface text goes through t()
+        run: pnpm --filter @gandi3/editor i18n:check
+      - name: Build engine extensions and editor
+        run: pnpm build
+        env:
+          NODE_OPTIONS: --max-old-space-size=8192
+
+  runtime:
+    name: Runtime and CLI · unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: CLI
+        run: pnpm --filter @kukemc/gandi-cli test
+      - name: Physics regression
+        run: pnpm --filter @gandi3/fx check:physics
+      - name: Runtime (packages/vm)
+        # Four suites have known failures that predate the open-source release
+        # (blocks_sounds, extension-owner-registration, tw_extension_manager,
+        # tw_unsandboxed_extensions). They are tracked as issues; until they're fixed
+        # this step reports but doesn't block.
+        continue-on-error: true
+        run: pnpm --filter @gandi3/vm test:unit

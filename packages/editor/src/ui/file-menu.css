@@ -1,0 +1,118 @@
+/* A menu in the top bar. */
+
+.file-menu {
+    position: relative;
+}
+
+/*
+ * 顶栏里的菜单触发器。
+ *
+ * 顶栏重构之后不再用 .app-action 那种带边框的小按钮，这里给文件菜单自己一套
+ * 和作品名、右侧图标按钮同一个视觉重量的样式：34 高，无边框，悬停一层底。
+ */
+.file-menu .app-action {
+    height: 34px;
+    padding: 0 12px;
+    font-size: 12.5px;
+    color: var(--g-text-dim);
+    background: none;
+    border: 0;
+    border-radius: calc(8px * var(--g-radius));
+    cursor: pointer;
+    transition: color calc(120ms * var(--g-motion)) ease, background calc(120ms * var(--g-motion)) ease;
+}
+
+.file-menu .app-action:hover,
+.file-menu .app-action.is-open {
+    color: var(--g-text);
+    background: var(--g-hover);
+}
+
+/* Esc 关掉单子之后焦点回到这颗按钮上，焦点圈照编辑器的样式画（鼠标点开的不画）。 */
+.file-menu .app-action:focus-visible {
+    outline: 2px solid var(--g-accent);
+    outline-offset: 2px;
+}
+
+.file-menu-list {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    /*
+     * 顶栏、.app-body 都不是层叠上下文，这张单子和主体里的东西在同一层里比
+     * z-index：扩展库整页是 60、浮窗 100 到 200，比它们低或相等（相等按 DOM 顺序，
+     * 主体在顶栏后面）就被盖住 —— 扩展库开着点「文件」，单子只露出顶栏里那一条边。
+     * 放到和插件栏弹层同一档，仍在设置 / 提示（300）之下。
+     */
+    z-index: 240;
+    display: flex;
+    flex-direction: column;
+    min-width: 160px;
+    padding: 4px;
+    background: var(--g-panel);
+    border: 1px solid var(--g-line-strong);
+    border-radius: calc(8px * var(--g-radius));
+    box-shadow: 0 10px 30px rgb(0 0 0 / calc(40% * var(--g-shadow)));
+}
+
+.file-menu-list button {
+    display: flex;
+    gap: 24px;
+    align-items: center;
+    justify-content: space-between;
+    padding: 7px 10px;
+    font: inherit;
+    font-size: 12px;
+    color: var(--g-text);
+    text-align: left;
+    white-space: nowrap;
+    background: none;
+    border: 0;
+    border-radius: calc(6px * var(--g-radius));
+    cursor: pointer;
+}
+
+.file-menu-list button:hover {
+    background: var(--g-hover);
+}
+
+/* 快捷键：右边一行灰字，不画键帽。 */
+.file-menu-key {
+    font: inherit;
+    font-size: 11px;
+    color: var(--g-text-dim);
+}
+
+/* 组和组之间一条发丝线。 */
+.file-menu-sep {
+    height: 1px;
+    margin: 4px 6px;
+    background: var(--g-line);
+}
+
+.file-menu-list button.is-danger {
+    color: var(--g-danger);
+}
+
+/* The project's name, edited in place. */
+.app-title-input {
+    /* 拖框的右边缘能改，见 ui/TitleResize.tsx */
+    width: var(--title-w, 200px);
+    height: 34px;
+    padding: 0 12px;
+    font: inherit;
+    font-size: 12.5px;
+    color: var(--g-text);
+    background: var(--g-page);
+    border: 1px solid transparent;
+    border-radius: calc(8px * var(--g-radius));
+}
+
+.app-title-input:hover {
+    border-color: var(--g-line-strong);
+}
+
+.app-title-input:focus {
+    border-color: var(--g-accent);
+    outline: none;
+}

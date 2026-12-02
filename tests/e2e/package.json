@@ -1,0 +1,14 @@
+{
+  "name": "@gandi3/e2e",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "smoke": "node smoke.mjs",
+    "scene-view": "node scene-view.mjs"
+  },
+  "devDependencies": {
+    "puppeteer-core": "23.11.1",
+    "vite": "5.4.21"
+  }
+}

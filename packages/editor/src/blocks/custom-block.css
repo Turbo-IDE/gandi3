@@ -1,0 +1,1174 @@
+/*
+ * The "make a block" form.
+ *
+ * The block being built is drawn as the block it will become -- the same pink,
+ * the same three silhouettes, the same white holes -- because in Scratch a
+ * block *is* its shape, and a list of fields would not tell anyone what they
+ * were about to get.  The silhouettes are one six-point polygon with the side
+ * points pushed out or pulled flat, so switching between them is a shape that
+ * moves rather than a shape that is swapped.
+ */
+
+.cbd-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: rgb(6 8 12 / 52%);
+    backdrop-filter: blur(calc(6px * var(--g-blur)));
+    animation: cbd-veil calc(180ms * var(--g-motion)) ease both;
+}
+
+.cbd-backdrop.is-closing {
+    animation: cbd-veil calc(140ms * var(--g-motion)) ease both reverse;
+}
+
+@keyframes cbd-veil {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.cbd {
+    --cbd-ink: var(--g-cat-more);
+    --cbd-ink-dark: var(--g-cat-more-2);
+    /* Colours.more.tertiary -- what a menu shadow is drawn in on a real block. */
+    --cbd-ink-deep: var(--g-cat-more-3);
+    --cbd-stage: var(--g-blocks-workspace);
+    --cbd-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+    width: min(700px, 100%);
+    max-height: 90vh;
+    padding: 20px 24px 18px;
+    overflow-y: auto;
+    color: var(--g-text);
+    background: var(--g-panel);
+    border: 1px solid var(--g-line);
+    border-radius: calc(16px * var(--g-radius));
+    box-shadow: 0 24px 64px rgb(0 0 0 / calc(42% * var(--g-shadow))), 0 2px 8px rgb(0 0 0 / calc(20% * var(--g-shadow)));
+    animation: cbd-rise calc(260ms * var(--g-motion)) var(--cbd-ease) both;
+}
+
+.cbd-backdrop.is-closing .cbd {
+    animation: cbd-sink calc(140ms * var(--g-motion)) ease both;
+}
+
+@keyframes cbd-rise {
+    from { opacity: 0; transform: translateY(18px) scale(0.96); }
+    to { opacity: 1; transform: none; }
+}
+
+@keyframes cbd-sink {
+    from { opacity: 1; transform: none; }
+    to { opacity: 0; transform: translateY(8px) scale(0.98); }
+}
+
+/* Head ------------------------------------------------------------------ */
+
+.cbd-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.cbd-head h2 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+}
+
+.cbd-x {
+    width: 28px;
+    height: 28px;
+    font-size: 19px;
+    line-height: 1;
+    color: var(--g-text-dim);
+    background: none;
+    border: 0;
+    border-radius: calc(8px * var(--g-radius));
+    cursor: pointer;
+    transition: color calc(140ms * var(--g-motion)) ease, background calc(140ms * var(--g-motion)) ease;
+}
+
+.cbd-x:hover {
+    color: var(--g-text);
+    background: var(--g-hover);
+}
+
+/* The block being built ------------------------------------------------- */
+
+/*
+ * 那块正在编辑的积木住的地方 —— 一个真的小工作区（见 blocks/declarationEditor）。
+ *
+ * 它自己会铺背景和网格，所以这里只管大小和边框。高度给得够放下三四个 C 口的积木；
+ * 比这更高的积木由工作区自己滚。
+ */
+.cbd-stage {
+    /* 对话框是纵向 flex 且有 max-height：不写 none，窗口一矮这块会被挤成一条线。 */
+    flex: none;
+    height: 190px;
+    overflow: hidden;
+    /* 积木在这儿是预览兼选择器，不是可拖的工作区。 */
+    cursor: pointer;
+    border: 1px solid var(--g-line);
+    border-radius: calc(12px * var(--g-radius));
+}
+
+/* 小工作区不画自己的外框，边框由这个容器给。 */
+.cbd-stage .blocklyMainBackground {
+    stroke: none;
+}
+
+/*
+ * 积木挪位置时滑过去，别瞬移。
+ *
+ * 加一格、换形状、抽屉一开合，积木都要重新居中；Blockly 是直接写 transform 属性的，
+ * 给它加一条过渡就够了（形状本身画不出中间态，那部分交给 declarationEditor 里的
+ * 交叉溶解）。is-live 是头一帧摆好之后才加的，不然积木会从角落里飞进来。
+ */
+.cbd-stage.is-live .blocklyBlockCanvas > g {
+    transition: transform calc(300ms * var(--g-motion)) var(--cbd-ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cbd-stage.is-live .blocklyBlockCanvas > g {
+        transition: none;
+    }
+}
+
+/* 积木比框宽、能左右拖的时候：空处是一只手。拖着的时候积木跟手，不滑。 */
+.cbd-stage.is-wide .blocklyMainBackground,
+.cbd-stage.is-tall .blocklyMainBackground {
+    cursor: grab;
+}
+
+.cbd-stage.is-panning,
+.cbd-stage.is-panning * {
+    cursor: grabbing !important;
+}
+
+.cbd-stage.is-live.is-panning .blocklyBlockCanvas > g {
+    transition: none;
+}
+
+/* 一行一件事 ------------------------------------------------------------ */
+
+/*
+ * 表单下半部分全部是同一个骨架：左边一个窄标签，中间控件，右边一句说明。
+ *
+ * 说明只写**当前这一项**的意思 —— 原来每种形状都常驻一行小字，三行说明里两行说的是
+ * 没选中的东西。一行一件事之后，整张表单从九块缩到六行。
+ */
+.cbd-line {
+    display: grid;
+    grid-template-columns: 52px auto minmax(0, 1fr);
+    gap: 10px 12px;
+    align-items: center;
+}
+
+.cbd-line.is-top {
+    align-items: start;
+}
+
+.cbd-line.is-top > .cbd-line-label {
+    padding-top: 7px;
+}
+
+.cbd-line-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--g-text-dim);
+    text-align: right;
+}
+
+.cbd-line-hint {
+    font-size: 11.5px;
+    line-height: 1.6;
+    color: var(--g-text-dim);
+}
+
+.cbd-hex {
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+    letter-spacing: 0.04em;
+}
+
+@media (max-width: 620px) {
+    .cbd-line {
+        grid-template-columns: 1fr;
+        gap: 6px;
+    }
+
+    .cbd-line-label {
+        text-align: left;
+    }
+
+    .cbd-line.is-top > .cbd-line-label {
+        padding-top: 0;
+    }
+}
+
+.cbd-seg {
+    display: inline-flex;
+    padding: 2px;
+    background: var(--g-input);
+    border-radius: 999px;
+}
+
+.cbd-seg button {
+    padding: 6px 14px;
+    font: inherit;
+    font-size: 12px;
+    color: var(--g-text-dim);
+    background: none;
+    border: 0;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: color calc(160ms * var(--g-motion)) ease, background calc(160ms * var(--g-motion)) ease;
+}
+
+.cbd-seg button:hover {
+    color: var(--g-text);
+}
+
+.cbd-seg button.is-on {
+    color: #fff;
+    background: var(--cbd-ink);
+}
+
+.cbd-seg button:disabled {
+    cursor: default;
+    opacity: 0.35;
+}
+
+/* 形状那一排：每一项前面一个自己形状的小记号。 */
+.cbd-seg.is-shapes button {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 13px 6px 10px;
+}
+
+.cbd-seg .cbd-shape-mark {
+    width: 20px;
+    height: 11px;
+    background: currentcolor;
+    opacity: 0.85;
+}
+
+.cbd-seg button.is-on .cbd-shape-mark {
+    opacity: 1;
+}
+
+.cbd-seg .cbd-shape-mark.is-stack { border-radius: calc(3px * var(--g-radius)); }
+.cbd-seg .cbd-shape-mark.is-reporter { border-radius: 999px; }
+
+.cbd-seg .cbd-shape-mark.is-boolean {
+    clip-path: polygon(5px 0%, calc(100% - 5px) 0%, 100% 50%, calc(100% - 5px) 100%, 5px 100%, 0% 50%);
+}
+
+/* 帽子：上面圆一个弧。 */
+.cbd-seg .cbd-shape-mark.is-event {
+    border-radius: 9px 9px calc(2px * var(--g-radius)) calc(2px * var(--g-radius));
+}
+
+/* Adders ---------------------------------------------------------------- */
+
+.cbd-adders {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.cbd-adders button {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 14px;
+    font: inherit;
+    font-size: 13px;
+    color: var(--g-text);
+    background: var(--g-btn);
+    border: 1px solid var(--g-line);
+    border-radius: 999px;
+    cursor: pointer;
+    transition: transform calc(160ms * var(--g-motion)) var(--cbd-ease), border-color calc(160ms * var(--g-motion)) ease, background calc(160ms * var(--g-motion)) ease;
+}
+
+.cbd-adders button:hover {
+    background: var(--g-hover);
+    border-color: var(--cbd-ink);
+    transform: translateY(-1px);
+}
+
+.cbd-adders button:active {
+    transform: translateY(0) scale(0.97);
+}
+
+/* Each one is a miniature of the thing the button adds. */
+.cbd-add-mark {
+    position: relative;
+    width: 20px;
+    height: 13px;
+    background: var(--cbd-ink);
+}
+
+.cbd-add-mark.is-string {
+    background: #fff;
+    border-radius: 999px;
+    box-shadow: inset 0 0 0 1px var(--cbd-ink);
+}
+
+.cbd-add-mark.is-menu {
+    background: var(--cbd-ink);
+    border-radius: 999px;
+}
+
+/* The arrow, drawn rather than faked with a gradient -- as a gradient it came
+ * out a diagonal slash. */
+.cbd-add-mark.is-menu::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: 4px;
+    width: 0;
+    height: 0;
+    margin-top: -1.5px;
+    border-right: 3.5px solid transparent;
+    border-left: 3.5px solid transparent;
+    border-top: 4px solid #fff;
+}
+
+/* Filled rather than outlined: a 1px ring gets cut away by the clip path,
+ * leaving two stray dashes where the sloped ends should be. */
+.cbd-add-mark.is-boolean {
+    clip-path: polygon(5px 0%, calc(100% - 5px) 0%, 100% 50%, calc(100% - 5px) 100%, 5px 100%, 0% 50%);
+}
+
+.cbd-add-mark.is-label { border-radius: calc(2px * var(--g-radius)); }
+
+/*
+ * 积木堆：画成一块 C 形积木的侧影。
+ *
+ * 上面一条、下面一条、左边一根脊连起来，右边敞着 —— 和它加进来的那个口一个样子。
+ * 之前是三条 inset 阴影拼的，三条一样粗、四角是方的，看着像个「匚」而不像积木；
+ * 现在用 clip-path 描一个带圆角的实心形状，比例照真积木（上条略厚、脊 4px）。
+ */
+.cbd-add-mark.is-body {
+    width: 22px;
+    height: 15px;
+    background: var(--cbd-ink);
+    border-radius: calc(3px * var(--g-radius));
+    clip-path: polygon(
+        0 0,
+        100% 0,
+        100% 5px,
+        5px 5px,
+        5px 10px,
+        100% 10px,
+        100% 100%,
+        0 100%
+    );
+}
+
+.cbd-adders button:disabled {
+    cursor: default;
+    opacity: 0.45;
+}
+
+.cbd-adders button:disabled:hover {
+    background: var(--g-btn);
+    border-color: var(--g-line);
+    transform: none;
+}
+
+/* 参数条：积木上现在有哪几个参数，点一个改它的类型和选项 ---------------- */
+
+.cbd-args {
+    position: relative;
+    display: flex;
+    /* 参数多了就换行 —— 不换行会把整张对话框顶宽，横着滚。 */
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+/* 刚松手那一帧：不许过渡，否则小块会从手指那儿滑回新位置。 */
+.cbd-args.is-settling .cbd-arg {
+    transition: none;
+}
+
+.cbd-arg {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 12px 5px 9px;
+    font: inherit;
+    font-size: 12px;
+    white-space: nowrap;
+    color: var(--g-text);
+    background: var(--g-btn);
+    border: 1px solid var(--g-line);
+    border-radius: 999px;
+    /* 拖着换顺序：按住就能挪，别让浏览器把它当成选字或者滚动。 */
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    transition: border-color calc(150ms * var(--g-motion)) ease,
+        background calc(150ms * var(--g-motion)) ease,
+        transform calc(180ms * var(--g-motion)) var(--cbd-ease);
+}
+
+/* 正被拖的那一颗：跟手，所以不要过渡；抬起来一点，压在别的上面。 */
+.cbd-arg.is-dragging {
+    z-index: 2;
+    cursor: grabbing;
+    transition: none;
+    box-shadow: 0 6px 18px rgb(0 0 0 / calc(38% * var(--g-shadow)));
+}
+
+/* 松手会落在哪儿：那两颗之间画一道竖线。 */
+.cbd-arg.is-drop::before,
+.cbd-arg.is-drop-after::after {
+    content: '';
+    position: absolute;
+    top: 2px;
+    bottom: 2px;
+    width: 2px;
+    background: var(--cbd-ink);
+    border-radius: 2px;
+}
+
+.cbd-arg.is-drop::before {
+    left: -4px;
+}
+
+.cbd-arg.is-drop-after::after {
+    right: -4px;
+}
+
+.cbd-arg {
+    position: relative;
+}
+
+.cbd-arg:hover {
+    background: var(--g-hover);
+    border-color: var(--g-line-strong);
+}
+
+.cbd-arg.is-on {
+    background: color-mix(in srgb, var(--cbd-ink) 14%, var(--g-btn));
+    border-color: var(--cbd-ink);
+}
+
+/* 每个参数前面一个自己类型的小记号，和「添加」那一排是同一套画法。 */
+.cbd-arg-mark {
+    width: 16px;
+    height: 10px;
+    flex: none;
+    background: var(--cbd-ink);
+    border-radius: 999px;
+}
+
+.cbd-arg.is-s .cbd-arg-mark {
+    background: var(--g-input);
+    box-shadow: inset 0 0 0 1.5px var(--cbd-ink);
+}
+
+/* 颜色参数：调用块上是一颗色块，记号画成一段色相条。 */
+.cbd-arg.is-colour .cbd-arg-mark,
+.cbd-colour-note-mark {
+    background: linear-gradient(90deg, #ff4d4d, #ffc93c 30%, #3ccf7a 55%, #3ea8ff 78%, #a66bff);
+    box-shadow: inset 0 0 0 1.5px var(--cbd-ink);
+}
+
+.cbd-colour-note-mark {
+    width: 16px;
+    height: 10px;
+    flex: none;
+    border-radius: 999px;
+}
+
+.cbd-options.is-note {
+    align-items: center;
+    font-size: 12px;
+    color: var(--g-text-dim);
+}
+
+/* 「每次读取时重新计算」开关右边那句说明：开关自己是正文色，说明退一档 */
+.cbd-lazy-hint {
+    min-width: 0;
+    flex: 1 1 180px;
+    line-height: 1.5;
+}
+
+.cbd-arg.is-b .cbd-arg-mark {
+    border-radius: 2px;
+    clip-path: polygon(4px 0%, calc(100% - 4px) 0%, 100% 50%, calc(100% - 4px) 100%, 4px 100%, 0% 50%);
+}
+
+.cbd-arg.is-c .cbd-arg-mark {
+    height: 12px;
+    border-radius: 2px;
+    clip-path: polygon(0 0, 100% 0, 100% 4px, 4px 4px, 4px 8px, 100% 8px, 100% 100%, 0 100%);
+}
+
+/* 积木堆参数：积木上那颗深一档的实心椭圆（和扩展 C 型积木上的可拖参数一样）。 */
+.cbd-arg.is-p .cbd-arg-mark {
+    background: var(--cbd-ink-dark);
+}
+
+/* 固定文字不是参数，记号画成一块实心的方牌，和那几个槽区分开。 */
+.cbd-arg.is-label .cbd-arg-mark {
+    height: 11px;
+    border-radius: 3px;
+}
+
+/* 抽屉里只有一句说明时（积木堆），标题和说明各占一行。 */
+.cbd-drawer-hint {
+    flex: 1;
+    min-width: 0;
+    font-size: 12px;
+    color: var(--g-text-dim);
+}
+
+/* The selected part's settings ------------------------------------------ */
+
+.cbd-drawer {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows calc(300ms * var(--g-motion)) var(--cbd-ease), opacity calc(200ms * var(--g-motion)) ease;
+    opacity: 0;
+}
+
+.cbd-drawer.is-open {
+    grid-template-rows: 1fr;
+    opacity: 1;
+}
+
+.cbd-drawer-inner {
+    overflow: hidden;
+    min-height: 0;
+}
+
+.cbd-drawer.is-open .cbd-drawer-inner {
+    padding: 1px;
+}
+
+/* 一格的设置就一行：名字、它是哪一种 / 一句说明、删除。 */
+.cbd-drawer-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 14px;
+    background: var(--g-page);
+    border: 1px solid var(--g-line);
+    border-radius: calc(10px * var(--g-radius));
+}
+
+/* 下拉菜单那一格底下还挂着选项表，把接缝那头的圆角收掉。 */
+.cbd-drawer-head.has-options {
+    border-radius: calc(10px * var(--g-radius)) calc(10px * var(--g-radius)) 0 0;
+}
+
+/* 删除排在这一行最右边，和左边的名字、类型分开。 */
+.cbd-drawer-head .cbd-arg-del {
+    flex: none;
+    margin-left: auto;
+    padding: 5px 12px;
+    font: inherit;
+    font-size: 12px;
+    white-space: nowrap;
+    color: var(--g-danger, #ff5a6a);
+    background: none;
+    border: 1px solid transparent;
+    border-radius: calc(7px * var(--g-radius));
+    cursor: pointer;
+    transition: background calc(140ms * var(--g-motion)) ease, border-color calc(140ms * var(--g-motion)) ease;
+}
+
+.cbd-drawer-head .cbd-arg-del:hover {
+    background: color-mix(in srgb, var(--g-danger, #ff5a6a) 14%, transparent);
+    border-color: color-mix(in srgb, var(--g-danger, #ff5a6a) 40%, transparent);
+}
+
+.cbd-kinds {
+    display: inline-flex;
+    padding: 2px;
+    background: var(--g-input);
+    border-radius: 999px;
+}
+
+/* 事件的参数没有类型可换，那一格整个不画。 */
+.cbd-kinds.is-hidden {
+    display: none;
+}
+
+.cbd-kinds button {
+    padding: 5px 12px;
+    font: inherit;
+    font-size: 12px;
+    color: var(--g-text-dim);
+    background: none;
+    border: 0;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: color calc(160ms * var(--g-motion)) ease, background calc(160ms * var(--g-motion)) ease;
+}
+
+.cbd-kinds button.is-on {
+    color: #fff;
+    background: var(--cbd-ink);
+}
+
+.cbd-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 12px 14px;
+    background: var(--g-page);
+    border: 1px solid var(--g-line);
+    border-top: 0;
+    border-radius: 0 0 calc(10px * var(--g-radius)) calc(10px * var(--g-radius));
+}
+
+.cbd-option {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 6px 4px 8px;
+    background: var(--g-panel);
+    border: 1px solid var(--g-line-strong);
+    border-radius: 999px;
+    transition: border-color calc(150ms * var(--g-motion)) ease;
+}
+
+.cbd-option:focus-within {
+    border-color: var(--cbd-ink);
+}
+
+.cbd-option-no {
+    font-size: 10px;
+    color: var(--g-text-dim);
+}
+
+.cbd-option input {
+    width: 82px;
+    font: inherit;
+    font-size: 12px;
+    color: var(--g-text);
+    background: none;
+    border: 0;
+    outline: none;
+}
+
+.cbd-option button {
+    width: 18px;
+    height: 18px;
+    font-size: 13px;
+    line-height: 1;
+    color: var(--g-text-dim);
+    background: none;
+    border: 0;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: color calc(140ms * var(--g-motion)) ease, background calc(140ms * var(--g-motion)) ease;
+}
+
+.cbd-option button:hover {
+    color: #fff;
+    background: var(--g-danger);
+}
+
+.cbd-option-add {
+    padding: 6px 12px;
+    font: inherit;
+    font-size: 12px;
+    color: var(--g-text-dim);
+    background: none;
+    border: 1px dashed var(--g-line-strong);
+    border-radius: 999px;
+    cursor: pointer;
+    transition: color calc(150ms * var(--g-motion)) ease, border-color calc(150ms * var(--g-motion)) ease;
+}
+
+.cbd-option-add:hover {
+    color: var(--cbd-ink);
+    border-color: var(--cbd-ink);
+}
+
+/* Appearance: colour, category, description ----------------------------- */
+
+/*
+ * 三行：颜色、分类、说明。和上面「这一格的设置」那个抽屉一个打扮（底、边、圆角），
+ * 但它一直在 —— 这几样是积木整体的，不属于哪一格。
+ */
+/*
+ * Colour: folded to one swatch + its value; the full palette lives in a pop
+ * (AnchorPop, portalled to body so the dialog can neither clip nor cover it).
+ * Nineteen dots and a hex box in one row used to burst the dialog sideways.
+ */
+.cbd-colour-trigger {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    justify-self: start;
+    padding: 4px 10px 4px 6px;
+    font: inherit;
+    color: var(--g-text);
+    cursor: pointer;
+    background: var(--g-input);
+    border: 1px solid var(--g-line);
+    border-radius: 999px;
+}
+
+.cbd-colour-trigger:hover,
+.cbd-colour-trigger.is-open {
+    border-color: var(--g-accent);
+}
+
+.cbd-colour-trigger:focus-visible {
+    outline: 2px solid var(--g-accent);
+    outline-offset: 2px;
+}
+
+.cbd-colour-trigger .cbd-hex {
+    margin: 0;
+    color: var(--g-text);
+}
+
+.cbd-colour-dot {
+    flex: none;
+    pointer-events: none;
+}
+
+.cbd-colour-caret {
+    width: 0;
+    height: 0;
+    border: 4px solid transparent;
+    border-top-color: var(--g-text-dim);
+    border-bottom-width: 0;
+}
+
+.cbd-colour-pop {
+    gap: 10px;
+}
+
+.cbd-colour-hex {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 5px 10px;
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+    font-size: 12px;
+    color: var(--g-text);
+    background: var(--g-input);
+    border: 1px solid var(--g-line);
+    border-radius: calc(8px * var(--g-radius));
+    outline: none;
+}
+
+.cbd-colour-hex:focus {
+    border-color: var(--g-accent);
+}
+
+.cbd-swatches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+}
+
+.cbd-swatch {
+    --sw: var(--cbd-ink);
+
+    position: relative;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    background: none;
+    border: 0;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: transform calc(160ms * var(--g-motion)) var(--cbd-ease), box-shadow calc(160ms * var(--g-motion)) ease;
+}
+
+.cbd-swatch-fill {
+    position: absolute;
+    inset: 2px;
+    border-radius: 999px;
+    background: var(--sw);
+    box-shadow: inset 0 0 0 1px rgb(0 0 0 / 14%);
+    transition: inset calc(160ms * var(--g-motion)) var(--cbd-ease);
+}
+
+.cbd-swatch:hover {
+    transform: scale(1.12);
+}
+
+.cbd-swatch:active {
+    transform: scale(0.96);
+}
+
+/* The ring is the swatch's own colour, with a gap of background between. */
+.cbd-swatch.is-on {
+    box-shadow: 0 0 0 2px var(--sw);
+}
+
+.cbd-swatch.is-on .cbd-swatch-fill {
+    inset: 5px;
+}
+
+.cbd-swatch:focus-visible {
+    outline: 2px solid var(--g-accent);
+    outline-offset: 3px;
+}
+
+/* "Default": the category pink, struck through -- no colour of its own. */
+.cbd-swatch.is-default .cbd-swatch-fill::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 999px;
+    background: linear-gradient(135deg, transparent 44%, rgb(255 255 255 / 88%) 44%, rgb(255 255 255 / 88%) 56%, transparent 56%);
+}
+
+/* "Custom": a hue wheel until a custom colour is picked, then that colour. */
+.cbd-swatch.is-custom .cbd-swatch-fill {
+    background: conic-gradient(#f44 0deg, #fb0 60deg, #6d4 120deg, #2cd 180deg, #46f 240deg, #d4e 300deg, #f44 360deg);
+}
+
+.cbd-swatch.is-custom.is-on .cbd-swatch-fill {
+    background: var(--sw);
+}
+
+.cbd-hex {
+    margin-left: 4px;
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    color: var(--g-text-dim);
+}
+
+/* Category: a text box, and chips for the ones that already exist. */
+.cbd-cat-input,
+.cbd-desc {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 6px 10px;
+    font: inherit;
+    font-size: 13px;
+    color: var(--g-text);
+    background: var(--g-input);
+    border: 1px solid var(--g-line);
+    border-radius: calc(8px * var(--g-radius));
+    outline: none;
+    transition: border-color calc(150ms * var(--g-motion)) ease;
+}
+
+.cbd-cat-input:focus,
+.cbd-desc:focus {
+    border-color: var(--cbd-ink);
+}
+
+.cbd-cat-input::placeholder,
+.cbd-desc::placeholder {
+    color: var(--g-text-dim);
+    opacity: 0.8;
+}
+
+.cbd-cat-input {
+    width: 150px;
+}
+
+/* 说明支持多行，给它整行；分类右边还要留给已有分类的小标签。 */
+.cbd-line > .cbd-desc {
+    grid-column: 2 / -1;
+}
+
+textarea.cbd-desc {
+    min-height: 54px;
+    max-height: 120px;
+    line-height: 1.5;
+    resize: vertical;
+    overflow-y: auto;
+}
+
+.cbd-cat-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    min-width: 0;
+}
+
+.cbd-cat-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px 4px 7px;
+    font: inherit;
+    font-size: 12px;
+    color: var(--g-text);
+    background: var(--g-btn);
+    border: 1px solid var(--g-line);
+    border-radius: 999px;
+    cursor: pointer;
+    transition: border-color calc(150ms * var(--g-motion)) ease, background calc(150ms * var(--g-motion)) ease, transform calc(150ms * var(--g-motion)) var(--cbd-ease);
+}
+
+.cbd-cat-chip:hover {
+    background: var(--g-hover);
+    border-color: var(--g-line-strong);
+    transform: translateY(-1px);
+}
+
+.cbd-cat-chip.is-on {
+    background: color-mix(in srgb, var(--cbd-ink) 12%, var(--g-btn));
+    border-color: var(--cbd-ink);
+}
+
+.cbd-cat-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 999px;
+    background: var(--dot);
+    box-shadow: inset 0 0 0 1px rgb(0 0 0 / 14%);
+}
+
+.cbd-cat-chip em {
+    font-size: 10px;
+    font-style: normal;
+    color: var(--g-text-dim);
+}
+
+/* Offered only when the category has blocks of another colour. */
+.cbd-spread {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-left: 64px;
+    font-size: 12px;
+    color: var(--g-text);
+    cursor: pointer;
+    animation: cbd-rise calc(200ms * var(--g-motion)) var(--cbd-ease) both;
+}
+
+.cbd-spread input {
+    margin: 0;
+    accent-color: var(--cbd-ink);
+}
+
+/* Shape ----------------------------------------------------------------- */
+
+.cbd-shapes {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+}
+
+.cbd-shape {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    padding: 12px 8px 10px;
+    font: inherit;
+    color: var(--g-text);
+    background: var(--g-btn);
+    border: 1px solid var(--g-line);
+    border-radius: calc(12px * var(--g-radius));
+    cursor: pointer;
+    transition:
+        border-color calc(180ms * var(--g-motion)) ease,
+        background calc(180ms * var(--g-motion)) ease,
+        transform calc(180ms * var(--g-motion)) var(--cbd-ease),
+        box-shadow calc(180ms * var(--g-motion)) ease;
+}
+
+.cbd-shape:hover {
+    transform: translateY(-2px);
+    border-color: var(--g-line-strong);
+}
+
+.cbd-shape.is-on {
+    background: color-mix(in srgb, var(--cbd-ink) 12%, var(--g-btn));
+    border-color: var(--cbd-ink);
+    box-shadow: 0 0 0 1px var(--cbd-ink) inset;
+}
+
+/* 带积木堆时，另外两种形状画不出 C 口，所以关掉并说明原因（见预览下那一行字）。 */
+.cbd-shape:disabled {
+    cursor: default;
+    opacity: 0.4;
+}
+
+.cbd-shape:disabled:hover {
+    transform: none;
+    border-color: var(--g-line);
+}
+
+.cbd-shape-mark {
+    width: 44px;
+    height: 16px;
+    background: var(--cbd-ink);
+    transition: border-radius calc(220ms * var(--g-motion)) var(--cbd-ease), clip-path calc(220ms * var(--g-motion)) var(--cbd-ease);
+}
+
+.cbd-shape-mark.is-stack { border-radius: calc(4px * var(--g-radius)); }
+.cbd-shape-mark.is-reporter { border-radius: 999px; }
+
+.cbd-shape-mark.is-boolean {
+    border-radius: calc(3px * var(--g-radius));
+    clip-path: polygon(8px 0%, calc(100% - 8px) 0%, 100% 50%, calc(100% - 8px) 100%, 8px 100%, 0% 50%);
+}
+
+.cbd-shape-name {
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.cbd-shape-hint {
+    font-size: 10px;
+    color: var(--g-text-dim);
+    text-align: center;
+}
+
+/* Switches -------------------------------------------------------------- */
+
+/* 两个开关并排一行；说明进了悬停提示和右边那句话，不再各占两行。 */
+.cbd-switches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.cbd-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 6px 14px 6px 8px;
+    font: inherit;
+    font-size: 13px;
+    text-align: left;
+    color: var(--g-text);
+    background: var(--g-btn);
+    border: 1px solid var(--g-line);
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background calc(150ms * var(--g-motion)) ease, border-color calc(150ms * var(--g-motion)) ease;
+}
+
+.cbd-switch:hover:not(:disabled) {
+    background: var(--g-hover);
+    border-color: var(--g-line-strong);
+}
+
+.cbd-switch.is-on {
+    border-color: var(--cbd-ink);
+}
+
+.cbd-switch:disabled {
+    cursor: default;
+    opacity: 0.5;
+}
+
+.cbd-knob {
+    position: relative;
+    flex: none;
+    width: 30px;
+    height: 18px;
+    /* 关着的时候得看得出是个开关：白点必须从底色上跳出来，浅色主题下 --g-input
+       几乎和白点一个颜色。按正文色调一档灰，两种主题都成立。 */
+    background: color-mix(in srgb, var(--g-text) 26%, transparent);
+    border-radius: 999px;
+    transition: background calc(220ms * var(--g-motion)) var(--cbd-ease);
+}
+
+.cbd-knob::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 12px;
+    height: 12px;
+    background: #fff;
+    border-radius: 999px;
+    box-shadow: 0 1px 3px rgb(0 0 0 / calc(30% * var(--g-shadow)));
+    transition: transform calc(220ms * var(--g-motion)) var(--cbd-ease);
+}
+
+.cbd-switch.is-on .cbd-knob { background: var(--cbd-ink); }
+.cbd-switch.is-on .cbd-knob::after { transform: translateX(12px); }
+
+/* Foot ------------------------------------------------------------------ */
+
+.cbd-foot {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-top: 2px;
+}
+
+.cbd-error {
+    flex: 1;
+    font-size: 12px;
+    color: var(--g-danger);
+    opacity: 0;
+    transform: translateY(4px);
+    transition: opacity calc(200ms * var(--g-motion)) ease, transform calc(200ms * var(--g-motion)) var(--cbd-ease);
+}
+
+.cbd-error.is-shown {
+    opacity: 1;
+    transform: none;
+}
+
+.cbd-foot button {
+    padding: 9px 24px;
+    font: inherit;
+    font-size: 13px;
+    border-radius: calc(10px * var(--g-radius));
+    cursor: pointer;
+    transition: transform calc(150ms * var(--g-motion)) var(--cbd-ease), filter calc(150ms * var(--g-motion)) ease, color calc(150ms * var(--g-motion)) ease;
+}
+
+.cbd-foot button:active {
+    transform: scale(0.97);
+}
+
+.cbd-foot .is-ghost {
+    color: var(--g-text-dim);
+    background: none;
+    border: 1px solid var(--g-line-strong);
+}
+
+.cbd-foot .is-ghost:hover {
+    color: var(--g-text);
+}
+
+.cbd-foot .is-primary {
+    color: #fff;
+    background: var(--g-accent);
+    border: 0;
+    box-shadow: 0 4px 12px rgb(45 140 255 / 30%);
+}
+
+.cbd-foot .is-primary:hover {
+    filter: brightness(1.08);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cbd,
+    .cbd-backdrop,
+    .cbd *,
+    .cbd *::before,
+    .cbd *::after {
+        transition-duration: calc(1ms * var(--g-motion)) !important;
+        animation-duration: calc(1ms * var(--g-motion)) !important;
+    }
+}

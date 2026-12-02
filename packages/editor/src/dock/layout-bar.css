@@ -1,0 +1,404 @@
+/* The layout switcher in the app bar. */
+
+.layout-bar {
+    position: relative;
+}
+
+/* 触发器和文件菜单同一套：34 高、无边框、悬停一层底。 */
+.layout-bar .app-action {
+    height: 34px;
+    padding: 0 12px;
+    font-size: 12.5px;
+    color: var(--g-text-dim);
+    background: none;
+    border: 0;
+    border-radius: calc(8px * var(--g-radius));
+    cursor: pointer;
+    transition: color calc(120ms * var(--g-motion)) ease, background calc(120ms * var(--g-motion)) ease;
+}
+
+.layout-bar .app-action:hover,
+.layout-bar .app-action.is-on {
+    color: var(--g-text);
+    background: var(--g-hover);
+}
+
+/* Esc 关掉单子之后焦点回到这颗按钮上，焦点圈照编辑器的样式画（鼠标点开的不画）。 */
+.layout-bar .app-action:focus-visible {
+    outline: 2px solid var(--g-accent);
+    outline-offset: 2px;
+}
+
+.layout-menu {
+    position: absolute;
+    top: 40px;
+    right: 0;
+    /* 顶栏里往下拉的单子按 240 这一档（见 CLAUDE.md「界面弹层的层级档位」），要压过浮窗的 100–200。 */
+    z-index: 240;
+    display: flex;
+    flex-direction: column;
+    min-width: 220px;
+    padding: 6px;
+    background: var(--g-panel-head);
+    border: 1px solid var(--g-line-strong);
+    border-radius: calc(8px * var(--g-radius));
+    box-shadow: 0 12px 30px rgb(0 0 0 / calc(45% * var(--g-shadow)));
+}
+
+.layout-menu > button,
+.layout-pick {
+    padding: 6px 10px;
+    font: inherit;
+    font-size: 12px;
+    text-align: left;
+    color: var(--g-text);
+    background: none;
+    border: 0;
+    border-radius: calc(5px * var(--g-radius));
+    cursor: pointer;
+}
+
+.layout-menu > button:hover,
+.layout-pick:hover {
+    background: var(--g-hover);
+}
+
+.layout-menu > button.is-current,
+.layout-pick.is-current {
+    color: var(--g-on-accent);
+    background: color-mix(in srgb, var(--g-accent) 40%, transparent);
+}
+
+/* 去创意工坊的那一条：新标签页打开，斜箭头说明会离开编辑器。 */
+.layout-menu > .layout-link {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    padding: 6px 10px;
+    font-size: 12px;
+    color: var(--g-text-dim);
+    text-decoration: none;
+    border-radius: calc(5px * var(--g-radius));
+}
+
+.layout-menu > .layout-link:hover {
+    color: var(--g-text);
+    background: var(--g-hover);
+}
+
+.layout-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.layout-row.is-drop {
+    outline: 2px solid var(--g-accent);
+    outline-offset: -2px;
+    border-radius: calc(8px * var(--g-radius));
+}
+
+.layout-row.is-dragging {
+    opacity: 0.55;
+}
+
+.layout-pick {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.layout-mini {
+    flex: 0 0 auto;
+    padding: 3px 7px;
+    font: inherit;
+    font-size: 11px;
+    color: var(--g-text-dim);
+    background: var(--g-btn);
+    border: 1px solid var(--g-line);
+    border-radius: calc(4px * var(--g-radius));
+    cursor: pointer;
+}
+
+.layout-mini:hover {
+    color: var(--g-text);
+}
+
+.layout-mini.is-danger:hover {
+    color: var(--g-on-danger);
+    background: var(--g-danger);
+    border-color: var(--g-danger);
+}
+
+.layout-sep {
+    height: 1px;
+    margin: 5px 4px;
+    background: var(--g-line);
+}
+
+
+/* 布局锁：顶栏「布局：×××」左边那把。锁着时亮成强调色，说的是「现在锁着」。 */
+.layout-bar {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+}
+
+/* 锁着：只换图标和颜色，不垫底色。整排按钮只有悬停和打开时才有底。 */
+.layout-lock.is-locked,
+.layout-lock.is-locked:hover {
+    color: var(--g-accent);
+}
+
+.layout-lock:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+.layout-lock:focus-visible {
+    outline: 2px solid var(--g-accent);
+    outline-offset: 2px;
+}
+
+/* 菜单里那一项：勾打在右边。 */
+.layout-menu > .layout-check {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.layout-menu > .layout-check svg {
+    color: var(--g-accent);
+}
+
+.layout-menu > .layout-check:disabled {
+    color: var(--g-text-dim);
+    cursor: default;
+}
+
+/* 每一套布局前面的小示意图（dock/LayoutThumb）：按实际分栏画，最大那一格是强调色，浮窗叠在上面。
+   示意图、名字、键位、改名 / 删除排在一行，菜单比原来宽一些才放得下名字。 */
+.layout-menu {
+    min-width: 300px;
+}
+
+.layout-pick {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.layout-pick-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.layout-pick-key {
+    flex: 0 0 auto;
+    color: var(--g-text-dim);
+    font-size: 11px;
+}
+
+.layout-thumb {
+    position: relative;
+    flex: 0 0 auto;
+    width: 40px;
+    height: 26px;
+    box-sizing: border-box;
+    overflow: hidden;
+    background: color-mix(in srgb, var(--g-text) 5%, transparent);
+    border: 1px solid var(--g-line);
+    border-radius: calc(5px * var(--g-radius));
+}
+
+/* 格子的坐标是 0–1 的比例，相对这块内框算 */
+.layout-thumb-in {
+    position: absolute;
+    inset: 3px;
+}
+
+.layout-thumb-in > i {
+    position: absolute;
+    box-sizing: border-box;
+    background: color-mix(in srgb, var(--g-text) 16%, transparent);
+    border-radius: 2px;
+}
+
+.layout-thumb-in > i.is-accent {
+    background: color-mix(in srgb, var(--g-accent) 70%, transparent);
+}
+
+.layout-thumb-in > i.is-float {
+    background: color-mix(in srgb, var(--g-text) 30%, var(--g-panel-solid, var(--g-panel)));
+    box-shadow: 0 0 0 1px var(--g-panel-solid, var(--g-panel));
+}
+
+.layout-thumb.is-large {
+    width: 64px;
+    height: 40px;
+    border-radius: calc(7px * var(--g-radius));
+}
+
+.layout-thumb.is-large .layout-thumb-in {
+    inset: 4px;
+}
+
+.layout-thumb.is-large .layout-thumb-in > i {
+    border-radius: 3px;
+}
+
+.layout-menu > .layout-pick.is-current .layout-thumb,
+.layout-pick.is-current .layout-thumb {
+    border-color: color-mix(in srgb, var(--g-accent) 60%, transparent);
+}
+
+.layout-pick.is-current .layout-pick-key {
+    color: inherit;
+}
+
+/* 触屏上在「布局：×××」上左右滑切布局：横向手势归我们，竖向照常滚 */
+.layout-bar .app-action {
+    touch-action: pan-y;
+}
+
+/* 盲切（Ctrl + ← / →、触屏滑动）时屏幕中间那张提示卡：一秒左右淡掉 */
+.layout-hud {
+    position: fixed;
+    top: 42%;
+    left: 50%;
+    z-index: 300;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 20px 12px 14px;
+    color: var(--g-text);
+    pointer-events: none;
+    background: color-mix(in srgb, var(--g-panel-solid, var(--g-panel)) 86%, transparent);
+    -webkit-backdrop-filter: blur(calc(16px * var(--g-blur)));
+    backdrop-filter: blur(calc(16px * var(--g-blur)));
+    border: 1px solid var(--g-border, var(--g-line));
+    border-radius: calc(14px * var(--g-radius));
+    box-shadow: 0 20px 50px -12px rgb(0 0 0 / calc(50% * var(--g-shadow)));
+    transform: translate(-50%, -50%);
+    animation: layout-hud calc(1300ms * var(--g-motion)) ease both;
+}
+
+.layout-hud-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.layout-hud-name {
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.layout-hud-count {
+    color: var(--g-text-dim);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+}
+
+@keyframes layout-hud {
+    0% { opacity: 0; transform: translate(-50%, -50%) scale(0.96); }
+    12% { opacity: 1; transform: translate(-50%, -50%); }
+    75% { opacity: 1; }
+    100% { opacity: 0; }
+}
+
+.layout-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 300;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    background: rgb(0 0 0 / calc(42% * var(--g-shadow)));
+}
+
+.layout-modal {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    width: min(460px, 100%);
+    padding: 20px;
+    color: var(--g-text);
+    background: var(--g-panel-solid, var(--g-panel));
+    border: 1px solid var(--g-line-strong);
+    border-radius: calc(10px * var(--g-radius));
+    box-shadow: 0 18px 50px rgb(0 0 0 / calc(50% * var(--g-shadow)));
+}
+
+.layout-modal h2 {
+    margin: 0;
+    font-size: 16px;
+}
+
+.layout-modal input,
+.layout-modal textarea {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 8px 10px;
+    font: inherit;
+    color: var(--g-text);
+    background: var(--g-input, var(--g-panel-head));
+    border: 1px solid var(--g-line-strong);
+    border-radius: calc(5px * var(--g-radius));
+    resize: vertical;
+}
+
+.layout-modal input:focus-visible,
+.layout-modal textarea:focus-visible {
+    outline: 2px solid var(--g-accent);
+    outline-offset: 1px;
+}
+
+.layout-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.layout-modal-actions button {
+    padding: 7px 13px;
+    font: inherit;
+    color: var(--g-text);
+    background: var(--g-btn);
+    border: 1px solid var(--g-line);
+    border-radius: calc(5px * var(--g-radius));
+    cursor: pointer;
+}
+
+.layout-modal-actions button:hover:not(:disabled) {
+    background: var(--g-hover);
+}
+
+.layout-modal-actions button.is-primary {
+    color: var(--g-on-accent);
+    background: var(--g-accent);
+    border-color: var(--g-accent);
+}
+
+.layout-modal-actions button:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+.layout-rename {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 5px 9px;
+    font: inherit;
+    font-size: 12px;
+    color: var(--g-text);
+    background: var(--g-input);
+    border: 1px solid var(--g-accent);
+    border-radius: calc(5px * var(--g-radius));
+    outline: none;
+}

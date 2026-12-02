@@ -1,0 +1,224 @@
+/*
+ * 顶栏放不下时一级一级收（见 ui/AppBar.tsx）。
+ *
+ * .app-bar 上的 data-fit 是空格分开的几级：title / compact / more / tight。宽屏时它是
+ * 空的，这里一条都不生效，顶栏跟原来一模一样。
+ */
+
+/* 发布：作品那一条的末尾，整条顶栏唯一一颗铺了强调色的按钮。 */
+.app-publish {
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+    height: 30px;
+    padding: 0 14px 0 12px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--g-on-accent, #fff);
+    white-space: nowrap;
+    background: var(--g-accent);
+    border: 0;
+    border-radius: calc(8px * var(--g-radius));
+    cursor: pointer;
+}
+.app-publish:hover { background: color-mix(in srgb, var(--g-accent) 86%, #fff); }
+.app-publish:focus-visible { outline: 2px solid var(--g-accent); outline-offset: 2px; }
+
+/* 右区里那层包装：平时不占盒子，孩子照旧排在右区那一行里。 */
+.app-bar-items {
+    display: contents;
+}
+
+.app-bar-right {
+    position: relative;
+}
+
+.app-bar:not([data-fit~='more']) .app-bar-more {
+    display: none;
+}
+
+.app-bar-more svg {
+    width: 18px;
+    height: 18px;
+}
+
+.app-bar-more.is-on {
+    color: var(--g-text);
+    background: var(--g-hover);
+}
+
+/* ---- 1. title：作品名变窄、积木数收起 -------------------------------- */
+
+.app-bar[data-fit~='title'] .app-title-input {
+    width: min(var(--title-w, 200px), 132px);
+}
+
+/* 主题名、布局名平时不写在顶栏上，只在收起来的「⋯」卡片里写（下面 more 那一级）。 */
+.app-bar .theme-btn-name,
+.app-bar .layout-bar .layout-name {
+    display: none;
+}
+
+/* ---- 4. more：右区收成「⋯」，点开是一张卡片 --------------------------- */
+
+.app-bar[data-fit~='more'] .app-bar-items {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: -6px;
+    /* 顶栏往下拉的一档，跟布局、主题菜单同级。 */
+    z-index: 240;
+    display: none;
+    flex-wrap: wrap;
+    gap: 4px;
+    align-items: center;
+    justify-content: flex-end;
+    width: max-content;
+    max-width: min(420px, calc(100vw - 24px));
+    padding: 6px;
+    background: var(--g-panel-head);
+    border: 1px solid var(--g-line-strong);
+    border-radius: calc(10px * var(--g-radius));
+    box-shadow: 0 12px 30px rgb(0 0 0 / calc(45% * var(--g-shadow)));
+}
+
+.app-bar[data-fit~='more'] .app-bar-items.is-open {
+    display: flex;
+}
+
+/* 卡片里地方够，名字都放回来。 */
+.app-bar[data-fit~='more'] .app-bar-items .theme-btn-name,
+.app-bar[data-fit~='more'] .app-bar-items .layout-bar .layout-name {
+    display: inline;
+}
+
+.app-bar[data-fit~='more'] .app-bar-items .layout-bar .layout-icon {
+    display: none;
+}
+
+.app-bar[data-fit~='more'] .app-bar-items .layout-bar .app-action {
+    width: auto;
+    padding: 0 12px;
+}
+
+/* ---- 6. tight：左区再挤 ------------------------------------------------ */
+
+.app-bar[data-fit~='tight'] .app-brand-ver,
+.app-bar[data-fit~='tight'] .scene-switcher-name,
+.app-bar[data-fit~='tight'] .scene-switcher-run {
+    display: none;
+}
+
+.app-bar[data-fit~='tight'] .app-title-input {
+    width: min(var(--title-w, 200px), 96px);
+}
+
+.app-bar[data-fit~='tight'] .app-bar-left {
+    gap: 4px;
+}
+
+/* 布局按钮：一颗图标加一个下拉箭头，跟主题按钮一个样子。布局名在菜单里看。 */
+.layout-bar .layout-icon {
+    display: block;
+    line-height: 0;
+}
+
+.layout-bar .layout-icon svg {
+    width: 18px;
+    height: 18px;
+}
+
+.layout-bar .app-action {
+    display: flex;
+    gap: 3px;
+    align-items: center;
+    justify-content: center;
+    padding: 0 6px 0 8px;
+}
+
+.layout-bar .layout-caret {
+    flex: 0 0 auto;
+    opacity: 0.7;
+}
+
+/*
+ * 作品的保存状态（嵌在宿主里才有）：一颗小图标叠在作品名框里面的右端，未保存时点一下保存。
+ * 叠上去而不是把框拆成两半：框自己的悬停、聚焦描边照旧是一整圈。
+ */
+.app-title {
+    position: relative;
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+}
+
+.app-title.has-save .app-title-input {
+    padding-right: 34px;
+}
+
+/* 作品名框右边缘的拖手：平时看不见，悬停时出一条细线（ui/TitleResize.tsx）。 */
+.app-title-resize {
+    position: absolute;
+    top: 7px;
+    right: -4px;
+    bottom: 7px;
+    width: 8px;
+    cursor: ew-resize;
+    touch-action: none;
+}
+
+.app-title-resize::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 3px;
+    width: 2px;
+    border-radius: 1px;
+    background: var(--g-accent);
+    opacity: 0;
+    transition: opacity calc(120ms * var(--g-motion));
+}
+
+.app-title-resize:hover::after,
+.app-title-resize:active::after {
+    opacity: 0.8;
+}
+
+/* 顶栏挤到收窄那几档时宽度不由人定，拖手藏起来 */
+.app-bar[data-fit~='title'] .app-title-resize,
+.app-bar[data-fit~='tight'] .app-title-resize {
+    display: none;
+}
+
+/* 鼠标在图标上也算在框上，描边不灭。 */
+.app-title:hover .app-title-input:not(:focus) {
+    border-color: var(--g-line-strong);
+}
+
+.save-status {
+    position: absolute;
+    top: 50%;
+    right: 4px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    color: var(--g-text-dim);
+    background: transparent;
+    border: 0;
+    border-radius: calc(6px * var(--g-radius));
+    transform: translateY(-50%);
+}
+.save-status.is-unsaved {
+    color: var(--g-warning, #e5a50a);
+    cursor: pointer;
+}
+.save-status.is-unsaved:hover { background: var(--g-hover); }
+.save-status.is-saved { color: var(--g-success, #30a46c); }
+.save-status:disabled { cursor: default; }
+.save-status:focus-visible { outline: 2px solid var(--g-accent); outline-offset: 2px; }
+.save-status-spin { animation: save-status-spin calc(900ms * var(--g-motion)) linear infinite; }
+@keyframes save-status-spin { to { transform: rotate(360deg); } }

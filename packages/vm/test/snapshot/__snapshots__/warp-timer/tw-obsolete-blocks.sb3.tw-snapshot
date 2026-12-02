@@ -1,0 +1,48 @@
+// TW Snapshot
+// Input SHA-256: 58dd6f369897907ea46fffbb8210d8bc15db59f26ce117ff4211035afff17f23
+
+// Sprite1 script
+(function factoryXYZ(thread) { const target = thread.target; const runtime = target.runtime; const stage = runtime.getTargetForStage();
+const b0 = runtime.getOpcodeFunction("looks_say");
+const b1 = globalState.blockUtility;
+const b2 = stage.variables["`jEk@4|i[#Fk?(8x)AV.-my variable"];
+const b3 = runtime.getOpcodeFunction("sensing_userid");
+const b4 = runtime.getOpcodeFunction("motion_xscroll");
+const b5 = runtime.getOpcodeFunction("motion_yscroll");
+const b6 = runtime.getOpcodeFunction("motion_scroll_right");
+const b7 = runtime.getOpcodeFunction("motion_scroll_up");
+const b8 = runtime.getOpcodeFunction("motion_align_scene");
+const b9 = runtime.getOpcodeFunction("looks_setstretchto");
+const b10 = runtime.getOpcodeFunction("looks_changestretchby");
+const b11 = runtime.getOpcodeFunction("looks_hideallsprites");
+const $fn = function* genXYZ () {
+let a0, a1;
+a0 = {"MESSAGE":"plan 1",}, b1.init(thread, "pW2KnJW$%KXFoppMJBAi", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+b2.value = ((a0 = {}, b1.init(thread, "X[|X;C.(v[|^i|@0Eqy4", null), a1 = b3(a0, b1), (thread.status !== 0 || isPromise(a1)) ? (yield* executeInCompatibilityLayerSlow(a1, a0, b3, "X[|X;C.(v[|^i|@0Eqy4", thread, false, false)) : a1));
+b2.value = ((a0 = {}, b1.init(thread, "z;H$hVK7X;MZSyO9U/#1", null), a1 = b4(a0, b1), (thread.status !== 0 || isPromise(a1)) ? (yield* executeInCompatibilityLayerSlow(a1, a0, b4, "z;H$hVK7X;MZSyO9U/#1", thread, false, false)) : a1));
+b2.value = ((a0 = {}, b1.init(thread, ";Q94_J}Jv36TqTll;ji*", null), a1 = b5(a0, b1), (thread.status !== 0 || isPromise(a1)) ? (yield* executeInCompatibilityLayerSlow(a1, a0, b5, ";Q94_J}Jv36TqTll;ji*", thread, false, false)) : a1));
+a0 = {"DISTANCE":10,}, b1.init(thread, "_TLJeW5hG9gAtYO2c*D9", null), a1 = b6(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) yield* executeInCompatibilityLayerSlow(a1, a0, b6, "_TLJeW5hG9gAtYO2c*D9", thread, false, false);
+a0 = {"DISTANCE":10,}, b1.init(thread, "o=l#1WJR!L37RN`q:`8E", null), a1 = b7(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) yield* executeInCompatibilityLayerSlow(a1, a0, b7, "o=l#1WJR!L37RN`q:`8E", thread, false, false);
+a0 = {"ALIGNMENT":"bottom-left",}, b1.init(thread, "idkZ9I+=Q:@xXm;N-2Oy", null), a1 = b8(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) yield* executeInCompatibilityLayerSlow(a1, a0, b8, "idkZ9I+=Q:@xXm;N-2Oy", thread, false, false);
+a0 = {"STRETCH":100,}, b1.init(thread, "AMs-%pRGK*v6a[.XifN1", null), a1 = b9(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) yield* executeInCompatibilityLayerSlow(a1, a0, b9, "AMs-%pRGK*v6a[.XifN1", thread, false, false);
+a0 = {"STRETCH":100,}, b1.init(thread, "g+bBVCHp+A[-X2E7-7#|", null), a1 = b9(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) yield* executeInCompatibilityLayerSlow(a1, a0, b9, "g+bBVCHp+A[-X2E7-7#|", thread, false, false);
+a0 = {"CHANGE":10,}, b1.init(thread, "ZN24~,cX56Dc2k4vt}HB", null), a1 = b10(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) yield* executeInCompatibilityLayerSlow(a1, a0, b10, "ZN24~,cX56Dc2k4vt}HB", thread, false, false);
+a0 = {"CHANGE":10,}, b1.init(thread, "Zjds+5Is*:nb7wnX{rYN", null), a1 = b10(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) yield* executeInCompatibilityLayerSlow(a1, a0, b10, "Zjds+5Is*:nb7wnX{rYN", thread, false, false);
+a0 = {}, b1.init(thread, "8X_d`@6,B7%wzr7.xE}t", null), a1 = b11(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) yield* executeInCompatibilityLayerSlow(a1, a0, b11, "8X_d`@6,B7%wzr7.xE}t", thread, false, false);
+a0 = {"MESSAGE":"pass",}, b1.init(thread, "C/%^M/1/S`iX8*M~Q;!3", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+a0 = {"MESSAGE":"end",}, b1.init(thread, "(C;YJ2L~?zR[Y)Wti?3m", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+retire(); return;
+};
+$fn.rebind = t => { thread = t; };
+return $fn; })

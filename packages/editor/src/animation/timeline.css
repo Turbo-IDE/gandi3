@@ -1,0 +1,740 @@
+/*
+ * 动画页底下的时间轴（Timeline.tsx）。层次从外到里：
+ *   工具条、刻度尺、轨道头 —— 面板色（--g-panel），是「框」；
+ *   轨道区 —— 页面色（--g-page），暗一档，是「画布」，上面按拍画竖格；片段末尾之后再压暗一点；
+ *   帧那一条主轨道比别的轨道亮一点；轨道上的东西（帧片、事件、声音、关键帧）是最亮的一层，各带一种颜色：
+ *   事件借积木「事件」类的黄、声音借「声音」类的紫红、变换轨道借「运动」的蓝、特效借「外观」的紫、显隐借「控制」的橙。
+ * 颜色一律从主题令牌来。
+ */
+
+.anim-tl {
+    position: relative;
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    background: var(--g-panel);
+    outline: none;
+}
+
+.anim-tl .tone-motion {
+    --tone: var(--g-cat-motion, #4c97ff);
+}
+
+.anim-tl .tone-looks {
+    --tone: var(--g-cat-looks, #9966ff);
+}
+
+.anim-tl .tone-control {
+    --tone: var(--g-cat-control, #ffab19);
+}
+
+.anim-tl-th.is-frames {
+    --tone: var(--g-accent);
+}
+
+.anim-tl-th.is-event,
+.anim-tl-lane.is-event {
+    --tone: var(--g-cat-event, #ffbf00);
+}
+
+.anim-tl-th.is-sound,
+.anim-tl-lane.is-sound {
+    --tone: var(--g-cat-sounds, #cf63cf);
+}
+
+/* ---------- 工具条 ---------- */
+
+.anim-tl-bar {
+    display: grid;
+    flex: 0 0 auto;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: 12px;
+    align-items: center;
+    height: 40px;
+    padding: 0 8px;
+    border-bottom: 1px solid var(--g-line);
+}
+
+.anim-tl-bar-l,
+.anim-tl-bar-c,
+.anim-tl-bar-r {
+    display: flex;
+    gap: 2px;
+    align-items: center;
+    min-width: 0;
+}
+
+.anim-tl-bar-r {
+    justify-content: flex-end;
+}
+
+.anim-tl-bar .fx-icon {
+    width: 28px;
+    height: 28px;
+}
+
+.anim-tl-warn {
+    min-width: 0;
+    margin-left: 8px;
+    overflow: hidden;
+    font-size: 11px;
+    color: var(--g-warn);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.anim-tl-play {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    margin: 0 4px;
+    padding: 0;
+    color: var(--g-text);
+    cursor: pointer;
+    background: var(--g-input);
+    border: 1px solid var(--g-line);
+    border-radius: 50%;
+}
+
+.anim-tl-play:hover:not(:disabled) {
+    background: var(--g-hover);
+    border-color: var(--g-line-strong);
+}
+
+.anim-tl-play:disabled {
+    cursor: default;
+    opacity: 0.4;
+}
+
+.anim-tl-time {
+    margin-left: 10px;
+    font-family: var(--g-font-mono, ui-monospace, monospace);
+    font-size: 11.5px;
+    color: var(--g-text-dim);
+    white-space: nowrap;
+}
+
+.anim-tl-time b {
+    font-weight: 500;
+    color: var(--g-text);
+}
+
+.anim-tl-frameno {
+    margin-left: 10px;
+    font-size: 11px;
+    color: var(--g-text-dim);
+    white-space: nowrap;
+}
+
+.anim-tl-zoom {
+    width: 96px;
+    margin: 0 4px;
+    accent-color: var(--g-accent);
+    cursor: pointer;
+}
+
+/* ---------- 轨道区 ---------- */
+
+.anim-tl-body {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    background: var(--g-page, var(--g-bg));
+}
+
+.anim-tl-grid {
+    position: relative;
+    display: grid;
+    width: max-content;
+    min-height: 100%;
+}
+
+.anim-tl-corner,
+.anim-tl-th {
+    grid-column: 1;
+}
+
+.anim-tl-ruler,
+.anim-tl-lane,
+.anim-tl-headlayer {
+    grid-column: 2;
+}
+
+.anim-tl-corner {
+    position: sticky;
+    top: 0;
+    left: 0;
+    z-index: 7;
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    font-size: 10.5px;
+    color: var(--g-text-dim);
+    white-space: nowrap;
+    background: var(--g-panel);
+    border-right: 1px solid var(--g-line-strong);
+    border-bottom: 1px solid var(--g-line);
+}
+
+.anim-tl-ruler {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    overflow: hidden;
+    cursor: pointer;
+    background: var(--g-panel);
+    border-bottom: 1px solid var(--g-line);
+}
+
+.anim-tl-ruler-span {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    height: 2px;
+    background: color-mix(in srgb, var(--g-accent) 45%, transparent);
+}
+
+.anim-tl-tick {
+    position: absolute;
+    bottom: 0;
+    width: 1px;
+    height: 4px;
+    pointer-events: none;
+    background: color-mix(in srgb, var(--g-text-dim) 55%, transparent);
+}
+
+.anim-tl-tick.is-major {
+    height: 9px;
+    background: var(--g-text-dim);
+}
+
+.anim-tl-tick.is-out {
+    opacity: 0.4;
+}
+
+.anim-tl-tick em {
+    position: absolute;
+    bottom: 9px;
+    left: 4px;
+    font-family: var(--g-font-mono, ui-monospace, monospace);
+    font-size: 10px;
+    font-style: normal;
+    line-height: 1;
+    color: var(--g-text-dim);
+    white-space: nowrap;
+}
+
+/* 播放头：刻度尺里一颗把手，轨道上一条线 */
+.anim-tl-head-cap {
+    position: absolute;
+    bottom: 0;
+    z-index: 2;
+    width: 11px;
+    height: 15px;
+    margin-left: -5.5px;
+    pointer-events: none;
+    background: var(--g-accent);
+    border-radius: 2px 2px 0 0;
+    clip-path: polygon(0 0, 100% 0, 100% 62%, 50% 100%, 0 62%);
+}
+
+.anim-tl-headlayer {
+    position: relative;
+    z-index: 3;
+    pointer-events: none;
+}
+
+.anim-tl-headline {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 1.5px;
+    margin-left: -0.75px;
+    background: var(--g-accent);
+}
+
+/* ---------- 轨道头 ---------- */
+
+.anim-tl-th {
+    position: sticky;
+    left: 0;
+    z-index: 4;
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    min-width: 0;
+    padding: 0 6px 0 10px;
+    font-size: 11.5px;
+    color: var(--g-text);
+    background: var(--g-panel);
+    border-right: 1px solid var(--g-line-strong);
+    border-bottom: 1px solid var(--g-line);
+}
+
+.anim-tl-th.is-rest,
+.anim-tl-th.is-add {
+    border-bottom: 0;
+}
+
+.anim-tl-th-icon {
+    display: grid;
+    flex: 0 0 auto;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    color: var(--tone, var(--g-text-dim));
+    background: color-mix(in srgb, var(--tone, var(--g-text-dim)) 16%, transparent);
+    border-radius: calc(5px * var(--g-radius));
+}
+
+.anim-tl-th-icon svg {
+    width: 13px;
+    height: 13px;
+}
+
+.anim-tl-th-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.anim-tl-th-val {
+    flex: 0 0 auto;
+    font-family: var(--g-font-mono, ui-monospace, monospace);
+    font-size: 10.5px;
+    color: var(--g-text-dim);
+}
+
+.anim-tl-th-btn,
+.anim-tl-th-key,
+.anim-tl-th-del {
+    display: grid;
+    flex: 0 0 auto;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    color: var(--g-text-dim);
+    cursor: pointer;
+    background: none;
+    border: 0;
+    border-radius: calc(4px * var(--g-radius));
+}
+
+.anim-tl-th-btn:hover:not(:disabled),
+.anim-tl-th-key:hover:not(:disabled),
+.anim-tl-th-del:hover:not(:disabled) {
+    color: var(--g-text);
+    background: var(--g-hover);
+}
+
+.anim-tl-th-btn:disabled,
+.anim-tl-th-key:disabled,
+.anim-tl-th-del:disabled {
+    cursor: default;
+    opacity: 0.35;
+}
+
+.anim-tl-th-key.is-on {
+    color: var(--tone);
+}
+
+.anim-tl-th-key.is-on svg {
+    fill: currentColor;
+}
+
+.anim-tl-th-del {
+    display: none;
+}
+
+.anim-tl-th.is-prop:hover .anim-tl-th-del {
+    display: grid;
+}
+
+.anim-tl-addtrack {
+    display: inline-flex;
+    gap: 5px;
+    align-items: center;
+    height: 24px;
+    padding: 0 9px;
+    font: inherit;
+    font-size: 11.5px;
+    color: var(--g-text-dim);
+    cursor: pointer;
+    background: none;
+    border: 1px dashed var(--g-line-strong);
+    border-radius: calc(5px * var(--g-radius));
+}
+
+.anim-tl-addtrack:hover:not(:disabled) {
+    color: var(--g-text);
+    background: var(--g-hover);
+}
+
+/* ---------- 轨道 ---------- */
+
+.anim-tl-lane {
+    position: relative;
+    min-width: 0;
+    /* 片段末尾之后压暗；底下按拍画竖格 */
+    background:
+        linear-gradient(to right, transparent var(--tl-end), rgb(0 0 0 / 16%) var(--tl-end)),
+        linear-gradient(to right, color-mix(in srgb, var(--g-line) 70%, transparent) 1px, transparent 1px) var(--tl-pad, 0) 0 / var(--tl-z) 100%;
+    border-bottom: 1px solid color-mix(in srgb, var(--g-line) 70%, transparent);
+}
+
+.anim-tl-lane.is-frames {
+    background:
+        linear-gradient(to right, transparent var(--tl-end), rgb(0 0 0 / 16%) var(--tl-end)),
+        linear-gradient(to right, color-mix(in srgb, var(--g-line) 70%, transparent) 1px, transparent 1px) var(--tl-pad, 0) 0 / var(--tl-z) 100%,
+        color-mix(in srgb, var(--g-panel) 45%, var(--g-page, var(--g-bg)));
+}
+
+.anim-tl-lane.is-rest {
+    border-bottom: 0;
+}
+
+/* 帧片：按时长排开，片与片之间留一道缝（透明边框露出轨道底色） */
+.anim-tl-clip {
+    position: absolute;
+    top: 5px;
+    bottom: 5px;
+    box-sizing: border-box;
+    overflow: hidden;
+    cursor: grab;
+    background: var(--g-surface-2, var(--g-input));
+    background-clip: padding-box;
+    border: 1px solid transparent;
+    border-radius: calc(6px * var(--g-radius));
+    box-shadow: inset 0 0 0 1px var(--g-line-strong);
+}
+
+.anim-tl-clip:hover {
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--g-text) 40%, transparent);
+}
+
+.anim-tl-clip.is-sel {
+    background-color: color-mix(in srgb, var(--g-accent) 14%, var(--g-surface-2, var(--g-input)));
+    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--g-accent) 65%, transparent);
+}
+
+.anim-tl-clip.is-primary {
+    box-shadow: inset 0 0 0 2px var(--g-accent);
+}
+
+.anim-tl-clip.is-lifted {
+    opacity: 0.3;
+}
+
+.anim-tl-strip {
+    display: flex;
+    height: 100%;
+    pointer-events: none;
+}
+
+.anim-tl-strip-cell {
+    position: relative;
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.anim-tl-strip-cell.is-rep {
+    opacity: 0.4;
+}
+
+/* 整张造型缩进格子里（格子是自动高度，max-height 百分比不生效，所以用绝对定位撑满再 contain） */
+.anim-tl-strip-cell img {
+    position: absolute;
+    inset: 3px 2px;
+    width: calc(100% - 4px);
+    height: calc(100% - 6px);
+    object-fit: contain;
+    image-rendering: pixelated;
+}
+
+.anim-tl-clip-no,
+.anim-tl-clip-d {
+    position: absolute;
+    padding: 0 4px;
+    font-family: var(--g-font-mono, ui-monospace, monospace);
+    font-size: 9.5px;
+    line-height: 14px;
+    pointer-events: none;
+    border-radius: 3px;
+}
+
+.anim-tl-clip-no {
+    top: 3px;
+    left: 3px;
+    color: var(--g-text-dim);
+    background: color-mix(in srgb, var(--g-page, var(--g-bg)) 72%, transparent);
+}
+
+.anim-tl-clip.is-sel .anim-tl-clip-no {
+    color: var(--g-on-accent);
+    background: var(--g-accent);
+}
+
+.anim-tl-clip-d {
+    right: 10px;
+    bottom: 3px;
+    color: var(--g-text);
+    background: color-mix(in srgb, var(--g-page, var(--g-bg)) 72%, transparent);
+}
+
+.anim-tl-clip-d::before {
+    content: '×';
+    color: var(--g-text-dim);
+}
+
+.anim-tl-clip.is-thin .anim-tl-clip-no {
+    display: none;
+}
+
+/* 右边缘的把手：拖它改时长 */
+.anim-tl-trim {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 9px;
+    cursor: ew-resize;
+}
+
+.anim-tl-trim::after {
+    position: absolute;
+    top: 50%;
+    right: 3px;
+    width: 3px;
+    height: 46%;
+    content: '';
+    background: var(--g-text-dim);
+    border-radius: 2px;
+    opacity: 0;
+    transform: translateY(-50%);
+    transition: opacity calc(100ms * var(--g-motion));
+}
+
+.anim-tl-clip:hover .anim-tl-trim::after {
+    opacity: 0.8;
+}
+
+.anim-tl-clip.is-sel .anim-tl-trim::after {
+    background: var(--g-accent);
+    opacity: 1;
+}
+
+.anim-tl-insert {
+    position: absolute;
+    top: 2px;
+    bottom: 2px;
+    z-index: 2;
+    width: 2px;
+    pointer-events: none;
+    background: var(--g-accent);
+    border-radius: 1px;
+}
+
+.anim-tl-plus {
+    position: absolute;
+    top: 9px;
+    bottom: 9px;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    padding: 0;
+    color: var(--g-text-dim);
+    cursor: pointer;
+    background: none;
+    border: 1px dashed var(--g-line-strong);
+    border-radius: calc(6px * var(--g-radius));
+}
+
+.anim-tl-plus:hover:not(:disabled) {
+    color: var(--g-text);
+    background: var(--g-hover);
+}
+
+/* 事件、声音 */
+.anim-tl-mark {
+    position: absolute;
+    top: 4px;
+    display: inline-flex;
+    gap: 4px;
+    align-items: center;
+    box-sizing: border-box;
+    max-width: 220px;
+    height: 23px;
+    padding: 0 8px 0 6px;
+    overflow: hidden;
+    font-size: 11px;
+    color: var(--g-text);
+    white-space: nowrap;
+    cursor: grab;
+    background: color-mix(in srgb, var(--tone) 20%, var(--g-panel));
+    border: 1px solid color-mix(in srgb, var(--tone) 50%, transparent);
+    border-left: 3px solid var(--tone);
+    border-radius: calc(4px * var(--g-radius));
+}
+
+.anim-tl-mark svg {
+    flex: 0 0 auto;
+    color: var(--tone);
+}
+
+.anim-tl-mark span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.anim-tl-mark:hover {
+    background: color-mix(in srgb, var(--tone) 28%, var(--g-panel));
+}
+
+.anim-tl-mark.is-sel {
+    background: color-mix(in srgb, var(--tone) 34%, var(--g-panel));
+    border-color: var(--tone);
+}
+
+.anim-tl-mark.is-sound {
+    max-width: none;
+    /* 一道道竖纹当波形的意思 */
+    background:
+        repeating-linear-gradient(to right, color-mix(in srgb, var(--tone) 28%, transparent) 0 1px, transparent 1px 4px) 0 50% / 100% 40% no-repeat,
+        color-mix(in srgb, var(--tone) 16%, var(--g-panel));
+}
+
+.anim-tl-mark.is-sound.is-sel {
+    background:
+        repeating-linear-gradient(to right, color-mix(in srgb, var(--tone) 40%, transparent) 0 1px, transparent 1px 4px) 0 50% / 100% 40% no-repeat,
+        color-mix(in srgb, var(--tone) 30%, var(--g-panel));
+}
+
+.anim-tl-mark-input {
+    width: 96px;
+    min-width: 0;
+    padding: 0;
+    font: inherit;
+    color: var(--g-text);
+    background: none;
+    border: 0;
+    outline: none;
+}
+
+/* 属性轨道：关键帧是菱形，相邻两个之间一道线 */
+.anim-tl-keyline {
+    position: absolute;
+    top: 50%;
+    height: 2px;
+    margin-top: -1px;
+    pointer-events: none;
+    background: color-mix(in srgb, var(--tone) 50%, transparent);
+}
+
+.anim-tl-key {
+    position: absolute;
+    top: 50%;
+    z-index: 1;
+    box-sizing: border-box;
+    width: 11px;
+    height: 11px;
+    margin-top: -5.5px;
+    margin-left: -5.5px;
+    cursor: ew-resize;
+    background: var(--g-panel);
+    border: 1.5px solid var(--tone);
+    border-radius: 1.5px;
+    transform: rotate(45deg);
+    transition: transform calc(80ms * var(--g-motion));
+}
+
+.anim-tl-key:hover {
+    transform: rotate(45deg) scale(1.2);
+}
+
+.anim-tl-key.is-head {
+    background: color-mix(in srgb, var(--tone) 45%, var(--g-panel));
+}
+
+.anim-tl-key.is-sel {
+    background: var(--tone);
+    box-shadow: 0 0 0 2px var(--g-page, var(--g-bg)), 0 0 0 3px var(--tone);
+}
+
+/* ---------- 拖动中 ---------- */
+
+.anim-tl-grid.is-drag-move,
+.anim-tl-grid.is-drag-move *,
+.anim-tl-grid.is-drag-mark,
+.anim-tl-grid.is-drag-mark * {
+    cursor: grabbing !important;
+}
+
+.anim-tl-grid.is-drag-trim,
+.anim-tl-grid.is-drag-trim * {
+    cursor: ew-resize !important;
+}
+
+.anim-tl-tip,
+.anim-tl-ghost {
+    position: fixed;
+    z-index: 270;
+    pointer-events: none;
+}
+
+.anim-tl-tip {
+    padding: 3px 8px;
+    font-family: var(--g-font-mono, ui-monospace, monospace);
+    font-size: 11px;
+    color: var(--g-text);
+    white-space: nowrap;
+    background: var(--g-panel-solid, var(--g-panel));
+    border: 1px solid var(--g-line-strong);
+    border-radius: calc(5px * var(--g-radius));
+    box-shadow: 0 4px 12px rgb(0 0 0 / calc(30% * var(--g-shadow)));
+}
+
+.anim-tl-ghost {
+    display: flex;
+    gap: 2px;
+    align-items: center;
+    padding: 3px;
+    background: var(--g-panel-solid, var(--g-panel));
+    border: 1px solid var(--g-accent);
+    border-radius: calc(6px * var(--g-radius));
+    box-shadow: 0 6px 16px rgb(0 0 0 / calc(35% * var(--g-shadow)));
+    opacity: 0.92;
+}
+
+.anim-tl-ghost-cell {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    background: var(--g-surface-2, var(--g-input));
+    border-radius: calc(4px * var(--g-radius));
+}
+
+.anim-tl-ghost-cell img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    image-rendering: pixelated;
+}
+
+.anim-tl-ghost em {
+    padding: 0 6px;
+    font-size: 11px;
+    font-style: normal;
+    color: var(--g-on-accent);
+    background: var(--g-accent);
+    border-radius: 8px;
+}

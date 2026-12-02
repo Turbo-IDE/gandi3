@@ -1,0 +1,265 @@
+[
+  {
+    "id": "spring",
+    "name": "春",
+    "author": "SodaW",
+    "ear": "#ffffffb2",
+    "images": [
+      "spring.svg"
+    ]
+  },
+  {
+    "id": "summer",
+    "name": "夏",
+    "author": "SodaW",
+    "ear": "#ffffffb2",
+    "images": [
+      "summer.svg"
+    ]
+  },
+  {
+    "id": "autumn",
+    "name": "秋",
+    "author": "SodaW",
+    "ear": "#ffffffb2",
+    "images": [
+      "autumn.svg"
+    ]
+  },
+  {
+    "id": "winter",
+    "name": "冬",
+    "author": "SodaW",
+    "images": [
+      "winter.svg"
+    ]
+  },
+  {
+    "id": "fruit",
+    "name": "水果",
+    "author": "酷可mc",
+    "images": [
+      "fruit.svg"
+    ]
+  },
+  {
+    "id": "nature",
+    "name": "自然",
+    "author": "酷可mc",
+    "images": [
+      "nature.svg"
+    ]
+  },
+  {
+    "id": "snacks",
+    "name": "零食",
+    "author": "酷可mc",
+    "images": [
+      "snacks.svg"
+    ]
+  },
+  {
+    "id": "ikun",
+    "name": "IKUN",
+    "author": "酷可mc",
+    "images": [
+      "ikun.svg"
+    ]
+  },
+  {
+    "id": "vegetables",
+    "name": "菜猫",
+    "author": "酷可mc",
+    "images": [
+      "vegetables.svg"
+    ]
+  },
+  {
+    "id": "star",
+    "name": "⭐星喵",
+    "author": "酷可mc",
+    "ear": "#d6fff7",
+    "face": "#d6fff7",
+    "images": [
+      "star.svg"
+    ]
+  },
+  {
+    "id": "axe",
+    "name": "斧头喵喵",
+    "author": "软萌软萌d皮卡丘",
+    "ear": "#00000000",
+    "face": "#4f422f",
+    "images": [
+      "axe__1.svg",
+      "axe__2.svg"
+    ]
+  },
+  {
+    "id": "icu",
+    "name": "996喵喵",
+    "author": "软萌软萌d皮卡丘",
+    "ear": "#eb94eb",
+    "face": "#00000000",
+    "images": [
+      "icu__1.svg",
+      "icu__2.svg"
+    ]
+  },
+  {
+    "id": "coffee",
+    "name": "咖啡喵喵",
+    "author": "软萌软萌d皮卡丘",
+    "ear": "#eb94eb",
+    "face": "#4f422f",
+    "images": [
+      "coffee__1.svg",
+      "coffee__2.svg"
+    ]
+  },
+  {
+    "id": "pattern",
+    "name": "大局喵喵",
+    "author": "软萌软萌d皮卡丘",
+    "ear": "#eb94eb",
+    "face": "#4f422f",
+    "images": [
+      "pattern__1.svg",
+      "pattern__2.svg"
+    ]
+  },
+  {
+    "id": "cow",
+    "name": "奶牛喵喵",
+    "author": "软萌软萌d皮卡丘",
+    "ear": "#eb94eb",
+    "face": "#4f422f",
+    "images": [
+      "cow__1.svg",
+      "cow__2.svg"
+    ]
+  },
+  {
+    "id": "bull",
+    "name": "奶牛喵喵2",
+    "author": "软萌软萌d皮卡丘",
+    "ear": "#eb94eb",
+    "face": "#4f422f",
+    "images": [
+      "bull__1.svg",
+      "bull__2.svg"
+    ]
+  },
+  {
+    "id": "fade",
+    "name": "掉色喵喵",
+    "author": "软萌软萌d皮卡丘",
+    "ear": "#4b4748",
+    "face": "#4f422f",
+    "images": [
+      "fade__1.svg",
+      "fade__2.svg"
+    ]
+  },
+  {
+    "id": "celebrity",
+    "name": "明星喵喵",
+    "author": "软萌软萌d皮卡丘",
+    "ear": "#eb94eb",
+    "face": "#4f422f",
+    "images": [
+      "celebrity__1.svg",
+      "celebrity__2.svg"
+    ]
+  },
+  {
+    "id": "null",
+    "name": "未命名喵喵",
+    "author": "软萌软萌d皮卡丘",
+    "ear": "#eb94eb",
+    "face": "#4f422f",
+    "images": [
+      "null__1.svg",
+      "null__2.svg"
+    ]
+  },
+  {
+    "id": "olive",
+    "name": "橄榄枝喵喵",
+    "author": "软萌软萌d皮卡丘",
+    "images": [
+      "olive__1.svg",
+      "olive__2.svg"
+    ]
+  },
+  {
+    "id": "eraser",
+    "name": "橡皮喵喵",
+    "author": "软萌软萌d皮卡丘",
+    "images": [
+      "eraser__1.svg",
+      "eraser__2.svg"
+    ]
+  },
+  {
+    "id": "dive",
+    "name": "潜水喵喵",
+    "author": "软萌软萌d皮卡丘",
+    "images": [
+      "dive__1.svg",
+      "dive__2.svg"
+    ]
+  },
+  {
+    "id": "developers",
+    "name": "程序猿喵喵",
+    "author": "软萌软萌d皮卡丘",
+    "images": [
+      "developers__1.svg",
+      "developers__2.svg"
+    ]
+  },
+  {
+    "id": "cute",
+    "name": "萌萌喵喵",
+    "author": "软萌软萌d皮卡丘",
+    "images": [
+      "cute__1.svg",
+      "cute__2.svg"
+    ]
+  },
+  {
+    "id": "melon",
+    "name": "西瓜喵喵",
+    "author": "软萌软萌d皮卡丘",
+    "images": [
+      "melon__1.svg",
+      "melon__2.svg"
+    ]
+  },
+  {
+    "id": "wok",
+    "name": "锅底喵喵",
+    "author": "软萌软萌d皮卡丘",
+    "images": [
+      "wok__1.svg",
+      "wok__2.svg"
+    ]
+  },
+  {
+    "id": "xiaoyh",
+    "name": "古风玉簪",
+    "author": "社区",
+    "images": [
+      "xiaoyh.svg"
+    ]
+  },
+  {
+    "id": "kuke",
+    "name": "酷可喵喵",
+    "author": "YUEN",
+    "images": [
+      "kuke.svg"
+    ]
+  }
+]

@@ -1,0 +1,79 @@
+/* A list that can be rearranged by dragging; see ui/SortableList. */
+
+.sortable {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--g-line-strong) transparent;
+}
+
+/* Chromium ignores scrollbar-width's "thin" the way Firefox means it, and the
+   default bar is wider than the gap between the rows and the panel edge. */
+.sortable::-webkit-scrollbar {
+    width: 8px;
+}
+
+.sortable::-webkit-scrollbar-thumb {
+    background: var(--g-line-strong);
+    border: 2px solid transparent;
+    border-radius: calc(8px * var(--g-radius));
+    background-clip: content-box;
+}
+
+.sortable::-webkit-scrollbar-thumb:hover {
+    background: var(--g-text-dim);
+    background-clip: content-box;
+}
+
+.sortable::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.sortable-row {
+    position: relative;
+    flex-shrink: 0;
+    transition: transform calc(180ms * var(--g-motion)) cubic-bezier(0.2, 0, 0, 1);
+    will-change: transform;
+}
+
+/* While anything is being carried, nothing else may answer the pointer --
+   a row sliding out of the way should not light up under the cursor. */
+.sortable.is-dragging .sortable-row {
+    pointer-events: none;
+}
+
+.sortable-row.is-carried {
+    z-index: 3;
+}
+
+.sortable-handle {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 24px;
+    color: var(--g-text-dim);
+    cursor: grab;
+    opacity: 0.45;
+    transition: opacity calc(140ms * var(--g-motion)) ease;
+}
+
+.sortable-row:hover .sortable-handle {
+    opacity: 1;
+}
+
+.sortable.is-dragging .sortable-handle {
+    cursor: grabbing;
+}
+
+.sortable.is-empty {
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    font-size: 12px;
+    color: var(--g-text-dim);
+    text-align: center;
+}

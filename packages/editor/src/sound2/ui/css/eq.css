@@ -1,0 +1,33 @@
+/*
+ * 均衡的曲线编辑器。
+ *
+ * 动效只有一条：鼠标压上去时画布的边框亮一档。曲线本身的"动"是每次参数变化
+ * 重画一遍，那是即时的 —— 拖着点的时候曲线必须**跟着手**，加任何过渡都会变成
+ * 曲线追着鼠标跑，那是延迟感的来源而不是丝滑。
+ */
+
+.s2-eq {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s2-1);
+    margin-bottom: var(--s2-2);
+}
+
+.s2-eq-canvas {
+    display: block;
+    width: 100%;
+    height: 120px;
+    border: var(--s2-border);
+    border-radius: var(--s2-r-sm);
+    cursor: crosshair;
+    touch-action: none;
+    transition: border-color var(--s2-fast), box-shadow var(--s2-fast);
+}
+
+.s2-eq-canvas:hover {
+    border-color: var(--s2-ring);
+}
+
+.s2-eq-canvas:active {
+    box-shadow: 0 0 0 2px var(--s2-wash);
+}

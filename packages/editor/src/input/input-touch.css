@@ -1,0 +1,59 @@
+/* 「输入」面板里触屏控件那一页：按舞台比例画的预览，控件可拖。 */
+
+.gip-touch-stage {
+    position: relative;
+    width: 100%;
+    max-width: 480px;
+    margin: 8px 0 4px;
+    overflow: hidden;
+    background:
+        linear-gradient(var(--g-line) 1px, transparent 1px) 0 0 / 10% 12.5%,
+        linear-gradient(90deg, var(--g-line) 1px, transparent 1px) 0 0 / 10% 12.5%,
+        color-mix(in srgb, var(--g-text) 4%, var(--g-panel));
+    border: 1px solid var(--g-line-strong);
+    border-radius: calc(6px * var(--g-radius));
+    touch-action: none;
+}
+
+.gip-touch-item {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    font: inherit;
+    font-size: 11px;
+    color: var(--g-text);
+    white-space: nowrap;
+    background: color-mix(in srgb, var(--g-text) 12%, transparent);
+    border: 2px solid color-mix(in srgb, var(--g-text) 45%, transparent);
+    border-radius: 50%;
+    cursor: grab;
+    touch-action: none;
+}
+
+.gip-touch-item:active { cursor: grabbing; }
+.gip-touch-item.is-selected { border-color: var(--g-accent); background: color-mix(in srgb, var(--g-accent) 22%, transparent); }
+.gip-touch-item span { pointer-events: none; }
+
+.gip-touch-knob {
+    width: 44%;
+    height: 44%;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--g-text) 45%, transparent);
+}
+
+.gip-text {
+    width: 140px;
+    height: 26px;
+    padding: 0 8px;
+    font: inherit;
+    font-size: 12px;
+    color: var(--g-text);
+    background: var(--g-input);
+    border: 1px solid var(--g-line);
+    border-radius: calc(6px * var(--g-radius));
+    outline: none;
+}
+
+.gip-text:focus { border-color: var(--g-accent); }

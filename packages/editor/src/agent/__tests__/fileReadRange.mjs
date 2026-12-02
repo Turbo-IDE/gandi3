@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {build} from 'esbuild';
+const {outputFiles}=await build({stdin:{contents:"export {sliceFileRead} from './src/agent/fileReadRange';",resolveDir:process.cwd(),loader:'ts'},bundle:true,platform:'node',format:'esm',write:false,logLevel:'silent',alias:{'@':process.cwd()+'/src'}});
+const {sliceFileRead}=await import('data:text/javascript;base64,'+Buffer.from(outputFiles[0].contents).toString('base64'));
+const f={id:'p',path:'/sprite/main.js',kind:'blocks',encoding:'utf8',size:42,rev:'full-state-revision',writable:true,content:'甲\r\nβ🙂\nthird\rfourth'};
+assert.strictEqual(sliceFileRead(f,{}),f);
+const s=sliceFileRead(f,{offset:2,limit:2});assert.equal(s.content,'β🙂\nthird');assert.equal(s.rev,f.rev);assert.equal(s.size,42);assert.equal(s.partial,true);assert.deepEqual(s.range,{startLine:2,endLine:3,totalLines:4,hasMore:true});
+assert.equal(sliceFileRead(f,{offset:4,limit:20}).range.hasMore,false);
+assert.throws(()=>sliceFileRead(f,{offset:5}),e=>e.code==='E_RANGE');
+for(const range of [{offset:0},{offset:NaN},{limit:0},{limit:2001}])assert.throws(()=>sliceFileRead(f,range),e=>e.code==='E_ARGS');
+assert.throws(()=>sliceFileRead({...f,encoding:'base64'},{offset:1}),e=>e.code==='E_BINARY_RANGE');
+assert.throws(()=>sliceFileRead({...f,content:'x'.repeat(1_000_001)},{limit:1}),e=>e.code==='E_READ_LIMIT');
+console.log('Bounded line reads retain full revision, CRLF/Unicode/ranges/binary/caps verified');

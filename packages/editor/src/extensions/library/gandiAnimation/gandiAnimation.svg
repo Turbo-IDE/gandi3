@@ -1,0 +1,10 @@
+<svg width="600" height="372" viewBox="0 0 600 372" xmlns="http://www.w3.org/2000/svg"><title>animation</title>
+<rect width="600" height="372" fill="#2a1622"/>
+<rect x="90" y="96" width="420" height="180" rx="18" fill="#d9558c"/>
+<g fill="#2a1622"><rect x="106" y="110" width="16" height="16" rx="3"/><rect x="106" y="150" width="16" height="16" rx="3"/><rect x="106" y="190" width="16" height="16" rx="3"/><rect x="106" y="230" width="16" height="16" rx="3"/><rect x="478" y="110" width="16" height="16" rx="3"/><rect x="478" y="150" width="16" height="16" rx="3"/><rect x="478" y="190" width="16" height="16" rx="3"/><rect x="478" y="230" width="16" height="16" rx="3"/></g>
+<g fill="#ffe3ef"><rect x="144" y="116" width="96" height="140" rx="8"/><rect x="252" y="116" width="96" height="140" rx="8"/><rect x="360" y="116" width="96" height="140" rx="8"/></g>
+<g fill="#d9558c">
+<circle cx="192" cy="150" r="14"/><path d="M180 168h24l6 40h-12l-6 30h-6l-6-30h-12z"/>
+<circle cx="300" cy="150" r="14"/><path d="M288 168h24l14 34-10 4-8-18 2 50h-8l-4-28-6 28h-8l4-50-10 18-10-4z"/>
+<circle cx="408" cy="150" r="14"/><path d="M396 168h24l6 40h-12l-6 30h-6l-6-30h-12z"/>
+</g></svg>

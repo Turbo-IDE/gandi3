@@ -1,0 +1,1633 @@
+/* The costume editor: a strip of costumes, and scratch-paint beside it. */
+
+/*
+ * 画布铺满整块,造型条和属性栏都浮在它上面。
+ *
+ * 浮层的位置全部由这几个变量算出来,不再各写各的经验值 —— 面板一窄就得同时挪
+ * 属性栏、顶部工具条和造型条,散在四处的魔法数字必然对不齐(顶部工具栏和缩放
+ * 条以前就是这么叠在一起的)。--p2-lane-* 是「左右两块浮层之间还剩下多宽」,
+ * 顶部那条轨道和造型条都贴着它走。
+ *
+ * 左边原本站着一条造型列表,已经去掉 —— 造型条列的就是同一批造型,两块地方
+ * 看同一件事。新建按钮跟着搬进了造型条；腾出来的位置现在站着图层卡片。
+ */
+.paint-panel {
+    --p2-edge: 12px;
+    --p2-layers-w: 216px;
+    --p2-dock-w: 288px;
+    --p2-lane-l: calc(var(--p2-edge) * 2 + var(--p2-layers-w));
+    --p2-lane-r: calc(var(--p2-edge) * 2 + var(--p2-dock-w));
+
+    /*
+     * 舞台缩成小窗贴右下角时要躲开的东西：右边的属性栏、底下的造型条。
+     *
+     * dock 读这两个数（floatContext.ts 的 insetsOf）。右边扣掉一个 edge，小窗自己
+     * 的 12px 边距正好落在属性栏和小窗之间；属性栏收起时 --p2-lane-r 变成把手那
+     * 一条，这里跟着变。造型条的高度是内容撑的、还会折叠，由 PaintPanel 量了写进
+     * --p2-tl-h。
+     */
+    --dock-inset-right: calc(var(--p2-lane-r) - var(--p2-edge));
+    --dock-inset-bottom: var(--p2-tl-h, 0px);
+
+    position: relative;
+    display: flex;
+    width: 100%;
+    height: 100%;
+}
+
+.paint-panel:has(.paint-file-bar) {flex-direction: column;}
+.paint-file-bar {height: 34px;flex:0 0 34px;display:flex;align-items:center;gap:10px;padding:0 12px;
+    color:var(--g-text);background:var(--g-panel);border-bottom:1px solid var(--g-line);font-size:12px;}
+.paint-file-bar > span:first-of-type {min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.paint-file-bar > span:nth-of-type(2) {margin-left:auto;color:var(--g-text-dim);white-space:nowrap;}
+.paint-file-bar b {margin-left:auto;color:var(--g-accent);white-space:nowrap;font-weight:500;}
+.paint-file-bar button {font:inherit;color:var(--g-text);background:var(--g-panel);
+    border:1px solid var(--g-line);border-radius:calc(6px * var(--g-radius));cursor:pointer;padding:3px 8px;white-space:nowrap;}
+.paint-file-bar button:hover {background:var(--g-hover);}
+
+/* ---- GIF 帧编辑条（GifTimeline）：返回和保存在标题条上，控制收成一行 ---- */
+
+.p2-gif-back {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    margin-left: 6px;
+    padding: 0;
+    color: var(--g-text-dim);
+    background: none;
+    border: 0;
+    border-radius: calc(7px * var(--g-radius));
+    cursor: pointer;
+}
+
+.p2-gif-back:hover {
+    color: var(--g-text);
+    background: color-mix(in srgb, var(--g-text, #fff) 10%, transparent);
+}
+
+/* 有「返回」时标题不用再留左边那 12px */
+.p2-gif-back + .p2-tl-header {
+    padding-left: 6px;
+}
+
+.p2-gif-save {
+    display: inline-flex;
+    flex: none;
+    gap: 8px;
+    align-items: center;
+    font-size: 11.5px;
+    white-space: nowrap;
+}
+
+.p2-gif-save > i {
+    font-style: normal;
+    color: var(--g-text-dim);
+}
+
+.p2-gif-save > i::before {
+    content: '';
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin-right: 5px;
+    vertical-align: 1px;
+    background: var(--g-accent);
+    border-radius: 50%;
+}
+
+.p2-gif-save > b {
+    font-weight: 500;
+    color: var(--g-warn, #e2b341);
+}
+
+.p2-gif-save .p2-tl-text {
+    height: 26px;
+}
+
+.p2-tl-text.is-primary {
+    color: var(--g-on-accent);
+    background: var(--g-accent);
+}
+
+.p2-tl-text.is-primary:hover:not(:disabled) {
+    background: var(--g-accent);
+    filter: brightness(1.1);
+}
+
+/* 带字的小按钮（「全部」「补间」「3 ▾」），和图标按钮一样高 */
+.p2-tl-toggle.is-text {
+    gap: 4px;
+    width: auto;
+    padding: 0 8px;
+    font: inherit;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.p2-gif .p2-tl-count {
+    min-width: 40px;
+    padding: 0 8px 0 4px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
+.p2-gif-delay {
+    display: inline-flex;
+    gap: 4px;
+    align-items: center;
+    padding-left: 7px;
+    font-size: 11.5px;
+    color: var(--g-text-dim);
+}
+
+.p2-gif-delay input {
+    width: 46px;
+    padding: 3px 2px;
+    font: inherit;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    color: var(--g-text);
+    text-align: right;
+    background: transparent;
+    border: 0;
+    border-radius: calc(4px * var(--g-radius));
+    outline: none;
+}
+
+.p2-gif-delay input:focus {
+    background: color-mix(in srgb, var(--g-text, #fff) 10%, transparent);
+}
+
+.p2-gif-count {
+    padding: 0 5px 0 7px !important;
+    font-variant-numeric: tabular-nums;
+}
+
+.p2-gif-more {
+    margin-left: auto;
+}
+
+/* 编辑器自己是深色的,底色跟着走,别再留一圈白。 */
+.paint-stage {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-width: 0;
+    /* 属性栏是滑出去藏起来的,别让它滑到隔壁面板上。 */
+    overflow: hidden;
+    background: var(--g-panel, #1a1f29);
+    color: var(--g-text, #e6e8ee);
+}
+
+
+/* The editor fills the whole panel. */
+.paint-editor-host {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+.paint-editor-host > * {
+    width: 100%;
+    height: 100%;
+}
+
+/* Placeholders (no sprite, empty costume list) still fill the stage. */
+.paint-stage > .panel-placeholder {
+    flex: 1 1 auto;
+}
+
+/* 一张造型都没有的角色：一句话加一个「新建」按钮，竖着排在面板正中。 */
+.paint-empty {
+    flex-direction: column;
+    gap: 10px;
+}
+
+.paint-empty-create {
+    padding: 5px 14px;
+    font: inherit;
+    color: var(--g-on-accent);
+    background: var(--g-accent);
+    border: 0;
+    border-radius: calc(6px * var(--g-radius));
+    cursor: pointer;
+}
+
+.paint-empty-create:hover {
+    filter: brightness(1.08);
+}
+
+/* ---- Timeline（造型条）------------------------------------------------- */
+
+/*
+ * 半透明毛玻璃,浮在画布底部中间(左避图层卡片、右避属性栏)。一条常驻的细标题
+ * 头,点它折叠/展开;下面的 body 用 max-height 做展开动画。
+ *
+ * 里面是两件事叠在一起：动画（播放、洋葱皮、补间、导出）和一个文件浏览器
+ * （面包屑、文件夹卡片、造型格）。见 paint/Timeline 的文件头。
+ */
+.p2-timeline {
+    position: absolute;
+    left: var(--p2-lane-l);
+    right: var(--p2-lane-r);
+    bottom: var(--p2-edge);
+    z-index: 6;
+    transition: left calc(200ms * var(--g-motion)) ease, right calc(200ms * var(--g-motion)) ease;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    color: var(--g-text, #e6e8ee);
+    background: color-mix(in srgb, var(--g-panel, #2b2f3a) 68%, transparent);
+    -webkit-backdrop-filter: blur(calc(22px * var(--g-blur))) saturate(1.6);
+    backdrop-filter: blur(calc(22px * var(--g-blur))) saturate(1.6);
+    border: 1px solid color-mix(in srgb, var(--g-line, #556) 70%, transparent);
+    border-radius: calc(13px * var(--g-radius));
+    box-shadow: 0 8px 28px -14px rgb(0 0 0 / calc(0.6 * var(--g-shadow)));
+}
+
+/*
+ * 上边缘的把手：拖它改帧格那一条的高度（见 Timeline 的 grip）。
+ *
+ * 只有 7px，压在标题条顶上，不自己占一行 —— 标题条整条都是折叠开关，再让出
+ * 一行给把手，那条本来就细的头就没法点了。面板贴着底边往上长，往上拖就是变高。
+ */
+.p2-tl-grip {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    z-index: 2;
+    height: 7px;
+    cursor: ns-resize;
+    /* 拖动时别顺手选中旁边的字。 */
+    user-select: none;
+    /* 触摸时别让浏览器把这一拖当成滚动。 */
+    touch-action: none;
+}
+
+.p2-tl-grip::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 50%;
+    width: 34px;
+    height: 2px;
+    background: color-mix(in srgb, var(--g-text, #fff) 16%, transparent);
+    border-radius: calc(2px * var(--g-radius));
+    transform: translateX(-50%);
+    transition: background calc(120ms * var(--g-motion)) ease, width calc(120ms * var(--g-motion)) ease;
+}
+
+.p2-tl-grip:hover::after {
+    width: 52px;
+    background: var(--g-accent);
+}
+
+/* 标题条：左边整条都是折叠开关，右边贴一个“加一张”。 */
+.p2-tl-head {
+    display: flex;
+    align-items: center;
+    flex: 0 0 auto;
+    padding-right: 6px;
+}
+
+.p2-tl-header {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    /* 占满剩下的：折叠时整条都该能点，而不是只有“造型”那两个字。 */
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 34px;
+    padding: 0 12px;
+    font: inherit;
+    font-size: 12px;
+    color: var(--g-text, #e6e8ee);
+    background: none;
+    border: 0;
+    cursor: pointer;
+    transition: background calc(130ms * var(--g-motion)) ease;
+}
+
+.p2-tl-add {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    color: var(--g-on-accent);
+    background: var(--g-accent);
+    border: 0;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: filter calc(130ms * var(--g-motion)) ease;
+}
+
+.p2-tl-add:hover {
+    filter: brightness(1.12);
+}
+
+.p2-tl-header:hover {
+    background: color-mix(in srgb, var(--g-text, #fff) 5%, transparent);
+}
+
+.p2-tl-header em {
+    padding: 1px 7px;
+    font-style: normal;
+    font-size: 11px;
+    color: var(--g-text-dim, #aab);
+    background: color-mix(in srgb, var(--g-text, #fff) 8%, transparent);
+    border-radius: calc(6px * var(--g-radius));
+    font-variant-numeric: tabular-nums;
+}
+
+.p2-tl-chev {
+    margin-left: auto;
+    color: var(--g-text-dim, #aab);
+    transition: transform calc(200ms * var(--g-motion)) ease;
+}
+
+.p2-timeline.is-collapsed .p2-tl-chev {
+    transform: rotate(-90deg);
+}
+
+/* 展开动画:max-height + 透明度 + 轻微上移。 */
+.p2-tl-body {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    /*
+     * 收合动画的上限，跟着帧格那一条走。
+     *
+     * 那 150px 是「控制行 + 面包屑行 + 内边距」撑到最满（窄面板上控制行换成两
+     * 行）时还够用的量。写死一个数就是一道硬上限：原来的 220px 让帧格无论怎么
+     * 变高都会被截断，格子于是只能是那么小。
+     */
+    max-height: calc(var(--p2-tl-track-h, 120px) + 150px);
+    padding: 2px 12px 12px;
+    overflow: hidden;
+    opacity: 1;
+    transition: max-height calc(220ms * var(--g-motion)) ease, opacity calc(180ms * var(--g-motion)) ease, padding calc(220ms * var(--g-motion)) ease;
+}
+
+.p2-timeline.is-collapsed .p2-tl-body {
+    max-height: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    opacity: 0;
+    pointer-events: none;
+}
+
+/*
+ * 这里**不能**有「悬停就展开」。
+ *
+ * 曾经有过：收着的时候鼠标碰一下那条就展开。可这块面板贴着底边、是往上长的
+ * —— body 一展开，标题条就被顶上去，指针原地不动就落到了刚长出来的 body 上，
+ * 于是那个展开按钮永远差一截，要再往上挪一次才点得到。折叠开合只认点击，
+ * 几何就只在**点过之后**才变，指针在上面走来走去不会让按钮跑掉。
+ */
+
+/* 窄的时候整行换行,不要把按钮压扁到文字折成两行。 */
+.p2-tl-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px;
+}
+
+.p2-tl-controls > * {
+    flex: 0 0 auto;
+}
+
+/* 相关按钮攒成一颗小药丸。 */
+.p2-tl-cluster {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 3px;
+    background: color-mix(in srgb, var(--g-text, #fff) 6%, transparent);
+    border-radius: calc(10px * var(--g-radius));
+}
+
+.p2-tl-play,
+.p2-tl-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 28px;
+    padding: 0;
+    color: var(--g-text-dim, #aab);
+    background: none;
+    border: 0;
+    border-radius: calc(7px * var(--g-radius));
+    cursor: pointer;
+    transition: color calc(130ms * var(--g-motion)) ease, background calc(130ms * var(--g-motion)) ease, transform calc(130ms * var(--g-motion)) ease;
+}
+
+.p2-tl-play {
+    color: var(--g-text, #e6e8ee);
+}
+
+.p2-tl-play:hover,
+.p2-tl-toggle:hover {
+    color: var(--g-text, #fff);
+    background: color-mix(in srgb, var(--g-text, #fff) 10%, transparent);
+}
+
+.p2-tl-play:active,
+.p2-tl-toggle:active {
+    transform: scale(0.9);
+}
+
+.p2-tl-play.is-on,
+.p2-tl-toggle.is-on {
+    color: var(--g-on-accent);
+    background: var(--g-accent, #4c97ff);
+    box-shadow: 0 3px 10px -4px var(--g-accent, #4c97ff);
+}
+
+.p2-tl-play:disabled,
+.p2-tl-toggle:disabled,
+.p2-tl-text:disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+
+/* 造型条里的数字框（fps / 张数）比属性栏那些矮一点，跟旁边的小按钮齐高。 */
+.p2-tl-cluster .p2-number {
+    width: 74px;
+    height: 26px;
+    background: none;
+}
+
+.p2-tl-select,
+.p2-tl-text {
+    height: 30px;
+    font: inherit;
+    font-size: 12px;
+    color: var(--g-text, #e6e8ee);
+    background: color-mix(in srgb, var(--g-text, #fff) 6%, transparent);
+    border: 1px solid transparent;
+    border-radius: calc(9px * var(--g-radius));
+    cursor: pointer;
+    transition: background calc(130ms * var(--g-motion)) ease, border-color calc(130ms * var(--g-motion)) ease;
+}
+
+.p2-tl-select {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 0 6px 0 9px;
+}
+
+.p2-tl-text {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 0 12px;
+}
+
+.p2-tl-select:hover,
+.p2-tl-text:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--g-text, #fff) 12%, transparent);
+}
+
+.p2-tl-select.is-open {
+    border-color: var(--g-accent, #4c97ff);
+}
+
+.p2-tl-export {
+    margin-left: auto;
+}
+
+.p2-tl-count {
+    font-size: 12px;
+    color: var(--g-text-dim, #aab);
+    font-variant-numeric: tabular-nums;
+}
+
+.p2-tl-count i {
+    margin: 0 1px;
+    font-style: normal;
+    opacity: 0.5;
+}
+
+/* 造型条，连同浮在它上面的那些提示（拖放浮标）。 */
+.p2-tl-track-wrap {
+    position: relative;
+    /* 上面两行换行变高时，宁可整块面板长高，也别从格子身上扣。 */
+    flex: 0 0 auto;
+}
+
+/*
+ * 造型条 —— 横向滚动，底下一条细滚动条（主题色，见下面 ::-webkit-scrollbar）。
+ *
+ * overflow-x 用 scroll 不用 auto：格子的大小跟着这一条的高度走（container-type: size），
+ * 滚动条一出一没会让格子缩一下、又反过来决定要不要滚动条，来回跳。轨道一直留着就不会，
+ * 装得下的时候只是一条看不见的空轨道。
+ */
+.p2-tl-track {
+    display: flex;
+    gap: 6px;
+    overflow-x: scroll;
+    overflow-y: hidden;
+    /*
+     * 高度由用户定（拖上边缘的把手，见 Timeline 的 grip），格子的尺寸再从它算
+     * 出来 —— container-type: size 让里面的格子能用 cqh 量到这一条还剩多少地方。
+     *
+     * 量容器而不是在 JS 里算：窄面板上控制行会换行，那时这一条自己就矮一截，
+     * 格子该跟着缩，而不是被裁掉半行名字。
+     */
+    height: var(--p2-tl-track-h, 120px);
+    container-type: size;
+    /*
+     * 上面留 9px：补间组最外层的框往格子上方探出 7px（见 .p2-tl-box），
+     * 贴着边就会被这个滚动容器裁掉一条。右边那 44px 是给一个浮着的「新建」
+     * 按钮留的，那个按钮早搬进标题条了，收回来还给格子。
+     */
+    padding: 9px 14px 2px 6px;
+}
+
+/* 面包屑那一行：全部 › 敌人 › 小兵，右边跟着新建文件夹和平铺。 */
+.p2-tl-nav {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 0 2px 6px;
+}
+
+/* 路径自己能滚：层一深也不该把右边那两个按钮挤没。 */
+.p2-tl-crumbs {
+    display: flex;
+    align-items: center;
+    flex: 1 1 auto;
+    gap: 2px;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.p2-tl-crumbs::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+    display: none;
+}
+
+.p2-tl-crumb {
+    flex: 0 0 auto;
+    max-width: 140px;
+    padding: 3px 8px;
+    overflow: hidden;
+    font: inherit;
+    font-size: 11px;
+    color: var(--g-text-dim);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    background: none;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background calc(120ms * var(--g-motion)) ease, color calc(120ms * var(--g-motion)) ease, border-color calc(120ms * var(--g-motion)) ease;
+}
+
+.p2-tl-crumb:hover {
+    color: var(--g-text);
+    background: var(--g-hover);
+}
+
+/* 站着的这一层。强调色留给「有东西要落进来」，这里只把字提亮。 */
+.p2-tl-crumb.is-here {
+    color: var(--g-text);
+    font-weight: 600;
+}
+
+/* 拖着东西悬在某一段上：松手就搬到那一层。 */
+.p2-tl-crumb.is-over {
+    color: var(--g-accent);
+    background: color-mix(in srgb, var(--g-accent) 14%, transparent);
+    border-color: color-mix(in srgb, var(--g-accent) 45%, transparent);
+}
+
+.p2-tl-crumb-sep {
+    flex: 0 0 auto;
+    font-size: 11px;
+    color: var(--g-text-dim);
+    opacity: 0.5;
+}
+
+.p2-tl-nav-btn {
+    display: flex;
+    align-items: center;
+    flex: 0 0 auto;
+    gap: 4px;
+    padding: 3px 9px;
+    font: inherit;
+    font-size: 11px;
+    color: var(--g-text-dim);
+    white-space: nowrap;
+    background: none;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background calc(120ms * var(--g-motion)) ease, color calc(120ms * var(--g-motion)) ease;
+}
+
+.p2-tl-nav-btn:hover {
+    color: var(--g-text);
+    background: var(--g-hover);
+}
+
+.p2-tl-nav-btn.is-on {
+    color: var(--g-accent);
+    background: color-mix(in srgb, var(--g-accent) 12%, transparent);
+    border-color: color-mix(in srgb, var(--g-accent) 35%, transparent);
+}
+
+/*
+ * 平铺开着时路径淡下去。
+ *
+ * 那时看的是整个角色，路径只剩一个意思：新加的东西会落在哪。淡一点说明它此刻
+ * 不在筛选，但仍然点得动 —— 点一段就是关掉平铺、回到那一层。
+ */
+.p2-tl-nav.is-flat .p2-tl-crumbs {
+    opacity: 0.55;
+}
+
+/*
+ * 「共用 N 处 · 改为独立副本」。
+ *
+ * 当前这张造型别的角色也在用时才出现（见 Timeline）。
+ */
+.p2-tl-fork {
+    flex: 0 0 auto;
+    padding: 3px 9px;
+    font: inherit;
+    font-size: 11px;
+    color: var(--g-accent);
+    white-space: nowrap;
+    background: none;
+    border: 0;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background calc(120ms * var(--g-motion)) ease;
+}
+
+.p2-tl-fork:hover {
+    background: color-mix(in srgb, var(--g-accent) 12%, transparent);
+}
+
+/*
+ * 「已选 N 张 ×」：挑了两张以上才出现。点字是这一批的菜单，× 放下多选。
+ */
+.p2-tl-picked {
+    display: inline-flex;
+    align-items: center;
+    flex: 0 0 auto;
+    background: color-mix(in srgb, var(--g-accent) 12%, transparent);
+    border-radius: 999px;
+}
+
+.p2-tl-picked-n {
+    padding: 3px 4px 3px 10px;
+    font: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--g-accent);
+    white-space: nowrap;
+    background: none;
+    border: 0;
+    border-radius: 999px;
+    cursor: pointer;
+}
+
+.p2-tl-picked-x {
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    margin-right: 2px;
+    padding: 0;
+    color: var(--g-accent);
+    background: none;
+    border: 0;
+    border-radius: 50%;
+    cursor: pointer;
+}
+
+.p2-tl-picked-n:hover,
+.p2-tl-picked-x:hover {
+    background: color-mix(in srgb, var(--g-accent) 16%, transparent);
+}
+
+/* 资源库的图片拖到帧条上时的浮标，右上角，不挡格子。 */
+.p2-tl-drop-hint {
+    position: absolute;
+    top: 4px;
+    right: 10px;
+    z-index: 3;
+    padding: 0 9px;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 20px;
+    color: var(--g-on-accent);
+    white-space: nowrap;
+    pointer-events: none;
+    background: var(--g-accent);
+    border-radius: 100px;
+    box-shadow: 0 1px 4px rgb(0 0 0 / calc(30% * var(--g-shadow)));
+}
+
+/*
+ * 补间组 —— 一次补间产生的那几张，连成一条框起来。
+ *
+ * 每一层嵌套画一个框（见 Timeline 里的 p2-tl-box），层层往里缩，所以外层的框
+ * 是**连续跨过**内层那几格的 —— 这正是「套在里面」和「被切开」的区别。位置
+ * （top/bottom/left/right）由 JS 按层号算，这里只管长相。
+ *
+ * 框是独立元素而不是格子的 ::before：一格可能同时在两三层里，一个伪元素画不了
+ * 好几个框。
+ */
+.p2-tl-box {
+    position: absolute;
+    z-index: 0;
+    /*
+     * 最外层的位置；内层在这个高度内往里缩，见 Timeline 里的 style。
+     *
+     * 往上下各撑出 4px 把缩略图整个包住 —— 缩略图有 1.5px 的边和圆角，框贴着它
+     * 画会露出上下两条边，看着像没包住。下边留到文字之前收住，文字不进框里。
+     * 整条帧的高度由这一层定死，不随嵌套层数变化。
+     */
+    top: -7px;
+    bottom: 12px;
+    /* 左右默认铺满整格：中间那些格子不封边，框才连得起来。 */
+    left: 0;
+    right: 0;
+    border-top: 1.5px solid color-mix(in srgb, var(--g-accent, #4c97ff) 45%, transparent);
+    border-bottom: 1.5px solid color-mix(in srgb, var(--g-accent, #4c97ff) 45%, transparent);
+    pointer-events: none;
+}
+
+/*
+ * 相邻两格的框要接上，缝里不能有断痕。
+ *
+ * 帧条的 gap 是 6px，格子之间那道缝里本来什么都没有 —— 上下两条边就在每格边界
+ * 断一次，一排下来是虚线似的一节一节。让不封边的那一侧往外长出半个 gap，两格
+ * 的框就在缝中间对接上，连成一条。
+ */
+.p2-tl-box:not(.is-first) {
+    margin-left: -6px;
+}
+
+.p2-tl-box:not(.is-last) {
+    margin-right: -6px;
+}
+
+/* 组的两头才封竖边、才圆角。 */
+.p2-tl-box.is-first {
+    border-left: 1.5px solid color-mix(in srgb, var(--g-accent, #4c97ff) 45%, transparent);
+    border-top-left-radius: calc(10px * var(--g-radius));
+    border-bottom-left-radius: calc(10px * var(--g-radius));
+}
+
+.p2-tl-box.is-last {
+    border-right: 1.5px solid color-mix(in srgb, var(--g-accent, #4c97ff) 45%, transparent);
+    border-top-right-radius: calc(10px * var(--g-radius));
+    border-bottom-right-radius: calc(10px * var(--g-radius));
+}
+
+/*
+ * 蓝、白、蓝、白地交替。
+ *
+ * 层号的奇偶决定底色：一层蓝、二层卡片色、三层又是蓝……相邻两层永远不同色，
+ * 所以套多少层都分得出边界。全部叠同一种蓝会糊成一片，而「外蓝内白」到第三层
+ * 就又和第一层撞色了。
+ *
+ * 不透明：半透明会把外层的颜色透上来，交替的对比就被抹平了。
+ */
+.p2-tl-box.is-l0 {
+    background: color-mix(in srgb, var(--g-accent, #4c97ff) 16%, var(--g-panel, #2b2f3a));
+}
+
+.p2-tl-box.is-l1 {
+    background: var(--g-panel, #2b2f3a);
+}
+
+/* 缩略图和文字要压在框上面。 */
+.p2-tl-cell.is-tween .p2-tl-thumb,
+.p2-tl-cell.is-tween .p2-tl-num {
+    position: relative;
+    z-index: 1;
+}
+
+/* 造型条能接键盘（Delete 删当前帧），但不要那圈默认外框。 */
+.p2-tl-track:focus {
+    outline: none;
+}
+
+.p2-tl-track:focus-visible {
+    outline: 1px solid color-mix(in srgb, var(--g-accent, #4c97ff) 50%, transparent);
+    outline-offset: -1px;
+    border-radius: calc(8px * var(--g-radius));
+}
+
+/* 拖拽重排：拖着的那张变淡，要落到的那条缝画一条竖线。 */
+.p2-tl-cell.is-dragging {
+    opacity: 0.4;
+}
+
+/*
+ * 插入线画在格子外面的缝里，不是画在格子边上。
+ *
+ * 用 ::after 而不是 box-shadow：线要能落在最后一格的**右边**（那条缝没有对应的
+ * 格子，正是「拖到末尾放不进去」的地方），box-shadow 只能贴着元素自己的边。
+ * 帧条的 gap 是 6px，线摆在缝正中。
+ */
+.p2-tl-cell.is-drop-before::after,
+.p2-tl-cell.is-drop-after::after {
+    content: '';
+    position: absolute;
+    top: -7px;
+    bottom: 10px;
+    z-index: 3;
+    width: 2px;
+    background: var(--g-accent, #4c97ff);
+    border-radius: calc(1px * var(--g-radius));
+    pointer-events: none;
+}
+
+.p2-tl-cell.is-drop-before::after {
+    left: -4px;
+}
+
+.p2-tl-cell.is-drop-after::after {
+    right: -4px;
+}
+
+/*
+ * 右键菜单和「加一张」都改用共用的那一个（ui/ContextMenu，样式在
+ * ui/context-menu.css），这里原来那份自制的已经拿掉 —— 它没有二级菜单、没有
+ * 置灰、没有键盘，而这块现在三种菜单（造型、文件夹、空白处）都要用。
+ */
+
+/* 补间设置那块弹出面板 ---------------------------------------------------- */
+
+/*
+ * z-index 190：**低于**下拉菜单（p2-select-menu 200）和拾色器（p2-cp 220）。
+ *
+ * 这块面板是个容器，不是叶子弹窗 —— 它里面的下拉是从它上面开出来的，必须盖在它
+ * 上面。反过来把下拉调高更省事，但那是个共享组件，右栏和位图工具条也在用，调高
+ * 就会连带越过拾色器和通知。谁开出谁，谁就该在下面。
+ */
+.p2-tw-panel {
+    position: fixed;
+    z-index: 190;
+    display: flex;
+    flex-direction: column;
+    width: 296px;
+    max-height: min(560px, 88vh);
+    padding: 10px 12px 12px;
+    overflow-y: auto;
+    background: var(--p2-glass-strong, var(--g-panel));
+    -webkit-backdrop-filter: blur(calc(18px * var(--g-blur))) saturate(1.5);
+    backdrop-filter: blur(calc(18px * var(--g-blur))) saturate(1.5);
+    border: 1px solid var(--p2-hairline, var(--g-line));
+    border-radius: calc(14px * var(--g-radius));
+    box-shadow: 0 16px 40px -14px rgb(0 0 0 / calc(0.55 * var(--g-shadow)));
+}
+
+.p2-tw-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--g-text);
+}
+
+.p2-tw-head button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    color: var(--g-text-dim);
+    background: none;
+    border: 0;
+    border-radius: calc(7px * var(--g-radius));
+    cursor: pointer;
+    transition: color calc(120ms * var(--g-motion)) ease, background calc(120ms * var(--g-motion)) ease;
+}
+
+.p2-tw-head button:hover {
+    color: var(--g-text);
+    background: var(--g-hover);
+}
+
+/* 分节标题：一条细线加一行小字，比留白更能把参数分开。 */
+.p2-tw-sect {
+    padding: 10px 0 5px;
+    margin-top: 4px;
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    color: var(--g-text-dim);
+    border-top: 1px solid color-mix(in srgb, var(--g-line) 55%, transparent);
+}
+
+.p2-tw-sect:first-of-type {
+    margin-top: 0;
+    border-top: 0;
+}
+
+.p2-tw-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 30px;
+    padding: 2px 0;
+}
+
+/*
+ * 说明文字挤在标签下面。
+ *
+ * 那几个开关（兜底配对、相似度门槛）不写清楚后果就没人敢动 —— 「按顺序兜底配对」
+ * 单看名字完全不知道它正是形变的来源。
+ */
+.p2-tw-label {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    font-size: 12px;
+    color: var(--g-text);
+}
+
+.p2-tw-label em {
+    font-size: 10px;
+    font-style: normal;
+    line-height: 1.35;
+    color: var(--g-text-dim);
+}
+
+.p2-tw-row .p2-number {
+    width: 78px;
+    height: 26px;
+    flex: 0 0 auto;
+}
+
+.p2-tw-row .p2-tl-select {
+    height: 26px;
+    flex: 0 0 auto;
+}
+
+/* 开关 —— 一个滑块。 */
+.p2-tw-switch {
+    position: relative;
+    flex: 0 0 auto;
+    width: 34px;
+    height: 20px;
+    padding: 0;
+    background: var(--g-input, rgba(255, 255, 255, 0.1));
+    border: 0;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background calc(140ms * var(--g-motion)) ease;
+}
+
+.p2-tw-switch.is-on {
+    background: var(--g-accent, #4c97ff);
+}
+
+.p2-tw-switch i {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 14px;
+    height: 14px;
+    background: #fff;
+    border-radius: 50%;
+    box-shadow: 0 1px 3px rgb(0 0 0 / calc(0.35 * var(--g-shadow)));
+    transition: transform calc(140ms * var(--g-motion)) ease;
+}
+
+.p2-tw-switch.is-on i {
+    transform: translateX(14px);
+}
+
+.p2-tl-track::-webkit-scrollbar {
+    height: 6px;
+}
+
+.p2-tl-track::-webkit-scrollbar-thumb {
+    background: var(--g-line);
+    border-radius: 3px;
+}
+
+.p2-tl-track:hover::-webkit-scrollbar-thumb {
+    background: var(--g-line-strong);
+}
+
+.p2-tl-track::-webkit-scrollbar-thumb:hover {
+    background: var(--g-text-dim);
+}
+
+/*
+ * 一格有多大 —— 缩略图跟着帧格那一条的可用高度伸缩，不再是写死的 50×38。
+ *
+ * 100cqh 是那一条的内容高（见 .p2-tl-track 的 container-type），减掉名字那行
+ * （--p2-tl-name，行高加上面那 3px 空档）就是缩略图能占的高。56 以下看不清画的
+ * 是什么，120 以上只是让一屏看得见的帧变少，所以夹在这两头之间 —— 也正因为夹住
+ * 了，条子拖到多高都不会在格子下面空出一片。
+ *
+ * 宽按舞台的 4:3：造型多半是这个比例，横着的图才不会白留两条边。
+ *
+ * 文件夹卡片用同一组数，跟格子同尺寸同步变。
+ */
+.p2-tl-cell,
+.p2-tl-folder {
+    --p2-tl-name: 18px;
+    --p2-thumb-h: clamp(56px, 100cqh - var(--p2-tl-name), 120px);
+    --p2-thumb-w: calc(var(--p2-thumb-h) * 4 / 3);
+}
+
+.p2-tl-cell {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 0 0 auto;
+    width: var(--p2-thumb-w, 117px);
+    padding: 0;
+    background: none;
+    border: 0;
+    cursor: pointer;
+    /*
+     * backwards 而不是 both：animation 的填充状态会盖过普通声明，用 both 的话
+     * 动画停在 opacity: 1 上，正在拖的那张就再也淡不下去了（见 .is-dragging）。
+     */
+    animation: p2-tl-in calc(180ms * var(--g-motion)) ease backwards;
+}
+
+/*
+ * 鼠标放上去才出现的那颗 ⋮ —— 右键菜单的明路。
+ *
+ * 贴在格子右上角，压在缩略图上面；平时透明，指针进这一格（或者它自己拿到焦点）才浮
+ * 出来。不占位置：它要是占一行，每张造型都会被挤矮一截。
+ */
+.p2-tl-dots {
+    position: absolute;
+    z-index: 3;
+    top: 2px;
+    right: 2px;
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    border-radius: calc(6px * var(--g-radius));
+    background: color-mix(in srgb, var(--g-panel) 82%, transparent);
+    color: var(--g-text-dim);
+    font-size: 14px;
+    line-height: 1;
+    opacity: 0;
+    cursor: pointer;
+    transition: opacity calc(120ms * var(--g-motion)) ease,
+        background calc(120ms * var(--g-motion)) ease;
+}
+
+.p2-tl-cell:hover .p2-tl-dots,
+.p2-tl-cell:focus-within .p2-tl-dots {
+    opacity: 1;
+}
+
+.p2-tl-dots:hover {
+    background: var(--g-hover);
+    color: var(--g-text);
+}
+
+.p2-tl-thumb {
+    /* 共用角标要贴在它右上角。 */
+    position: relative;
+    display: block;
+    flex: 0 0 auto;
+    width: 100%;
+    height: var(--p2-thumb-h, 89px);
+    overflow: hidden;
+    background:
+        repeating-conic-gradient(rgba(128, 128, 128, 0.14) 0% 25%, transparent 0% 50%)
+        50% / 12px 12px,
+        color-mix(in srgb, var(--g-panel, #2b2f3a) 60%, #fff 4%);
+    border: 1.5px solid color-mix(in srgb, var(--g-line, #556) 80%, transparent);
+    border-radius: clamp(9px, calc(var(--p2-thumb-h) / 9), 14px);
+    transition: border-color calc(130ms * var(--g-motion)) ease, transform calc(130ms * var(--g-motion)) ease, box-shadow calc(130ms * var(--g-motion)) ease;
+}
+
+.p2-tl-cell:hover .p2-tl-thumb {
+    transform: translateY(-2px);
+    border-color: color-mix(in srgb, var(--g-accent, #4c97ff) 60%, transparent);
+}
+
+/*
+ * 造型占满整格。
+ *
+ * contain 而不是 cover：宁可让瘦长的造型两边留白，也不能把画裁掉一截 —— 帧格
+ * 是用来认「这一帧画的是什么」的。格子按 4:3，跟舞台一个比例，所以大部分造型
+ * 本来就铺得满。display: block 去掉行内元素底下那道基线缝，那道缝会让图偏上。
+ */
+.p2-tl-thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.p2-tl-cell.is-current .p2-tl-thumb {
+    border-color: var(--g-accent, #4c97ff);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--g-accent, #4c97ff) 45%, transparent);
+}
+
+/*
+ * 多选挑中的：强调色的边，左上角一个勾。
+ *
+ * 跟「当前开着的那张」分得开 —— 那张是边加一圈光晕，挑的时候画板不换造型，两样
+ * 常常不是同一张。
+ */
+.p2-tl-cell.is-picked .p2-tl-thumb {
+    border-color: var(--g-accent, #4c97ff);
+}
+
+.p2-tl-cell.is-picked .p2-tl-thumb::before,
+.p2-tl-cell.is-picked .p2-tl-thumb::after {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    z-index: 1;
+    width: 16px;
+    height: 16px;
+    content: '';
+    pointer-events: none;
+}
+
+.p2-tl-cell.is-picked .p2-tl-thumb::before {
+    background: var(--g-accent, #4c97ff);
+    border-radius: 50%;
+    box-shadow: 0 1px 3px rgb(0 0 0 / calc(30% * var(--g-shadow)));
+}
+
+.p2-tl-cell.is-picked .p2-tl-thumb::after {
+    background: var(--g-on-accent, #fff);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.4 8.3l2.4 2.4 4.8-5' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 16px 16px no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.4 8.3l2.4 2.4 4.8-5' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 16px 16px no-repeat;
+}
+
+/*
+ * 共用角标：这张图别的角色也在用，数字是用了几处。
+ *
+ * 照场景卡片的 .sc-flag（scenes.css）：强调色胶囊，带一点阴影好压在任何底色的
+ * 缩略图上。贴在缩略图内右上，因为格子顶部那 9px 装不下探出去的。
+ */
+.p2-tl-link {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    /* 跟着格子缩放：小格子上 16px 的胶囊会压掉半张图。 */
+    min-width: clamp(14px, calc(var(--p2-thumb-h) / 5), 20px);
+    height: clamp(14px, calc(var(--p2-thumb-h) / 5), 20px);
+    padding: 0 4px;
+    font-size: clamp(9px, calc(var(--p2-thumb-h) / 9), 12px);
+    font-weight: 600;
+    line-height: 1;
+    color: var(--g-on-accent);
+    pointer-events: none;
+    background: var(--g-accent);
+    border-radius: 100px;
+    box-shadow: 0 1px 4px rgb(0 0 0 / calc(30% * var(--g-shadow)));
+}
+
+/*
+ * 下标 · 名字。
+ *
+ * 名字长短不一，所以它是唯一会收缩的那部分：下标和分隔点永远看得见，名字放不下就
+ * 省略号。整行不换行 —— 一格高了半行，整条造型条就跟着高半行。
+ */
+.p2-tl-num {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    /*
+     * 定高，而且 15px 加上面那 3px 正好是 --p2-tl-name —— 缩略图能占多高就是从
+     * 这个数减出来的。字号跟着格子走，行高不动，所以字大了也不会把缩略图挤矮。
+     */
+    width: 100%;
+    height: 15px;
+    padding: 0 2px;
+    margin-top: 3px;
+    font-size: clamp(10px, calc(var(--p2-thumb-h) / 8), 12px);
+    line-height: 15px;
+    color: var(--g-text-dim, #aab);
+    font-variant-numeric: tabular-nums;
+}
+
+.p2-tl-num i {
+    font-style: normal;
+    opacity: 0.45;
+}
+
+.p2-tl-num b {
+    overflow: hidden;
+    font-weight: inherit;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.p2-tl-cell.is-current .p2-tl-num {
+    color: var(--g-accent, #4c97ff);
+    font-weight: 700;
+}
+
+/*
+ * 子文件夹的卡片。
+ *
+ * 跟造型格同宽同高，排在同一条里 —— 它们是同一个问题的两半（这一层里有什么），
+ * 分成两块各滚各的只会让人来回找。图区是个虚线框，一眼分得出「这是个夹子」而
+ * 不是「一张画」。
+ */
+.p2-tl-folder {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 0 0 auto;
+    width: var(--p2-thumb-w, 117px);
+    cursor: pointer;
+    animation: p2-tl-in calc(180ms * var(--g-motion)) ease backwards;
+}
+
+.p2-tl-folder-art {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: 100%;
+    height: var(--p2-thumb-h, 89px);
+    color: var(--g-text-dim);
+    background: color-mix(in srgb, var(--g-text, #fff) 6%, transparent);
+    border: 1.5px dashed color-mix(in srgb, var(--g-line-strong, #667) 90%, transparent);
+    border-radius: clamp(9px, calc(var(--p2-thumb-h) / 9), 14px);
+    transition: color calc(130ms * var(--g-motion)) ease, background calc(130ms * var(--g-motion)) ease, border-color calc(130ms * var(--g-motion)) ease,
+        transform calc(130ms * var(--g-motion)) ease;
+}
+
+/* 夹子图标跟着卡片长大：react-icons 写死的 22px 在大卡片上像颗芝麻。 */
+.p2-tl-folder-art .fi {
+    width: clamp(22px, calc(var(--p2-thumb-h) * 0.4), 46px);
+    height: clamp(22px, calc(var(--p2-thumb-h) * 0.4), 46px);
+}
+
+/* 悬停时这一格的字变亮，线描和实心的文件夹跟着亮。 */
+.p2-tl-folder-art .fi[data-fam] {
+    color: inherit;
+}
+
+.p2-tl-folder:hover .p2-tl-folder-art {
+    transform: translateY(-2px);
+    color: var(--g-text);
+    border-color: color-mix(in srgb, var(--g-accent, #4c97ff) 60%, transparent);
+}
+
+/* 里面几张，贴右下角。 */
+.p2-tl-folder-art em {
+    position: absolute;
+    right: 5px;
+    bottom: 3px;
+    font-style: normal;
+    font-size: clamp(10px, calc(var(--p2-thumb-h) / 8), 12px);
+    line-height: 1;
+    color: var(--g-text-dim);
+    font-variant-numeric: tabular-nums;
+}
+
+/* 有东西悬在上面：松手就搬进去。实线 + 强调色，跟「能放」这件事对上。 */
+.p2-tl-folder.is-over .p2-tl-folder-art {
+    color: var(--g-accent);
+    background: color-mix(in srgb, var(--g-accent) 16%, transparent);
+    border-style: solid;
+    border-color: var(--g-accent);
+}
+
+.p2-tl-folder.is-dragging {
+    opacity: 0.4;
+}
+
+/* 整条都是落点（拖到面包屑上当前这一层）时给一圈提示。 */
+.p2-tl-track.is-over {
+    outline: 1px dashed color-mix(in srgb, var(--g-accent) 55%, transparent);
+    outline-offset: -2px;
+    border-radius: calc(8px * var(--g-radius));
+}
+
+/* 空文件夹：说一句，别让人以为坏了。 */
+.p2-tl-empty {
+    align-self: center;
+    padding: 12px 4px;
+    font-size: 11px;
+    color: var(--g-text-dim);
+}
+
+/*
+ * 进出只动 transform 和 opacity，不碰布局 —— 换文件夹时整条会重排，再让每格
+ * 各自撑开高度的话就是一次全面板抖动。
+ *
+ * 换文件夹、切平铺时格子整批换掉（React 的 key 里带着当前这一层，见 Timeline
+ * 的 viewKey），于是动画自然重放；错峰值写在行内 style 里，见 stagger。
+ */
+@keyframes p2-tl-in {
+    from {
+        opacity: 0;
+        transform: translateY(4px);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+/* 播放时铺在编辑器上的当前帧。 */
+/* A costume panel that is not the one holding the canvas; see paint/owner. */
+.paint-elsewhere {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    height: 100%;
+    padding: 24px;
+    text-align: center;
+    color: var(--g-text-dim);
+}
+
+.paint-elsewhere-what {
+    font-size: 14px;
+    color: var(--g-text);
+}
+
+.paint-elsewhere-why {
+    max-width: 34ch;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.paint-elsewhere-take {
+    padding: 6px 14px;
+    font: inherit;
+    font-size: 13px;
+    color: var(--g-on-accent);
+    background: var(--g-accent);
+    border: 0;
+    border-radius: calc(6px * var(--g-radius));
+    cursor: pointer;
+}
+
+/* ---- 自适应 ----------------------------------------------------------
+ *
+ * 档位按**面板自己**的宽度分,不是窗口宽度 —— 这个面板停靠在 dock 里,窗口
+ * 1920 的时候它也可能只有 690 宽(左边还站着角色树和积木栏),按窗口分档会在
+ * 完全错误的时刻切换。宽度由 PaintPanel 用 ResizeObserver 量,落成 is-w-* 类。
+ *
+ * 分界点是算出来的,不是拍的:顶部那条轨道要塞下工具栏(≈253)+ 缩放条(≈239)
+ * + 一个间距,也就是 ≈505px;lane = 面板宽 - 左浮层 - 右浮层,反解回去就是下面
+ * 这几档。再窄就收起属性栏,把 288 换成一个把手。
+ * -------------------------------------------------------------------- */
+
+/* 中等以下:属性栏让出一点,再窄就整条收起(见 PaintPanel)。 */
+.paint-panel.is-w-md,
+.paint-panel.is-w-sm,
+.paint-panel.is-w-xs {
+    --p2-layers-w: 184px;
+    --p2-dock-w: 240px;
+}
+
+/* 属性栏收起来了:右边只剩那个把手,顶部轨道和造型条跟着往右铺满。 */
+.paint-panel.is-dock-off {
+    --p2-lane-r: 34px;
+}
+
+.paint-panel .p2-dock {
+    width: var(--p2-dock-w);
+    transition: transform calc(220ms * var(--g-motion)) ease, opacity calc(160ms * var(--g-motion)) ease, width calc(200ms * var(--g-motion)) ease;
+}
+
+/* 滑出去而不是 display:none —— 收/展开都能看清是同一块面板挪走了。 */
+.paint-panel.is-dock-off .p2-dock {
+    transform: translateX(calc(100% + 20px));
+    opacity: 0;
+    pointer-events: none;
+}
+
+/*
+ * 属性栏的抽屉把手：钉在屏幕右缘，开合都不动。竖直居中，所以既不碰顶部轨道也不
+ * 碰造型条。
+ */
+.paint-dock-handle {
+    position: absolute;
+    top: 50%;
+    right: var(--p2-edge);
+    /* 面板是 10（见 paint2.css 的 .p2-dock），把手得在它之上才点得到。 */
+    z-index: 11;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 48px;
+    padding: 0;
+    transform: translateY(-50%);
+    color: var(--g-text-dim, #aab);
+    background: color-mix(in srgb, var(--g-panel, #2b2f3a) 78%, transparent);
+    -webkit-backdrop-filter: blur(calc(16px * var(--g-blur)));
+    backdrop-filter: blur(calc(16px * var(--g-blur)));
+    border: 1px solid color-mix(in srgb, var(--g-line, #556) 70%, transparent);
+    border-radius: calc(9px * var(--g-radius));
+    cursor: pointer;
+    transition: color calc(130ms * var(--g-motion)) ease, background calc(130ms * var(--g-motion)) ease;
+}
+
+.paint-dock-handle:hover {
+    color: var(--g-text, #fff);
+    background: color-mix(in srgb, var(--g-panel, #2b2f3a) 94%, transparent);
+}
+
+
+
+/*
+ * 把手不跟着面板跑。
+ *
+ * 以前面板一展开就把它推到面板左缘，同一个按钮在两种状态下差了一整个面板宽 ——
+ * 想再收起来得先找它去哪了。现在无论开合都贴着屏幕右缘，位置固定。
+ *
+ * 面板展开时会盖在把手上，所以把手的 z-index 要比面板高（见 .paint-dock-handle）。
+ */
+
+/*
+ * 收起后贴右边缘的碰撞区：鼠标碰到就把属性栏推出来，移开又收回去。
+ *
+ * 跟左边图层卡片一个调子 —— 面板整个滑走，不在画布上睛成一条；把手还在，
+ * 想让它一直开着就点那个。
+ */
+.paint-dock-edge {
+    position: absolute;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    /* 把手是 8；碰撞区要在它之下，否则把手就点不到了。
+       把手已经在那儿，鼠标碰到把手也算碰到边，见下面的规则。 */
+    z-index: 7;
+    width: calc(var(--p2-edge) + 10px);
+}
+
+/* 设置里关了「靠近自动展开」就没有碰撞区这回事：留着它只会在画布右边缘盖一条
+   吃指针的带子。展开改走把手。 */
+html[data-hover-expand="off"] .paint-dock-edge {
+    display: none;
+}
+
+/*
+ * 碰撞区和属性栏不是兄弟（属性栏埋在 .paint-stage 里很深），所以从共同的
+ * 祖先上用 :has() 往下找。鼠标在碰撞区上、或已经走进属性栏，都算展开。
+ */
+html:not([data-hover-expand="off"]):not([data-hover-hold]) .paint-panel.is-dock-off:has(.paint-dock-edge:hover) .p2-dock,
+html:not([data-hover-expand="off"]):not([data-hover-hold]) .paint-panel.is-dock-off:has(.paint-dock-handle:hover) .p2-dock,
+html:not([data-hover-expand="off"]):not([data-hover-hold]) .paint-panel.is-dock-off:has(.p2-dock:hover) .p2-dock {
+    transform: translateX(0);
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/*
+ * 顶部那条实在快放不下了,先把控件缩一号,而不是让缩放组折到第二行去。
+ *
+ * 窄档的轨道只有 560 左右;按钮从 34 缩到 30 把两张卡片压回同一行,图标还是
+ * 18px,点得到也认得出。缩放组的按钮一起缩，两张卡片还是一样高。
+ */
+.paint-panel.is-w-sm .p2-tools,
+.paint-panel.is-w-xs .p2-tools {
+    gap: 2px;
+    padding: 5px;
+}
+
+.paint-panel.is-w-sm .p2-tool,
+.paint-panel.is-w-xs .p2-tool {
+    width: 30px;
+    height: 30px;
+}
+
+.paint-panel.is-w-sm .p2-zoom button,
+.paint-panel.is-w-xs .p2-zoom button {
+    min-width: 26px;
+    height: 30px;
+    padding: 0 5px;
+}
+
+/* 造型列表瘦下来之后,格子跟着缩,否则会顶出去被裁掉。 */
+.paint-panel.is-w-md .asset-tile {
+    width: 64px;
+    min-height: 64px;
+    margin: 5px auto;
+}
+
+.paint-panel.is-w-sm .asset-tile {
+    width: 56px;
+    min-height: 56px;
+    margin: 5px auto;
+}
+
+.paint-panel.is-w-xs .asset-tile {
+    width: 44px;
+    min-height: 44px;
+    margin: 4px auto;
+}
+
+.paint-panel.is-w-md .asset-tile-art,
+.paint-panel.is-w-sm .asset-tile-art {
+    height: 34px;
+}
+
+.paint-panel.is-w-md .asset-tile-art img,
+.paint-panel.is-w-sm .asset-tile-art img {
+    max-width: 34px;
+    max-height: 34px;
+}
+
+.paint-panel.is-w-xs .asset-tile-art {
+    height: 30px;
+}
+
+.paint-panel.is-w-xs .asset-tile-art img {
+    max-width: 30px;
+    max-height: 30px;
+}
+
+/* 这么窄放不下名字了,靠缩略图和序号认。 */
+.paint-panel.is-w-xs .asset-tile-name,
+.paint-panel.is-w-xs .asset-tile-sub {
+    display: none;
+}
+
+.paint-panel.is-w-xs .asset-add {
+    padding: 8px 4px;
+}
+
+/*
+ * 拖左右两块浮层的宽度：一条贴着卡片靠画布那边的细感应带。
+ * 卡片收起时没有东西可拖，一并让掉；双击还原默认宽度。
+ */
+.paint-side-resize {
+    position: absolute;
+    top: var(--p2-edge);
+    bottom: var(--p2-edge);
+    z-index: 11;
+    width: 8px;
+    cursor: col-resize;
+}
+
+.paint-side-resize.is-layers {
+    left: calc(var(--p2-edge) + var(--p2-layers-w) - 4px);
+}
+
+.paint-side-resize.is-dock {
+    right: calc(var(--p2-edge) + var(--p2-dock-w) - 4px);
+}
+
+.paint-panel:has(.p2.is-layers-off) .paint-side-resize.is-layers,
+.paint-panel.is-dock-off .paint-side-resize.is-dock {
+    display: none;
+}
+
+.paint-side-resize::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 3px;
+    width: 2px;
+    background: var(--g-accent);
+    opacity: 0;
+    transition: opacity calc(120ms * var(--g-motion)) ease;
+}
+
+.paint-side-resize:hover::after {
+    opacity: 0.6;
+}

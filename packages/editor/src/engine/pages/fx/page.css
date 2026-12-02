@@ -1,0 +1,1298 @@
+/*
+ * 装配编辑器「光与粒子」页。
+ *
+ * 和碰撞页一样是一张铺满的网格，没有浮在画布上的卡片：左栏选造型（造型树 + 这一层的灯和粒子）、
+ * 中间是借来的真实舞台、右栏调参数，画布上面一条工具条，选着一组动画时画布下面一条帧条。
+ * 栏与栏之间只有一条线。控件是造型画板的（p2-field / p2-number / p2-seg / p2-select / p2-toggle），
+ * 卡片弹层是共用的 PickCards + AnchorPop。这里只写这一页自己的东西，类名前缀 fx-。
+ */
+
+.fx {
+    display: grid;
+    grid-template-columns: var(--rig-left, 252px) minmax(0, 1fr) var(--rig-right, 284px);
+    grid-template-rows: 42px minmax(0, 1fr);
+    grid-template-areas:
+        'left bar right'
+        'left stage right';
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+    font-size: 12px;
+    color: var(--g-text);
+    background: var(--g-panel);
+    outline: none;
+}
+
+.fx.has-frames {
+    grid-template-rows: 42px minmax(0, 1fr) auto;
+    grid-template-areas:
+        'left bar right'
+        'left stage right'
+        'left frames right';
+}
+
+/* 页宽分档（FxRoot 的 tierOf）：先两栏变窄，再收左栏，最后收右栏。收起的栏宽 0，
+ * 工具条两头的钮把它放回来——放回来仍是停靠的一栏，挤窄舞台，不盖在舞台上。 */
+.fx[data-w='mid'],
+.fx[data-w='narrow'],
+.fx[data-w='tiny'] {
+    grid-template-columns: var(--rig-left, 216px) minmax(0, 1fr) var(--rig-right, 252px);
+}
+
+.fx.no-left {
+    grid-template-columns: 0 minmax(0, 1fr) var(--rig-right, 252px);
+}
+
+.fx.no-right {
+    grid-template-columns: var(--rig-left, 216px) minmax(0, 1fr) 0;
+}
+
+.fx.no-left.no-right {
+    grid-template-columns: 0 minmax(0, 1fr) 0;
+}
+
+.fx.no-left > .fx-left,
+.fx.no-right > .fx-right {
+    display: none;
+}
+
+.fx-none {
+    display: grid;
+    flex: 1 1 auto;
+    place-items: center;
+    padding: 24px;
+    font-size: 13px;
+    color: var(--g-text-dim);
+}
+
+/* 小图标按钮：工具条、栏头 */
+.fx-icon {
+    display: inline-grid;
+    flex: 0 0 auto;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    color: var(--g-text-dim);
+    cursor: pointer;
+    background: none;
+    border: 0;
+    border-radius: calc(6px * var(--g-radius));
+}
+
+.fx-icon:hover:not(:disabled) {
+    color: var(--g-text);
+    background: var(--g-hover);
+}
+
+.fx-icon:disabled {
+    cursor: default;
+    opacity: 0.35;
+}
+
+/* 显示开关开着：图标是强调色，垫一层很淡的强调色 */
+.fx-icon.is-on {
+    color: var(--g-accent);
+    background: color-mix(in srgb, var(--g-accent) 14%, transparent);
+}
+
+.fx-icon.is-on:hover {
+    color: var(--g-accent);
+    background: color-mix(in srgb, var(--g-accent) 22%, transparent);
+}
+
+/* lucide 的图标是 inline 的 svg，行高会把它往上顶一截：一律当块放，靠按钮自己居中 */
+.fx button svg {
+    display: block;
+    flex: 0 0 auto;
+}
+
+/* ---------- 画布上面那一条 ---------- */
+
+.fx-bar {
+    display: flex;
+    grid-area: bar;
+    gap: 4px;
+    align-items: center;
+    min-width: 0;
+    padding: 0 10px;
+    /* 放不下时横着滚（滚轮由 ui/sidewaysWheel 换成横滚），不把右端的缩放挤出去 */
+    overflow: auto hidden;
+    scrollbar-width: none;
+    border-bottom: 1px solid var(--g-line);
+}
+
+.fx-bar::-webkit-scrollbar {
+    display: none;
+}
+
+/* 窄的两档：缩放只留比例（点它适合窗口），分隔线也省掉 */
+.fx[data-w='narrow'] .fx-zoom-step,
+.fx[data-w='tiny'] .fx-zoom-step,
+.fx[data-w='narrow'] .fx-bar-sep,
+.fx[data-w='tiny'] .fx-bar-sep {
+    display: none;
+}
+
+/* 「添加」：点开选光源还是粒子发射器 */
+.fx-add {
+    display: inline-flex;
+    flex: 0 0 auto;
+    gap: 6px;
+    align-items: center;
+    height: 28px;
+    padding: 0 11px 0 9px;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--g-text);
+    cursor: pointer;
+    background: none;
+    border: 1px solid var(--g-line);
+    border-radius: calc(6px * var(--g-radius));
+}
+
+.fx-add .fx-add-chev {
+    margin-left: -2px;
+    color: var(--g-text-dim);
+}
+
+.fx-add:hover:not(:disabled) {
+    background: var(--g-hover);
+}
+
+.fx-add:disabled {
+    cursor: default;
+    opacity: 0.45;
+}
+
+/* 新加的落在哪一层：跟着左栏的选中走，不是一个能点的东西 */
+.fx-into {
+    display: inline-flex;
+    flex: 0 1 auto;
+    gap: 5px;
+    align-items: center;
+    min-width: 0;
+    margin-left: 6px;
+    overflow: hidden;
+    font-size: 12px;
+    color: var(--g-text-dim);
+    white-space: nowrap;
+}
+
+.fx-into b {
+    overflow: hidden;
+    font-weight: 500;
+    color: var(--g-text);
+    text-overflow: ellipsis;
+}
+
+.fx-bar-gap {
+    flex: 1 1 auto;
+}
+
+.fx-bar-sep {
+    flex: 0 0 auto;
+    width: 1px;
+    height: 16px;
+    margin: 0 4px;
+    background: var(--g-line);
+}
+
+.fx-zoom-pct {
+    flex: 0 0 auto;
+    min-width: 44px;
+    height: 28px;
+    padding: 0 4px;
+    font: inherit;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    color: var(--g-text-dim);
+    cursor: pointer;
+    background: none;
+    border: 0;
+    border-radius: calc(6px * var(--g-radius));
+}
+
+.fx-zoom-pct:hover {
+    color: var(--g-text);
+    background: var(--g-hover);
+}
+
+/* ---------- 画布 ---------- */
+
+.fx-stage-cell {
+    position: relative;
+    grid-area: stage;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    /* 舞台外面那一圈：比栏深一档，舞台自己的边才看得出来 */
+    background: var(--g-bg, color-mix(in srgb, var(--g-panel) 70%, #000));
+    /* 画布里宿主那些层有自己的 z-index，关在这一格里 */
+    isolation: isolate;
+}
+
+.fx-canvas {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+}
+
+.fx .fx-stage.stage-stack {
+    position: absolute;
+    line-height: 0;
+    box-shadow: 0 0 0 1px var(--g-line);
+}
+
+/*
+ * 画布撑满这个容器。引擎会把画布的行内宽高写成缓冲的尺寸（setStageDisplaySize），而这一页放大看时
+ * 缓冲是封了顶的（Canvas.tsx 的 MAX_PIXELS），比容器小：不撑开的话舞台就缩在左上角，和手柄对不上。
+ * 行内样式只能用 !important 盖。
+ */
+.fx .fx-stage .stage-canvas {
+    width: 100% !important;
+    height: 100% !important;
+}
+
+/* 手柄画在舞台上面的一层：也是这一页接鼠标的地方 */
+.fx-gizmos {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+}
+
+/* 一句提醒 + 一个动作（环境光太亮、有几盏灯没有影子）：贴在画布这一格的顶上正中 */
+.fx-tip {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    z-index: 8;
+    display: inline-flex;
+    gap: 10px;
+    align-items: center;
+    height: 30px;
+    padding: 0 6px 0 12px;
+    font-size: 12px;
+    white-space: nowrap;
+    background: var(--g-panel);
+    border: 1px solid var(--g-line);
+    border-radius: calc(6px * var(--g-radius));
+    transform: translateX(-50%);
+}
+
+.fx-tip .fx-btn {
+    height: 22px;
+}
+
+.fx-tip-x {
+    width: 22px;
+    height: 22px;
+    margin-left: -6px;
+}
+
+/* ---------- 画布下面：这一组的帧 ---------- */
+
+.fx-frames {
+    display: flex;
+    grid-area: frames;
+    gap: 10px;
+    align-items: center;
+    min-width: 0;
+    padding: 8px 12px;
+    border-top: 1px solid var(--g-line);
+}
+
+.fx-frames-play {
+    display: grid;
+    flex: 0 0 auto;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    color: var(--g-text);
+    cursor: pointer;
+    background: var(--p2-raise, var(--g-input));
+    border: 0;
+    border-radius: 50%;
+}
+
+.fx-frames-play:hover {
+    background: var(--g-hover);
+}
+
+.fx-frames-name {
+    flex: 0 0 auto;
+    max-width: 96px;
+    overflow: hidden;
+    font-weight: 500;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.fx-frames-list {
+    display: flex;
+    flex: 1 1 auto;
+    gap: 6px;
+    min-width: 0;
+    padding: 2px;
+    overflow: auto hidden;
+    scrollbar-width: thin;
+}
+
+.fx-frame {
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: column;
+    gap: 3px;
+    align-items: center;
+    width: 52px;
+    padding: 3px;
+    font: inherit;
+    color: var(--g-text-dim);
+    cursor: pointer;
+    background: none;
+    border: 0;
+    border-radius: calc(6px * var(--g-radius));
+}
+
+.fx-frame:hover {
+    background: var(--g-hover);
+}
+
+.fx-frame.is-on {
+    color: var(--g-text);
+    background: color-mix(in srgb, var(--g-accent) 20%, transparent);
+    box-shadow: inset 0 0 0 1.5px var(--g-accent);
+}
+
+.fx-frame-thumb {
+    width: 44px;
+    height: 36px;
+    background: var(--g-input) center / contain no-repeat;
+    border-radius: calc(4px * var(--g-radius));
+}
+
+.fx-frame-label {
+    display: inline-flex;
+    gap: 4px;
+    align-items: center;
+    font-size: 10.5px;
+    font-variant-numeric: tabular-nums;
+}
+
+/* 选中的那一件在这一帧单独改过 */
+.fx-frame-mark {
+    width: 6px;
+    height: 6px;
+    background: var(--g-accent);
+    border-radius: 50%;
+}
+
+/* ---------- 左栏：谁的页、造型、这一层上的 ---------- */
+
+.fx-left,
+.fx-right {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    background: var(--g-panel);
+}
+
+.fx-left {
+    grid-area: left;
+    border-right: 1px solid var(--g-line);
+}
+
+.fx-who {
+    display: flex;
+    flex: 0 0 auto;
+    gap: 8px;
+    align-items: center;
+    height: 42px;
+    padding: 0 8px 0 10px;
+    cursor: pointer;
+    border-bottom: 1px solid var(--g-line);
+}
+
+.fx-who:hover {
+    background: var(--g-hover);
+}
+
+.fx-who.is-on {
+    background: none;
+}
+
+.fx-who-thumb {
+    flex: 0 0 auto;
+    width: 24px;
+    height: 24px;
+    background: center / contain no-repeat;
+    border-radius: calc(5px * var(--g-radius));
+}
+
+.fx-who-thumb.is-scene {
+    background-size: cover;
+    border: 1px solid var(--g-line);
+}
+
+.fx-who-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    font-size: 13px;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.fx-who-sub {
+    flex: 0 0 auto;
+    font-size: 11px;
+    color: var(--g-text-dim);
+}
+
+.fx-who .fx-who-eye {
+    margin-left: 2px;
+}
+
+.fx-up {
+    margin-left: -4px;
+}
+
+/* 一截的小标题：「造型」「宝箱上的」 */
+.fx-pane-title {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    height: 34px;
+    padding: 0 12px 0 14px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--g-text-dim);
+    letter-spacing: 0.06em;
+}
+
+.fx-pane-note {
+    margin-left: auto;
+    font-weight: 400;
+    letter-spacing: 0;
+}
+
+/* 造型树占上半截，自己滚；清单占下半截 */
+.fx-tree {
+    display: flex;
+    flex: 0 1 auto;
+    flex-direction: column;
+    min-height: 120px;
+    max-height: 52%;
+    overflow: hidden;
+    border-bottom: 1px solid var(--g-line);
+}
+
+.fx-tree > * {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+}
+
+/*
+ * 造型树是装配编辑器那一棵（CostumeTree，画板列表的类）。画板的列表宽度写死成 216px（卡片收起时
+ * 不被挤变形），放进这一栏要铺满；行的高度、字号、选中的样子和下面清单的行对齐。
+ */
+.fx-tree .p2-layers-head,
+.fx-tree .p2-layers-list {
+    width: auto;
+}
+
+.fx-tree .p2-layers-head {
+    padding: 0 8px 0 14px;
+}
+
+.fx-tree .p2-layers-list {
+    padding: 0 4px 8px;
+    overflow: hidden auto;
+}
+
+.fx-tree .p2-layer {
+    height: 28px;
+    font-size: 12.5px;
+    color: var(--g-text);
+    border-radius: calc(5px * var(--g-radius));
+}
+
+.fx-tree .p2-layer.is-on {
+    background: color-mix(in srgb, var(--g-accent) 20%, transparent);
+    box-shadow: none;
+}
+
+.fx-tree .p2-layer.is-on .p2-layer-name {
+    font-weight: 500;
+}
+
+.fx-tree .rig-row.is-folder:hover:not(.is-on) {
+    background: var(--g-hover);
+}
+
+.fx-tree .rig-thumb {
+    width: 22px;
+    height: 22px;
+    /* 装配那边的缩略图垫的是白底，在这一栏里一块块白方块太跳：只垫一层很淡的底 */
+    background: color-mix(in srgb, var(--g-text) 7%, transparent);
+}
+
+.fx-tree .rig-count {
+    min-width: 14px;
+    text-align: right;
+    opacity: 0.7;
+}
+
+/* 造型树行尾：这一层自己有几盏灯、几个粒子 */
+.fx-badges {
+    display: inline-flex;
+    gap: 3px;
+    margin-right: 4px;
+    align-items: center;
+}
+
+.fx-badge {
+    display: inline-flex;
+    gap: 3px;
+    align-items: center;
+    font-size: 10.5px;
+    font-variant-numeric: tabular-nums;
+    color: var(--g-text-dim);
+}
+
+.fx-badge-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+}
+
+.fx-badge-dot.is-light {
+    background: #ffb45e;
+}
+
+.fx-badge-dot.is-emitter {
+    background: #c792ff;
+    border-radius: 2px;
+}
+
+.fx-list {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding-bottom: 10px;
+    overflow: hidden auto;
+}
+
+.fx-group {
+    padding: 2px 4px 6px;
+}
+
+.fx-group-head {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    width: 100%;
+    height: 26px;
+    padding: 0 4px 0 10px;
+    font: inherit;
+    font-size: 11.5px;
+    color: var(--g-text-dim);
+    text-align: left;
+    background: none;
+    border: 0;
+}
+
+.fx-group-title {
+    flex: 1 1 auto;
+}
+
+.fx-group-add {
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    color: var(--g-text-dim);
+    cursor: pointer;
+    background: none;
+    border: 0;
+    border-radius: calc(5px * var(--g-radius));
+}
+
+.fx-group-add:hover:not(:disabled) {
+    color: var(--g-text);
+    background: var(--g-hover);
+}
+
+.fx-group-add:disabled {
+    cursor: default;
+    opacity: 0.4;
+}
+
+.fx-empty {
+    padding: 2px 8px 4px 30px;
+    font-size: 11.5px;
+    color: var(--g-text-dim);
+    opacity: 0.7;
+}
+
+.fx-row {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    height: 28px;
+    padding: 0 4px 0 8px;
+    font-size: 12.5px;
+    cursor: pointer;
+    border-radius: calc(5px * var(--g-radius));
+    outline: none;
+}
+
+.fx-row:hover {
+    background: var(--g-hover);
+}
+
+.fx-row.is-on {
+    background: color-mix(in srgb, var(--g-accent) 20%, transparent);
+}
+
+.fx-row:focus-visible {
+    box-shadow: inset 0 0 0 1.5px var(--g-accent);
+}
+
+/* 跟着上一层的：字调灰一档，选中时照常 */
+.fx-row.is-inherited:not(.is-on) > :not(.fx-row-eye) {
+    opacity: 0.62;
+}
+
+.fx-row-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.fx-row-eye {
+    display: grid;
+    flex: 0 0 auto;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    color: var(--g-text-dim);
+    cursor: pointer;
+    background: none;
+    border: 0;
+    border-radius: calc(5px * var(--g-radius));
+    opacity: 0;
+}
+
+.fx-row:hover .fx-row-eye,
+.fx-row-eye.is-active,
+.fx-who .fx-row-eye {
+    opacity: 1;
+}
+
+.fx-row-eye:hover:not(:disabled) {
+    color: var(--g-text);
+    background: var(--g-hover);
+}
+
+/* 看着的这一帧单独改过它 */
+.fx-row-flag {
+    flex: 0 0 auto;
+    padding: 0 5px;
+    font-size: 10px;
+    line-height: 16px;
+    color: var(--g-accent);
+    background: color-mix(in srgb, var(--g-accent) 16%, transparent);
+    border-radius: calc(4px * var(--g-radius));
+}
+
+/* 灯：一颗它自己颜色的点；关着的是空心 */
+.fx-dot {
+    flex: 0 0 auto;
+    width: 10px;
+    height: 10px;
+    margin: 0 4px;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--g-text) 55%, transparent);
+}
+
+.fx-row.is-hidden .fx-dot {
+    background: none !important;
+}
+
+/* 发射器：它那个效果的小图（画在深底上的预览，不跟着主题变浅） */
+.fx-mini {
+    flex: 0 0 auto;
+    width: 18px;
+    height: 18px;
+    background: #0e1016 center / cover no-repeat;
+    border: 1px solid var(--g-line);
+    border-radius: calc(4px * var(--g-radius));
+}
+
+.fx-row-sub {
+    flex: 0 0 auto;
+    max-width: 80px;
+    overflow: hidden;
+    font-size: 11px;
+    color: var(--g-text-dim);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.fx-row-sub.is-warn {
+    max-width: none;
+    color: var(--g-warn, #ffb454);
+}
+
+/* 场景那一层的「角色身上的」：整条标题能点，收着时只剩一行 */
+.fx-carried {
+    cursor: pointer;
+}
+
+.fx-carried:hover {
+    color: var(--g-text);
+}
+
+/* 一个小数字：这组有几件 / 这里改了几项 */
+.fx-count {
+    flex: 0 0 auto;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    font-size: 10.5px;
+    line-height: 18px;
+    color: var(--g-text-dim);
+    text-align: center;
+    background: var(--p2-raise, var(--g-input));
+    border-radius: calc(9px * var(--g-radius));
+}
+
+/* ---------- 右栏 ---------- */
+
+.fx-right {
+    grid-area: right;
+    border-left: 1px solid var(--g-line);
+}
+
+.fx-what {
+    display: flex;
+    flex: 0 0 auto;
+    gap: 10px;
+    align-items: center;
+    min-height: 56px;
+    padding: 8px 12px 8px 14px;
+    border-bottom: 1px solid var(--g-line);
+}
+
+.fx-what-icon {
+    display: grid;
+    flex: 0 0 auto;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    color: var(--g-text-dim);
+    background: var(--p2-raise, var(--g-input));
+    border-radius: calc(7px * var(--g-radius));
+}
+
+.fx-what-text {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.fx-what-title {
+    overflow: hidden;
+    font-size: 13.5px;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.fx-what-sub {
+    overflow: hidden;
+    font-size: 11px;
+    color: var(--g-text-dim);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* 头下面那一条：改到整组还是只这一帧 */
+.fx-what-bar {
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--g-line);
+}
+
+.fx-scope-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.fx-scope-row .p2-seg {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.fx-scope-row .p2-seg button {
+    flex: 1 1 0;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.fx-scope-label {
+    flex: 0 0 auto;
+    font-size: 11.5px;
+    color: var(--g-text-dim);
+}
+
+.fx-scope-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.fx-right-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden auto;
+}
+
+/* 卡片头右边：现在改的是哪一层（整个角色 / 某个文件夹 / 这张造型），或者它的主人是谁 */
+.fx-scope,
+.p2-select.fx-scope {
+    display: inline-flex;
+    flex: 0 0 auto;
+    gap: 3px;
+    align-items: center;
+    width: auto;
+    max-width: 128px;
+    height: 22px;
+    margin-left: auto;
+    padding: 0 5px 0 9px;
+    font: inherit;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--g-text-dim);
+    cursor: pointer;
+    background: var(--g-input);
+    border: 0;
+    border-radius: calc(11px * var(--g-radius));
+}
+
+.fx-scope:hover {
+    color: var(--g-text);
+}
+
+.fx-scope.is-own {
+    color: var(--g-accent);
+    background: color-mix(in srgb, var(--g-accent) 16%, transparent);
+}
+
+/* 没改过、跟着上一级（或跟着效果）的行：控件调灰，照样能改 */
+.fx .p2-field.is-inherit > :not(.p2-field-label):not(.fx-tag) {
+    opacity: 0.5;
+}
+
+/* 这一行此刻不起作用（灯关着、日月光关着）：整行调灰 */
+.fx .p2-field.is-off > :not(.fx-tag) {
+    opacity: 0.45;
+}
+
+/* 行尾的小标记：这一行是这张造型 / 这个发射器自己改过的，点一下改回去 */
+.fx-tag {
+    flex: 0 0 auto;
+    height: 18px;
+    padding: 0 6px;
+    font: inherit;
+    font-size: 10.5px;
+    line-height: 18px;
+    color: var(--g-accent);
+    white-space: nowrap;
+    cursor: pointer;
+    background: color-mix(in srgb, var(--g-accent) 16%, transparent);
+    border: 0;
+    border-radius: calc(9px * var(--g-radius));
+}
+
+.fx-tag:hover {
+    color: var(--g-on-accent);
+    background: var(--g-accent);
+}
+
+/* 清单里的那颗只是说明（这一件只属于哪张造型），不能点；选中的行底色就是强调色，所以这颗用中性的 */
+.fx-tag.is-plain {
+    max-width: 64px;
+    overflow: hidden;
+    color: var(--g-text-dim);
+    text-overflow: ellipsis;
+    pointer-events: none;
+    background: var(--p2-raise);
+}
+
+/* 节内「更多」：收着的时候右边说里面有什么 */
+.fx-more {
+    display: flex;
+    gap: 5px;
+    align-items: center;
+    width: 100%;
+    height: 24px;
+    padding: 0;
+    font: inherit;
+    font-size: 11px;
+    color: var(--g-text-dim);
+    text-align: left;
+    cursor: pointer;
+    background: none;
+    border: 0;
+}
+
+.fx-more:hover {
+    color: var(--g-text);
+}
+
+.fx-more-sum {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin-left: 4px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    opacity: 0.75;
+}
+
+/* 一句状态（这一行为什么是这样），不是说明书 */
+.fx-note {
+    font-size: 11px;
+    line-height: 1.6;
+    color: var(--g-text-dim);
+}
+
+.fx-note.is-warn {
+    color: var(--g-warn, #ffb454);
+}
+
+/* 分段里项多的时候（什么时候发：五项）铺满一行、自己换行 */
+.fx .p2-field.fx-fill > .p2-seg {
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    min-width: 0;
+}
+
+.fx .p2-field.fx-fill > .p2-seg button {
+    flex: 1 1 auto;
+    white-space: nowrap;
+}
+
+/*
+ * 带范围的数，线画的范围比能填的范围窄（强度的线到 600，能填到 2000）：
+ * 和画板数值框自己那道线（.p2-number.has-track）一个样子，位置由外面这层给。
+ */
+.fx-num {
+    display: flex;
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.fx-num > .p2-number {
+    flex: 1 1 auto;
+}
+
+.fx-num.is-ranged > .p2-number {
+    position: relative;
+}
+
+.fx-num.is-ranged > .p2-number::after {
+    position: absolute;
+    right: 7px;
+    bottom: 3px;
+    left: 7px;
+    height: 2px;
+    content: '';
+    background: linear-gradient(90deg, color-mix(in srgb, var(--g-text) 55%, transparent) var(--p2-track, 0%), var(--p2-raise) 0);
+    border-radius: 1px;
+    pointer-events: none;
+}
+
+.fx-num.is-ranged > .p2-number:focus-within::after {
+    background: linear-gradient(90deg, var(--g-accent) var(--p2-track, 0%), var(--p2-raise) 0);
+}
+
+/* 文字小按钮（生成 / 导入 / 清除、编辑、提醒里的那个动作） */
+.fx-btn {
+    display: inline-flex;
+    flex: 0 0 auto;
+    gap: 5px;
+    align-items: center;
+    height: 26px;
+    padding: 0 9px;
+    font: inherit;
+    font-size: 11.5px;
+    color: var(--g-text);
+    white-space: nowrap;
+    cursor: pointer;
+    background: var(--p2-raise, color-mix(in srgb, var(--g-text) 13%, transparent));
+    border: 0;
+    border-radius: var(--p2-r-sm, calc(6px * var(--g-radius)));
+}
+
+.fx-btn:hover:not(:disabled) {
+    background: var(--p2-raise-hi, color-mix(in srgb, var(--g-text) 19%, transparent));
+}
+
+.fx-btn:disabled {
+    cursor: default;
+    opacity: 0.4;
+}
+
+.fx-btn.is-primary {
+    color: var(--g-on-accent);
+    background: var(--g-accent);
+}
+
+.fx-btn.is-primary:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--g-accent) 88%, var(--g-text));
+}
+
+/* 灯的预设那一行：一颗它的颜色 + 预设名，点它出卡片 */
+.p2-select.fx-preset {
+    gap: 2px;
+    cursor: pointer;
+}
+
+.p2-select.fx-preset .fx-dot {
+    width: 10px;
+    height: 10px;
+    margin: 0 4px 0 0;
+    box-shadow: none;
+}
+
+/* 发射器用的是哪个效果：小图 + 名字，点它换，右边进粒子编辑器 */
+.fx-effect {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    padding: 6px 8px 6px 6px;
+    background: var(--g-input);
+    border: 1px solid transparent;
+    border-radius: var(--p2-r-sm);
+}
+
+.fx-effect:hover {
+    border-color: var(--g-line);
+}
+
+.fx-effect.is-missing .fx-effect-name {
+    color: var(--g-warn, #ffb454);
+}
+
+.fx-effect-pick {
+    display: flex;
+    flex: 1 1 auto;
+    gap: 10px;
+    align-items: center;
+    min-width: 0;
+    padding: 0;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+    background: none;
+    border: 0;
+}
+
+.fx-effect-pick:disabled {
+    cursor: default;
+}
+
+.fx-effect-thumb {
+    flex: 0 0 auto;
+    width: 44px;
+    height: 44px;
+    background: #0e1016 center / cover no-repeat;
+    border-radius: calc(6px * var(--g-radius));
+}
+
+.fx-effect-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* 方向：一个小表盘 + 数 */
+.fx-dial {
+    position: relative;
+    flex: 0 0 auto;
+    width: 28px;
+    height: 28px;
+    cursor: grab;
+    background: var(--g-input);
+    border-radius: 50%;
+    touch-action: none;
+}
+
+.fx-dial.is-off {
+    cursor: default;
+}
+
+.fx-dial::after {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 2px;
+    height: 10px;
+    margin: -10px 0 0 -1px;
+    content: '';
+    background: var(--g-text);
+    border-radius: 1px;
+    transform: rotate(var(--fx-angle, 0deg));
+    transform-origin: 50% 100%;
+}
+
+/* 法线贴图：那张图 + 三个动作 */
+.fx-normal {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.fx-normal-thumb {
+    flex: 0 0 auto;
+    width: 44px;
+    height: 44px;
+    background: var(--g-input) center / contain no-repeat;
+    border-radius: calc(6px * var(--g-radius));
+}
+
+.fx-normal-thumb.is-empty {
+    background: none;
+    border: 1px dashed var(--g-line);
+}
+
+.fx-normal-btns {
+    display: flex;
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    gap: 6px;
+    min-width: 0;
+}
+
+/* 光照关着：风格卡片整组调灰（还能点，点了只是存下来） */
+.fx .pick-cards.is-off {
+    opacity: 0.5;
+}
+
+/* 右栏里三张 72 的卡片两端对齐 */
+.fx .fx-right .pick-cards {
+    justify-content: space-between;
+}
+
+/* ---------- 点「＋」弹出来的那一格卡片（AnchorPop，挂在 body 上，不在 .fx 里面） ---------- */
+
+.anchor-pop.fx-pick {
+    max-height: min(520px, calc(100vh - 28px));
+}
+
+.fx-pick-title {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--g-text-dim);
+    letter-spacing: 0.06em;
+}
+
+/* 没有缩略图的灯：按它的颜色画一团光（聚光是一个扇面） */
+.fx-glow {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/* 没有图的风格：用它的环境光和日月光颜色垫一块 */
+.fx-swatch {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/* 「存为风格」「改名」：一个名字 + 存 */
+.fx-name-pop {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    width: 208px;
+}
+
+.fx-name-input {
+    flex: 1 1 0;
+    min-width: 0;
+    height: 26px;
+    padding: 0 8px;
+    font: inherit;
+    font-size: 12px;
+    color: var(--g-text);
+    background: var(--g-input);
+    border: 1px solid transparent;
+    border-radius: var(--p2-r-sm, calc(6px * var(--g-radius)));
+    outline: none;
+}
+
+.fx-name-input:focus {
+    border-color: var(--g-accent);
+}
+
+.fx-name-note {
+    flex: 1 1 100%;
+    font-size: 11px;
+    color: var(--g-warn, #ffb454);
+}
+
+/* 只读（协作里没有编辑权限）：能看、能选、能转镜头，改不了 */
+.fx.is-readonly .fx-tag {
+    pointer-events: none;
+}
+
+.fx-tree .rig-row.is-folder {
+    cursor: pointer;
+}
+
+/* 「高级」两个字不许被后面那串摘要挤成两行 */
+.fx-more > span:not(.fx-more-sum) {
+    flex: 0 0 auto;
+    white-space: nowrap;
+}
+
+.fx-anchor-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    font-size: 12px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}

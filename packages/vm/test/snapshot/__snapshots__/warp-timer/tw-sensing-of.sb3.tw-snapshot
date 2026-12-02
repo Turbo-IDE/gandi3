@@ -1,0 +1,152 @@
+// TW Snapshot
+// Input SHA-256: 2086fa5dfdd5f98dcafc01064231a018edb5698b3b4cc403a9cfaeabb5125c06
+
+// Sprite2 script
+(function factoryXYZ(thread) { const target = thread.target; const runtime = target.runtime; const stage = runtime.getTargetForStage();
+const b0 = runtime.getOpcodeFunction("looks_say");
+const b1 = globalState.blockUtility;
+const b2 = stage && stage.lookupVariableByNameAndType("Stage variable", "", true);
+const b3 = runtime.getSpriteTargetByName("Test sprite");
+const b4 = b3 && b3.lookupVariableByNameAndType("Private variable", "", true);
+const b5 = stage && stage.lookupVariableByNameAndType("This variable used to exist", "", true);
+const b6 = stage.variables["GTmK+*w8mNQP,z`4WG8#"];
+const b7 = runtime.getSpriteTargetByName("Sprite that doesn't exist");
+const $fn = function funXYZ () {
+let a0, a1;
+a0 = {"MESSAGE":"plan 32",}, b1.init(thread, "oX(r}qUQo7fd[u~D_4@T", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+if (((stage.getCostumes().length && stage.currentCostume + 1) === 2)) {
+a0 = {"MESSAGE":"pass backdrop #",}, b1.init(thread, "T9..K[5LEO1f~{%eoPU;", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (strEqualsCI((stage.getCostumes()[stage.currentCostume]?.name ?? ""), "backdrop name test")) {
+a0 = {"MESSAGE":"pass backdrop name",}, b1.init(thread, "q63|^NKAu?OMK%W-s}+~", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (((stage ? stage.volume : 0) === 45)) {
+a0 = {"MESSAGE":"pass stage volume",}, b1.init(thread, "9Coi(uM:DG!WPZ($,SnY", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (strEqualsCI(("" + (b2 ? b2.value : 0)), "variable in stage")) {
+a0 = {"MESSAGE":"pass stage variable",}, b1.init(thread, "D_EA]xN%|[NsTKqc4up9", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (((b3 ? b3.x : 0) === 19)) {
+a0 = {"MESSAGE":"pass x",}, b1.init(thread, "ek^n,6zjHyX;YOW;H@]?", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (((b3 ? b3.y : 0) === 20)) {
+a0 = {"MESSAGE":"pass y",}, b1.init(thread, "-DZ%ny~~x.m12l9I64~W", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (((b3 ? b3.direction : 0) === 89)) {
+a0 = {"MESSAGE":"pass direction",}, b1.init(thread, "$Y=E2o@3oa-^OHt5v:-b", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (((b3 ? (b3.getCostumes().length && b3.currentCostume + 1) : 0) === 3)) {
+a0 = {"MESSAGE":"pass costume #",}, b1.init(thread, "+zO[+f?c7F`ZGTbD.oqI", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (strEqualsCI(("" + (b3 ? (b3.getCostumes()[b3.currentCostume]?.name ?? "") : 0)), "costume name test")) {
+a0 = {"MESSAGE":"pass costume name",}, b1.init(thread, "Y6L|T0Pvwsct2gq+HGvv", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (((b3 ? b3.size : 0) === 76.01)) {
+a0 = {"MESSAGE":"pass size",}, b1.init(thread, "IBZv@o)qX~r6)!;hqaWa", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (((b3 ? b3.volume : 0) === 14.3)) {
+a0 = {"MESSAGE":"pass volume",}, b1.init(thread, "JBHJ,)N)@]~;;yFTY`RG", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (strEqualsCI(("" + (b4 ? b4.value : 0)), "private variable value")) {
+a0 = {"MESSAGE":"pass private variable",}, b1.init(thread, "#jYbx])r8^`95~ZgPtZD", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (compareEqual((b5 ? b5.value : 0), 0)) {
+a0 = {"MESSAGE":"pass non existent variable",}, b1.init(thread, ")nnN?*l+E)dC(fT5(_@q", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+b6.value = (("" + randomInt(1, 9)) + ("" + randomInt(1, 9)));
+if (compareEqual(runtime.ext_scratch3_sensing.getAttributeOf({OBJECT: b6.value, PROPERTY: "backdrop #" }), 0)) {
+a0 = {"MESSAGE":"pass NE backdrop #",}, b1.init(thread, "UFr{fbR3@a.u_paq:r]F", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (compareEqual(runtime.ext_scratch3_sensing.getAttributeOf({OBJECT: ("" + b6.value), PROPERTY: "backdrop name" }), 0)) {
+a0 = {"MESSAGE":"pass NE backdrop name",}, b1.init(thread, "wzVsIitt0^t(wDS-V3?Z", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (compareEqual(runtime.ext_scratch3_sensing.getAttributeOf({OBJECT: ("" + b6.value), PROPERTY: "volume" }), 0)) {
+a0 = {"MESSAGE":"pass NE volume",}, b1.init(thread, ":SZx%]xR5t`;;@M~:jT:", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (compareEqual(runtime.ext_scratch3_sensing.getAttributeOf({OBJECT: ("" + b6.value), PROPERTY: "Stage variable" }), 0)) {
+a0 = {"MESSAGE":"pass NE stage variable",}, b1.init(thread, "!eEjdEJj!yYb{buag^M[", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (compareEqual(runtime.ext_scratch3_sensing.getAttributeOf({OBJECT: ("" + b6.value), PROPERTY: "x position" }), 0)) {
+a0 = {"MESSAGE":"pass NE x",}, b1.init(thread, "!6!o,FiLV=w2bS~{R|AK", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (compareEqual(runtime.ext_scratch3_sensing.getAttributeOf({OBJECT: ("" + b6.value), PROPERTY: "y position" }), 0)) {
+a0 = {"MESSAGE":"pass NE y",}, b1.init(thread, "5K7_7*adzRDbfFjxanQF", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (compareEqual(runtime.ext_scratch3_sensing.getAttributeOf({OBJECT: ("" + b6.value), PROPERTY: "direction" }), 0)) {
+a0 = {"MESSAGE":"pass NE direction",}, b1.init(thread, "D{z)e;(*H|.gAykbuSkE", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (compareEqual(runtime.ext_scratch3_sensing.getAttributeOf({OBJECT: ("" + b6.value), PROPERTY: "costume #" }), 0)) {
+a0 = {"MESSAGE":"pass NE costume #",}, b1.init(thread, "WgCH3j9ObHA,;P3T=now", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (compareEqual(runtime.ext_scratch3_sensing.getAttributeOf({OBJECT: ("" + b6.value), PROPERTY: "costume name" }), 0)) {
+a0 = {"MESSAGE":"pass NE costume name",}, b1.init(thread, "qhxQy$^wiOTOEu.=2^i)", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (compareEqual(runtime.ext_scratch3_sensing.getAttributeOf({OBJECT: ("" + b6.value), PROPERTY: "size" }), 0)) {
+a0 = {"MESSAGE":"pass NE size",}, b1.init(thread, "+6V.t=]xZ=Gl?%-OWbFy", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (compareEqual(runtime.ext_scratch3_sensing.getAttributeOf({OBJECT: ("" + b6.value), PROPERTY: "volume" }), 0)) {
+a0 = {"MESSAGE":"pass NE volume",}, b1.init(thread, "*E:B}?C@H2ce2uRr9.9=", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (compareEqual(runtime.ext_scratch3_sensing.getAttributeOf({OBJECT: ("" + b6.value), PROPERTY: "Private variable" }), 0)) {
+a0 = {"MESSAGE":"pass NE private variable",}, b1.init(thread, "B6r;3{7R7g4Z.pzeGiCM", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (((b7 ? b7.x : 0) === 0)) {
+a0 = {"MESSAGE":"pass NE backdrop #",}, b1.init(thread, "q[X%xv.u6==Riu20?y{I", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (((b7 ? b7.y : 0) === 0)) {
+a0 = {"MESSAGE":"pass NE backdrop name",}, b1.init(thread, "?M4CH@e3~]30+$4[brH[", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (((b7 ? b7.direction : 0) === 0)) {
+a0 = {"MESSAGE":"pass NE volume",}, b1.init(thread, "H:D~v_)nZ?oJ8X|qHag#", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (((b7 ? (b7.getCostumes().length && b7.currentCostume + 1) : 0) === 0)) {
+a0 = {"MESSAGE":"pass NE stage variable",}, b1.init(thread, "lqwZ[26e,$PwYz,OlO0X", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (compareEqual((b7 ? (b7.getCostumes()[b7.currentCostume]?.name ?? "") : 0), 0)) {
+a0 = {"MESSAGE":"pass NE x",}, b1.init(thread, "I@zdHi0kl|{:ze_J.}S_", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (((b7 ? b7.size : 0) === 0)) {
+a0 = {"MESSAGE":"pass NE y",}, b1.init(thread, "qD{Ni|{SL:`04:Gj/A7B", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (((b7 ? b7.volume : 0) === 0)) {
+a0 = {"MESSAGE":"pass NE direction",}, b1.init(thread, "vvB(iq@jjvj{=_{:6DXZ", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+a0 = {"MESSAGE":"end",}, b1.init(thread, "dJRK.)mKX6,r26Jy]5qr", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+retire(); return;
+};
+$fn.rebind = t => { thread = t; };
+return $fn; })

@@ -1,0 +1,2369 @@
+// TW Snapshot
+// Input SHA-256: a419afcd49227908f6e7639bf006dca32430d3b406fbd9cd72aa14957d95ab67
+
+// Sprite1 script
+(function factoryXYZ(thread) { const target = thread.target; const runtime = target.runtime; const stage = runtime.getTargetForStage();
+const b0 = runtime.getOpcodeFunction("looks_say");
+const b1 = globalState.blockUtility;
+const $fn = function funXYZ () {
+let a0, a1;
+a0 = {"MESSAGE":"plan 0",}, b1.init(thread, "f)", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 1: 0 should be < 0",}, b1.init(thread, "tB", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 2: 0 should be = 0",}, b1.init(thread, "tD", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 3: 0 should be > 0",}, b1.init(thread, "tF", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 4: 0 should be < 0.0",}, b1.init(thread, "tH", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 5: 0 should be = 0.0",}, b1.init(thread, "tJ", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 6: 0 should be > 0.0",}, b1.init(thread, "tL", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 7: 0 should be < 1.23",}, b1.init(thread, "tN", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 8: 0 should be = 1.23",}, b1.init(thread, "tP", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 9: 0 should be > 1.23",}, b1.init(thread, "tR", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 10: 0 should be < .23",}, b1.init(thread, "tT", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 11: 0 should be = .23",}, b1.init(thread, "tV", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 12: 0 should be > .23",}, b1.init(thread, "tX", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 13: 0 should be < 0.123",}, b1.init(thread, "tZ", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 14: 0 should be = 0.123",}, b1.init(thread, "t1", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 15: 0 should be > 0.123",}, b1.init(thread, "t3", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 16: 0 should be < -0",}, b1.init(thread, "t5", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 17: 0 should be = -0",}, b1.init(thread, "t7", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 18: 0 should be > -0",}, b1.init(thread, "t9", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 19: 0 should be < -1",}, b1.init(thread, "t#", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 20: 0 should be = -1",}, b1.init(thread, "t(", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 21: 0 should be > -1",}, b1.init(thread, "t*", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 22: 0 should be < true",}, b1.init(thread, "t,", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 23: 0 should be = true",}, b1.init(thread, "t.", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 24: 0 should be > true",}, b1.init(thread, "t:", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 25: 0 should be < false",}, b1.init(thread, "t=", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 26: 0 should be = false",}, b1.init(thread, "t@", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 27: 0 should be > false",}, b1.init(thread, "t]", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 28: 0 should be < NaN",}, b1.init(thread, "t_", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 29: 0 should be = NaN",}, b1.init(thread, "t{", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 30: 0 should be > NaN",}, b1.init(thread, "t}", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 31: 0 should be < Infinity",}, b1.init(thread, "ua", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 32: 0 should be = Infinity",}, b1.init(thread, "uc", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 33: 0 should be > Infinity",}, b1.init(thread, "ue", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 34: 0 should be < banana",}, b1.init(thread, "ug", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 35: 0 should be = banana",}, b1.init(thread, "ui", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 36: 0 should be > banana",}, b1.init(thread, "uk", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 37: 0 should be < 🎉",}, b1.init(thread, "um", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 38: 0 should be = 🎉",}, b1.init(thread, "uo", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 39: 0 should be > 🎉",}, b1.init(thread, "uq", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 40: 0 should be < ",}, b1.init(thread, "us", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 41: 0 should be = ",}, b1.init(thread, "uu", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 42: 0 should be > ",}, b1.init(thread, "uw", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 43: 0.0 should be < 0",}, b1.init(thread, "uy", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 44: 0.0 should be = 0",}, b1.init(thread, "uA", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 45: 0.0 should be > 0",}, b1.init(thread, "uC", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 46: 0.0 should be < 0.0",}, b1.init(thread, "uE", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 47: 0.0 should be = 0.0",}, b1.init(thread, "uG", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 48: 0.0 should be > 0.0",}, b1.init(thread, "uI", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 49: 0.0 should be < 1.23",}, b1.init(thread, "uK", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 50: 0.0 should be = 1.23",}, b1.init(thread, "uM", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 51: 0.0 should be > 1.23",}, b1.init(thread, "uO", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 52: 0.0 should be < .23",}, b1.init(thread, "uQ", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 53: 0.0 should be = .23",}, b1.init(thread, "uS", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 54: 0.0 should be > .23",}, b1.init(thread, "uU", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 55: 0.0 should be < 0.123",}, b1.init(thread, "uW", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 56: 0.0 should be = 0.123",}, b1.init(thread, "uY", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 57: 0.0 should be > 0.123",}, b1.init(thread, "u0", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 58: 0.0 should be < -0",}, b1.init(thread, "u2", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 59: 0.0 should be = -0",}, b1.init(thread, "u4", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 60: 0.0 should be > -0",}, b1.init(thread, "u6", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 61: 0.0 should be < -1",}, b1.init(thread, "u8", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 62: 0.0 should be = -1",}, b1.init(thread, "u!", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 63: 0.0 should be > -1",}, b1.init(thread, "u%", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 64: 0.0 should be < true",}, b1.init(thread, "u)", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 65: 0.0 should be = true",}, b1.init(thread, "u+", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 66: 0.0 should be > true",}, b1.init(thread, "u-", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 67: 0.0 should be < false",}, b1.init(thread, "u/", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 68: 0.0 should be = false",}, b1.init(thread, "u;", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 69: 0.0 should be > false",}, b1.init(thread, "u?", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 70: 0.0 should be < NaN",}, b1.init(thread, "u[", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 71: 0.0 should be = NaN",}, b1.init(thread, "u^", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 72: 0.0 should be > NaN",}, b1.init(thread, "u`", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 73: 0.0 should be < Infinity",}, b1.init(thread, "u|", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 74: 0.0 should be = Infinity",}, b1.init(thread, "u~", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 75: 0.0 should be > Infinity",}, b1.init(thread, "vb", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 76: 0.0 should be < banana",}, b1.init(thread, "vd", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 77: 0.0 should be = banana",}, b1.init(thread, "vf", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 78: 0.0 should be > banana",}, b1.init(thread, "vh", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 79: 0.0 should be < 🎉",}, b1.init(thread, "vj", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 80: 0.0 should be = 🎉",}, b1.init(thread, "vl", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 81: 0.0 should be > 🎉",}, b1.init(thread, "vn", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 82: 0.0 should be < ",}, b1.init(thread, "vp", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 83: 0.0 should be = ",}, b1.init(thread, "vr", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 84: 0.0 should be > ",}, b1.init(thread, "vt", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 85: 1.23 should be < 0",}, b1.init(thread, "vv", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 86: 1.23 should be = 0",}, b1.init(thread, "vx", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 87: 1.23 should be > 0",}, b1.init(thread, "vz", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 88: 1.23 should be < 0.0",}, b1.init(thread, "vB", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 89: 1.23 should be = 0.0",}, b1.init(thread, "vD", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 90: 1.23 should be > 0.0",}, b1.init(thread, "vF", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 91: 1.23 should be < 1.23",}, b1.init(thread, "vH", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 92: 1.23 should be = 1.23",}, b1.init(thread, "vJ", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 93: 1.23 should be > 1.23",}, b1.init(thread, "vL", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 94: 1.23 should be < .23",}, b1.init(thread, "vN", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 95: 1.23 should be = .23",}, b1.init(thread, "vP", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 96: 1.23 should be > .23",}, b1.init(thread, "vR", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 97: 1.23 should be < 0.123",}, b1.init(thread, "vT", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 98: 1.23 should be = 0.123",}, b1.init(thread, "vV", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 99: 1.23 should be > 0.123",}, b1.init(thread, "vX", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 100: 1.23 should be < -0",}, b1.init(thread, "vZ", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 101: 1.23 should be = -0",}, b1.init(thread, "v1", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 102: 1.23 should be > -0",}, b1.init(thread, "v3", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 103: 1.23 should be < -1",}, b1.init(thread, "v5", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 104: 1.23 should be = -1",}, b1.init(thread, "v7", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 105: 1.23 should be > -1",}, b1.init(thread, "v9", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 106: 1.23 should be < true",}, b1.init(thread, "v#", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 107: 1.23 should be = true",}, b1.init(thread, "v(", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 108: 1.23 should be > true",}, b1.init(thread, "v*", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 109: 1.23 should be < false",}, b1.init(thread, "v,", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 110: 1.23 should be = false",}, b1.init(thread, "v.", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 111: 1.23 should be > false",}, b1.init(thread, "v:", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 112: 1.23 should be < NaN",}, b1.init(thread, "v=", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 113: 1.23 should be = NaN",}, b1.init(thread, "v@", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 114: 1.23 should be > NaN",}, b1.init(thread, "v]", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 115: 1.23 should be < Infinity",}, b1.init(thread, "v_", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 116: 1.23 should be = Infinity",}, b1.init(thread, "v{", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 117: 1.23 should be > Infinity",}, b1.init(thread, "v}", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 118: 1.23 should be < banana",}, b1.init(thread, "wa", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 119: 1.23 should be = banana",}, b1.init(thread, "wc", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 120: 1.23 should be > banana",}, b1.init(thread, "we", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 121: 1.23 should be < 🎉",}, b1.init(thread, "wg", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 122: 1.23 should be = 🎉",}, b1.init(thread, "wi", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 123: 1.23 should be > 🎉",}, b1.init(thread, "wk", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 124: 1.23 should be < ",}, b1.init(thread, "wm", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 125: 1.23 should be = ",}, b1.init(thread, "wo", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 126: 1.23 should be > ",}, b1.init(thread, "wq", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 127: .23 should be < 0",}, b1.init(thread, "ws", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 128: .23 should be = 0",}, b1.init(thread, "wu", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 129: .23 should be > 0",}, b1.init(thread, "ww", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 130: .23 should be < 0.0",}, b1.init(thread, "wy", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 131: .23 should be = 0.0",}, b1.init(thread, "wA", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 132: .23 should be > 0.0",}, b1.init(thread, "wC", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 133: .23 should be < 1.23",}, b1.init(thread, "wE", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 134: .23 should be = 1.23",}, b1.init(thread, "wG", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 135: .23 should be > 1.23",}, b1.init(thread, "wI", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 136: .23 should be < .23",}, b1.init(thread, "wK", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 137: .23 should be = .23",}, b1.init(thread, "wM", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 138: .23 should be > .23",}, b1.init(thread, "wO", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 139: .23 should be < 0.123",}, b1.init(thread, "wQ", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 140: .23 should be = 0.123",}, b1.init(thread, "wS", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 141: .23 should be > 0.123",}, b1.init(thread, "wU", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 142: .23 should be < -0",}, b1.init(thread, "wW", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 143: .23 should be = -0",}, b1.init(thread, "wY", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 144: .23 should be > -0",}, b1.init(thread, "w0", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 145: .23 should be < -1",}, b1.init(thread, "w2", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 146: .23 should be = -1",}, b1.init(thread, "w4", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 147: .23 should be > -1",}, b1.init(thread, "w6", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 148: .23 should be < true",}, b1.init(thread, "w8", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 149: .23 should be = true",}, b1.init(thread, "w!", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 150: .23 should be > true",}, b1.init(thread, "w%", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 151: .23 should be < false",}, b1.init(thread, "w)", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 152: .23 should be = false",}, b1.init(thread, "w+", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 153: .23 should be > false",}, b1.init(thread, "w-", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 154: .23 should be < NaN",}, b1.init(thread, "w/", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 155: .23 should be = NaN",}, b1.init(thread, "w;", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 156: .23 should be > NaN",}, b1.init(thread, "w?", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 157: .23 should be < Infinity",}, b1.init(thread, "w[", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 158: .23 should be = Infinity",}, b1.init(thread, "w^", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 159: .23 should be > Infinity",}, b1.init(thread, "w`", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 160: .23 should be < banana",}, b1.init(thread, "w|", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 161: .23 should be = banana",}, b1.init(thread, "w~", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 162: .23 should be > banana",}, b1.init(thread, "xb", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 163: .23 should be < 🎉",}, b1.init(thread, "xd", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 164: .23 should be = 🎉",}, b1.init(thread, "xf", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 165: .23 should be > 🎉",}, b1.init(thread, "xh", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 166: .23 should be < ",}, b1.init(thread, "xj", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 167: .23 should be = ",}, b1.init(thread, "xl", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 168: .23 should be > ",}, b1.init(thread, "xn", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 169: 0.123 should be < 0",}, b1.init(thread, "xp", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 170: 0.123 should be = 0",}, b1.init(thread, "xr", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 171: 0.123 should be > 0",}, b1.init(thread, "xt", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 172: 0.123 should be < 0.0",}, b1.init(thread, "xv", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 173: 0.123 should be = 0.0",}, b1.init(thread, "xx", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 174: 0.123 should be > 0.0",}, b1.init(thread, "xz", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 175: 0.123 should be < 1.23",}, b1.init(thread, "xB", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 176: 0.123 should be = 1.23",}, b1.init(thread, "xD", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 177: 0.123 should be > 1.23",}, b1.init(thread, "xF", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 178: 0.123 should be < .23",}, b1.init(thread, "xH", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 179: 0.123 should be = .23",}, b1.init(thread, "xJ", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 180: 0.123 should be > .23",}, b1.init(thread, "xL", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 181: 0.123 should be < 0.123",}, b1.init(thread, "xN", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 182: 0.123 should be = 0.123",}, b1.init(thread, "xP", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 183: 0.123 should be > 0.123",}, b1.init(thread, "xR", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 184: 0.123 should be < -0",}, b1.init(thread, "xT", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 185: 0.123 should be = -0",}, b1.init(thread, "xV", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 186: 0.123 should be > -0",}, b1.init(thread, "xX", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 187: 0.123 should be < -1",}, b1.init(thread, "xZ", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 188: 0.123 should be = -1",}, b1.init(thread, "x1", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 189: 0.123 should be > -1",}, b1.init(thread, "x3", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 190: 0.123 should be < true",}, b1.init(thread, "x5", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 191: 0.123 should be = true",}, b1.init(thread, "x7", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 192: 0.123 should be > true",}, b1.init(thread, "x9", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 193: 0.123 should be < false",}, b1.init(thread, "x#", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 194: 0.123 should be = false",}, b1.init(thread, "x(", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 195: 0.123 should be > false",}, b1.init(thread, "x*", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 196: 0.123 should be < NaN",}, b1.init(thread, "x,", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 197: 0.123 should be = NaN",}, b1.init(thread, "x.", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 198: 0.123 should be > NaN",}, b1.init(thread, "x:", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 199: 0.123 should be < Infinity",}, b1.init(thread, "x=", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 200: 0.123 should be = Infinity",}, b1.init(thread, "x@", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 201: 0.123 should be > Infinity",}, b1.init(thread, "x]", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 202: 0.123 should be < banana",}, b1.init(thread, "x_", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 203: 0.123 should be = banana",}, b1.init(thread, "x{", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 204: 0.123 should be > banana",}, b1.init(thread, "x}", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 205: 0.123 should be < 🎉",}, b1.init(thread, "ya", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 206: 0.123 should be = 🎉",}, b1.init(thread, "yc", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 207: 0.123 should be > 🎉",}, b1.init(thread, "ye", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 208: 0.123 should be < ",}, b1.init(thread, "yg", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 209: 0.123 should be = ",}, b1.init(thread, "yi", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 210: 0.123 should be > ",}, b1.init(thread, "yk", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 211: -0 should be < 0",}, b1.init(thread, "ym", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 212: -0 should be = 0",}, b1.init(thread, "yo", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 213: -0 should be > 0",}, b1.init(thread, "yq", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 214: -0 should be < 0.0",}, b1.init(thread, "ys", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 215: -0 should be = 0.0",}, b1.init(thread, "yu", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 216: -0 should be > 0.0",}, b1.init(thread, "yw", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 217: -0 should be < 1.23",}, b1.init(thread, "yy", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 218: -0 should be = 1.23",}, b1.init(thread, "yA", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 219: -0 should be > 1.23",}, b1.init(thread, "yC", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 220: -0 should be < .23",}, b1.init(thread, "yE", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 221: -0 should be = .23",}, b1.init(thread, "yG", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 222: -0 should be > .23",}, b1.init(thread, "yI", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 223: -0 should be < 0.123",}, b1.init(thread, "yK", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 224: -0 should be = 0.123",}, b1.init(thread, "yM", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 225: -0 should be > 0.123",}, b1.init(thread, "yO", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 226: -0 should be < -0",}, b1.init(thread, "yQ", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 227: -0 should be = -0",}, b1.init(thread, "yS", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 228: -0 should be > -0",}, b1.init(thread, "yU", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 229: -0 should be < -1",}, b1.init(thread, "yW", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 230: -0 should be = -1",}, b1.init(thread, "yY", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 231: -0 should be > -1",}, b1.init(thread, "y0", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 232: -0 should be < true",}, b1.init(thread, "y2", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 233: -0 should be = true",}, b1.init(thread, "y4", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 234: -0 should be > true",}, b1.init(thread, "y6", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 235: -0 should be < false",}, b1.init(thread, "y8", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 236: -0 should be = false",}, b1.init(thread, "y!", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 237: -0 should be > false",}, b1.init(thread, "y%", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 238: -0 should be < NaN",}, b1.init(thread, "y)", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 239: -0 should be = NaN",}, b1.init(thread, "y+", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 240: -0 should be > NaN",}, b1.init(thread, "y-", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 241: -0 should be < Infinity",}, b1.init(thread, "y/", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 242: -0 should be = Infinity",}, b1.init(thread, "y;", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 243: -0 should be > Infinity",}, b1.init(thread, "y?", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 244: -0 should be < banana",}, b1.init(thread, "y[", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 245: -0 should be = banana",}, b1.init(thread, "y^", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 246: -0 should be > banana",}, b1.init(thread, "y`", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 247: -0 should be < 🎉",}, b1.init(thread, "y|", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 248: -0 should be = 🎉",}, b1.init(thread, "y~", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 249: -0 should be > 🎉",}, b1.init(thread, "zb", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 250: -0 should be < ",}, b1.init(thread, "zd", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 251: -0 should be = ",}, b1.init(thread, "zf", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 252: -0 should be > ",}, b1.init(thread, "zh", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 253: -1 should be < 0",}, b1.init(thread, "zj", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 254: -1 should be = 0",}, b1.init(thread, "zl", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 255: -1 should be > 0",}, b1.init(thread, "zn", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 256: -1 should be < 0.0",}, b1.init(thread, "zp", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 257: -1 should be = 0.0",}, b1.init(thread, "zr", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 258: -1 should be > 0.0",}, b1.init(thread, "zt", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 259: -1 should be < 1.23",}, b1.init(thread, "zv", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 260: -1 should be = 1.23",}, b1.init(thread, "zx", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 261: -1 should be > 1.23",}, b1.init(thread, "zz", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 262: -1 should be < .23",}, b1.init(thread, "zB", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 263: -1 should be = .23",}, b1.init(thread, "zD", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 264: -1 should be > .23",}, b1.init(thread, "zF", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 265: -1 should be < 0.123",}, b1.init(thread, "zH", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 266: -1 should be = 0.123",}, b1.init(thread, "zJ", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 267: -1 should be > 0.123",}, b1.init(thread, "zL", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 268: -1 should be < -0",}, b1.init(thread, "zN", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 269: -1 should be = -0",}, b1.init(thread, "zP", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 270: -1 should be > -0",}, b1.init(thread, "zR", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 271: -1 should be < -1",}, b1.init(thread, "zT", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 272: -1 should be = -1",}, b1.init(thread, "zV", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 273: -1 should be > -1",}, b1.init(thread, "zX", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 274: -1 should be < true",}, b1.init(thread, "zZ", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 275: -1 should be = true",}, b1.init(thread, "z1", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 276: -1 should be > true",}, b1.init(thread, "z3", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 277: -1 should be < false",}, b1.init(thread, "z5", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 278: -1 should be = false",}, b1.init(thread, "z7", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 279: -1 should be > false",}, b1.init(thread, "z9", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 280: -1 should be < NaN",}, b1.init(thread, "z#", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 281: -1 should be = NaN",}, b1.init(thread, "z(", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 282: -1 should be > NaN",}, b1.init(thread, "z*", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 283: -1 should be < Infinity",}, b1.init(thread, "z,", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 284: -1 should be = Infinity",}, b1.init(thread, "z.", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 285: -1 should be > Infinity",}, b1.init(thread, "z:", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 286: -1 should be < banana",}, b1.init(thread, "z=", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 287: -1 should be = banana",}, b1.init(thread, "z@", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 288: -1 should be > banana",}, b1.init(thread, "z]", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 289: -1 should be < 🎉",}, b1.init(thread, "z_", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 290: -1 should be = 🎉",}, b1.init(thread, "z{", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 291: -1 should be > 🎉",}, b1.init(thread, "z}", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 292: -1 should be < ",}, b1.init(thread, "Aa", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 293: -1 should be = ",}, b1.init(thread, "Ac", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 294: -1 should be > ",}, b1.init(thread, "Ae", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 295: true should be < 0",}, b1.init(thread, "Ag", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 296: true should be = 0",}, b1.init(thread, "Ai", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 297: true should be > 0",}, b1.init(thread, "Ak", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 298: true should be < 0.0",}, b1.init(thread, "Am", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 299: true should be = 0.0",}, b1.init(thread, "Ao", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 300: true should be > 0.0",}, b1.init(thread, "Aq", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 301: true should be < 1.23",}, b1.init(thread, "As", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 302: true should be = 1.23",}, b1.init(thread, "Au", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 303: true should be > 1.23",}, b1.init(thread, "Aw", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 304: true should be < .23",}, b1.init(thread, "Ay", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 305: true should be = .23",}, b1.init(thread, "AA", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 306: true should be > .23",}, b1.init(thread, "AC", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 307: true should be < 0.123",}, b1.init(thread, "AE", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 308: true should be = 0.123",}, b1.init(thread, "AG", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 309: true should be > 0.123",}, b1.init(thread, "AI", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 310: true should be < -0",}, b1.init(thread, "AK", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 311: true should be = -0",}, b1.init(thread, "AM", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 312: true should be > -0",}, b1.init(thread, "AO", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 313: true should be < -1",}, b1.init(thread, "AQ", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 314: true should be = -1",}, b1.init(thread, "AS", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 315: true should be > -1",}, b1.init(thread, "AU", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 316: true should be < true",}, b1.init(thread, "AW", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 317: true should be = true",}, b1.init(thread, "AY", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 318: true should be > true",}, b1.init(thread, "A0", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 319: true should be < false",}, b1.init(thread, "A2", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 320: true should be = false",}, b1.init(thread, "A4", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 321: true should be > false",}, b1.init(thread, "A6", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 322: true should be < NaN",}, b1.init(thread, "A8", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 323: true should be = NaN",}, b1.init(thread, "A!", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 324: true should be > NaN",}, b1.init(thread, "A%", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 325: true should be < Infinity",}, b1.init(thread, "A)", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 326: true should be = Infinity",}, b1.init(thread, "A+", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 327: true should be > Infinity",}, b1.init(thread, "A-", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 328: true should be < banana",}, b1.init(thread, "A/", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 329: true should be = banana",}, b1.init(thread, "A;", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 330: true should be > banana",}, b1.init(thread, "A?", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 331: true should be < 🎉",}, b1.init(thread, "A[", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 332: true should be = 🎉",}, b1.init(thread, "A^", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 333: true should be > 🎉",}, b1.init(thread, "A`", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 334: true should be < ",}, b1.init(thread, "A|", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 335: true should be = ",}, b1.init(thread, "A~", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 336: true should be > ",}, b1.init(thread, "Bb", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 337: false should be < 0",}, b1.init(thread, "Bd", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 338: false should be = 0",}, b1.init(thread, "Bf", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 339: false should be > 0",}, b1.init(thread, "Bh", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 340: false should be < 0.0",}, b1.init(thread, "Bj", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 341: false should be = 0.0",}, b1.init(thread, "Bl", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 342: false should be > 0.0",}, b1.init(thread, "Bn", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 343: false should be < 1.23",}, b1.init(thread, "Bp", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 344: false should be = 1.23",}, b1.init(thread, "Br", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 345: false should be > 1.23",}, b1.init(thread, "Bt", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 346: false should be < .23",}, b1.init(thread, "Bv", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 347: false should be = .23",}, b1.init(thread, "Bx", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 348: false should be > .23",}, b1.init(thread, "Bz", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 349: false should be < 0.123",}, b1.init(thread, "BB", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 350: false should be = 0.123",}, b1.init(thread, "BD", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 351: false should be > 0.123",}, b1.init(thread, "BF", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 352: false should be < -0",}, b1.init(thread, "BH", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 353: false should be = -0",}, b1.init(thread, "BJ", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 354: false should be > -0",}, b1.init(thread, "BL", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 355: false should be < -1",}, b1.init(thread, "BN", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 356: false should be = -1",}, b1.init(thread, "BP", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 357: false should be > -1",}, b1.init(thread, "BR", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 358: false should be < true",}, b1.init(thread, "BT", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 359: false should be = true",}, b1.init(thread, "BV", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 360: false should be > true",}, b1.init(thread, "BX", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 361: false should be < false",}, b1.init(thread, "BZ", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 362: false should be = false",}, b1.init(thread, "B1", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 363: false should be > false",}, b1.init(thread, "B3", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 364: false should be < NaN",}, b1.init(thread, "B5", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 365: false should be = NaN",}, b1.init(thread, "B7", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 366: false should be > NaN",}, b1.init(thread, "B9", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 367: false should be < Infinity",}, b1.init(thread, "B#", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 368: false should be = Infinity",}, b1.init(thread, "B(", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 369: false should be > Infinity",}, b1.init(thread, "B*", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 370: false should be < banana",}, b1.init(thread, "B,", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 371: false should be = banana",}, b1.init(thread, "B.", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 372: false should be > banana",}, b1.init(thread, "B:", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 373: false should be < 🎉",}, b1.init(thread, "B=", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 374: false should be = 🎉",}, b1.init(thread, "B@", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 375: false should be > 🎉",}, b1.init(thread, "B]", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 376: false should be < ",}, b1.init(thread, "B_", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 377: false should be = ",}, b1.init(thread, "B{", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 378: false should be > ",}, b1.init(thread, "B}", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 379: NaN should be < 0",}, b1.init(thread, "Ca", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 380: NaN should be = 0",}, b1.init(thread, "Cc", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 381: NaN should be > 0",}, b1.init(thread, "Ce", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 382: NaN should be < 0.0",}, b1.init(thread, "Cg", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 383: NaN should be = 0.0",}, b1.init(thread, "Ci", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 384: NaN should be > 0.0",}, b1.init(thread, "Ck", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 385: NaN should be < 1.23",}, b1.init(thread, "Cm", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 386: NaN should be = 1.23",}, b1.init(thread, "Co", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 387: NaN should be > 1.23",}, b1.init(thread, "Cq", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 388: NaN should be < .23",}, b1.init(thread, "Cs", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 389: NaN should be = .23",}, b1.init(thread, "Cu", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 390: NaN should be > .23",}, b1.init(thread, "Cw", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 391: NaN should be < 0.123",}, b1.init(thread, "Cy", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 392: NaN should be = 0.123",}, b1.init(thread, "CA", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 393: NaN should be > 0.123",}, b1.init(thread, "CC", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 394: NaN should be < -0",}, b1.init(thread, "CE", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 395: NaN should be = -0",}, b1.init(thread, "CG", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 396: NaN should be > -0",}, b1.init(thread, "CI", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 397: NaN should be < -1",}, b1.init(thread, "CK", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 398: NaN should be = -1",}, b1.init(thread, "CM", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 399: NaN should be > -1",}, b1.init(thread, "CO", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 400: NaN should be < true",}, b1.init(thread, "CQ", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 401: NaN should be = true",}, b1.init(thread, "CS", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 402: NaN should be > true",}, b1.init(thread, "CU", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 403: NaN should be < false",}, b1.init(thread, "CW", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 404: NaN should be = false",}, b1.init(thread, "CY", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 405: NaN should be > false",}, b1.init(thread, "C0", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 406: NaN should be < NaN",}, b1.init(thread, "C2", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 407: NaN should be = NaN",}, b1.init(thread, "C4", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 408: NaN should be > NaN",}, b1.init(thread, "C6", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 409: NaN should be < Infinity",}, b1.init(thread, "C8", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 410: NaN should be = Infinity",}, b1.init(thread, "C!", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 411: NaN should be > Infinity",}, b1.init(thread, "C%", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 412: NaN should be < banana",}, b1.init(thread, "C)", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 413: NaN should be = banana",}, b1.init(thread, "C+", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 414: NaN should be > banana",}, b1.init(thread, "C-", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 415: NaN should be < 🎉",}, b1.init(thread, "C/", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 416: NaN should be = 🎉",}, b1.init(thread, "C;", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 417: NaN should be > 🎉",}, b1.init(thread, "C?", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 418: NaN should be < ",}, b1.init(thread, "C[", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 419: NaN should be = ",}, b1.init(thread, "C^", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 420: NaN should be > ",}, b1.init(thread, "C`", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 421: Infinity should be < 0",}, b1.init(thread, "C|", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 422: Infinity should be = 0",}, b1.init(thread, "C~", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 423: Infinity should be > 0",}, b1.init(thread, "Db", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 424: Infinity should be < 0.0",}, b1.init(thread, "Dd", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 425: Infinity should be = 0.0",}, b1.init(thread, "Df", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 426: Infinity should be > 0.0",}, b1.init(thread, "Dh", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 427: Infinity should be < 1.23",}, b1.init(thread, "Dj", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 428: Infinity should be = 1.23",}, b1.init(thread, "Dl", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 429: Infinity should be > 1.23",}, b1.init(thread, "Dn", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 430: Infinity should be < .23",}, b1.init(thread, "Dp", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 431: Infinity should be = .23",}, b1.init(thread, "Dr", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 432: Infinity should be > .23",}, b1.init(thread, "Dt", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 433: Infinity should be < 0.123",}, b1.init(thread, "Dv", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 434: Infinity should be = 0.123",}, b1.init(thread, "Dx", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 435: Infinity should be > 0.123",}, b1.init(thread, "Dz", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 436: Infinity should be < -0",}, b1.init(thread, "DB", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 437: Infinity should be = -0",}, b1.init(thread, "DD", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 438: Infinity should be > -0",}, b1.init(thread, "DF", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 439: Infinity should be < -1",}, b1.init(thread, "DH", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 440: Infinity should be = -1",}, b1.init(thread, "DJ", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 441: Infinity should be > -1",}, b1.init(thread, "DL", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 442: Infinity should be < true",}, b1.init(thread, "DN", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 443: Infinity should be = true",}, b1.init(thread, "DP", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 444: Infinity should be > true",}, b1.init(thread, "DR", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 445: Infinity should be < false",}, b1.init(thread, "DT", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 446: Infinity should be = false",}, b1.init(thread, "DV", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 447: Infinity should be > false",}, b1.init(thread, "DX", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 448: Infinity should be < NaN",}, b1.init(thread, "DZ", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 449: Infinity should be = NaN",}, b1.init(thread, "D1", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 450: Infinity should be > NaN",}, b1.init(thread, "D3", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 451: Infinity should be < Infinity",}, b1.init(thread, "D5", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 452: Infinity should be = Infinity",}, b1.init(thread, "D7", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 453: Infinity should be > Infinity",}, b1.init(thread, "D9", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 454: Infinity should be < banana",}, b1.init(thread, "D#", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 455: Infinity should be = banana",}, b1.init(thread, "D(", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 456: Infinity should be > banana",}, b1.init(thread, "D*", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 457: Infinity should be < 🎉",}, b1.init(thread, "D,", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 458: Infinity should be = 🎉",}, b1.init(thread, "D.", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 459: Infinity should be > 🎉",}, b1.init(thread, "D:", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 460: Infinity should be < ",}, b1.init(thread, "D=", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 461: Infinity should be = ",}, b1.init(thread, "D@", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 462: Infinity should be > ",}, b1.init(thread, "D]", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 463: banana should be < 0",}, b1.init(thread, "D_", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 464: banana should be = 0",}, b1.init(thread, "D{", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 465: banana should be > 0",}, b1.init(thread, "D}", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 466: banana should be < 0.0",}, b1.init(thread, "Ea", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 467: banana should be = 0.0",}, b1.init(thread, "Ec", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 468: banana should be > 0.0",}, b1.init(thread, "Ee", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 469: banana should be < 1.23",}, b1.init(thread, "Eg", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 470: banana should be = 1.23",}, b1.init(thread, "Ei", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 471: banana should be > 1.23",}, b1.init(thread, "Ek", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 472: banana should be < .23",}, b1.init(thread, "Em", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 473: banana should be = .23",}, b1.init(thread, "Eo", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 474: banana should be > .23",}, b1.init(thread, "Eq", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 475: banana should be < 0.123",}, b1.init(thread, "Es", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 476: banana should be = 0.123",}, b1.init(thread, "Eu", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 477: banana should be > 0.123",}, b1.init(thread, "Ew", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 478: banana should be < -0",}, b1.init(thread, "Ey", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 479: banana should be = -0",}, b1.init(thread, "EA", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 480: banana should be > -0",}, b1.init(thread, "EC", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 481: banana should be < -1",}, b1.init(thread, "EE", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 482: banana should be = -1",}, b1.init(thread, "EG", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 483: banana should be > -1",}, b1.init(thread, "EI", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 484: banana should be < true",}, b1.init(thread, "EK", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 485: banana should be = true",}, b1.init(thread, "EM", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 486: banana should be > true",}, b1.init(thread, "EO", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 487: banana should be < false",}, b1.init(thread, "EQ", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 488: banana should be = false",}, b1.init(thread, "ES", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 489: banana should be > false",}, b1.init(thread, "EU", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 490: banana should be < NaN",}, b1.init(thread, "EW", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 491: banana should be = NaN",}, b1.init(thread, "EY", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 492: banana should be > NaN",}, b1.init(thread, "E0", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 493: banana should be < Infinity",}, b1.init(thread, "E2", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 494: banana should be = Infinity",}, b1.init(thread, "E4", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 495: banana should be > Infinity",}, b1.init(thread, "E6", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 496: banana should be < banana",}, b1.init(thread, "E8", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 497: banana should be = banana",}, b1.init(thread, "E!", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 498: banana should be > banana",}, b1.init(thread, "E%", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 499: banana should be < 🎉",}, b1.init(thread, "E)", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 500: banana should be = 🎉",}, b1.init(thread, "E+", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 501: banana should be > 🎉",}, b1.init(thread, "E-", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 502: banana should be < ",}, b1.init(thread, "E/", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 503: banana should be = ",}, b1.init(thread, "E;", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 504: banana should be > ",}, b1.init(thread, "E?", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 505: 🎉 should be < 0",}, b1.init(thread, "E[", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 506: 🎉 should be = 0",}, b1.init(thread, "E^", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 507: 🎉 should be > 0",}, b1.init(thread, "E`", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 508: 🎉 should be < 0.0",}, b1.init(thread, "E|", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 509: 🎉 should be = 0.0",}, b1.init(thread, "E~", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 510: 🎉 should be > 0.0",}, b1.init(thread, "Fb", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 511: 🎉 should be < 1.23",}, b1.init(thread, "Fd", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 512: 🎉 should be = 1.23",}, b1.init(thread, "Ff", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 513: 🎉 should be > 1.23",}, b1.init(thread, "Fh", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 514: 🎉 should be < .23",}, b1.init(thread, "Fj", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 515: 🎉 should be = .23",}, b1.init(thread, "Fl", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 516: 🎉 should be > .23",}, b1.init(thread, "Fn", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 517: 🎉 should be < 0.123",}, b1.init(thread, "Fp", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 518: 🎉 should be = 0.123",}, b1.init(thread, "Fr", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 519: 🎉 should be > 0.123",}, b1.init(thread, "Ft", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 520: 🎉 should be < -0",}, b1.init(thread, "Fv", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 521: 🎉 should be = -0",}, b1.init(thread, "Fx", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 522: 🎉 should be > -0",}, b1.init(thread, "Fz", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 523: 🎉 should be < -1",}, b1.init(thread, "FB", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 524: 🎉 should be = -1",}, b1.init(thread, "FD", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 525: 🎉 should be > -1",}, b1.init(thread, "FF", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 526: 🎉 should be < true",}, b1.init(thread, "FH", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 527: 🎉 should be = true",}, b1.init(thread, "FJ", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 528: 🎉 should be > true",}, b1.init(thread, "FL", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 529: 🎉 should be < false",}, b1.init(thread, "FN", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 530: 🎉 should be = false",}, b1.init(thread, "FP", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 531: 🎉 should be > false",}, b1.init(thread, "FR", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 532: 🎉 should be < NaN",}, b1.init(thread, "FT", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 533: 🎉 should be = NaN",}, b1.init(thread, "FV", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 534: 🎉 should be > NaN",}, b1.init(thread, "FX", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 535: 🎉 should be < Infinity",}, b1.init(thread, "FZ", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 536: 🎉 should be = Infinity",}, b1.init(thread, "F1", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 537: 🎉 should be > Infinity",}, b1.init(thread, "F3", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 538: 🎉 should be < banana",}, b1.init(thread, "F5", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 539: 🎉 should be = banana",}, b1.init(thread, "F7", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 540: 🎉 should be > banana",}, b1.init(thread, "F9", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 541: 🎉 should be < 🎉",}, b1.init(thread, "F#", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 542: 🎉 should be = 🎉",}, b1.init(thread, "F(", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 543: 🎉 should be > 🎉",}, b1.init(thread, "F*", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 544: 🎉 should be < ",}, b1.init(thread, "F,", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 545: 🎉 should be = ",}, b1.init(thread, "F.", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 546: 🎉 should be > ",}, b1.init(thread, "F:", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 547:  should be < 0",}, b1.init(thread, "F=", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 548:  should be = 0",}, b1.init(thread, "F@", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 549:  should be > 0",}, b1.init(thread, "F]", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 550:  should be < 0.0",}, b1.init(thread, "F_", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 551:  should be = 0.0",}, b1.init(thread, "F{", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 552:  should be > 0.0",}, b1.init(thread, "F}", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 553:  should be < 1.23",}, b1.init(thread, "Ga", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 554:  should be = 1.23",}, b1.init(thread, "Gc", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 555:  should be > 1.23",}, b1.init(thread, "Ge", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 556:  should be < .23",}, b1.init(thread, "Gg", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 557:  should be = .23",}, b1.init(thread, "Gi", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 558:  should be > .23",}, b1.init(thread, "Gk", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 559:  should be < 0.123",}, b1.init(thread, "Gm", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 560:  should be = 0.123",}, b1.init(thread, "Go", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 561:  should be > 0.123",}, b1.init(thread, "Gq", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 562:  should be < -0",}, b1.init(thread, "Gs", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 563:  should be = -0",}, b1.init(thread, "Gu", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 564:  should be > -0",}, b1.init(thread, "Gw", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 565:  should be < -1",}, b1.init(thread, "Gy", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 566:  should be = -1",}, b1.init(thread, "GA", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 567:  should be > -1",}, b1.init(thread, "GC", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 568:  should be < true",}, b1.init(thread, "GE", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 569:  should be = true",}, b1.init(thread, "GG", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 570:  should be > true",}, b1.init(thread, "GI", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 571:  should be < false",}, b1.init(thread, "GK", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 572:  should be = false",}, b1.init(thread, "GM", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 573:  should be > false",}, b1.init(thread, "GO", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 574:  should be < NaN",}, b1.init(thread, "GQ", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 575:  should be = NaN",}, b1.init(thread, "GS", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 576:  should be > NaN",}, b1.init(thread, "GU", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 577:  should be < Infinity",}, b1.init(thread, "GW", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 578:  should be = Infinity",}, b1.init(thread, "GY", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 579:  should be > Infinity",}, b1.init(thread, "G0", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 580:  should be < banana",}, b1.init(thread, "G2", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 581:  should be = banana",}, b1.init(thread, "G4", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 582:  should be > banana",}, b1.init(thread, "G6", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 583:  should be < 🎉",}, b1.init(thread, "G8", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 584:  should be = 🎉",}, b1.init(thread, "G!", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 585:  should be > 🎉",}, b1.init(thread, "G%", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 586:  should be < ",}, b1.init(thread, "G)", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + true), "true")) {
+a0 = {"MESSAGE":"fail 587:  should be = ",}, b1.init(thread, "G+", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (!strEqualsCI(("" + false), "false")) {
+a0 = {"MESSAGE":"fail 588:  should be > ",}, b1.init(thread, "G.", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+a0 = {"MESSAGE":"end",}, b1.init(thread, "G-", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+retire(); return;
+};
+$fn.rebind = t => { thread = t; };
+return $fn; })

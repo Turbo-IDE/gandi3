@@ -1,0 +1,65 @@
+/*
+ * 字体选择框（ui/FontSelect）。
+ *
+ * 自带样式，不指望别处的表被加载过 —— 它要在主题工作室里用，而主题工作室是随
+ * 编辑器一起进来的。只用 --g-* 这些全局变量，换主题跟着变。
+ */
+
+.fsel {
+    display: flex;
+    flex: 1 1 auto;
+    gap: 6px;
+    align-items: center;
+    min-width: 0;
+}
+
+.fsel-pick {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 28px;
+    padding: 0 8px;
+    font: inherit;
+    font-size: 12px;
+    color: var(--g-text);
+    cursor: pointer;
+    background: var(--g-input);
+    border: 1px solid transparent;
+    border-radius: calc(8px * var(--g-radius));
+    outline: none;
+    transition: border-color calc(130ms * var(--g-motion)) ease;
+}
+
+.fsel-pick:hover {
+    border-color: var(--g-line);
+}
+
+.fsel-pick:focus-visible {
+    border-color: var(--g-accent);
+}
+
+/* 下拉展开的那一片是系统画的，只能给它一个不刺眼的底色。 */
+.fsel-pick option,
+.fsel-pick optgroup {
+    color: var(--g-text);
+    background: var(--g-panel);
+}
+
+.fsel-drop {
+    flex: 0 0 auto;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    font: inherit;
+    font-size: 14px;
+    line-height: 1;
+    color: var(--g-text-dim);
+    cursor: pointer;
+    background: none;
+    border: 0;
+    border-radius: 50%;
+}
+
+.fsel-drop:hover {
+    color: var(--g-on-danger, #fff);
+    background: var(--g-danger);
+}

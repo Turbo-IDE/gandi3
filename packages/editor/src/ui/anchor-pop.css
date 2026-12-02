@@ -1,0 +1,43 @@
+/*
+ * 贴着控件弹出来的浮层（AnchorPop）。长相跟造型画板的 .p2-pop 一家：实一点的毛玻璃、发丝线、软阴影。
+ * 层级排在浮窗和顶栏下拉之上、右键菜单之下（见 CLAUDE.md 的层级档位）：浮层里还要能弹右键菜单和拾色器。
+ */
+.anchor-pop {
+    position: fixed;
+    z-index: 250;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: calc(100vh - 16px);
+    padding: 12px;
+    overflow-y: auto;
+    scrollbar-width: none;
+    color: var(--g-text);
+    font-size: 12px;
+    background: var(--p2-glass-strong, var(--g-panel));
+    -webkit-backdrop-filter: blur(calc(18px * var(--g-blur))) saturate(1.5);
+    backdrop-filter: blur(calc(18px * var(--g-blur))) saturate(1.5);
+    border: 1px solid var(--p2-hairline, var(--g-line));
+    border-radius: var(--p2-r, calc(12px * var(--g-radius)));
+    box-shadow:
+        0 14px 40px -12px rgb(0 0 0 / calc(60% * var(--g-shadow))),
+        0 2px 6px -2px rgb(0 0 0 / calc(35% * var(--g-shadow)));
+}
+
+.anchor-pop::-webkit-scrollbar {
+    display: none;
+}
+
+/* 浮层里的小标题：和卡片里节标题同一种字 */
+.anchor-pop-title {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--g-text-dim);
+    letter-spacing: 0.06em;
+}
+
+.anchor-pop-row {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}

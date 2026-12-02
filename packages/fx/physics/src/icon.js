@@ -1,0 +1,2 @@
+export const icon =
+    'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgdmlld0JveD0iMCAwIDQwIDQwIj48dGl0bGU+cGh5c2ljcy1pY29uPC90aXRsZT48cGF0aCBkPSJNNCAzNFYxMkwzNCAzNFoiIGZpbGw9IiNBNUVDRTUiLz48Y2lyY2xlIGN4PSIyMyIgY3k9IjEyIiByPSI3IiBmaWxsPSIjRkZEMjREIi8+PC9zdmc+';

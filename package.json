@@ -1,0 +1,22 @@
+{
+  "name": "gandi3",
+  "private": true,
+  "description": "Gandi 3：按游戏引擎的样子重排的 Scratch 编辑器。",
+  "license": "MIT",
+  "packageManager": "pnpm@9.15.9",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @gandi3/editor dev",
+    "build": "pnpm --filter @gandi3/fx build && pnpm --filter @gandi3/editor build",
+    "typecheck": "pnpm --filter @gandi3/editor typecheck",
+    "test": "pnpm --filter @gandi3/vm test:unit && pnpm --filter @gandi3/cli test",
+    "build:blocks": "pnpm --filter @gandi3/blocks build"
+  },
+  "pnpm": {
+    "overrides": {
+      "spessasynth_lib>spessasynth_core": "4.3.22"
+    }
+  }
+}

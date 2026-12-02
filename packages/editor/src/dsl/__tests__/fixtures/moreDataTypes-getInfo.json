@@ -1,0 +1,1224 @@
+{
+ "_source": "getInfo() of moreDataTypes (Arkos@CCW) 高级数据结构, loaded from moreDataTypes.js with id moreDataTypes; icon data URIs and dynamicArgsInfo functions stripped",
+ "id": "moreDataTypes",
+ "name": "Advanced Data Structure",
+ "blocks": [
+  {
+   "opcode": "typeOf",
+   "blockType": "reporter",
+   "text": "[IMG]type of [VALUE]",
+   "arguments": {
+    "VALUE": {
+     "type": null
+    },
+    "IMG": {
+     "type": "image"
+    }
+   }
+  },
+  {
+   "opcode": "checkType",
+   "blockType": "Boolean",
+   "text": "[IMG]is[VALUE][TYPE]?",
+   "arguments": {
+    "VALUE": {
+     "type": null
+    },
+    "TYPE": {
+     "type": "string",
+     "menu": "TYPE_MENU"
+    },
+    "IMG": {
+     "type": "image"
+    }
+   }
+  },
+  {
+   "opcode": "strictlyEqual",
+   "blockType": "Boolean",
+   "text": "[IMG][A]is exactly[B]",
+   "arguments": {
+    "A": {
+     "type": null
+    },
+    "B": {
+     "type": null
+    },
+    "IMG": {
+     "type": "image"
+    }
+   }
+  },
+  {
+   "opcode": "getObjFromJson",
+   "blockType": "reporter",
+   "text": "[IMG]🗄️parse JSON [VALUE] to object",
+   "arguments": {
+    "VALUE": {
+     "type": "string",
+     "defaultValue": "{\"a\":1,\"b\":2}"
+    },
+    "IMG": {
+     "type": "image"
+    }
+   }
+  },
+  {
+   "opcode": "JSONOf",
+   "blockType": "reporter",
+   "text": "[IMG]convert object[VALUE] to JSON",
+   "arguments": {
+    "VALUE": {
+     "type": null
+    },
+    "IMG": {
+     "type": "image"
+    }
+   }
+  },
+  {
+   "opcode": "copyFrom",
+   "blockType": "reporter",
+   "text": "[IMG]🗄️[OP]object[OBJ]",
+   "arguments": {
+    "OP": {
+     "type": "string",
+     "menu": "COPY_MENU"
+    },
+    "OBJ": {
+     "type": null
+    },
+    "IMG": {
+     "type": "image"
+    }
+   }
+  },
+  {
+   "opcode": "deleteAllTempData",
+   "blockType": "command",
+   "text": "[IMG]delete all data",
+   "arguments": {
+    "IMG": {
+     "type": "image"
+    }
+   }
+  },
+  {
+   "opcode": "listAllData",
+   "blockType": "reporter",
+   "text": "[IMG]names of existing data",
+   "arguments": {
+    "IMG": {
+     "type": "image"
+    }
+   }
+  },
+  {
+   "opcode": "delTempData",
+   "blockType": "command",
+   "text": "[IMG]delete data named[NAME]",
+   "arguments": {
+    "NAME": {
+     "type": "string",
+     "defaultValue": "data"
+    },
+    "IMG": {
+     "type": "image"
+    }
+   }
+  },
+  {
+   "opcode": "ifTempDataExist",
+   "blockType": "Boolean",
+   "text": "[IMG]data named[NAME]exists?",
+   "arguments": {
+    "NAME": {
+     "type": "string",
+     "defaultValue": "data"
+    },
+    "IMG": {
+     "type": "image"
+    }
+   }
+  },
+  {
+   "opcode": "setTempData",
+   "blockType": "command",
+   "text": "[IMG]data named[NAME][OP][VALUE]",
+   "arguments": {
+    "NAME": {
+     "type": "string",
+     "defaultValue": "data"
+    },
+    "OP": {
+     "type": "string",
+     "menu": "DATA_SET_OPTION"
+    },
+    "VALUE": {
+     "type": "string",
+     "defaultValue": "100"
+    },
+    "IMG": {
+     "type": "image"
+    }
+   }
+  },
+  {
+   "opcode": "getTempData",
+   "blockType": "reporter",
+   "text": "[IMG]data named[NAME]",
+   "arguments": {
+    "NAME": {
+     "type": "string",
+     "defaultValue": "data"
+    },
+    "IMG": {
+     "type": "image"
+    }
+   }
+  },
+  {
+   "opcode": "getNewObject",
+   "blockType": "reporter",
+   "text": "[IMG]🗄️ empty object",
+   "arguments": {
+    "IMG": {
+     "type": "image"
+    }
+   },
+   "dynamicArgsInfo": {
+    "afterArg": null,
+    "dynamicArgTypes": [
+     "s"
+    ],
+    "paramsIncrement": 2
+   }
+  },
+  {
+   "opcode": "getNewList",
+   "blockType": "reporter",
+   "text": "[IMG]🗄️ empty list",
+   "arguments": {
+    "IMG": {
+     "type": "image"
+    }
+   },
+   "dynamicArgsInfo": {
+    "afterArg": null,
+    "dynamicArgTypes": [
+     "s"
+    ],
+    "paramsIncrement": 1
+   }
+  },
+  {
+   "opcode": "createListWithLength",
+   "blockType": "reporter",
+   "text": "[IMG]🗄️list with [N]of[VALUE]",
+   "arguments": {
+    "N": {
+     "type": "number",
+     "defaultValue": 5
+    },
+    "VALUE": {
+     "type": "string",
+     "defaultValue": "0"
+    },
+    "IMG": {
+     "type": "image"
+    }
+   },
+   "dynamicArgsInfo": {
+    "afterArg": "N",
+    "dynamicArgTypes": [
+     "n"
+    ],
+    "paramsIncrement": 1
+   }
+  },
+  {
+   "opcode": "setPropOfObject",
+   "blockType": "command",
+   "text": "[IMG][PROP] of [NAME_OR_OBJ][OP][VALUE]",
+   "arguments": {
+    "NAME_OR_OBJ": {
+     "type": "string",
+     "defaultValue": "object"
+    },
+    "PROP": {
+     "type": "string",
+     "defaultValue": "prop"
+    },
+    "OP": {
+     "type": "string",
+     "menu": "ITEM_SET_OPTION"
+    },
+    "VALUE": {
+     "type": "string",
+     "defaultValue": "thing"
+    },
+    "IMG": {
+     "type": "image"
+    }
+   },
+   "dynamicArgsInfo": {
+    "afterArg": "PROP",
+    "dynamicArgTypes": [
+     "s"
+    ],
+    "paramsIncrement": 1
+   }
+  },
+  {
+   "opcode": "getPropOfObject",
+   "blockType": "reporter",
+   "text": "[IMG][PROP]of[NAME_OR_OBJ]",
+   "arguments": {
+    "NAME_OR_OBJ": {
+     "type": "string",
+     "defaultValue": "object"
+    },
+    "PROP": {
+     "type": "string",
+     "defaultValue": "prop"
+    },
+    "IMG": {
+     "type": "image"
+    }
+   },
+   "dynamicArgsInfo": {
+    "afterArg": "PROP",
+    "dynamicArgTypes": [
+     "s"
+    ],
+    "paramsIncrement": 1
+   }
+  },
+  {
+   "opcode": "delPropOfObject",
+   "blockType": "command",
+   "text": "[IMG]delete [PROP] of [NAME_OR_OBJ]",
+   "arguments": {
+    "NAME_OR_OBJ": {
+     "type": "string",
+     "defaultValue": "object"
+    },
+    "PROP": {
+     "type": "string",
+     "defaultValue": "prop"
+    },
+    "IMG": {
+     "type": "image"
+    }
+   }
+  },
+  {
+   "opcode": "sizeOfObject",
+   "blockType": "reporter",
+   "text": "[IMG]size of [NAME_OR_OBJ]",
+   "arguments": {
+    "NAME_OR_OBJ": {
+     "type": "string",
+     "defaultValue": "object"
+    },
+    "IMG": {
+     "type": "image"
+    }
+   }
+  },
+  {
+   "opcode": "ifObjectPropExist",
+   "blockType": "Boolean",
+   "text": "[IMG][NAME_OR_OBJ] has [PROP]?",
+   "arguments": {
+    "NAME_OR_OBJ": {
+     "type": "string",
+     "defaultValue": "object"
+    },
+    "PROP": {
+     "type": "string",
+     "defaultValue": "prop"
+    },
+    "IMG": {
+     "type": "image"
+    }
+   }
+  },
+  {
+   "opcode": "setPropOfObjectAndReturn",
+   "blockType": "reporter",
+   "text": "[IMG]🗄️[PROP] of [OBJ][OP][VALUE]and return",
+   "hideFromPalette": true,
+   "arguments": {
+    "OBJ": {
+     "type": "string",
+     "defaultValue": "{\"a\":1}"
+    },
+    "PROP": {
+     "type": "string",
+     "defaultValue": "prop"
+    },
+    "OP": {
+     "type": "string",
+     "menu": "ITEM_SET_OPTION"
+    },
+    "VALUE": {
+     "type": "string",
+     "defaultValue": "thing"
+    },
+    "IMG": {
+     "type": "image"
+    }
+   }
+  },
+  {
+   "opcode": "createObjFromKeyValue",
+   "blockType": "reporter",
+   "text": "[IMG]🗄️create object from lists of keys[KEYS]values[VALUES]",
+   "hideFromPalette": true,
+   "arguments": {
+    "KEYS": {
+     "type": "string",
+     "defaultValue": "[\"a\",\"b\"]"
+    },
+    "VALUES": {
+     "type": "string",
+     "defaultValue": "[1,2]"
+    },
+    "IMG": {
+     "type": "image"
+    }
+   }
+  },
+  {
+   "opcode": "getAllProperties",
+   "blockType": "reporter",
+   "text": "[IMG]🗄️get [OPTION] list of object [NAME_OR_OBJ]",
+   "hideFromPalette": true,
+   "arguments": {
+    "NAME_OR_OBJ": {
+     "type": "string",
+     "defaultValue": "{\"a\":1,\"b\":2}"
+    },
+    "OPTION": {
+     "type": "string",
+     "menu": "KEYS_OR_VALUES_OR_ENTRIES"
+    },
+    "IMG": {
+     "type": "image"
+    }
+   }
+  },
+  {
+   "opcode": "getSubObject",
+   "blockType": "reporter",
+   "text": "[IMG]🗄️get [TYPE] from [OBJ] by keys[KEYS]",
+   "hideFromPalette": true,
+   "arguments": {
+    "OBJ": {
+     "type": "string",
+     "defaultValue": "{\"a\":1,\"b\":2,\"c\":3}"
+    },
+    "TYPE": {
+     "type": "string",
+     "menu": "VALUES_OR_OBJ"
+    },
+    "KEYS": {
+     "type": "string",
+     "defaultValue": "[\"a\",\"b\"]"
+    },
+    "IMG": {
+     "type": "image"
+    }
+   }
+  },
+  {
+   "opcode": "clear",
+   "blockType": "command",
+   "text": "[IMG]clear contents of[NAME]",
+   "hideFromPalette": true,
+   "arguments": {
+    "NAME": {
+     "type": "string",
+     "defaultValue": "object"
+    },
+    "IMG": {
+     "type": "image"
+    }
+   }
+  },
+  {
+   "opcode": "mergeObject",
+   "blockType": "command",
+   "text": "[IMG]add contents of🗄️[OBJ] to [NAME_OR_OBJ]",
+   "hideFromPalette": true,
+   "arguments": {
+    "NAME_OR_OBJ": {
+     "type": "string",
+     "defaultValue": "object"
+    },
+    "OBJ": {
+     "type": "string",
+     "defaultValue": "{\"key\":\"value\"}"
+    },
+    "IMG": {
+     "type": "image"
+    }
+   }
+  },
+  {
+   "opcode": "getPropOfObjectByIdx",
+   "blockType": "reporter",
+   "text": "[IMG][OPTION] of item [IDX] of object [NAME_OR_OBJ]",
+   "hideFromPalette": true,
+   "arguments": {
+    "NAME_OR_OBJ": {
+     "type": "string",
+     "defaultValue": "object"
+    },
+    "IDX": {
+     "type": "number",
+     "defaultValue": 1
+    },
+    "OPTION": {
+     "type": "string",
+     "menu": "OBJECT_GET_OPTION"
+    },
+    "IMG": {
+     "type": "image"
+    }
+   }
+  },
+  {
+   "opcode": "setProtoOfObj",
+   "blockType": "command",
+   "text": "[IMG]⚠️set prototype of [NAME_OR_OBJ] to 🗄️[OBJ]",
+   "hideFromPalette": true,
+   "arguments": {
+    "NAME_OR_OBJ": {
+     "type": "string",
+     "defaultValue": "object"
+    },
+    "OBJ": {
+     "type": "string",
+     "defaultValue": "object2"
+    },
+    "IMG": {
+     "type": "image"
+    }
+   }
+  },
+  {
+   "opcode": "addItemToList2",
+   "blockType": "command",
+   "text": "[IMG][VALUE][OP][NAME_OR_OBJ]",
+   "arguments": {
+    "NAME_OR_OBJ": {
+     "type": "string",
+     "defaultValue": "list"
+    },
+    "OP": {
+     "type": "string",
+     "menu": "LIST_ADD_OR_REMOVE"
+    },
+    "VALUE": {
+     "type": "string",
+     "defaultValue": "thing"
+    },
+    "IMG": {
+     "type": "image"
+    }
+   },
+   "dynamicArgsInfo": {
+    "afterArg": "NAME_OR_OBJ",
+    "dynamicArgTypes": [
+     "s"
+    ],
+    "paramsIncrement": 1
+   }
+  },
+  {
+   "opcode": "insertItemIntoList",
+   "blockType": "command",
+   "text": "[IMG]insert [VALUE] at [IDX] of list [NAME_OR_OBJ]",
+   "arguments": {
+    "NAME_OR_OBJ": {
+     "type": "string",
+     "defaultValue": "list"
+    },
+    "IDX": {
+     "type": "number",
+     "defaultValue": 1
+    },
+    "VALUE": {
+     "type": "string",
+     "defaultValue": "thing"
+    },
+    "IMG": {
+     "type": "image"
+    }
+   }
+  },
+  {
+   "opcode": "indexOf",
+   "blockType": "reporter",
+   "text": "[IMG]item # of [N]th occurrence of [VALUE] in [NAME_OR_OBJ]",
+   "arguments": {
+    "NAME_OR_OBJ": {
+     "type": "string",
+     "defaultValue": "list"
+    },
+    "VALUE": {
+     "type": "string",
+     "defaultValue": "thing"
+    },
+    "N": {
+     "type": "number",
+     "defaultValue": -1
+    },
+    "IMG": {
+     "type": "image"
+    }
+   }
+  },
+  {
+   "opcode": "addItemToListAndReturn",
+   "blockType": "reporter",
+   "text": "[IMG]🗄️[VALUE][OP]list[OBJ]and return",
+   "hideFromPalette": true,
+   "arguments": {
+    "OBJ": {
+     "type": "string",
+     "defaultValue": "[1,2]"
+    },
+    "OP": {
+     "type": "string",
+     "menu": "LIST_ADD_OR_REMOVE"
+    },
+    "VALUE": {
+     "type": "string",
+     "defaultValue": "thing"
+    },
+    "IMG": {
+     "type": "image"
+    }
+   }
+  },
+  {
+   "opcode": "pop",
+   "blockType": "reporter",
+   "text": "[IMG]pop item[IDX] from [LIST]",
+   "hideFromPalette": true,
+   "arguments": {
+    "LIST": {
+     "type": "string",
+     "defaultValue": "[1,2,3]"
+    },
+    "IDX": {
+     "type": "number",
+     "defaultValue": -1
+    },
+    "IMG": {
+     "type": "image"
+    }
+   }
+  },
+  {
+   "opcode": "mergeList",
+   "blockType": "reporter",
+   "text": "[IMG]🗄️[OP][LIST1][LIST2]",
+   "hideFromPalette": true,
+   "arguments": {
+    "OP": {
+     "type": "string",
+     "menu": "OP_LISTS"
+    },
+    "LIST1": {
+     "type": "string",
+     "defaultValue": "[1,2,3]"
+    },
+    "LIST2": {
+     "type": "string",
+     "defaultValue": "[2,3,4]"
+    },
+    "IMG": {
+     "type": "image"
+    }
+   }
+  },
+  {
+   "opcode": "slice",
+   "blockType": "reporter",
+   "text": "[IMG]get items [A]~[B]from list[NAME_OR_OBJ]",
+   "hideFromPalette": true,
+   "arguments": {
+    "NAME_OR_OBJ": {
+     "type": "string",
+     "defaultValue": "[1,2,3,4]"
+    },
+    "A": {
+     "type": "string",
+     "defaultValue": "1"
+    },
+    "B": {
+     "type": "string",
+     "defaultValue": "3"
+    },
+    "IMG": {
+     "type": "image"
+    }
+   }
+  },
+  {
+   "opcode": "split",
+   "blockType": "reporter",
+   "text": "[IMG]🗄️split[STR]by[CH]as a list",
+   "hideFromPalette": true,
+   "arguments": {
+    "CH": {
+     "type": "string",
+     "defaultValue": ","
+    },
+    "STR": {
+     "type": "string",
+     "defaultValue": "a,b,c,d"
+    },
+    "IMG": {
+     "type": "image"
+    }
+   }
+  },
+  {
+   "opcode": "join",
+   "blockType": "reporter",
+   "text": "[IMG]join list[NAME_OR_OBJ] with[CH] as a string",
+   "hideFromPalette": true,
+   "arguments": {
+    "CH": {
+     "type": "string",
+     "defaultValue": ","
+    },
+    "NAME_OR_OBJ": {
+     "type": "string",
+     "defaultValue": "[\"a\",\"b\",\"c\",\"d\"]"
+    },
+    "IMG": {
+     "type": "image"
+    }
+   }
+  },
+  {
+   "opcode": "opList",
+   "blockType": "command",
+   "text": "[IMG][OP]list[NAME_OR_OBJ]",
+   "hideFromPalette": true,
+   "arguments": {
+    "NAME_OR_OBJ": {
+     "type": "string",
+     "defaultValue": "list"
+    },
+    "OP": {
+     "type": "string",
+     "menu": "LIST_OP"
+    },
+    "IMG": {
+     "type": "image"
+    }
+   }
+  },
+  {
+   "opcode": "sortListByProp",
+   "blockType": "command",
+   "text": "[IMG][OP]list[NAME_OR_OBJ]containing objects by property[PROP]",
+   "hideFromPalette": true,
+   "arguments": {
+    "NAME_OR_OBJ": {
+     "type": "string",
+     "defaultValue": "[{\"name\":\"a\",\"score\":100}, {\"name\":\"b\",\"score\":90}]"
+    },
+    "PROP": {
+     "type": "string",
+     "defaultValue": "score"
+    },
+    "OP": {
+     "type": "string",
+     "menu": "SORT_ORDER"
+    },
+    "IMG": {
+     "type": "image"
+    }
+   }
+  },
+  {
+   "opcode": "getScratchList",
+   "blockType": "reporter",
+   "text": "[IMG]🗄️Scratch list[NAME]",
+   "hideFromPalette": true,
+   "arguments": {
+    "NAME": {
+     "type": "string",
+     "menu": "LIST_MENU"
+    },
+    "IMG": {
+     "type": "image"
+    }
+   }
+  },
+  {
+   "opcode": "setScratchList",
+   "blockType": "command",
+   "text": "[IMG]set Scratch list[NAME]to🗄️[OBJ]",
+   "hideFromPalette": true,
+   "arguments": {
+    "NAME": {
+     "type": "string",
+     "menu": "LIST_MENU"
+    },
+    "OBJ": {
+     "type": "string",
+     "defaultValue": "[1,2,3]"
+    },
+    "IMG": {
+     "type": "image"
+    }
+   }
+  },
+  {
+   "opcode": "setAutoCreate",
+   "blockType": "command",
+   "text": "[IMG]auto create when object not exist[ON]",
+   "arguments": {
+    "ON": {
+     "type": "string",
+     "menu": "ON_OFF",
+     "defaultValue": "off"
+    },
+    "IMG": {
+     "type": "image"
+    }
+   }
+  },
+  {
+   "opcode": "setShowPrefix",
+   "blockType": "command",
+   "text": "[IMG]show prefix[ON]",
+   "arguments": {
+    "ON": {
+     "type": "string",
+     "menu": "ON_OFF",
+     "defaultValue": "on"
+    },
+    "IMG": {
+     "type": "image"
+    }
+   }
+  },
+  {
+   "opcode": "allowInputJSON",
+   "blockType": "command",
+   "text": "[IMG]allow JSON input[ON]",
+   "arguments": {
+    "ON": {
+     "type": "string",
+     "menu": "ON_OFF",
+     "defaultValue": "on"
+    },
+    "IMG": {
+     "type": "image"
+    }
+   }
+  },
+  {
+   "opcode": "indexStart",
+   "blockType": "command",
+   "text": "[IMG]list index start from [IDX]",
+   "arguments": {
+    "IDX": {
+     "type": "string",
+     "menu": "1OR0",
+     "defaultValue": "1"
+    },
+    "IMG": {
+     "type": "image"
+    }
+   }
+  },
+  {
+   "opcode": "setCase",
+   "blockType": "command",
+   "text": "[IMG]case sensitive [ON] for list searches",
+   "arguments": {
+    "ON": {
+     "type": "string",
+     "menu": "ON_OFF",
+     "defaultValue": "on"
+    },
+    "IMG": {
+     "type": "image"
+    }
+   }
+  },
+  {
+   "opcode": "newEmptyObjOrArray",
+   "blockType": "reporter",
+   "text": "[IMG]🗄️create an [OPTION]",
+   "hideFromPalette": true,
+   "arguments": {
+    "OPTION": {
+     "type": "string",
+     "menu": "EMPTY_LIST_OR_OBJ"
+    },
+    "IMG": {
+     "type": "image"
+    }
+   }
+  },
+  {
+   "opcode": "getCountOfTempData",
+   "blockType": "reporter",
+   "text": "[IMG]data count",
+   "hideFromPalette": true,
+   "arguments": {
+    "IMG": {
+     "type": "image"
+    }
+   }
+  },
+  {
+   "opcode": "getListItemIdxByItem",
+   "blockType": "reporter",
+   "text": "[IMG]item # of [VALUE] in list [NAME_OR_OBJ]",
+   "hideFromPalette": true,
+   "arguments": {
+    "NAME_OR_OBJ": {
+     "type": "string",
+     "defaultValue": "list"
+    },
+    "VALUE": {
+     "type": "string",
+     "defaultValue": "thing"
+    },
+    "IMG": {
+     "type": "image"
+    }
+   }
+  },
+  {
+   "opcode": "createOrClearObject",
+   "blockType": "command",
+   "text": "[IMG]set data[NAME]to an empty object",
+   "hideFromPalette": true,
+   "arguments": {
+    "NAME": {
+     "type": "string",
+     "defaultValue": "data"
+    },
+    "IMG": {
+     "type": "image"
+    }
+   }
+  },
+  {
+   "opcode": "createOrClearList",
+   "blockType": "command",
+   "text": "[IMG]set data[NAME] to an empty list",
+   "hideFromPalette": true,
+   "arguments": {
+    "NAME": {
+     "type": "string",
+     "defaultValue": "list"
+    },
+    "IMG": {
+     "type": "image"
+    }
+   }
+  },
+  {
+   "opcode": "addItemToList",
+   "blockType": "command",
+   "text": "[IMG]add [VALUE] to list [NAME_OR_OBJ]",
+   "hideFromPalette": true,
+   "arguments": {
+    "NAME_OR_OBJ": {
+     "type": "string",
+     "defaultValue": "list"
+    },
+    "VALUE": {
+     "type": "string",
+     "defaultValue": "thing"
+    },
+    "IMG": {
+     "type": "image"
+    }
+   }
+  },
+  {
+   "opcode": "setItemOfList",
+   "blockType": "command",
+   "text": "[IMG]item [IDX] of list [NAME_OR_OBJ][OP][VALUE]",
+   "hideFromPalette": true,
+   "arguments": {
+    "NAME_OR_OBJ": {
+     "type": "string",
+     "defaultValue": "list"
+    },
+    "IDX": {
+     "type": "number",
+     "defaultValue": 1
+    },
+    "OP": {
+     "type": "string",
+     "menu": "LIST_SET_OPTION"
+    },
+    "VALUE": {
+     "type": "string",
+     "defaultValue": "thing"
+    },
+    "IMG": {
+     "type": "image"
+    }
+   }
+  },
+  {
+   "opcode": "delItemOfList",
+   "blockType": "command",
+   "text": "[IMG]delete item [IDX] of list [NAME_OR_OBJ]",
+   "hideFromPalette": true,
+   "arguments": {
+    "NAME_OR_OBJ": {
+     "type": "string",
+     "defaultValue": "list"
+    },
+    "IDX": {
+     "type": "number",
+     "defaultValue": 1
+    },
+    "IMG": {
+     "type": "image"
+    }
+   }
+  },
+  {
+   "opcode": "getItemOfList",
+   "blockType": "reporter",
+   "text": "[IMG]item [IDX] of list [NAME_OR_OBJ]",
+   "hideFromPalette": true,
+   "arguments": {
+    "NAME_OR_OBJ": {
+     "type": "string",
+     "defaultValue": "list"
+    },
+    "IDX": {
+     "type": "number",
+     "defaultValue": 1
+    },
+    "IMG": {
+     "type": "image"
+    }
+   }
+  },
+  {
+   "opcode": "lengthOfList",
+   "blockType": "reporter",
+   "text": "[IMG]length of list [NAME_OR_OBJ]",
+   "hideFromPalette": true,
+   "arguments": {
+    "NAME_OR_OBJ": {
+     "type": "string",
+     "defaultValue": "list"
+    },
+    "IMG": {
+     "type": "image"
+    }
+   }
+  },
+  {
+   "opcode": "ifListItemExist",
+   "blockType": "Boolean",
+   "text": "[IMG]list [NAME_OR_OBJ] contains [VALUE]?",
+   "hideFromPalette": true,
+   "arguments": {
+    "NAME_OR_OBJ": {
+     "type": "string",
+     "defaultValue": "list"
+    },
+    "VALUE": {
+     "type": "string",
+     "defaultValue": "thing"
+    },
+    "IMG": {
+     "type": "image"
+    }
+   }
+  }
+ ],
+ "menus": {
+  "1OR0": {
+   "acceptReporters": true,
+   "items": [
+    "1",
+    "0"
+   ]
+  },
+  "ON_OFF": {
+   "acceptReporters": true,
+   "items": [
+    {
+     "text": "On",
+     "value": "on"
+    },
+    {
+     "text": "Off",
+     "value": "off"
+    }
+   ]
+  },
+  "TYPE_MENU": [
+   {
+    "text": "a list",
+    "value": "list"
+   },
+   {
+    "text": "an object",
+    "value": "obj"
+   },
+   {
+    "text": "a list or object",
+    "value": "lOrO"
+   }
+  ],
+  "LIST_ADD_OR_REMOVE": [
+   {
+    "text": "add to",
+    "value": "add"
+   },
+   {
+    "text": "remove from",
+    "value": "remove"
+   },
+   {
+    "text": "(if not exists) add to",
+    "value": "addIfNotExists"
+   }
+  ],
+  "LIST_MENU": {
+   "acceptReporters": true,
+   "items": "listMenu"
+  },
+  "DATA_SET_OPTION": {
+   "items": "__dataSetOptionMenu"
+  },
+  "ITEM_SET_OPTION": {
+   "items": "__itemSetOptionMenu"
+  },
+  "LIST_SET_OPTION": {
+   "items": "__listSetOptionMenu"
+  },
+  "INSERT_OPTION": {
+   "items": "__insertOptionMenu"
+  },
+  "DATA_GET_OPTION": {
+   "items": "__dataGetOptionMenu"
+  },
+  "GET_OPTION": {
+   "items": "__getOptionMenu"
+  },
+  "OBJECT_GET_OPTION": {
+   "items": "__objectGetOptionMenu"
+  },
+  "LIST_OP": [
+   {
+    "text": "shuffle",
+    "value": "shuf"
+   },
+   {
+    "text": "reverse",
+    "value": "rev"
+   },
+   {
+    "text": "sort (ascending)",
+    "value": "asc"
+   },
+   {
+    "text": "sort (descending)",
+    "value": "desc"
+   },
+   {
+    "text": "remove duplicates from",
+    "value": "dedup"
+   }
+  ],
+  "OP_LISTS": [
+   {
+    "text": "merge lists",
+    "value": "merge"
+   },
+   {
+    "text": "merge lists and remove duplicates",
+    "value": "union"
+   },
+   {
+    "text": "common elements between lists",
+    "value": "intersec"
+   },
+   {
+    "text": "elements in list1 but not in list2",
+    "value": "diff"
+   }
+  ],
+  "SORT_ORDER": [
+   {
+    "text": "sort (ascending)",
+    "value": "asc"
+   },
+   {
+    "text": "sort (descending)",
+    "value": "desc"
+   }
+  ],
+  "VALUES_OR_OBJ": [
+   {
+    "text": "sub-object",
+    "value": "obj"
+   },
+   {
+    "text": "values",
+    "value": "v"
+   }
+  ],
+  "KEYS_OR_VALUES_OR_ENTRIES": [
+   {
+    "text": "keys",
+    "value": "keys"
+   },
+   {
+    "text": "values",
+    "value": "values"
+   },
+   {
+    "text": "entries",
+    "value": "entries"
+   }
+  ],
+  "COPY_MENU": [
+   {
+    "text": "shallow copy",
+    "value": "shallow"
+   },
+   {
+    "text": "deep copy",
+    "value": "deep"
+   }
+  ],
+  "EMPTY_LIST_OR_OBJ": [
+   {
+    "text": "empty list",
+    "value": "[]"
+   },
+   {
+    "text": "empty object",
+    "value": "{}"
+   }
+  ]
+ }
+}

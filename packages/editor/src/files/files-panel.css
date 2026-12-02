@@ -1,0 +1,91 @@
+/* 文件编辑器。文件在角色列表的树里选，这里只有顶栏路径和 Monaco。 */
+
+.gf {
+    display: flex;
+    height: 100%;
+    min-height: 0;
+    color: var(--g-text);
+    background: var(--g-panel);
+}
+
+/* 编辑区 ----------------------------------------------------------------- */
+
+.gf-main {
+    position: relative;
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+}
+
+/* 编辑区：编辑器铺满它，占位说明盖在它上面。 */
+.gf-body {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+.gf-editor {
+    position: absolute;
+    inset: 0;
+}
+
+.gf-loading {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    font-size: 12px;
+    color: var(--g-text-dim);
+    transform: translate(-50%, -50%);
+}
+
+/* 打开了一个编辑器读不了的文件（图片、视频……）：盖住空着的编辑器，说清楚为什么。 */
+.gf-unsupported {
+    position: absolute;
+    /* 在 .gf-body 里：只盖编辑区，路径条和状态栏留着。 */
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    font-size: 12px;
+    line-height: 1.8;
+    color: var(--g-text-dim);
+    text-align: center;
+    background: var(--gf-code, var(--g-bg-solid));
+}
+
+.gf-unsupported strong {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--g-text);
+}
+
+/* 别人在这个文件里的光标和选区。颜色是内联的（每个人一个固定色）。 */
+.gf-remote-cursor {
+    position: absolute;
+    z-index: 5;
+    width: 2px;
+    pointer-events: none;
+}
+
+.gf-remote-label {
+    position: absolute;
+    top: -15px;
+    left: 0;
+    padding: 0 4px;
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 14px;
+    color: #fff;
+    white-space: nowrap;
+    border-radius: 3px 3px 3px 0;
+}
+
+.gf-remote-selection {
+    opacity: 0.28;
+}

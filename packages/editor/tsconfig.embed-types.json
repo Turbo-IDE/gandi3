@@ -1,0 +1,14 @@
+{
+  "//": "嵌入包的类型声明：只编 src/embed/types.ts，输出到 dist-embed/types/。见那个文件的头注释。",
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "allowImportingTsExtensions": false,
+    "rootDir": "src",
+    "outDir": "dist-embed/types"
+  },
+  "include": [],
+  "files": ["src/embed/types.ts"]
+}

@@ -1,0 +1,282 @@
+/*
+ * 几个编辑界面共用的小东西：缩略图卡片、开关、小签、可折的一节。
+ *
+ * 地图页、粒子编辑器、光与粒子页都要「一格一格带缩略图的卡片」「一个开关」「一排小签」，
+ * 各写一份就会长成三个样子。长相跟画板一家（同一套 --p2-* 变量、同样的圆角和间距），所以
+ * 放在画板的样式旁边，类名也用 p2-。对应的组件在 kit.tsx。
+ */
+
+/* ---- 缩略图卡片：72 见方的图，名字在下面一行；选中是描边，不填色 ------------ */
+
+.p2-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, 72px);
+    gap: 10px 8px;
+    justify-content: center;
+    align-content: start;
+}
+
+.p2-card {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: 72px;
+    min-width: 0;
+    padding: 0;
+    font: inherit;
+    font-size: 11px;
+    color: var(--g-text-dim);
+    text-align: center;
+    background: none;
+    border: 0;
+    cursor: pointer;
+    transition: color calc(130ms * var(--g-motion)) ease;
+}
+
+.p2-card:hover {
+    color: var(--g-text);
+}
+
+.p2-card:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+/* 缩略图那一格。里面放 canvas / img / svg，一律铺满。 */
+.p2-card-art {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 72px;
+    height: 72px;
+    overflow: hidden;
+    color: var(--g-text-dim);
+    /* 透明的图底下垫一层棋盘格 */
+    background:
+        repeating-conic-gradient(color-mix(in srgb, var(--g-text) 8%, transparent) 0% 25%, transparent 0% 50%) 0 0 / 12px 12px,
+        var(--p2-well);
+    border-radius: var(--p2-r-sm);
+    outline: 1px solid var(--p2-hairline);
+    outline-offset: -1px;
+    transition: outline-color calc(130ms * var(--g-motion)) ease;
+}
+
+.p2-card-art > canvas,
+.p2-card-art > img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.p2-card-art.is-pixel > canvas,
+.p2-card-art.is-pixel > img {
+    image-rendering: pixelated;
+}
+
+.p2-card:hover:not(:disabled) .p2-card-art {
+    outline-color: var(--g-text-dim);
+}
+
+.p2-card.is-on {
+    color: var(--g-text);
+}
+
+.p2-card.is-on .p2-card-art {
+    outline: 2px solid var(--g-accent);
+    outline-offset: 1px;
+}
+
+.p2-card-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* 「加一个」：虚线框里一个加号，排在这一格卡片的末尾（从零开始的放在最前）。 */
+.p2-card.is-add .p2-card-art {
+    background: none;
+    outline: 1px dashed var(--p2-hairline);
+}
+
+.p2-card.is-add:hover:not(:disabled) .p2-card-art {
+    outline-style: dashed;
+    color: var(--g-text);
+}
+
+/* ---- 开关 ------------------------------------------------------------------- */
+
+.p2-switch {
+    position: relative;
+    flex: 0 0 auto;
+    width: 30px;
+    height: 18px;
+    padding: 0;
+    background: var(--g-input);
+    border: 0;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background calc(130ms * var(--g-motion)) ease;
+}
+
+.p2-switch::after {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 14px;
+    height: 14px;
+    content: '';
+    background: var(--g-text-dim);
+    border-radius: 50%;
+    transition: transform calc(130ms * var(--g-motion)) ease, background calc(130ms * var(--g-motion)) ease;
+}
+
+.p2-switch.is-on {
+    background: var(--g-accent);
+}
+
+.p2-switch.is-on::after {
+    background: var(--g-on-accent);
+    transform: translateX(12px);
+}
+
+.p2-switch:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+/* 行里的开关靠右。 */
+.p2-field > .p2-switch {
+    margin-left: auto;
+}
+
+/* ---- 小签：一排能点的短词（标签、建议的名字） ------------------------------- */
+
+.p2-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    min-width: 0;
+}
+
+.p2-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    max-width: 100%;
+    height: 24px;
+    padding: 0 9px;
+    font: inherit;
+    font-size: 11.5px;
+    color: var(--g-text-dim);
+    white-space: nowrap;
+    background: var(--p2-well);
+    border: 0;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: color calc(130ms * var(--g-motion)) ease, background calc(130ms * var(--g-motion)) ease;
+}
+
+.p2-tag:hover:not(:disabled) {
+    color: var(--g-text);
+    background: var(--p2-raise);
+}
+
+.p2-tag.is-on {
+    color: var(--g-text);
+    background: var(--p2-raise-hi);
+}
+
+.p2-tag:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+.p2-tag > svg {
+    flex: 0 0 auto;
+    width: 12px;
+    height: 12px;
+}
+
+/* 小签那一排末尾的输入框：打个新名字回车。 */
+.p2-tag-input {
+    width: 72px;
+    height: 24px;
+    padding: 0 9px;
+    font: inherit;
+    font-size: 11.5px;
+    color: var(--g-text);
+    background: var(--g-input);
+    border: 1px solid transparent;
+    border-radius: 999px;
+    outline: none;
+}
+
+.p2-tag-input:focus {
+    border-color: var(--g-accent);
+}
+
+/* ---- 文字按钮的几种口气（.p2-text-button 本体在 paint2.css） ---------------- */
+
+.p2-text-button.is-primary {
+    color: var(--g-on-accent);
+    background: var(--g-accent);
+    border-color: var(--g-accent);
+}
+
+.p2-text-button.is-primary:hover:not(:disabled) {
+    color: var(--g-on-accent);
+    background: var(--g-accent);
+    filter: brightness(1.1);
+}
+
+.p2-text-button.is-quiet {
+    color: var(--g-text-dim);
+    background: none;
+}
+
+.p2-text-button.is-quiet:hover:not(:disabled) {
+    color: var(--g-text);
+    background: var(--g-hover);
+    border-color: transparent;
+}
+
+.p2-text-button.is-danger {
+    color: var(--g-danger);
+    background: none;
+}
+
+.p2-text-button.is-danger:hover:not(:disabled) {
+    color: var(--g-on-accent);
+    background: var(--g-danger);
+    border-color: transparent;
+}
+
+.p2-text-button > svg {
+    flex: 0 0 auto;
+    width: 14px;
+    height: 14px;
+}
+
+/* ---- 可折的一节（.p2-group 那一套的无拖动手柄版）：收着时标题旁一句摘要 ------ */
+
+.p2-fold .p2-group-toggle {
+    min-width: 0;
+}
+
+.p2-fold-sum {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin-left: 8px;
+    overflow: hidden;
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--g-text-dim);
+    text-align: left;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    letter-spacing: 0;
+    text-transform: none;
+}

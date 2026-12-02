@@ -1,0 +1,607 @@
+/*
+ * 协作入口与管理弹层。颜色走主题令牌。
+ */
+
+.collab-bar {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    justify-content: center;
+    min-width: 34px;
+    height: 34px;
+    padding: 0 8px;
+    color: var(--g-text-dim);
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: calc(8px * var(--g-radius));
+    cursor: pointer;
+}
+
+.collab-bar svg {
+    flex: none;
+    width: 18px;
+    height: 18px;
+}
+
+.collab-bar:hover {
+    color: var(--g-text);
+    background: var(--g-hover, rgb(127 127 127 / 12%));
+}
+
+.collab-bar.is-on {
+    color: var(--g-text);
+    background: var(--g-hover, rgb(127 127 127 / 12%));
+}
+
+.collab-bar.is-in {
+    color: var(--g-text);
+    border-color: var(--g-line);
+}
+
+.collab-bar-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--g-text-dim);
+}
+
+.collab-bar.is-synced .collab-bar-dot { background: #30a46c; }
+.collab-bar.is-syncing .collab-bar-dot,
+.collab-bar.is-connecting .collab-bar-dot,
+.collab-bar.is-joining .collab-bar-dot { background: #ffb224; }
+.collab-bar.is-offline .collab-bar-dot,
+.collab-bar.is-closed .collab-bar-dot,
+.collab-bar.is-error .collab-bar-dot { background: #e5484d; }
+
+.collab-bar-tag {
+    font-size: 11px;
+    padding: 0 5px;
+    border-radius: 4px;
+    background: rgb(127 127 127 / 20%);
+}
+
+.collab-peers {
+    display: inline-flex;
+    align-items: center;
+    margin-right: 4px;
+}
+
+.collab-peer {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    margin-left: -4px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #fff;
+    border: 2px solid var(--g-panel);
+    border-radius: 50%;
+}
+
+.collab-peer:first-child { margin-left: 0; }
+
+button.collab-peer {
+    padding: 0;
+    cursor: pointer;
+    font: inherit;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+button.collab-peer:hover,
+.collab-peer.is-followed {
+    position: relative;
+    z-index: 1;
+    box-shadow: 0 0 0 2px var(--g-accent);
+}
+.collab-peer.is-more { background: var(--g-text-dim); }
+
+.collab-popover {
+    position: fixed;
+    z-index: 230;
+    width: min(420px, calc(100vw - 16px));
+    height: 520px;
+    overflow: hidden;
+    background: var(--g-panel);
+    border: 1px solid var(--g-line);
+    border-radius: calc(10px * var(--g-radius));
+    box-shadow: 0 14px 36px -10px rgb(0 0 0 / calc(55% * var(--g-shadow)));
+}
+
+.collab-panel {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+    color: var(--g-text);
+    font-size: 13px;
+}
+
+.collab-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+}
+.collab-head {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--g-line);
+}
+
+.collab-title {
+    flex: 1;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.collab-me {
+    font-size: 12px;
+    color: var(--g-text-dim);
+}
+
+.collab-link {
+    margin-left: 8px;
+    color: var(--g-accent);
+    background: none;
+    border: 0;
+    cursor: pointer;
+}
+
+.collab-section {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px;
+    overflow: auto;
+}
+
+.collab-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+}
+
+.collab-input {
+    height: 28px;
+    padding: 0 8px;
+    color: var(--g-text);
+    background: var(--g-bg);
+    border: 1px solid var(--g-line);
+    border-radius: calc(6px * var(--g-radius));
+}
+
+.collab-input.is-grow { flex: 1; min-width: 160px; }
+
+.collab-btn {
+    height: 28px;
+    padding: 0 12px;
+    font-size: 12.5px;
+    color: var(--g-text);
+    background: var(--g-bg);
+    border: 1px solid var(--g-line);
+    border-radius: calc(6px * var(--g-radius));
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.collab-btn:disabled { opacity: 0.5; cursor: default; }
+.collab-btn.is-primary { color: var(--g-on-accent); background: var(--g-accent); border-color: var(--g-accent); }
+.collab-btn.is-danger { color: #e5484d; }
+
+.collab-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.collab-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 34px;
+    padding: 2px 8px;
+    border-radius: calc(6px * var(--g-radius));
+}
+
+.collab-item:hover { background: rgb(127 127 127 / 8%); }
+.collab-item-name { flex: 1; font-size: 13px; }
+.collab-item-meta { font-size: 12px; color: var(--g-text-dim); }
+
+.collab-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgb(127 127 127 / 40%);
+}
+
+.collab-dot.is-on { background: #30a46c; }
+
+.collab-tabs {
+    display: flex;
+    gap: 4px;
+    border-bottom: 1px solid var(--g-line);
+}
+
+.collab-tabs button {
+    padding: 6px 10px;
+    color: var(--g-text-dim);
+    background: none;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+}
+
+.collab-tabs button.is-on {
+    color: var(--g-text);
+    border-bottom-color: var(--g-accent);
+}
+
+.collab-group-edit {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 8px 8px 12px 24px;
+}
+
+.collab-perms {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px 12px;
+}
+
+.collab-perm {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+}
+
+.collab-perm.is-locked { opacity: 0.45; }
+
+.collab-hint {
+    margin: 0;
+    font-size: 12px;
+    color: var(--g-text-dim);
+}
+
+.collab-error {
+    margin: 0;
+    font-size: 12px;
+    color: #e5484d;
+}
+
+.collab-empty {
+    padding: 16px;
+    font-size: 12.5px;
+    color: var(--g-text-dim);
+    text-align: center;
+}
+
+.collab-dev summary {
+    font-size: 12px;
+    color: var(--g-text-dim);
+    cursor: pointer;
+}
+
+.collab-dev .collab-row { margin-top: 8px; }
+
+.collab-banner {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    font-size: 12.5px;
+}
+
+.collab-banner.is-error { color: #fff; background: #c93a3f; }
+
+.collab-foot {
+    display: flex;
+    flex: 0 0 auto;
+    justify-content: flex-end;
+    padding: 10px 14px;
+    border-top: 1px solid var(--g-line);
+}
+
+/*
+ * 远端光标（画在工作区上）。
+ *
+ * 盒子是一个 0×0 的点，由 transform 放到对方指针的位置；箭头和名字都绝对定位在它上面。
+ * 不能让它们走行内排版：名字标签的上边距会把整行的基线往下推，箭头跟着下沉十来像素，
+ * 看上去就是"指针指在积木外面"。
+ */
+.collab-cursor {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+    /* 对方 33ms 发一次：补间比这个间隔短一点，平滑又不拖后 */
+    transition: transform calc(30ms * var(--g-motion)) linear;
+}
+
+.collab-cursor-arrow {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: block;
+    overflow: visible;
+}
+
+.collab-cursor-label {
+    position: absolute;
+    top: 16px;
+    left: 10px;
+    padding: 1px 6px;
+    font-size: 11px;
+    line-height: 16px;
+    color: #fff;
+    white-space: nowrap;
+    border-radius: 4px;
+}
+
+/* 权限组里只读的权限清单 */
+.collab-group-perms {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 0 8px 8px 24px;
+}
+
+.collab-chip {
+    padding: 1px 8px;
+    font-size: 11.5px;
+    color: var(--g-text-dim);
+    background: rgb(127 127 127 / 14%);
+    border-radius: 999px;
+}
+
+/* 自己画的下拉（见 Dropdown.tsx）：菜单 portal 到 body，fixed 定位，层级压过浮窗 */
+.collab-dd {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 96px;
+    height: 28px;
+    padding: 0 8px 0 10px;
+    font: inherit;
+    font-size: 12.5px;
+    color: var(--g-text);
+    background: var(--g-bg);
+    border: 1px solid var(--g-line);
+    border-radius: calc(6px * var(--g-radius));
+    cursor: pointer;
+    transition: border-color calc(120ms * var(--g-motion)) ease;
+}
+
+.collab-dd:hover:not(:disabled),
+.collab-dd.is-open {
+    border-color: var(--g-accent);
+}
+
+.collab-dd:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+.collab-dd-value {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-align: left;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.collab-dd-chev {
+    flex: 0 0 auto;
+    color: var(--g-text-dim);
+    transition: transform calc(150ms * var(--g-motion)) ease;
+}
+
+.collab-dd.is-open .collab-dd-chev {
+    transform: rotate(180deg);
+}
+
+.collab-dd-menu {
+    position: fixed;
+    z-index: 240;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    padding: 4px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    color: var(--g-text);
+    background: var(--g-panel);
+    border: 1px solid var(--g-line);
+    border-radius: calc(8px * var(--g-radius));
+    box-shadow: 0 14px 36px -10px rgb(0 0 0 / calc(55% * var(--g-shadow)));
+}
+
+.collab-dd-opt {
+    flex: 0 0 auto;
+    height: 28px;
+    padding: 0 10px;
+    font: inherit;
+    font-size: 12.5px;
+    color: var(--g-text);
+    text-align: left;
+    white-space: nowrap;
+    background: none;
+    border: 0;
+    border-radius: calc(5px * var(--g-radius));
+    cursor: pointer;
+}
+
+.collab-dd-opt.is-hot {
+    background: rgb(127 127 127 / 16%);
+}
+
+.collab-dd-opt.is-on {
+    color: var(--g-accent);
+    font-weight: 600;
+}
+/* 点头像弹出的菜单：顶栏下拉的层级（见 CLAUDE.md 的层级档位） */
+.collab-peer-menu {
+    position: fixed;
+    z-index: 240;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    width: 210px;
+    padding: 6px;
+    color: var(--g-text);
+    background: var(--g-panel);
+    border: 1px solid var(--g-line);
+    border-radius: calc(10px * var(--g-radius));
+    box-shadow: 0 14px 36px -10px rgb(0 0 0 / calc(55% * var(--g-shadow)));
+}
+
+.collab-peer-menu-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 6px 8px;
+    border-bottom: 1px solid var(--g-line);
+    margin-bottom: 2px;
+}
+
+.collab-peer-menu-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    font-size: 13px;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.collab-peer-menu-item {
+    height: 30px;
+    padding: 0 10px;
+    font: inherit;
+    font-size: 12.5px;
+    color: var(--g-text);
+    text-align: left;
+    background: none;
+    border: 0;
+    border-radius: calc(6px * var(--g-radius));
+    cursor: pointer;
+}
+
+.collab-peer-menu-item:hover:not(:disabled) {
+    background: rgb(127 127 127 / 16%);
+}
+
+.collab-peer-menu-item:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+.collab-peer-menu-hint {
+    margin: 4px 6px 2px;
+    font-size: 11px;
+    line-height: 1.5;
+    color: var(--g-text-dim);
+}
+
+/* 跟随中：顶栏上一条提示 + 停止按钮 */
+.collab-following {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 24px;
+    padding: 0 8px;
+    font-size: 12px;
+    color: var(--g-on-accent);
+    white-space: nowrap;
+    background: var(--g-accent);
+    border-radius: 999px;
+}
+
+.collab-following .collab-link {
+    margin-left: 0;
+    color: inherit;
+    text-decoration: underline;
+}
+/*
+ * 跟随中：铺在编辑器主体（顶栏以下）上的一层，不接任何指针事件。
+ * 层级在浮窗（100–200）之上、加载遮罩（200）之下 —— 浮窗里的面板也要看得见对方的指针。
+ */
+.collab-follow-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 199;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.collab-follow-cursor {
+    z-index: 2;
+    /* 一动就立刻出现（不渐入：要马上看到他指着哪） */
+    opacity: 1;
+    transition: opacity 0s;
+}
+
+/* 停住一阵后慢慢淡掉 */
+.collab-follow-cursor.is-idle {
+    opacity: 0;
+    transition: opacity calc(1200ms * var(--g-motion)) ease;
+}
+
+/*
+ * 外沿跑马灯：一圈 3px 的边，亮的一段沿着边转。
+ *
+ * 做法：整块铺一个旋转的锥形渐变（强调色的一段亮、其余是半透明的强调色），再用 mask 把中间
+ * 挖空只留边框那一圈。角度用 @property 注册成 <angle> 才能被动画插值（不注册的话是一个字符串，
+ * 动画会直接跳）。动效关掉（--g-motion 接近 0）时转得极慢，看上去就是一圈静止的强调色边。
+ */
+@property --collab-marquee-angle {
+    syntax: '<angle>';
+    inherits: false;
+    initial-value: 0deg;
+}
+
+.collab-follow-marquee {
+    position: absolute;
+    inset: 0;
+    padding: 3px;
+    border-radius: calc(6px * var(--g-radius));
+    background: conic-gradient(
+        from var(--collab-marquee-angle),
+        color-mix(in srgb, var(--g-accent) 30%, transparent) 0deg,
+        var(--g-accent) 50deg,
+        color-mix(in srgb, var(--g-accent) 30%, transparent) 100deg,
+        color-mix(in srgb, var(--g-accent) 30%, transparent) 180deg,
+        var(--g-accent) 230deg,
+        color-mix(in srgb, var(--g-accent) 30%, transparent) 280deg,
+        color-mix(in srgb, var(--g-accent) 30%, transparent) 360deg
+    );
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    animation: collab-marquee calc(3s / max(var(--g-motion), 0.02)) linear infinite;
+}
+
+@keyframes collab-marquee {
+    to {
+        --collab-marquee-angle: 360deg;
+    }
+}
+/*
+ * 协作里被别人拖到别处（积木栏 / 别的工作区）的那串积木：整串藏起来。
+ * 积木库给空参数槽的轮廓写了行内 visibility: visible，会盖过从父元素继承的 hidden，
+ * 所以这里对子元素一律再压一次（见 collab/cursors 的 setHidden）。
+ */
+.collab-hidden,
+.collab-hidden * {
+    visibility: hidden !important;
+}

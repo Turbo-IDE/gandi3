@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {build} from 'esbuild';
+const {outputFiles} = await build({entryPoints: ['src/codemode/compileWorker.ts'], bundle: true, platform: 'node', format: 'esm', write: false, define: {'import.meta.url': '"file:///test/compileWorker.js"'}});
+const tasks = [];
+globalThis.Worker = class {constructor() {tasks.push(this);} postMessage(data) {this.data = data;} terminate() {this.closed = true;}};
+const {startLargeCompile} = await import(`data:text/javascript;base64,${Buffer.from(outputFiles[0].contents).toString('base64')}`);
+const results = [];
+startLargeCompile('text', {}, value => results.push(value));
+tasks[0].onmessage({data: {result: {ok: true}}});
+assert.equal(results[0].ok, true);
+assert.equal(tasks[0].closed, true);
+const cancel = startLargeCompile('text', {}, value => results.push(value));
+cancel(); tasks[1].onmessage({data: {result: {ok: true}}});
+assert.equal(results.length, 1);
+startLargeCompile('text', {}, value => results.push(value)); tasks[2].onerror();
+assert.equal(results[1], null);
+console.log('compileWorker: success, cancellation and failure preservation passed');

@@ -1,0 +1,465 @@
+/*
+ * 快捷添加积木（中键弹窗）：见 quickadd/QuickAdd.tsx。
+ *
+ * 花的地方只有一处：**一道流光绕着卡片的边跑**。做法是一段窄的 conic 渐变（大半圈
+ * 是透明的，只有六十来度亮），把它 mask 成 1.5px 的圈，再转 --qa-angle；外面另有一层
+ * 同角度、糊开的同款，当作它拖出来的尾巴。常驻的细边另画一层，光跑开了边也还在。
+ *
+ * 其余一律收着 —— 不扫光、不呼吸、不闪烁，因为窗口里全是要看清楚的积木。
+ */
+
+.blocks-host.is-middle-panning,
+.blocks-host.is-middle-panning * {
+    cursor: grabbing !important;
+}
+
+@property --qa-angle {
+    syntax: '<angle>';
+    inherits: false;
+    initial-value: 0deg;
+}
+
+.qa-root {
+    position: fixed;
+    z-index: 300;
+    width: 420px;
+    max-width: calc(100vw - 24px);
+    animation: qa-in 180ms cubic-bezier(0.2, 0.85, 0.3, 1) both;
+    --qa-ink: var(--g-text, #1d2430);
+    --qa-dim: var(--g-text-dim, #6b7383);
+    --qa-line: var(--g-line, rgba(0, 0, 0, 0.1));
+    --qa-tint: var(--g-accent, #5b8cff);
+    /* 流光的三个色：主色打底，另外两个只是让它跑起来有层次。都在蓝青一带，不用紫。 */
+    --qa-a: var(--g-accent, #4f8cff);
+    --qa-b: #22d3ee;
+    --qa-c: #7ee0ff;
+}
+
+/* 流光拖出来的那条尾巴：同一个角度，糊得更开。 */
+.qa-glow {
+    position: absolute;
+    inset: -4px;
+    border-radius: 18px;
+    background: conic-gradient(from var(--qa-angle),
+        transparent 0deg,
+        transparent 190deg,
+        color-mix(in srgb, var(--qa-c) 70%, transparent) 268deg,
+        var(--qa-a) 320deg,
+        color-mix(in srgb, var(--qa-b) 80%, transparent) 348deg,
+        transparent 360deg);
+    filter: blur(14px);
+    opacity: 0.55;
+    animation: qa-run 4s linear infinite;
+    pointer-events: none;
+}
+
+@keyframes qa-run {
+    to {
+        --qa-angle: 360deg;
+    }
+}
+
+/* 往上长的时候：内容摞到输入框上面去，输入框还贴着指针。 */
+.qa-root.is-up .qa-card {
+    flex-direction: column-reverse;
+}
+
+@keyframes qa-in {
+    from {
+        opacity: 0;
+        transform: translateY(4px) scale(0.985);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+.qa-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 14px;
+    background: var(--g-panel, #fff);
+    color: var(--qa-ink);
+    box-shadow:
+        0 1px 2px rgba(0, 0, 0, 0.06),
+        0 16px 40px rgba(0, 0, 0, 0.22);
+}
+
+/* 常驻的细边和跑着的那道光，都是同一个 1.5px 的圈，用 mask 抠出来。 */
+.qa-card::before,
+.qa-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+    padding: 1.5px;
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+}
+
+/* 常驻的那道边：光跑开了也还在。 */
+.qa-card::before {
+    background: color-mix(in srgb, var(--qa-a) 28%, var(--qa-line));
+}
+
+/* 跑着的那道光：一段窄弧，六十来度亮，其余透明。 */
+.qa-card::after {
+    background: conic-gradient(from var(--qa-angle),
+        transparent 0deg,
+        transparent 232deg,
+        color-mix(in srgb, var(--qa-c) 60%, transparent) 286deg,
+        var(--qa-a) 326deg,
+        color-mix(in srgb, #fff 45%, var(--qa-b)) 352deg,
+        transparent 360deg);
+    animation: qa-run 4s linear infinite;
+}
+
+.qa-input-row {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 14px;
+}
+
+/* 输入框那一行和下面的内容之间一道线；翻上去的时候线在另一边。 */
+.qa-root:not(.is-up) .qa-input-row {
+    border-bottom: 1px solid var(--qa-line);
+}
+
+.qa-root.is-up .qa-input-row {
+    border-top: 1px solid var(--qa-line);
+}
+
+/* 输入框前面那颗星：不套底色方块，就是一颗渐变的星。 */
+.qa-mark {
+    flex: none;
+    width: 18px;
+    font-size: 15px;
+    line-height: 18px;
+    text-align: center;
+    background: linear-gradient(135deg, var(--qa-a), var(--qa-b));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.qa-input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 15px;
+    line-height: 1.4;
+    resize: none;
+    padding: 0;
+}
+
+.qa-input[rows="1"] {
+    height: 22px;
+    overflow: hidden;
+}
+
+.qa-input[rows="5"] {
+    min-height: 110px;
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 12px;
+    white-space: pre;
+    overflow: auto;
+}
+
+.qa-dsl-error {
+    padding: 10px 14px;
+    color: #b42318;
+    font: 12px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.qa-input::placeholder {
+    color: var(--qa-dim);
+    opacity: 0.65;
+}
+
+.qa-count {
+    flex: none;
+    font-size: 11px;
+    color: var(--qa-dim);
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--g-input, rgba(0, 0, 0, 0.05));
+}
+
+/* 提示条不跟着滚：只有中间那截（结果 + 候选）滚。 */
+.qa-body {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.qa-scroll {
+    min-height: 0;
+    overflow: auto;
+    /* 滚动到一半被切开的那块积木，边缘化开一点，看着像是故意的。 */
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 14px), transparent);
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 14px), transparent);
+}
+
+/* 拼好的整串积木：这一块是主角，也是拖走的把手。 */
+.qa-result {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 64px;
+    margin: 10px;
+    padding: 12px;
+    border-radius: 10px;
+    border: 1px solid var(--qa-line);
+    background: var(--g-input, rgba(0, 0, 0, 0.03));
+    cursor: grab;
+    animation: qa-fade 160ms ease both;
+    transition: border-color 140ms, box-shadow 140ms, transform 140ms cubic-bezier(0.2, 0.85, 0.3, 1);
+}
+
+.qa-result:hover {
+    border-color: color-mix(in srgb, var(--qa-tint) 45%, var(--qa-line));
+    box-shadow: 0 4px 14px color-mix(in srgb, var(--qa-tint) 16%, transparent);
+    transform: translateY(-1px);
+}
+
+.qa-result:active {
+    cursor: grabbing;
+    transform: scale(0.995);
+}
+
+@keyframes qa-fade {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+/* 「拖」那个小角标，平时几乎看不见，鼠标过去才显出来。 */
+.qa-grab {
+    position: absolute;
+    right: 8px;
+    top: 8px;
+    white-space: nowrap;
+    padding: 1px 6px;
+    border-radius: 999px;
+    font-size: 10px;
+    line-height: 15px;
+    color: var(--qa-dim);
+    background: var(--g-panel, #fff);
+    border: 1px solid var(--qa-line);
+    opacity: 0;
+    transition: opacity 140ms;
+}
+
+.qa-result:hover .qa-grab {
+    opacity: 1;
+}
+
+.qa-pick {
+    padding: 0 10px 4px;
+}
+
+.qa-pick-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 2px 4px 6px;
+    font-size: 11px;
+    color: var(--qa-dim);
+}
+
+.qa-steps {
+    display: inline-flex;
+    gap: 4px;
+}
+
+.qa-steps button {
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    border: 1px solid var(--qa-line);
+    border-radius: 6px;
+    background: transparent;
+    color: var(--qa-dim);
+    font: inherit;
+    font-size: 12px;
+    line-height: 1;
+    cursor: pointer;
+    transition: background 120ms, color 120ms;
+}
+
+.qa-steps button:hover {
+    background: var(--g-hover, rgba(0, 0, 0, 0.06));
+    color: var(--qa-ink);
+}
+
+.qa-cands {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    max-height: 244px;
+    overflow: auto;
+    outline: 0;
+}
+
+/* 焦点在候选表上（点了结果里的积木之后）：数字键直接选，给个淡淡的提示。 */
+.qa-cands:focus-visible,
+.qa-cands:focus {
+    border-radius: 10px;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--qa-a) 30%, transparent);
+}
+
+/* 候选前面的序号：按 Alt+数字（焦点在表上时直接按数字）。 */
+.qa-num {
+    flex: none;
+    width: 15px;
+    margin-right: 7px;
+    font-size: 10px;
+    line-height: 15px;
+    text-align: center;
+    color: var(--qa-dim);
+    opacity: 0.8;
+}
+
+.qa-cand.is-on .qa-num {
+    color: var(--qa-a);
+    opacity: 1;
+}
+
+/*
+ * 一条候选就是一块积木外面套的胶囊：**贴着积木本身**，不铺满整行 ——
+ * 铺满的话选中态就是一条空荡荡的蓝杠，积木缩在左边一小块，很难看。
+ */
+.qa-cand {
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+    padding: 4px 10px;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    color: inherit;
+    text-align: left;
+    font: inherit;
+    cursor: pointer;
+    opacity: 0.72;
+    animation: qa-fade 200ms ease both;
+    animation-delay: calc(var(--i, 0) * 18ms);
+    transition: background 140ms, opacity 140ms, box-shadow 140ms;
+}
+
+.qa-cand:hover {
+    opacity: 1;
+    background: var(--g-hover, rgba(0, 0, 0, 0.05));
+}
+
+.qa-cand.is-on {
+    opacity: 1;
+    background: color-mix(in srgb, var(--qa-a) 14%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--qa-a) 34%, transparent);
+}
+
+.qa-thumb {
+    display: inline-flex;
+    align-items: center;
+}
+
+/* 一串里正在换的那块：托一层柔光，好对上下面那排候选（描粗边太硬）。 */
+.qa-active > .blocklyPath {
+    filter: drop-shadow(0 0 6px color-mix(in srgb, var(--qa-a, #6c8cff) 85%, transparent));
+}
+
+/* 画出来的积木只是给人看的：鼠标事件交给外面那层，也免得积木库的提示框
+   去找一块已经扔掉的积木。 */
+.qa-thumb svg,
+.qa-thumb use {
+    display: block;
+    overflow: visible;
+    pointer-events: none;
+}
+
+.qa-foot {
+    flex: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px 12px;
+    padding: 7px 14px 9px;
+    font-size: 11px;
+    color: var(--qa-dim);
+    border-top: 1px solid var(--qa-line);
+}
+
+.qa-root.is-up .qa-foot {
+    border-top: 0;
+    border-bottom: 1px solid var(--qa-line);
+}
+
+.qa-foot kbd {
+    display: inline-block;
+    min-width: 16px;
+    padding: 0 5px;
+    margin-right: 4px;
+    border-radius: 5px;
+    border: 1px solid var(--qa-line);
+    background: var(--g-input, rgba(0, 0, 0, 0.04));
+    font: inherit;
+    font-size: 10px;
+    line-height: 15px;
+    text-align: center;
+}
+
+.qa-foot-drag {
+    margin-left: auto;
+}
+
+/* 刚落到工作区那一串：亮一下，告诉你它在哪儿。 */
+.qa-born > .blocklyPath {
+    animation: qa-born 700ms ease-out;
+}
+
+@keyframes qa-born {
+    0% {
+        filter: none;
+    }
+    30% {
+        filter: drop-shadow(0 0 9px rgba(91, 140, 255, 0.85));
+    }
+    100% {
+        filter: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .qa-root,
+    .qa-glow,
+    .qa-card::after,
+    .qa-result,
+    .qa-cand {
+        animation: none;
+    }
+
+    /* 不动的话那道窄光只会停在一边，不如不画。 */
+    .qa-glow,
+    .qa-card::after {
+        opacity: 0;
+    }
+}

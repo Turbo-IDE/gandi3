@@ -1,0 +1,78 @@
+{
+ "tile": 32,
+ "tileHeight": 48,
+ "columns": 8,
+ "rows": 2,
+ "tiles": {
+  "1": {
+   "name": "草地"
+  },
+  "2": {
+   "name": "深草"
+  },
+  "3": {
+   "name": "沙地"
+  },
+  "4": {
+   "name": "水",
+   "collide": "solid",
+   "tags": [
+    "水"
+   ]
+  },
+  "5": {
+   "name": "浅滩",
+   "tags": [
+    "水"
+   ]
+  },
+  "6": {
+   "name": "雪地"
+  },
+  "7": {
+   "name": "泥土"
+  },
+  "8": {
+   "name": "石地"
+  },
+  "9": {
+   "name": "树林",
+   "cost": 2
+  },
+  "10": {
+   "name": "松林",
+   "cost": 2
+  },
+  "11": {
+   "name": "山",
+   "collide": "solid"
+  },
+  "12": {
+   "name": "丘陵",
+   "cost": 2
+  },
+  "13": {
+   "name": "村庄"
+  },
+  "14": {
+   "name": "麦田"
+  },
+  "15": {
+   "name": "沼泽",
+   "cost": 3
+  },
+  "16": {
+   "name": "石头",
+   "collide": "solid"
+  }
+ },
+ "terrains": [],
+ "map": {
+  "orientation": "hex",
+  "tileWidth": 32,
+  "tileHeight": 36,
+  "cols": 12,
+  "rows": 10
+ },
+ "tags": []
+}

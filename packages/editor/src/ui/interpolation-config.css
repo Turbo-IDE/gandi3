@@ -1,0 +1,111 @@
+/*
+ * 补帧的按角色配置表。
+ *
+ * 它长在「动画插值」那一行下面，是那一行的细则 —— 所以**不画自己的边框和底色**：
+ * 外面那个 .settings-subrow 已经是卡片里的一行了，再套一层框就成了浮在卡片上的
+ * 另一块东西。缩进对齐上面那一行的标题，让人一眼看出从属关系。
+ *
+ * 形状照资源树：文件夹一行、它的角色缩进一级。它不是树 —— 不能折叠、不能拖 ——
+ * 所以没有展开箭头，也没有拖放那一套。
+ */
+
+.ic {
+    display: flex;
+    flex-direction: column;
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.ic-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    /* 左边对齐上面那一行的标题（.settings-row 是 18px），右边给滚动条留一点 */
+    padding: 6px 14px 6px 18px;
+}
+
+.ic-row + .ic-row {
+    /* 组内的分隔比卡片之间更淡：它们是同一张表里的相邻两行 */
+    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--g-line) 32%, transparent);
+}
+
+.ic-row.is-nested .ic-name {
+    padding-left: 16px;
+}
+
+.ic-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    font-size: 12.5px;
+    color: var(--g-text);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ic-row.is-folder .ic-name {
+    font-weight: 600;
+}
+
+.ic-count,
+.ic-from {
+    flex: none;
+    font-size: 11px;
+    color: var(--g-text-dim);
+}
+
+/* --- 三档 --- */
+
+.ic-seg {
+    display: flex;
+    flex: none;
+    overflow: hidden;
+    background: color-mix(in srgb, var(--g-page) 70%, transparent);
+    border-radius: 6px;
+}
+
+.ic-seg button {
+    padding: 3px 10px;
+    font: inherit;
+    font-size: 11px;
+    color: var(--g-text-dim);
+    cursor: pointer;
+    background: none;
+    border: none;
+}
+
+.ic-seg button:hover {
+    color: var(--g-text);
+}
+
+.ic-seg button.is-on {
+    color: #fff;
+    background: var(--g-accent);
+}
+
+/*
+ * 跟着上一级走的那一档：还是要一眼看得出是哪一档在生效，只是画得比「自己设的」轻 ——
+ * 纯灰底在深色面板上几乎看不见，等于三档都没选。
+ */
+.ic-seg.is-inherited button.is-on {
+    color: var(--g-accent);
+    background: color-mix(in srgb, var(--g-accent) 16%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--g-accent) 42%, transparent);
+}
+
+.ic-seg button:focus-visible {
+    outline: 2px solid var(--g-accent);
+    outline-offset: -2px;
+}
+
+.ic-hint,
+.ic-empty {
+    padding: 8px 18px 2px;
+    font-size: 11px;
+    line-height: 1.6;
+    color: var(--g-text-dim);
+}
+
+.ic-hint {
+    margin: 0;
+}

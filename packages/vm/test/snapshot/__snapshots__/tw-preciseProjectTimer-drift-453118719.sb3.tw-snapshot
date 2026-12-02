@@ -1,0 +1,63 @@
+// TW Snapshot
+// Input SHA-256: 19e0b3f9dcac763041039a8ffe87b6732eb744f9ebb136e8d61a53ccf19118e3
+
+// Sprite1 script
+(function factoryXYZ(thread) { const target = thread.target; const runtime = target.runtime; const stage = runtime.getTargetForStage();
+const b0 = numericSlot(stage.variables["PsY$$vp$IVH;dDAr[q2h"]);
+const b1 = runtime.getOpcodeFunction("looks_say");
+const b2 = globalState.blockUtility;
+const b3 = numericSlot(stage.variables["l^q!%fq]Bv;72dlGf}^Z"]);
+const $fn = function* genXYZ () {
+let a0, a1;
+b0.v = 0;
+a0 = {"MESSAGE":"plan 0",}, b2.init(thread, "}fY]VN(X|v/[G`P0?@s2", null), a1 = b1(a0, b2);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+for (var a2 = 30; a2 >= 0.5; a2--) {
+b3.v = runtime.ioDevices.clock.projectTimer();
+thread.timer = timer();
+var a3 = Math.max(0, 1000 * 0);
+runtime.requestRedraw();
+thread.stack[0] = "amK8-1YS+iBx1{)`Ys]X";
+yield;
+while (thread.timer.timeElapsed() < a3) {
+yield;
+}
+thread.timer = null;
+yield;
+}
+b0.v = 1;
+a0 = {"MESSAGE":"end",}, b2.init(thread, "mDG0BTTG/wwr;/Uz~u^c", null), a1 = b1(a0, b2);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+retire(); return;
+};
+$fn.rebind = t => { thread = t; };
+return $fn; })
+
+// Sprite1 script
+(function factoryXYZ(thread) { const target = thread.target; const runtime = target.runtime; const stage = runtime.getTargetForStage();
+const b0 = numericSlot(stage.variables["l^q!%fq]Bv;72dlGf}^Z"]);
+const b1 = runtime.getOpcodeFunction("event_whengreaterthan");
+const b2 = globalState.blockUtility;
+const b3 = numericSlot(stage.variables["PsY$$vp$IVH;dDAr[q2h"]);
+const b4 = runtime.getOpcodeFunction("looks_say");
+const $fn = function* genXYZ () {
+let a0, a1;
+{
+const resolvedValue = toBoolean(((a0 = {"VALUE":b0.v,"WHENGREATERTHANMENU":"TIMER",}, b2.init(thread, "iNmua~6veGey6O-_UB9.", null), a1 = b1(a0, b2), (thread.status !== 0 || isPromise(a1)) ? (yield* executeInCompatibilityLayerSlow(a1, a0, b1, "iNmua~6veGey6O-_UB9.", thread, false, false)) : a1)));
+const id = "iNmua~6veGey6O-_UB9.";
+const hasOldEdgeValue = target.hasEdgeActivatedValue(id);
+const oldEdgeValue = target.updateEdgeActivatedValue(id, resolvedValue);
+const edgeWasActivated = hasOldEdgeValue ? (!oldEdgeValue && resolvedValue) : resolvedValue;
+if (!edgeWasActivated) {
+retire(); return;
+}
+yield;
+}
+if ((b3.v === 0)) {
+a0 = {"MESSAGE":"fail",}, b2.init(thread, "JE9*Ms@I!EKJ-|Bcga#W", null), a1 = b4(a0, b2);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+retire(); return;
+};
+$fn.rebind = t => { thread = t; };
+return $fn; })

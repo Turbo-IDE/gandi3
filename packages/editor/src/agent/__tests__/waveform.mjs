@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {build} from 'esbuild';
+const result = await build({entryPoints: ['src/agent/waveform.ts'], bundle: true, write: false, format: 'esm', platform: 'node'});
+const {waveformBins} = await import('data:text/javascript;base64,' + Buffer.from(result.outputFiles[0].contents).toString('base64'));
+const samples = new Float32Array([0, -1, 0.5, 0, 1, -0.5, 0]);
+const uneven = waveformBins(samples, 0, 7, 3);
+assert.deepEqual(uneven, [{min: -1, max: 0}, {min: 0, max: 0.5}, {min: -0.5, max: 1}]);
+const wide = waveformBins(samples, 1, 3, 100);
+assert.equal(wide.length, 100);
+assert.ok(wide.every(b => Number.isFinite(b.min) && b.max >= b.min));
+assert.equal(wide.at(-1).max, 0.5);
+console.log('波形非整除分桶、短片段铺满与尾部峰值测试通过');

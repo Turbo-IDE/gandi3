@@ -1,0 +1,276 @@
+﻿/*
+ * 导出作品。骨架、导航、行、开关、下拉都沿用设置对话框（settings.css），这里只补它没有的几样：
+ * 格式卡、开场动画卡、封面缩略图、底栏。颜色圆角阴影一律读主题变量。
+ */
+
+.export-dialog {
+    width: 960px;
+}
+
+.export-pane {
+    padding-bottom: 20px;
+}
+
+.export-formats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    padding: 14px 16px;
+    background: color-mix(in srgb, var(--g-page) 42%, transparent);
+    border-radius: calc(12px * var(--g-radius));
+}
+
+.export-format {
+    align-items: flex-start;
+    gap: 6px;
+    padding: 14px;
+    text-align: left;
+}
+
+.export-format b {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--g-text);
+}
+
+.export-format > span:last-child {
+    font-size: 11.5px;
+    line-height: 1.5;
+    color: var(--g-text-dim);
+}
+
+.export-format-icon {
+    display: inline-flex;
+    color: var(--g-text-dim);
+}
+
+.export-format.is-on .export-format-icon {
+    color: var(--g-accent);
+}
+
+.export-intros {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    padding: 14px 16px;
+    background: color-mix(in srgb, var(--g-page) 42%, transparent);
+    border-radius: calc(12px * var(--g-radius)) calc(12px * var(--g-radius)) 0 0;
+}
+
+.export-intro {
+    align-items: stretch;
+    gap: 8px;
+    padding: 8px;
+}
+
+.export-intro img,
+.export-intro-fallback {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: calc(6px * var(--g-radius));
+}
+
+.export-intro-fallback.is-classic {
+    background: linear-gradient(135deg, #1b2a2e, #33301f);
+}
+
+.export-intro-fallback.is-unity {
+    background: #000;
+}
+
+.export-intro .settings-card-name {
+    text-align: center;
+}
+
+.export-intros + .settings-row {
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+}
+
+.export-intros + .settings-row::before {
+    position: absolute;
+    top: 0;
+    right: 16px;
+    left: 16px;
+    height: 1px;
+    background: color-mix(in srgb, var(--g-line) 45%, transparent);
+    content: '';
+}
+
+.export-wide {
+    width: 260px;
+}
+
+.export-tips {
+    width: 300px;
+    height: 66px;
+    resize: none;
+}
+
+.export-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: calc(10px * var(--g-radius));
+    object-fit: cover;
+}
+
+.export-icon.is-empty {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--g-text-dim);
+    background: var(--g-input);
+}
+
+.export-thumbs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: flex-end;
+    max-width: 320px;
+}
+
+.export-thumb {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 84px;
+    height: 48px;
+    overflow: hidden;
+    font-size: 11px;
+    color: var(--g-text-dim);
+    background: var(--g-input);
+    border: 1px solid var(--g-line-strong);
+    border-radius: calc(6px * var(--g-radius));
+}
+
+.export-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.export-thumb button {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    padding: 0;
+    color: #fff;
+    background: rgb(0 0 0 / 55%);
+    border: 0;
+    border-radius: 50%;
+    cursor: pointer;
+}
+
+.export-thumb.is-add {
+    background: none;
+    border-style: dashed;
+    cursor: pointer;
+}
+
+.export-thumb.is-add:hover {
+    color: var(--g-text);
+    border-color: var(--g-accent);
+}
+
+/* Gandi 3 用不了的行：整行淡下去，控件点不动，右边挂一个小标签。 */
+.export-line.is-off {
+    cursor: not-allowed;
+}
+
+.export-line.is-off .settings-row {
+    opacity: 0.5;
+}
+
+.export-line.is-off .export-control {
+    pointer-events: none;
+}
+
+.export-off-tag {
+    padding: 1px 8px;
+    font-size: 11px;
+    color: var(--g-text-dim);
+    background: var(--g-surface-2);
+    border-radius: 100px;
+    white-space: nowrap;
+}
+
+.export-control {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.export-foot {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 22px;
+    background: color-mix(in srgb, var(--g-page) 40%, transparent);
+    border-top: 1px solid color-mix(in srgb, var(--g-line) 70%, transparent);
+}
+
+.export-status {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    font-size: 12px;
+    color: var(--g-text-dim);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.export-status .is-error {
+    color: var(--g-danger);
+}
+
+.export-go {
+    padding: 7px 22px;
+    font: inherit;
+    font-size: 13px;
+    color: var(--g-on-accent);
+    cursor: pointer;
+    background: var(--g-accent);
+    border: 0;
+    border-radius: calc(8px * var(--g-radius));
+}
+
+.export-go:disabled {
+    cursor: default;
+    opacity: 0.55;
+}
+
+.export-go:not(:disabled):hover {
+    filter: brightness(1.1);
+}
+
+/* 选择文件的按钮是 <label>，行高和 <button> 对齐。 */
+.export-pick {
+    display: inline-flex;
+    align-items: center;
+}
+
+.export-dialog .settings-button {
+    min-width: 72px;
+}
+
+/* 格式卡里的长名字不折成三行。 */
+.export-format b {
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.export-dialog textarea.settings-input {
+    padding: 8px 10px;
+    font-family: inherit;
+    line-height: 1.5;
+}

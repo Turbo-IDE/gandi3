@@ -1,0 +1,330 @@
+/*
+ * 注释内部的内容。
+ *
+ * 外壳(气泡、顶栏、连到积木的线、拖动、缩放、折叠)全是积木库画的,这里只管
+ * foreignObject 里面 —— 所以没有定位、没有 z-index,也不用跟着画布平移缩放。
+ *
+ * 整块是一片连着的可编辑区:文字随便打,积木夹在文字里,不分段、不用各自调高度。
+ *
+ * foreignObject 里面不许出现会让 WebKit 单开一层(RenderLayer)的写法:position
+ * (relative / absolute)、opacity 小于 1、transform、filter。Safari(iPad 上所有浏览器
+ * 都是它)画这种层时用错坐标系 —— 要么整块不画,要么画在别处,命中测试也跟着落空:
+ * 正文 .gc-doc 曾带 position: relative,结果点了进不去输入、拖进来的积木是空框(#80)。
+ * 要叠放就用 grid 同格、要偏移就用负 margin,要变淡就改 SVG 里面 <g> 的 opacity。
+ */
+
+/* 库给的 body,让内容铺满整块。 */
+.gc-host {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: none;
+}
+
+/* 工具条一行 + 编辑区占满剩下的。 */
+.gc-mount {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+
+/* 可编辑区 ------------------------------------------------------------- */
+
+.gc-doc {
+    flex: 1;
+    min-height: 0;
+    box-sizing: border-box;
+    width: 100%;
+    padding: 8px 10px;
+    overflow-y: auto;
+    font-family: var(--g-blocks-font);
+    /* 工作区默认缩放 0.675，12.5px 在屏幕上只剩八像素多，看不清（#311）。只放大一档：框的大小存在作品里，
+       字再大，已有的注释在原来的框里会多折好几行。 */
+    font-size: 14px;
+    line-height: 1.7;
+    /* 纯黑：缩小到 0.675 倍时字只剩一两个像素宽，灰一点就糊成一片（#191）。 */
+    color: #000;
+    outline: none;
+    scrollbar-width: none;
+    white-space: pre-wrap;
+    word-break: break-word;
+    cursor: text;
+}
+
+.gc-doc::-webkit-scrollbar {
+    width: 0;
+    display: none;
+}
+
+/*
+ * 空的时候给句提示。
+ *
+ * 浮动且高 0、不占行 —— 直接用 ::before 的话它会占掉第一行,把光标顶到下一行去。不用
+ * 绝对定位是因为 Safari 不画(见文件头)。
+ * (:empty 只在一个节点都没有时命中,所以还得看「只剩一个空行」的情况。)
+ */
+.gc-doc:empty::before,
+.gc-doc:has(> div:only-child > br:only-child)::before {
+    content: attr(data-placeholder);
+    float: left;
+    width: 100%;
+    height: 0;
+    color: #9a9aa2;
+    pointer-events: none;
+}
+
+/* 富文本排版 ----------------------------------------------------------- */
+
+.gc-doc h1, .gc-doc h2, .gc-doc h3 {
+    margin: 6px 0 2px;
+    font-weight: 700;
+    line-height: 1.35;
+}
+
+.gc-doc h1 { font-size: 18px; }
+.gc-doc h2 { font-size: 16px; }
+.gc-doc h3 { font-size: 14.5px; }
+
+.gc-doc ul, .gc-doc ol {
+    margin: 3px 0;
+    padding-left: 20px;
+}
+
+.gc-doc blockquote {
+    margin: 4px 0;
+    padding: 1px 10px;
+    color: #6e6e78;
+    border-left: 3px solid rgba(0, 0, 0, 0.18);
+}
+
+.gc-doc code {
+    padding: 1px 5px;
+    font-family: var(--g-font-mono);
+    font-size: 0.92em;
+    background: rgba(0, 0, 0, 0.09);
+    border-radius: calc(4px * var(--g-radius));
+}
+
+.gc-doc a {
+    color: #2f7ae5;
+}
+
+/* 工具条 --------------------------------------------------------------- */
+
+/*
+ * 贴在注释顶栏底下的一行。
+ *
+ * 配色跟着原生走:注释是 #fef49c 的便签,顶栏是 10% 的黑 —— 工具条用更淡的一层黑压在
+ * 便签上,看着像顶栏往下延了一截,而不是另外贴上去的一块。
+ *
+ * 收起时高度归零(不是 display:none),这样展开有得过渡;编辑区是 flex:1,自己把空出
+ * 来的地方补上。
+ */
+.gc-tools {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 1px;
+    box-sizing: border-box;
+    height: 0;
+    padding: 0 6px;
+    overflow: hidden;
+    background: rgba(0, 0, 0, 0.045);
+    border-bottom: 1px solid rgba(0, 0, 0, 0);
+    user-select: none;
+    /* 只过渡高度,不淡入:opacity 渐变那段 Safari 不画(见文件头)。高 0 + overflow 已经藏住了。 */
+    transition: height calc(160ms * var(--g-motion)) cubic-bezier(0.2, 0.8, 0.3, 1),
+                border-color calc(160ms * var(--g-motion)) ease;
+}
+
+.gc-tools.is-open {
+    height: 26px;
+    border-bottom-color: rgba(0, 0, 0, 0.08);
+}
+
+.gc-tools button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 21px;
+    height: 19px;
+    padding: 0 4px;
+    font-family: inherit;
+    font-size: 11px;
+    line-height: 1;
+    color: rgba(0, 0, 0, 0.52);
+    background: none;
+    border: 0;
+    border-radius: calc(4px * var(--g-radius));
+    cursor: pointer;
+    transition: color calc(120ms * var(--g-motion)) ease, background calc(120ms * var(--g-motion)) ease;
+}
+
+.gc-tools button:hover {
+    color: rgba(0, 0, 0, 0.82);
+    background: rgba(0, 0, 0, 0.08);
+}
+
+/* 光标所在这一行已经是这个样式了 */
+.gc-tools button.is-on {
+    color: rgba(0, 0, 0, 0.85);
+    background: rgba(0, 0, 0, 0.13);
+}
+
+.gc-tools-sep {
+    width: 1px;
+    height: 12px;
+    margin: 0 4px;
+    background: rgba(0, 0, 0, 0.12);
+}
+
+/* 文字流里的一段积木 --------------------------------------------------- */
+
+/*
+ * 预览、右上角的 ×、右下角的提示、「松手替换」都叠在同一个格子里(grid-area 1 / 1),
+ * 各自靠 justify-self / align-self 贴边,× 和标签再用负 margin 探出去 —— 不用绝对
+ * 定位,见文件头。
+ */
+.gc-snip {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    margin: 6px 0;
+    padding: 4px 6px;
+    background: rgba(0, 0, 0, 0.05);
+    border: 1px solid rgba(0, 0, 0, 0.12);
+    border-radius: calc(8px * var(--g-radius));
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    transition: border-color calc(150ms * var(--g-motion)) ease, box-shadow calc(150ms * var(--g-motion)) ease;
+}
+
+.gc-snip:hover {
+    border-color: rgba(76, 151, 255, 0.65);
+    box-shadow: 0 2px 10px -4px rgb(0 0 0 / calc(0.35 * var(--g-shadow)));
+}
+
+.gc-snip > * {
+    grid-area: 1 / 1;
+}
+
+/* 原地那份变淡:淡的是 SVG 里面那层,不是整块(整块 opacity 会让 Safari 不画它) */
+.gc-snip.is-dragging {
+    cursor: grabbing;
+}
+
+.gc-snip.is-dragging .gc-snip-svg > g {
+    opacity: 0.5;
+}
+
+.gc-snip.is-dragging pre {
+    color: rgba(60, 60, 64, 0.5);
+}
+
+/* 正拖着一段积木悬在它上面:松手会换掉这一段 */
+.gc-snip.is-target {
+    background: rgba(76, 151, 255, 0.14);
+    border-color: #4c97ff;
+    border-style: dashed;
+    box-shadow: 0 0 0 3px rgba(76, 151, 255, 0.18);
+}
+
+.gc-snip.is-target::after {
+    content: '松手替换';
+    grid-area: 1 / 1;
+    justify-self: center;
+    align-self: start;
+    margin-top: -13px;
+    padding: 1px 8px;
+    font-size: 10px;
+    color: #fff;
+    white-space: nowrap;
+    background: #4c97ff;
+    border-radius: calc(6px * var(--g-radius));
+    pointer-events: none;
+}
+
+.gc-snip-view {
+    overflow: hidden;
+}
+
+.gc-snip-svg {
+    display: block;
+    max-width: 100%;
+}
+
+/*
+ * × 和提示悬停才露面。用 visibility 不用 opacity:opacity 小于 1(包括渐变的那
+ * 150ms)Safari 会单开一层,画到别处去。
+ */
+.gc-snip-hint {
+    justify-self: end;
+    align-self: end;
+    margin: 0 -2px -1px 0;
+    padding: 1px 7px;
+    font-size: 9.5px;
+    line-height: 1.5;
+    color: #fff;
+    background: rgba(76, 151, 255, 0.92);
+    border-radius: calc(5px * var(--g-radius));
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.gc-snip:hover .gc-snip-hint {
+    visibility: visible;
+}
+
+.gc-snip-x {
+    justify-self: end;
+    align-self: start;
+    margin: -10px -12px 0 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 17px;
+    height: 17px;
+    padding: 0;
+    font-size: 13px;
+    line-height: 1;
+    color: #6b6b73;
+    background: #fff;
+    border: 1px solid rgba(0, 0, 0, 0.15);
+    border-radius: 50%;
+    cursor: pointer;
+    visibility: hidden;
+    transition: color calc(150ms * var(--g-motion)) ease, background calc(150ms * var(--g-motion)) ease;
+}
+
+.gc-snip:hover .gc-snip-x {
+    visibility: visible;
+}
+
+/* 没有悬停的设备(平板、手机)上 × 常驻,不然永远看不见 */
+@media (hover: none) {
+    .gc-snip-x {
+        visibility: visible;
+    }
+}
+
+.gc-snip-x:hover {
+    color: #fff;
+    background: #e2445c;
+    border-color: #e2445c;
+}
+
+/* 拖出去时跟着指针的那一份 */
+.gc-snip-ghost {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 9999;
+    pointer-events: none;
+    opacity: 0.9;
+    filter: drop-shadow(0 8px 16px rgb(0 0 0 / calc(0.45 * var(--g-shadow))));
+    will-change: transform;
+}

@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {build} from 'esbuild';
+const {outputFiles} = await build({entryPoints: ['src/codemode/listPreview.ts'], bundle: true, platform: 'node', format: 'esm', write: false});
+const {listValuePreview} = await import(`data:text/javascript;base64,${Buffer.from(outputFiles[0].contents).toString('base64')}`);
+const preview = value => listValuePreview({id: 'l', name: 'list', type: 'list', value});
+assert.deepEqual(preview([]), {count: 0, sample: '[]', omitted: 0});
+assert.equal(preview(Array(10000).fill(1)).omitted, 9992);
+assert.ok(preview(['x'.repeat(10000)]).sample.length < 100);
+const cyclic = {}; cyclic.self = cyclic;
+assert.equal(preview([cyclic]).sample, '[{…}]');
+assert.equal(listValuePreview({type: '', value: []}), null);
+assert.equal(preview(1), null);
+console.log('listPreview: bounded items/strings, cyclic values and scalar guards passed');

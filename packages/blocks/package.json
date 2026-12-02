@@ -1,0 +1,18 @@
+{
+  "name": "@gandi3/blocks",
+  "private": true,
+  "version": "0.0.0",
+  "description": "积木编辑器：fork 自 scratch-blocks（Blockly），Closure 编译成 blockly_compressed_vertical.js / blocks_compressed_vertical.js。",
+  "license": "Apache-2.0",
+  "browser": "./shim/vertical.js",
+  "scripts": {
+    "build:core": "node build-core.mjs",
+    "build:blocks": "node build-blocks.mjs",
+    "build:all": "node build-core.mjs && node build-blocks.mjs",
+    "build": "node build-core.mjs && node build-blocks.mjs"
+  },
+  "devDependencies": {
+    "google-closure-compiler": "20260819.0.0",
+    "google-closure-library": "20230802.0.0"
+  }
+}

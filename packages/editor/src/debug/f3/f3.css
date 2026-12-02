@@ -1,0 +1,1650 @@
+/*
+ * F3 调试信息。
+ *
+ * 叠加层（.f3）里的尺寸一律写 em：字号由舞台大小算出来写在根上（--f3-fs），整层跟着舞台缩放，
+ * 不跟界面大小（--g-ui）走。外观的几项（圆角、不透明度、毛玻璃、描边、边距、数字字体）也是根上的
+ * 变量，三种样式都读同一组变量，只有排法不同（按节 / 逐行 / 无底）。
+ *
+ * 底色不跟浅色主题变浅：它盖在作品画面上，深底才看得清。颜色只表示状态（绿 / 黄 / 红），强调色专给「指向」。
+ *
+ * 编辑模式的弹层（.f3e）是普通界面，写 px，跟着界面大小走。
+ */
+
+.f3 {
+    --lab: rgb(232 236 244 / 56%);
+    --unit: rgb(232 236 244 / 42%);
+    --ok: #5ee0a8;
+    --warn: #ffc65c;
+    --bad: #ff7b72;
+    --f3-script: #5b9cf5;
+    --f3-draw: #b9a2ff;
+    --f3-bg: 12 15 22;
+    --f3-label: var(--f3-ui);
+    position: absolute;
+    inset: 0;
+    z-index: 8;
+    overflow: hidden;
+    pointer-events: none;
+    color: #eef1f6;
+    font: 500 var(--f3-fs, 11.5px)/1.25 var(--f3-label);
+    text-shadow: var(--f3-shadow, none);
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.f3 [hidden],
+.f3 .is-cut {
+    display: none !important;
+}
+
+/* ---- 两栏 ---- */
+
+.f3-col {
+    position: absolute;
+    top: var(--f3-m);
+    display: flex;
+    flex-direction: column;
+    gap: 0.7em;
+    width: var(--f3-col);
+    max-width: calc(100% - var(--f3-m) * 2);
+}
+
+.f3-col.is-l {
+    left: var(--f3-m);
+    align-items: flex-start;
+}
+
+.f3-col.is-r {
+    right: var(--f3-m);
+    align-items: flex-end;
+}
+
+.f3[data-compact='0'] .f3-col {
+    max-width: calc(50% - var(--f3-m) * 1.5);
+}
+
+.f3-blk,
+.f3-bot {
+    box-sizing: border-box;
+    max-width: 100%;
+    background: rgb(var(--f3-bg) / var(--f3-op));
+    backdrop-filter: blur(var(--f3-blur)) saturate(1.2);
+    -webkit-backdrop-filter: blur(var(--f3-blur)) saturate(1.2);
+    border: var(--f3-bw) solid rgb(255 255 255 / 9%);
+    border-radius: var(--f3-r);
+    padding: 0.6em 0.87em 0.7em;
+    box-shadow: 0 0.5em 1.6em rgb(0 0 0 / calc(var(--f3-op) * 30%));
+}
+
+.f3-blk {
+    min-width: min(21em, 100%);
+}
+
+.f3-col.is-r .f3-blk {
+    min-width: min(23.5em, 100%);
+}
+
+.f3-ttl {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+    font-size: 0.87em;
+    letter-spacing: 0.06em;
+    color: var(--lab);
+    margin-bottom: 0.5em;
+    white-space: nowrap;
+}
+
+.f3-dot {
+    flex: none;
+    width: 0.6em;
+    height: 0.6em;
+    border-radius: 50%;
+}
+
+.f3-dot.is-aim {
+    background: var(--f3-accent);
+}
+
+.f3-dot.is-perf {
+    background: var(--f3-script);
+}
+
+.f3-tt {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.f3-ts {
+    margin-left: auto;
+    padding-left: 1em;
+    letter-spacing: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.f3-kv {
+    display: grid;
+    grid-template-columns: repeat(var(--cols, 2), auto 1fr);
+    column-gap: 1.05em;
+    row-gap: 0.26em;
+    align-items: baseline;
+}
+
+.f3-kv.is-auto {
+    margin-top: 0.45em;
+    padding-top: 0.45em;
+    border-top: 1px solid rgb(255 255 255 / 7%);
+}
+
+.f3-k {
+    color: var(--lab);
+    white-space: nowrap;
+}
+
+.f3-k.is-note {
+    display: block;
+    margin-top: 0.45em;
+    font-size: 0.91em;
+    white-space: normal;
+}
+
+.f3-v {
+    font: 500 1.043em/1.25 var(--f3-num);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+}
+
+.f3-v.is-text {
+    font-family: var(--f3-label);
+}
+
+.f3-u {
+    color: var(--unit);
+    font-size: 0.875em;
+}
+
+.f3 .is-ok { color: var(--ok); }
+.f3 .is-warn { color: var(--warn); }
+.f3 .is-bad { color: var(--bad); }
+.f3 .is-aim { color: var(--f3-accent); }
+.f3 .is-str { color: #ffe2a8; }
+
+/* ---- 大号读数 ---- */
+
+.f3-hero {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.87em;
+}
+
+.f3-big {
+    font: 600 2.6em/0.9 var(--f3-num);
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+}
+
+.f3-big small {
+    font: 500 0.37em var(--f3-num);
+    color: var(--lab);
+    margin-left: 0.25em;
+    letter-spacing: 0;
+}
+
+.f3-hside {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2em;
+    padding-bottom: 0.1em;
+    min-width: 0;
+}
+
+.f3-spark {
+    display: block;
+    width: 13em;
+    height: 1.4em;
+}
+
+.f3-paused {
+    margin-left: auto;
+    align-self: flex-start;
+    font-size: 0.87em;
+    color: var(--warn);
+}
+
+.f3-seg {
+    position: relative;
+    display: flex;
+    height: 0.35em;
+    border-radius: 0.18em;
+    overflow: hidden;
+    margin: 0.6em 0 0.5em;
+    background: rgb(255 255 255 / 8%);
+}
+
+.f3-seg i {
+    display: block;
+    height: 100%;
+}
+
+.f3-seg .is-script,
+.f3-legend .is-script,
+.f3-lgrow.is-script .f3-sw,
+.f3-lgrow.is-script .f3-bar i { background: var(--f3-script); }
+.f3-seg .is-draw,
+.f3-legend .is-draw,
+.f3-lgrow.is-draw .f3-sw,
+.f3-lgrow.is-draw .f3-bar i { background: var(--f3-draw); }
+.f3-seg .is-other,
+.f3-legend .is-other,
+.f3-lgrow.is-other .f3-sw,
+.f3-lgrow.is-other .f3-bar i { background: rgb(255 255 255 / 35%); }
+
+.f3-budget {
+    position: absolute;
+    left: 66.67%;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: rgb(255 255 255 / 55%);
+}
+
+.f3-legend {
+    display: flex;
+    gap: 0.87em;
+    font-size: 0.91em;
+    color: var(--lab);
+    white-space: nowrap;
+}
+
+.f3-legend b {
+    font: 500 1.05em var(--f3-num);
+    color: #eef1f6;
+    margin-left: 0.25em;
+}
+
+.f3-legend i {
+    display: inline-block;
+    width: 0.55em;
+    height: 0.55em;
+    border-radius: 0.17em;
+    margin-right: 0.35em;
+}
+
+.f3-over {
+    margin-left: auto;
+}
+
+/* ---- 指向 ---- */
+
+.f3-blk.is-aimblk {
+    border-color: color-mix(in srgb, var(--f3-accent) 45%, transparent);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--f3-accent) 12%, transparent), 0 0.5em 1.6em rgb(0 0 0 / calc(var(--f3-op) * 30%));
+}
+
+.f3-aimbox {
+    position: absolute;
+    box-sizing: border-box;
+    /* 压在花的画面上也看得出框：四个角带一圈深色描影 */
+    filter: drop-shadow(0 0 1px rgb(0 0 0 / 85%)) drop-shadow(0 0 2px rgb(0 0 0 / 40%));
+}
+
+.f3-aimbox i {
+    position: absolute;
+    width: 0.87em;
+    height: 0.87em;
+    border: 0 solid var(--f3-accent);
+}
+
+.f3-aimbox i:nth-child(1) { left: 0; top: 0; border-left-width: 2px; border-top-width: 2px; border-top-left-radius: 3px; }
+.f3-aimbox i:nth-child(2) { right: 0; top: 0; border-right-width: 2px; border-top-width: 2px; border-top-right-radius: 3px; }
+.f3-aimbox i:nth-child(3) { left: 0; bottom: 0; border-left-width: 2px; border-bottom-width: 2px; border-bottom-left-radius: 3px; }
+.f3-aimbox i:nth-child(4) { right: 0; bottom: 0; border-right-width: 2px; border-bottom-width: 2px; border-bottom-right-radius: 3px; }
+
+.f3-aimbox span {
+    position: absolute;
+    left: 50%;
+    bottom: 100%;
+    margin-bottom: 0.35em;
+    transform: translateX(-50%);
+    font: 500 0.91em var(--f3-num);
+    color: #0b1220;
+    background: var(--f3-accent);
+    border-radius: 0.35em;
+    padding: 0.1em 0.45em;
+    white-space: nowrap;
+    text-shadow: none;
+}
+
+.f3-aimbox.is-locked span::before {
+    content: '';
+    display: inline-block;
+    width: 0.45em;
+    height: 0.45em;
+    margin-right: 0.35em;
+    border-radius: 50%;
+    background: currentColor;
+    vertical-align: 0.1em;
+}
+
+.f3-fx {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+/* 画在最上面的这几层只是看的，编辑模式里也不能挡住下面的行 */
+.f3 .f3-fx,
+.f3 .f3-aimbox,
+.f3 .f3-toast,
+.f3 .f3-more {
+    pointer-events: none;
+}
+
+/* ---- 底部：帧耗时、自选曲线 ---- */
+
+.f3-bot {
+    position: absolute;
+    bottom: var(--f3-m);
+    width: var(--f3-col);
+    max-width: calc(50% - var(--f3-m) * 1.5);
+    padding: 0.7em 0.87em 0.6em;
+}
+
+.f3-bot.is-l {
+    left: var(--f3-m);
+}
+
+.f3-bot.is-r {
+    right: var(--f3-m);
+    width: calc(var(--f3-col) * 0.91);
+}
+
+.f3[data-compact='1'] .f3-bot.is-l {
+    max-width: calc(100% - var(--f3-m) * 2);
+}
+
+.f3[data-compact='1'] .f3-bot.is-r {
+    display: none;
+}
+
+.f3-chips {
+    display: flex;
+    gap: 0.5em;
+    align-items: center;
+    margin-bottom: 0.5em;
+    font-size: 0.91em;
+}
+
+.f3-fill {
+    flex: 1;
+}
+
+.f3-chip {
+    font: 500 1em var(--f3-num);
+    color: var(--lab);
+    background: rgb(255 255 255 / 6%);
+    border-radius: 0.35em;
+    padding: 0.08em 0.5em;
+    white-space: nowrap;
+}
+
+.f3-chip b {
+    color: #eef1f6;
+    font-weight: 500;
+    margin-left: 0.25em;
+}
+
+.f3-chip.is-s0 b { color: #ffc65c; }
+.f3-chip.is-s1 b { color: #62d0ff; }
+.f3-chip.is-s2 b { color: #b9a2ff; }
+
+.f3-chart {
+    display: block;
+    width: 100%;
+    height: 4.35em;
+}
+
+/* ---- 耗时分析（Shift + F3） ---- */
+
+.f3-ring {
+    position: absolute;
+    right: var(--f3-m);
+    bottom: calc(var(--f3-m) * 2 + 7em);
+    width: calc(var(--f3-col) * 0.91);
+    max-width: calc(50% - var(--f3-m) * 1.5);
+}
+
+.f3-donut {
+    display: flex;
+    gap: 1em;
+    align-items: center;
+}
+
+.f3-ringwrap {
+    position: relative;
+    flex: none;
+    width: 7.5em;
+    height: 7.5em;
+}
+
+.f3-ringc {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.f3-ringtext {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.f3-ringtext b {
+    font: 500 1.4em var(--f3-num);
+}
+
+.f3-ringtext span {
+    font-size: 0.8em;
+    color: var(--lab);
+}
+
+.f3-lg {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45em;
+    flex: 1;
+    min-width: 0;
+}
+
+.f3-lgrow {
+    display: grid;
+    grid-template-columns: 0.8em 1fr auto;
+    gap: 0.5em;
+    align-items: center;
+    font-size: 0.96em;
+}
+
+.f3-sw {
+    width: 0.75em;
+    height: 0.75em;
+    border-radius: 0.2em;
+}
+
+.f3-p {
+    font: 500 1em var(--f3-num);
+}
+
+.f3-bar {
+    grid-column: 2 / 4;
+    height: 0.26em;
+    border-radius: 0.17em;
+    background: rgb(255 255 255 / 8%);
+    overflow: hidden;
+}
+
+.f3-bar i {
+    display: block;
+    height: 100%;
+}
+
+/* ---- 提示、组合键列表 ---- */
+
+.f3-more {
+    position: absolute;
+    right: var(--f3-m);
+    top: var(--f3-m);
+    font-size: 0.87em;
+    color: var(--lab);
+    white-space: nowrap;
+    text-shadow: 0 1px 2px rgb(0 0 0 / 80%);
+}
+
+.f3-toast {
+    position: absolute;
+    left: 50%;
+    top: 38%;
+    transform: translateX(-50%);
+    padding: 0.4em 0.9em;
+    border-radius: 0.5em;
+    background: rgb(12 15 22 / 78%);
+    border: 1px solid rgb(255 255 255 / 10%);
+    font-size: 1em;
+    text-shadow: none;
+    white-space: nowrap;
+}
+
+/* 快捷键列表：下方正中，夹在两张底部图之间，不压左右两栏 */
+.f3-keys {
+    position: absolute;
+    left: 50%;
+    bottom: var(--f3-m);
+    transform: translateX(-50%);
+    min-width: 0;
+    max-width: calc(100% - var(--f3-col) * 2 - var(--f3-m) * 4);
+    box-sizing: border-box;
+}
+
+.f3-keys.is-strip {
+    max-width: none;
+    padding: 0.3em 0.8em;
+    white-space: nowrap;
+}
+
+.f3.is-edit .f3-keys {
+    bottom: var(--f3-m);
+    left: calc((100% - var(--f3-dock, 0px)) / 2);
+}
+
+.f3-keys .f3-kv {
+    column-gap: 1em;
+    row-gap: 0.2em;
+}
+
+.f3-keys .f3-k.is-key {
+    font-family: var(--f3-mono);
+    color: #eef1f6;
+}
+
+/* ---- 逐行（经典的排法）：每一行自己一条底 ---- */
+
+.f3[data-group='row'] .f3-blk,
+.f3[data-group='row'] .f3-bot {
+    background: none;
+    border: 0;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    padding: 0;
+    min-width: 0;
+}
+
+.f3[data-group='row'] .f3-col {
+    gap: 0.8em;
+}
+
+.f3[data-group='row'] .f3-blk.is-lines,
+.f3[data-group='row'] .f3-blk.is-aimblk {
+    display: flex;
+    flex-direction: column;
+    gap: 0.17em;
+}
+
+.f3[data-group='row'] .f3-col.is-r .f3-blk {
+    align-items: flex-end;
+}
+
+.f3[data-group='row'] .f3-ln,
+.f3[data-group='row'] .f3-ttl,
+.f3[data-group='row'] .f3-hero,
+.f3[data-group='row'] .f3-legend,
+.f3[data-group='row'] .f3-kv > span,
+.f3[data-group='row'] .f3-k.is-note,
+.f3[data-group='row'] .f3-chips,
+.f3[data-group='row'] .f3-chart {
+    background: rgb(var(--f3-bg) / var(--f3-op));
+    backdrop-filter: blur(var(--f3-blur));
+    -webkit-backdrop-filter: blur(var(--f3-blur));
+    border-radius: var(--f3-r);
+    outline: var(--f3-bw) solid rgb(255 255 255 / 9%);
+    outline-offset: -1px;
+}
+
+.f3[data-group='row'] .f3-ttl {
+    width: max-content;
+    max-width: 100%;
+    margin: 0;
+    padding: 0.26em 0.43em;
+    color: #fff;
+    font-size: 1em;
+    letter-spacing: 0;
+}
+
+.f3[data-group='row'] .f3-kv {
+    width: max-content;
+    column-gap: 0;
+    row-gap: 0.17em;
+}
+
+.f3[data-group='row'] .f3-kv > span {
+    padding: 0.26em 0.5em 0.26em 0.43em;
+    border-radius: 0;
+}
+
+.f3[data-group='row'] .f3-kv.is-auto {
+    border-top: 0;
+    padding-top: 0;
+}
+
+.f3[data-group='row'] .f3-k.is-note {
+    width: max-content;
+    max-width: 100%;
+    margin-top: 0.17em;
+    padding: 0.26em 0.43em;
+}
+
+.f3[data-group='row'] .f3-hero {
+    width: max-content;
+    padding: 0.26em 0.43em;
+    align-items: center;
+    gap: 0.7em;
+}
+
+.f3[data-group='row'] .f3-big {
+    font: 500 1.04em var(--f3-num);
+    letter-spacing: 0;
+}
+
+.f3[data-group='row'] .f3-big small {
+    font-size: 1em;
+    color: inherit;
+}
+
+.f3[data-group='row'] .f3-hside {
+    flex-direction: row;
+    padding: 0;
+}
+
+.f3[data-group='row'] .f3-spark,
+.f3[data-group='row'] .f3-seg,
+.f3[data-group='row'] .f3-legend i {
+    display: none;
+}
+
+.f3[data-group='row'] .f3-legend {
+    width: max-content;
+    margin-top: 0.17em;
+    padding: 0.26em 0.43em;
+    font-size: 1em;
+}
+
+.f3[data-group='row'] .f3-chips {
+    padding: 0.26em 0.43em;
+    margin-bottom: 0.17em;
+}
+
+.f3[data-group='row'] .f3-chip {
+    background: none;
+    padding: 0;
+}
+
+/* 经典：全部等宽字，像 Minecraft 原味 */
+.f3[data-style='classic'] {
+    --f3-label: var(--f3-mono);
+    --lab: #c8c8c8;
+    --unit: #a8a8a8;
+    /* 更深的中性灰：铺满白色角色的画面上，灰底也不能透成浅灰 */
+    --f3-bg: 28 28 30;
+    font-weight: 400;
+}
+
+.f3[data-style='classic'] .f3-dot {
+    display: none;
+}
+
+.f3[data-style='classic'] .f3-aimbox i {
+    border-color: #fff;
+    border-radius: 0 !important;
+}
+
+.f3[data-style='classic'] .f3-aimbox span {
+    background: rgb(48 48 48 / 80%);
+    color: #fff;
+    border-radius: 0;
+}
+
+/* 极简：默认没有底，文字自己带描影 */
+.f3[data-style='minimal'] {
+    --lab: rgb(255 255 255 / 88%);
+    --unit: rgb(255 255 255 / 74%);
+}
+
+.f3[data-style='minimal'] .f3-ttl {
+    color: rgb(255 255 255 / 85%);
+}
+
+.f3[data-style='minimal'] .f3-col {
+    gap: 1em;
+}
+
+/* ---- 一行一条（编辑模式、逐行） ---- */
+
+.f3-ln {
+    display: flex;
+    align-items: baseline;
+    gap: 0.4em;
+    white-space: nowrap;
+    padding: 0.13em 0;
+    min-width: 0;
+    max-width: 100%;
+}
+
+.f3[data-group='row'] .f3-ln {
+    width: max-content;
+    padding: 0.26em 0.43em;
+}
+
+.f3-sp {
+    width: 0.9em;
+    flex: none;
+}
+
+.f3-ln.is-note {
+    color: var(--lab);
+    font-size: 0.91em;
+    white-space: normal;
+    margin-top: 0.3em;
+}
+
+.f3-ln.is-note .f3-v {
+    font-family: var(--f3-label);
+    color: inherit;
+    white-space: normal;
+}
+
+.f3-ln.is-title .f3-k,
+.f3-ln.is-gap .f3-k {
+    font-style: italic;
+}
+
+.f3-tag {
+    font-size: 0.8em;
+    color: var(--f3-accent);
+    border: 1px solid color-mix(in srgb, var(--f3-accent) 40%, transparent);
+    border-radius: 0.3em;
+    padding: 0 0.35em;
+}
+
+/* ---- 编辑模式 ---- */
+
+.f3.is-edit {
+    pointer-events: auto;
+    background: rgb(0 0 0 / 18%);
+}
+
+.f3.is-edit .f3-col {
+    top: calc(var(--f3-m) + 3.2em);
+    bottom: var(--f3-m);
+    overflow: auto;
+    scrollbar-width: thin;
+    /* 栏里能滚，留一圈边，选中行的描边、按钮的边不被滚动区切掉 */
+    padding: 2px;
+    box-sizing: border-box;
+}
+
+.f3.is-edit .f3-blk {
+    min-width: min(21em, 100%);
+    /* 编辑模式里各节和「添加一行」一样宽，排成整齐的一栏，拖动时落点线也对得上 */
+    align-self: stretch;
+}
+
+.f3.is-edit [data-row] {
+    cursor: pointer;
+    border-radius: 0.3em;
+}
+
+.f3.is-edit [data-row]:hover {
+    background-color: rgb(255 255 255 / 6%);
+}
+
+.f3.is-edit .is-sel {
+    outline: 1px solid var(--f3-accent);
+    background-color: color-mix(in srgb, var(--f3-accent) 26%, transparent) !important;
+}
+
+.f3.is-edit .is-drag {
+    opacity: 0.6;
+    position: relative;
+    z-index: 2;
+}
+
+.f3.is-edit .is-project::after {
+    content: '';
+    width: 0.4em;
+    height: 0.4em;
+    border-radius: 50%;
+    background: #ff8c1a;
+    align-self: center;
+    margin-left: 0.2em;
+}
+
+.f3-h {
+    color: #8a8a8a;
+    cursor: grab;
+    margin-right: 0.15em;
+    font-family: var(--f3-mono);
+}
+
+.f3-h:active {
+    cursor: grabbing;
+}
+
+.f3-blk.is-hero > .f3-h {
+    float: right;
+}
+
+.f3-add {
+    box-sizing: border-box;
+    align-self: stretch;
+    min-width: min(21em, 100%);
+    white-space: nowrap;
+    text-align: center;
+    /* 实底：压在花的画面上也认得出是一颗按钮 */
+    background: rgb(12 15 22 / 82%);
+    border: 1px dashed color-mix(in srgb, var(--f3-accent) 70%, transparent);
+    border-radius: var(--f3-r);
+    padding: 0.4em 0.6em;
+    color: #e3efff;
+    text-shadow: none;
+    cursor: pointer;
+    flex: none;
+}
+
+.f3-add:hover {
+    background: color-mix(in srgb, var(--f3-accent) 28%, rgb(12 15 22 / 82%));
+}
+
+.f3-k.is-empty {
+    margin-top: 0.1em;
+    color: var(--unit);
+}
+
+.f3-blk.is-chartrows > .f3-ttl {
+    color: var(--unit);
+}
+
+.f3-drop {
+    position: absolute;
+    height: 2px;
+    background: var(--f3-accent);
+    pointer-events: none;
+    z-index: 3;
+}
+
+/* 叠加层上的右键菜单（挂在 body 上） */
+.f3-menu {
+    position: fixed;
+    z-index: 420;
+    display: flex;
+    flex-direction: column;
+    min-width: 140px;
+    padding: 4px;
+    border-radius: calc(8px * var(--g-radius, 1));
+    background: var(--g-panel-solid, #242731);
+    border: 1px solid var(--g-line-strong, rgb(255 255 255 / 14%));
+    box-shadow: 0 10px 30px rgb(0 0 0 / 40%);
+    font: 13px var(--g-font, system-ui);
+}
+
+.f3-menu button {
+    all: unset;
+    padding: 6px 10px;
+    border-radius: calc(5px * var(--g-radius, 1));
+    color: var(--g-text, #e8ecf4);
+    cursor: pointer;
+}
+
+.f3-menu button:hover {
+    background: var(--g-hover, rgb(255 255 255 / 8%));
+}
+
+/* ---- 编辑模式的弹层 ---- */
+
+.f3e {
+    font: 12.5px/1.45 var(--g-font, system-ui);
+    color: var(--g-text, #e8ecf4);
+}
+
+.f3e-banner,
+.f3e-pop {
+    position: fixed;
+    z-index: 410;
+    background: var(--g-panel-solid, #1d212c);
+    border: 1px solid var(--g-line-strong, rgb(255 255 255 / 14%));
+    border-radius: calc(10px * var(--g-radius, 1));
+    box-shadow: 0 14px 40px rgb(0 0 0 / 45%);
+}
+
+.f3e-banner {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transform: translateX(-50%);
+    padding: 5px 6px 5px 8px;
+    border-radius: calc(8px * var(--g-radius, 1));
+    white-space: nowrap;
+    max-width: calc(100vw - 24px);
+}
+
+.f3e-pages {
+    display: inline-flex;
+    gap: 2px;
+}
+
+.f3e-pages button,
+.f3e-tabs button,
+.f3e-seg button {
+    all: unset;
+    cursor: pointer;
+    padding: 3px 9px;
+    border-radius: calc(5px * var(--g-radius, 1));
+    color: var(--g-text-dim, #9aa3b5);
+}
+
+.f3e-pages button:hover,
+.f3e-tabs button:hover,
+.f3e-seg button:hover {
+    color: var(--g-text, #e8ecf4);
+}
+
+.f3e-pages button.is-on {
+    background: var(--g-hover, rgb(255 255 255 / 8%));
+    color: var(--g-text, #e8ecf4);
+}
+
+.f3e-rename {
+    width: 90px;
+    font: inherit;
+    color: inherit;
+    background: var(--g-input, #11141b);
+    border: 1px solid var(--g-accent);
+    border-radius: 5px;
+    padding: 2px 6px;
+}
+
+.f3e-hint {
+    color: var(--g-text-dim, #9aa3b5);
+    font-size: 12px;
+}
+
+.f3e-btn {
+    all: unset;
+    cursor: pointer;
+    padding: 4px 10px;
+    border-radius: calc(6px * var(--g-radius, 1));
+    border: 1px solid var(--g-line, rgb(255 255 255 / 10%));
+    color: var(--g-text, #e8ecf4);
+    font-size: 12px;
+}
+
+.f3e-btn:hover {
+    background: var(--g-hover, rgb(255 255 255 / 8%));
+}
+
+.f3e-btn.is-on {
+    background: var(--g-hover, rgb(255 255 255 / 8%));
+}
+
+.f3e-btn.is-primary {
+    background: var(--g-accent);
+    border-color: transparent;
+    color: var(--g-on-accent, #fff);
+}
+
+.f3e-btn.is-danger {
+    color: var(--g-danger, #ff7b72);
+}
+
+.f3e-btn:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+.f3e-pop {
+    padding: 10px 12px 12px;
+    max-height: calc(100vh - 16px);
+    overflow: auto;
+    box-sizing: border-box;
+}
+
+.f3e-head {
+    display: flex;
+    align-items: center;
+    font-weight: 600;
+    margin-bottom: 2px;
+}
+
+.f3e-state {
+    margin-left: auto;
+    font-weight: 400;
+    font-size: 11.5px;
+    color: var(--g-text-dim, #9aa3b5);
+}
+
+.f3e-lbl {
+    color: var(--g-text-dim, #9aa3b5);
+    font-size: 11.5px;
+    margin: 10px 0 5px;
+}
+
+.f3e-input,
+.f3e-search {
+    box-sizing: border-box;
+    width: 100%;
+    height: 28px;
+    padding: 0 8px;
+    border-radius: calc(6px * var(--g-radius, 1));
+    background: var(--g-input, #11141b);
+    border: 1px solid var(--g-line, rgb(255 255 255 / 10%));
+    color: var(--g-text, #e8ecf4);
+    font: inherit;
+    outline: none;
+}
+
+.f3e-input:focus,
+.f3e-search:focus {
+    border-color: var(--g-accent);
+}
+
+.f3e-input.is-mono {
+    font-family: var(--g-font-mono, ui-monospace, Consolas, monospace);
+    font-size: 12px;
+}
+
+.f3e-row2 {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.f3e-row2 .f3e-input {
+    flex: 1;
+    min-width: 100px;
+    width: auto;
+}
+
+.f3e-seg {
+    display: inline-flex;
+    flex-wrap: wrap;
+    border: 1px solid var(--g-line-strong, rgb(255 255 255 / 14%));
+    border-radius: calc(6px * var(--g-radius, 1));
+    padding: 1px;
+}
+
+.f3e-seg button {
+    padding: 1px 8px;
+    font-size: 11.5px;
+    line-height: 22px;
+}
+
+.f3e-seg button.is-on {
+    background: var(--g-hover, rgb(255 255 255 / 10%));
+    color: var(--g-text, #e8ecf4);
+}
+
+.f3e-check {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 8px;
+    cursor: pointer;
+}
+
+.f3e-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 14px;
+}
+
+.f3e-slider {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 6px 0;
+}
+
+.f3e-slider .f3e-k {
+    width: 64px;
+    flex: none;
+    color: var(--g-text-dim, #9aa3b5);
+}
+
+.f3e-slider input[type='range'] {
+    flex: 1;
+    min-width: 60px;
+    accent-color: var(--g-accent);
+}
+
+.f3e-vv {
+    width: 46px;
+    text-align: right;
+    font: 12px var(--g-font-mono, ui-monospace, Consolas, monospace);
+}
+
+.f3e-tag {
+    width: 34px;
+    flex: none;
+    text-align: center;
+    font-size: 10.5px;
+    color: var(--g-accent);
+    border: 1px solid color-mix(in srgb, var(--g-accent) 40%, transparent);
+    border-radius: 4px;
+}
+
+.f3e-tag.is-empty {
+    visibility: hidden;
+}
+
+.f3e-swatches {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    flex: 1;
+}
+
+.f3e-sw {
+    all: unset;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    cursor: pointer;
+    box-shadow: inset 0 0 0 2px transparent;
+    outline: 2px solid transparent;
+    outline-offset: 1px;
+}
+
+.f3e-sw.is-on {
+    outline-color: var(--g-text, #fff);
+}
+
+.f3e-picker {
+    padding: 8px 0 0;
+}
+
+.f3e-picker .f3e-search {
+    margin: 0 8px 6px;
+    width: calc(100% - 16px);
+}
+
+.f3e-tabs {
+    display: flex;
+    gap: 2px;
+    padding: 0 8px 4px;
+    border-bottom: 1px solid var(--g-line, rgb(255 255 255 / 8%));
+}
+
+.f3e-tabs button.is-on {
+    color: var(--g-text, #e8ecf4);
+    box-shadow: inset 0 -2px 0 var(--g-accent);
+    border-radius: 0;
+}
+
+.f3e-list {
+    max-height: 280px;
+    overflow: auto;
+    padding: 4px 0;
+}
+
+.f3e-item {
+    all: unset;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 5px 12px;
+    cursor: pointer;
+}
+
+.f3e-item.is-on {
+    background: color-mix(in srgb, var(--g-accent) 16%, transparent);
+}
+
+.f3e-sq {
+    flex: none;
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+}
+
+.f3e-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.f3e-val {
+    margin-left: auto;
+    padding-left: 12px;
+    flex: none;
+    max-width: 45%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--g-text-dim, #9aa3b5);
+    font-variant-numeric: tabular-nums;
+}
+
+.f3e-empty {
+    padding: 10px 12px;
+    color: var(--g-text-dim, #9aa3b5);
+}
+
+.f3e-foot {
+    border-top: 1px solid var(--g-line, rgb(255 255 255 / 8%));
+    padding: 8px 12px;
+    color: var(--g-text-dim, #9aa3b5);
+    font-size: 11.5px;
+}
+
+/* 设置 › 调试 里嵌着的那份外观面板 */
+.f3e-embed {
+    padding: 4px 14px 12px;
+    font-size: 12.5px;
+    color: var(--g-text);
+}
+
+.f3e-embed .f3e-head {
+    font-weight: 500;
+    color: var(--g-text-dim);
+}
+
+.f3e-range {
+    width: 140px;
+    accent-color: var(--g-accent);
+}
+
+.f3-kv.is-auto.is-ext {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+}
+
+/* ---- 编辑模式（第二版）：悬停出把手和 ×、右边停靠的一块 ---- */
+
+.f3.is-edit .f3-col {
+    max-width: calc((100% - var(--f3-dock, 0px)) / 2 - var(--f3-m) * 1.5);
+}
+
+.f3.is-edit .f3-col.is-r {
+    right: calc(var(--f3-m) + var(--f3-dock, 0px));
+}
+
+.f3.is-edit .f3-h,
+.f3.is-edit .f3-x {
+    opacity: 0;
+    transition: opacity calc(100ms * var(--g-motion, 1));
+}
+
+.f3.is-edit [data-row]:hover > .f3-h,
+.f3.is-edit [data-row]:hover > .f3-x,
+.f3.is-edit .is-sel > .f3-h,
+.f3.is-edit .is-sel > .f3-x {
+    opacity: 1;
+}
+
+.f3-x {
+    margin-left: auto;
+    padding: 0 0.3em;
+    color: #c8ccd6;
+    cursor: pointer;
+    font-family: var(--f3-ui);
+    border-radius: 0.25em;
+}
+
+.f3-x:hover {
+    color: #fff;
+    background: rgb(255 123 114 / 45%);
+}
+
+.f3-blk.is-hero > .f3-x {
+    float: right;
+}
+
+.f3e-pages .f3e-tab {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 3px 9px;
+    border-radius: calc(5px * var(--g-radius, 1));
+    color: var(--g-text-dim, #9aa3b5);
+    cursor: pointer;
+    user-select: none;
+}
+
+.f3e-pages .f3e-tab:hover {
+    color: var(--g-text, #e8ecf4);
+}
+
+.f3e-pages .f3e-tab.is-on {
+    background: var(--g-hover, rgb(255 255 255 / 8%));
+    color: var(--g-text, #e8ecf4);
+}
+
+.f3e-pages .f3e-tab.is-dragging {
+    opacity: 0.5;
+}
+
+.f3e-pages .f3e-tab.is-drop-before {
+    box-shadow: inset 2px 0 0 var(--g-accent);
+}
+
+.f3e-pages .f3e-tab.is-drop-after {
+    box-shadow: inset -2px 0 0 var(--g-accent);
+}
+
+.f3e-tabx {
+    all: unset;
+    width: 14px;
+    margin-right: -4px;
+    text-align: center;
+    border-radius: 3px;
+    line-height: 14px;
+    color: var(--g-text-dim, #9aa3b5);
+    visibility: hidden;
+    cursor: pointer;
+}
+
+.f3e-tab:hover .f3e-tabx,
+.f3e-tab.is-on .f3e-tabx {
+    visibility: visible;
+}
+
+.f3e-tabx:hover {
+    background: var(--g-hover, rgb(255 255 255 / 10%));
+    color: var(--g-text, #fff);
+}
+
+.f3e-plus {
+    all: unset;
+    padding: 3px 8px;
+    cursor: pointer;
+    color: var(--g-text-dim, #9aa3b5);
+}
+
+.f3e-plus:disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+
+.f3e-sep {
+    width: 1px;
+    align-self: stretch;
+    background: var(--g-line, rgb(255 255 255 / 10%));
+}
+
+.f3e-icon {
+    all: unset;
+    width: 24px;
+    height: 24px;
+    text-align: center;
+    line-height: 24px;
+    border-radius: calc(5px * var(--g-radius, 1));
+    color: var(--g-text, #e8ecf4);
+    cursor: pointer;
+}
+
+.f3e-icon:hover {
+    background: var(--g-hover, rgb(255 255 255 / 8%));
+}
+
+.f3e-icon:disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+
+.f3e-menu,
+.f3e-confirm {
+    position: fixed;
+    z-index: 420;
+    background: var(--g-panel-solid, #1d212c);
+    border: 1px solid var(--g-line-strong, rgb(255 255 255 / 14%));
+    border-radius: calc(8px * var(--g-radius, 1));
+    box-shadow: 0 10px 30px rgb(0 0 0 / 40%);
+}
+
+.f3e-menu {
+    display: flex;
+    flex-direction: column;
+    min-width: 140px;
+    padding: 4px;
+}
+
+.f3e-menu button {
+    all: unset;
+    padding: 6px 10px;
+    border-radius: calc(5px * var(--g-radius, 1));
+    cursor: pointer;
+}
+
+.f3e-menu button:hover {
+    background: var(--g-hover, rgb(255 255 255 / 8%));
+}
+
+.f3e-menu button.is-danger {
+    color: var(--g-danger, #ff7b72);
+}
+
+.f3e-menu button:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+.f3e-confirm {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    white-space: nowrap;
+}
+
+.f3e-dock {
+    position: fixed;
+    z-index: 410;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    background: var(--g-panel-solid, #1d212c);
+    border-left: 1px solid var(--g-line-strong, rgb(255 255 255 / 14%));
+    box-shadow: -10px 0 30px rgb(0 0 0 / 30%);
+}
+
+.f3e-dock.is-collapsed {
+    box-shadow: none;
+}
+
+.f3e-strip {
+    all: unset;
+    flex: 1;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding-top: 12px;
+    cursor: pointer;
+    color: var(--g-text-dim, #9aa3b5);
+}
+
+.f3e-strip span {
+    writing-mode: vertical-rl;
+    letter-spacing: 0.2em;
+}
+
+.f3e-strip:hover {
+    color: var(--g-text, #e8ecf4);
+    background: var(--g-hover, rgb(255 255 255 / 6%));
+}
+
+.f3e-docktabs {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 6px 6px 0 8px;
+    border-bottom: 1px solid var(--g-line, rgb(255 255 255 / 8%));
+}
+
+.f3e-docktabs > button:not(.f3e-icon) {
+    all: unset;
+    padding: 5px 9px 7px;
+    color: var(--g-text-dim, #9aa3b5);
+    cursor: pointer;
+}
+
+.f3e-docktabs > button.is-on {
+    color: var(--g-text, #e8ecf4);
+    box-shadow: inset 0 -2px 0 var(--g-accent);
+}
+
+.f3e-fill {
+    flex: 1;
+}
+
+.f3e-dockbody {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: auto;
+}
+
+.f3e-sources {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    padding-top: 8px;
+}
+
+.f3e-sources .f3e-search {
+    margin: 0 8px 6px;
+    width: calc(100% - 16px);
+}
+
+.f3e-sources .f3e-list {
+    flex: 1;
+    max-height: none;
+    min-height: 0;
+}
+
+.f3e-sources .f3e-item {
+    user-select: none;
+    padding: 4px 10px;
+}
+
+.f3e-sources .f3e-item input {
+    margin: 0;
+    flex: none;
+    accent-color: var(--g-accent);
+    cursor: pointer;
+}
+
+.f3e-sources .f3e-item:hover {
+    background: var(--g-hover, rgb(255 255 255 / 6%));
+}
+
+.f3e-sources .f3e-item.is-picked {
+    background: color-mix(in srgb, var(--g-accent) 22%, transparent);
+}
+
+.f3e-sources .f3e-foot {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.f3e-ghost {
+    position: fixed;
+    z-index: 430;
+    pointer-events: none;
+    padding: 3px 8px;
+    border-radius: 5px;
+    background: var(--g-accent);
+    color: var(--g-on-accent, #fff);
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.f3e-props {
+    padding: 10px 12px 12px;
+}
+
+.f3e-note {
+    margin-top: 6px;
+    color: var(--g-text-dim, #9aa3b5);
+    font-size: 12px;
+}
+
+.f3e-dockbody > .f3e-empty {
+    padding: 16px 12px;
+}
+
+.f3-tip {
+    position: absolute;
+    left: 50%;
+    bottom: calc(var(--f3-m) + 0.2em);
+    transform: translateX(-50%);
+    padding: 0.3em 0.8em;
+    border-radius: 0.5em;
+    background: rgb(12 15 22 / 55%);
+    color: rgb(232 236 244 / 80%);
+    font-size: 0.95em;
+    white-space: nowrap;
+    pointer-events: none;
+    text-shadow: none;
+    transition: opacity 600ms ease;
+}
+
+.f3-tip.is-out {
+    opacity: 0;
+}
+
+.f3e-icon.is-on {
+    background: var(--g-hover, rgb(255 255 255 / 10%));
+}
+
+/* ---- 拖着东西进来：两栏显示落点区域 ---- */
+
+.f3.is-dropping {
+    pointer-events: auto;
+}
+
+.f3.is-dropping .f3-col {
+    min-height: 40%;
+    padding: 4px;
+    box-sizing: border-box;
+    border-radius: calc(var(--f3-r) + 4px);
+    outline: 2px dashed color-mix(in srgb, var(--f3-accent) 45%, transparent);
+    outline-offset: 2px;
+    background: color-mix(in srgb, var(--f3-accent) 6%, transparent);
+}
+
+.f3.is-dropping .f3-col.is-target {
+    outline-color: var(--f3-accent);
+    background: color-mix(in srgb, var(--f3-accent) 14%, transparent);
+}
+
+.f3.is-nodrop,
+.f3.is-nodrop * {
+    cursor: not-allowed !important;
+}
+
+.f3e-exprlabel {
+    padding: 6px 8px;
+    border-radius: calc(6px * var(--g-radius, 1));
+    background: var(--g-input, #11141b);
+    font-size: 12px;
+    word-break: break-all;
+}
+
+/* 拖动时两栏各占半边，中间留一道空地（不能放）；小舞台上两栏不再叠在一起 */
+.f3.is-dropping:not(.is-edit) .f3-col {
+    width: auto;
+    max-width: none;
+}
+
+.f3.is-dropping:not(.is-edit) .f3-col.is-l {
+    right: calc(50% + 1.5em);
+}
+
+.f3.is-dropping:not(.is-edit) .f3-col.is-r {
+    left: calc(50% + 1.5em);
+}

@@ -1,0 +1,58 @@
+.cm-palette-ghost {
+    position: fixed;
+    z-index: 260;
+    pointer-events: none;
+    white-space: pre-wrap;
+    overflow: hidden;
+    max-height: 140px;
+    padding: 5px 9px;
+    border-top: 2px solid var(--g-accent);
+    border-radius: calc(4px * var(--g-radius));
+    background: var(--g-bg);
+    color: var(--g-text);
+    opacity: .88;
+    font: 12px/1.45 monospace;
+    box-shadow: 0 3px 12px rgb(0 0 0 / calc(25% * var(--g-shadow)));
+}
+.cm-palette-ghost.is-invalid { border-top-color: var(--g-danger, var(--g-accent)); }
+.cm-palette-ghost[hidden] { display: none; }
+.cm-palette-tip {
+    position: fixed;
+    z-index: 260;
+    pointer-events: none;
+    max-width: min(420px, calc(100vw - 16px));
+    padding: 10px 13px;
+    border: 1px solid var(--g-line);
+    border-radius: calc(8px * var(--g-radius));
+    background: var(--g-panel);
+    color: var(--g-text);
+    box-shadow: 0 4px 16px rgb(0 0 0 / calc(24% * var(--g-shadow)));
+}
+.cm-palette-tip[hidden] { display: none; }
+.cm-palette-tip pre { margin: 0 0 6px; max-height: 140px; overflow: hidden; white-space: pre-wrap; overflow-wrap: anywhere; font: 12px/1.5 monospace; }
+.cm-completion-list { max-height: 300px; width: min(620px, 85vw); overflow: auto; background: var(--g-panel); color: var(--g-text); border: 1px solid var(--g-line); border-radius: 6px; box-shadow: 0 4px 16px #0003; }
+.cm-completion-list[hidden] { display: none; }
+.cm-completion-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 36px; padding: 4px 10px; cursor: pointer; }
+.cm-completion-row[aria-selected="true"] { background: color-mix(in srgb, var(--g-accent) 22%, transparent); }
+.cm-completion-row span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 12px monospace; }
+.cm-completion-row img { max-width: 270px; max-height: 44px; object-fit: contain; }
+.cm-palette-tip span { font-size: 11px; color: var(--g-text-dim); }
+.cm-view .monaco-editor .cm-drop-expression {
+    outline: 2px solid var(--g-warn);
+    outline-offset: 1px;
+    border-radius: calc(3px * var(--g-radius));
+    background: color-mix(in srgb, var(--g-warn) 16%, transparent);
+}
+.cm-view .monaco-editor .cm-drop-wrap {
+    background: color-mix(in srgb, var(--g-warn) 18%, transparent);
+    border-top: 1px solid var(--g-warn);
+    border-bottom: 1px solid var(--g-warn);
+}
+.cm-view .monaco-editor .cm-drop-boundary {
+    display: inline-block;
+    position: absolute;
+    width: 120px;
+    max-width: 40vw;
+    border-top: 2px solid var(--g-warn);
+    pointer-events: none;
+}

@@ -1,0 +1,185 @@
+/*
+ * The editor's messages, after 2.0's notify card.
+ *
+ * 2.0's figures: a 48px card at the top right, 16px of padding either side,
+ * 8px corners, background #16191F with a #2E3644 line round it, sliding in
+ * from the right over 0.3s.  The one thing changed is that several can be up
+ * at once, stacked downwards -- 2.0 has a single slot and a new message throws
+ * the old one away before it has been read.
+ */
+
+.toast-stack {
+    position: fixed;
+    /* 顶栏（46px）下面：压在顶栏上会挡住右边那排按钮，窄屏上正好盖住「全部功能」和「⋯」，手指点下去点到的是通知。 */
+    top: 54px;
+    right: 12px;
+    /* Above the floating windows and the dialogs, since a message about a
+       dialog is drawn while the dialog is up. */
+    z-index: 300;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: flex-end;
+    max-width: min(420px, calc(100vw - 24px));
+    pointer-events: none;
+}
+
+.toast {
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    min-height: 48px;
+    max-width: 100%;
+    padding: 0 8px 0 16px;
+    font-size: 14px;
+    line-height: 20px;
+    color: #fff;
+    background: #16191f;
+    border: 1px solid #2e3644;
+    border-radius: calc(8px * var(--g-radius));
+    box-shadow: 0 8px 16px rgb(0 0 0 / calc(20% * var(--g-shadow))), 0 4px 6px rgb(0 0 0 / calc(30% * var(--g-shadow)));
+    pointer-events: all;
+    animation: toast-in calc(300ms * var(--g-motion)) ease-in 1;
+    /*
+     * 横着拖归卡片自己（往右甩出去关掉），竖着留给浏览器滚页面。
+     *
+     * 不写的话手指横划会被当成页面手势，pointermove 收不全，卡片跟不了手。
+     */
+    touch-action: pan-y;
+    /* 拖的时候别把文字选中 —— 选出一片蓝很难看，也会打断拖动。 */
+    user-select: none;
+}
+
+.toast.is-leaving {
+    animation: toast-out calc(220ms * var(--g-motion)) ease-in 1 forwards;
+}
+
+/*
+ * 被手指甩出去的那张不播离场动画。
+ *
+ * toast-out 的 from 是 translateZ(0)，也就是从原点开始往右滑 —— 卡片明明已经被拖到
+ * 半路了，再播一遍就是「先弹回原位、再自己滑走」，看着像抽搐了一下。它已经在往右
+ * 走了（拖动那段自己设的 transform + transition），让它走完就行。
+ */
+.toast.is-swiped {
+    animation: none;
+}
+
+@keyframes toast-in {
+    from {
+        opacity: 0;
+        transform: translate3d(110%, 0, 0);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateZ(0);
+    }
+}
+
+@keyframes toast-out {
+    from {
+        opacity: 1;
+        transform: translateZ(0);
+    }
+
+    to {
+        opacity: 0;
+        transform: translate3d(110%, 0, 0);
+    }
+}
+
+/* The mark: 2.0's 16px filled circle, in the colour of what happened. */
+.toast-mark {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    margin-right: 8px;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1;
+    color: #fff;
+    border-radius: 50%;
+}
+
+.toast-mark.is-success {
+    background: #39c66c;
+}
+
+.toast-mark.is-error {
+    background: #fa594c;
+}
+
+.toast-mark.is-warn {
+    background: #ffc700;
+}
+
+.toast-mark.is-info {
+    background: #2d8cff;
+}
+
+/* Loading: 2.0's spinner, the same two greys. */
+.toast-mark.is-loading {
+    border: 2px solid #3e495b;
+    border-top-color: #9ca3af;
+    border-radius: 50%;
+    animation: toast-spin calc(700ms * var(--g-motion)) linear infinite;
+}
+
+@keyframes toast-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.toast-text {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 14px 0;
+    overflow-wrap: anywhere;
+}
+
+/* 卡片上的动作（「定位」这种）：文字按钮，强调色 */
+.toast-action {
+    flex: 0 0 auto;
+    margin-left: 12px;
+    padding: 4px 8px;
+    font: inherit;
+    color: var(--g-accent, #2d8cff);
+    background: none;
+    border: 0;
+    border-radius: calc(4px * var(--g-radius));
+    cursor: pointer;
+}
+
+.toast-action:hover {
+    background: #2e3644;
+}
+
+.toast-close {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    margin-left: 12px;
+    font-size: 16px;
+    line-height: 1;
+    color: #9ca3af;
+    background: none;
+    border: 0;
+    border-radius: calc(4px * var(--g-radius));
+    cursor: pointer;
+}
+
+.toast-close:hover {
+    color: #fff;
+    background: #2e3644;
+}
+
+/* The card is dark in both themes, as 2.0's is: a message is not part of the
+   page it is about, and the same card everywhere is easier to recognise. */

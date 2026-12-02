@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 470" width="940" height="470"
+     font-family="'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" font-size="14">
+  <rect width="940" height="470" fill="#f6f7f9"/>
+  <text x="40" y="40" font-size="18" fill="#22262e">拖一个标签时，松手落在哪里由指针位置决定</text>
+
+  <!-- 「远离所有面板」的范围 -->
+  <rect x="40" y="62" width="500" height="368" rx="10" fill="#f3ebf7" stroke="#8b5aa8" stroke-dasharray="6 4"/>
+  <text x="52" y="82" font-size="12" fill="#7a4d96">面板之外的空白处</text>
+
+  <!-- 一组面板 -->
+  <rect x="80" y="96" width="420" height="300" rx="8" fill="#ffffff" stroke="#9aa5b5"/>
+  <!-- 标签条 -->
+  <rect x="80" y="96" width="420" height="34" rx="8" fill="#ffe6b3" stroke="#d9a441"/>
+  <text x="92" y="118" font-size="12" fill="#7a5a17">标签条</text>
+  <!-- 四边 -->
+  <rect x="80" y="130" width="52" height="266" fill="#cfe3ff" stroke="#4b78d8"/>
+  <rect x="448" y="130" width="52" height="266" fill="#cfe3ff" stroke="#4b78d8"/>
+  <rect x="132" y="130" width="316" height="46" fill="#cfe3ff" stroke="#4b78d8"/>
+  <rect x="132" y="350" width="316" height="46" fill="#cfe3ff" stroke="#4b78d8"/>
+  <!-- 中间 -->
+  <rect x="132" y="176" width="316" height="174" fill="#d8f0d8" stroke="#4a9a4a"/>
+  <text x="290" y="258" font-size="13" fill="#2f6b2f" text-anchor="middle">中间</text>
+  <text x="290" y="278" font-size="12" fill="#3f7a3f" text-anchor="middle">变成这一组的一个标签页</text>
+  <text x="106" y="266" font-size="12" fill="#2f4f8f" text-anchor="middle" transform="rotate(-90 106 266)">左边 64px</text>
+  <text x="474" y="266" font-size="12" fill="#2f4f8f" text-anchor="middle" transform="rotate(-90 474 266)">右边 64px</text>
+  <text x="290" y="158" font-size="12" fill="#2f4f8f" text-anchor="middle">上边 64px</text>
+  <text x="290" y="378" font-size="12" fill="#2f4f8f" text-anchor="middle">下边 64px</text>
+
+  <!-- 图例 -->
+  <rect x="580" y="96" width="26" height="18" fill="#ffe6b3" stroke="#d9a441"/>
+  <text x="616" y="110" fill="#22262e">落在标签条上</text>
+  <text x="616" y="130" font-size="12" fill="#5b6472">插进这一组，卡尺显示插在第几个</text>
+
+  <rect x="580" y="162" width="26" height="18" fill="#cfe3ff" stroke="#4b78d8"/>
+  <text x="616" y="176" fill="#22262e">落在四条边 64 像素以内</text>
+  <text x="616" y="196" font-size="12" fill="#5b6472">在那一侧劈开一格，两边各占一半</text>
+
+  <rect x="580" y="228" width="26" height="18" fill="#d8f0d8" stroke="#4a9a4a"/>
+  <text x="616" y="242" fill="#22262e">落在中间</text>
+  <text x="616" y="262" font-size="12" fill="#5b6472">并进这一组，成为它的一个标签页</text>
+
+  <rect x="580" y="294" width="26" height="18" fill="#f3ebf7" stroke="#8b5aa8" stroke-dasharray="4 3"/>
+  <text x="616" y="308" fill="#22262e">离所有面板 80 像素以外</text>
+  <text x="616" y="328" font-size="12" fill="#5b6472">松手就成了一扇独立的浮窗</text>
+
+  <text x="580" y="380" font-size="12" fill="#5b6472">拖的过程中会先画出落点预览；</text>
+  <text x="580" y="400" font-size="12" fill="#5b6472">按 Esc 或把它拖回原处就取消。</text>
+</svg>

@@ -1,0 +1,1679 @@
+/*
+ * The dock is dark and flat, the way an engine's editor is: the panels are
+ * chrome and the work inside them is what should catch the eye.
+ */
+
+.dock-root {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    overflow: hidden;
+    background: var(--g-bg);
+}
+
+.dock-split {
+    display: flex;
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+}
+
+.dock-split.is-row {
+    flex-direction: row;
+}
+
+.dock-split.is-column {
+    flex-direction: column;
+}
+
+.dock-cell {
+    display: flex;
+    flex-basis: 0;
+    min-width: 0;
+    min-height: 0;
+}
+
+/*
+ * 积木栏折叠 / 展开那一下，分栏宽度带过渡。
+ *
+ * 平时不带：拖分隔条要跟手。ToolboxPanel 在改宽度前给分栏（或浮窗）挂上这个类，
+ * 320ms 后摘掉；flex-grow 是数值，能过渡。
+ */
+.dock-split.is-animating-width > .dock-cell {
+    transition: flex-grow calc(320ms * var(--g-motion)) cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.dock-float.is-animating-width {
+    transition: width calc(320ms * var(--g-motion)) cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dock-split.is-animating-width > .dock-cell,
+    .dock-float.is-animating-width {
+        transition: none;
+    }
+}
+
+/* Dividers are thin, but the pointer target around them is not: a 1px line is
+   nearly impossible to grab, so the hit area is padded and the line is drawn
+   inside it. */
+.dock-divider {
+    position: relative;
+    flex: 0 0 auto;
+    background: transparent;
+    z-index: 2;
+    /*
+     * 手指按在这上面时不要滚页面。
+     *
+     * 触屏默认把「按下再划」解释成滚动，一旦滚起来浏览器就收走这根手指，
+     * pointermove 直接断掉 —— 分隔条只能拖动几像素然后卡住。
+     */
+    touch-action: none;
+}
+
+.dock-divider.is-row {
+    width: 6px;
+    margin: 0 -2px;
+    cursor: col-resize;
+}
+
+.dock-divider.is-column {
+    height: 6px;
+    margin: -2px 0;
+    cursor: row-resize;
+}
+
+.dock-divider::after {
+    content: '';
+    position: absolute;
+    background: var(--g-line);
+    transition: background calc(120ms * var(--g-motion)) ease;
+}
+
+.dock-divider.is-row::after {
+    top: 0;
+    bottom: 0;
+    left: 2px;
+    width: 2px;
+}
+
+.dock-divider.is-column::after {
+    left: 0;
+    right: 0;
+    top: 2px;
+    height: 2px;
+}
+
+.dock-divider:hover::after,
+.dock-divider.is-dragging::after {
+    background: var(--g-accent);
+}
+
+/* The cursor has to hold while the pointer wanders off the divider mid-drag. */
+/* Inherited, not forced onto every element in the page; see dock-dragging. */
+body.dock-resizing-col {
+    cursor: col-resize;
+    user-select: none;
+}
+
+body.dock-resizing-row {
+    cursor: row-resize;
+    user-select: none;
+}
+
+/*
+ * A panel, after the 2024 Gandi 3.0 design: a rounded box with a thin border,
+ * a 32px header whose title sits quiet until the pointer is over the panel,
+ * and controls that are not there at all until then.
+ */
+.dock-group {
+    position: relative;
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    background: var(--g-panel);
+    border: 1px solid var(--g-line);
+    border-radius: calc(8px * var(--g-radius));
+    margin: 4px;
+    overflow: hidden;
+}
+
+.dock-tabs {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: stretch;
+    /* 和浮窗标题栏同高（都是 32）；以前页签条 36、浮窗标题栏 38，一前一后对不齐。 */
+    height: 32px;
+    /*
+     * 标签之间留一条缝。
+     *
+     * 以前标签是紧挨着的：一个标签的右边界就是下一个的左边界，点偏一像素就切到
+     * 隔壁那一页去了。中间空出 8px 之后，偏一点落在缝里 —— 什么都不会发生，用户
+     * 看得出自己点空了再点一次就行；切错页要按回来还得先找回原来那一页。
+     */
+    gap: 8px;
+    padding: 0 4px;
+    background: var(--g-panel-head);
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.dock-tabs::-webkit-scrollbar {
+    display: none;
+}
+
+.dock-tab {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    /*
+     * 右边比左边窄，是因为右边那两颗按钮自带 16px 见方的框 —— 左右都写 12 的话，
+     * 按钮离标签右边界 12px、离标题只有 6px，读起来是贴着标题而不是靠着边；
+     * 窄一点之后，按钮到隔壁标签的距离是这 10px 加上标签之间那 8px 的缝。
+     */
+    padding: 0 10px 0 12px;
+    /* 不许被挤扁：装不下就横着滚（.dock-tabs 的 overflow-x），别把每个都压瘦。 */
+    flex: 0 0 auto;
+    font-size: 12px;
+    color: var(--g-text-dim);
+    white-space: nowrap;
+    /* 放上去是「可点」的手指；拿起来拖的那一刻才变抓手（.is-dragging / body.dock-dragging）。
+       以前默认就是张开的手，看着像只能拖不能点。 */
+    cursor: pointer;
+    user-select: none;
+    /* 手指拖标签时不要顺带滚动标签条；见 .dock-divider。 */
+    touch-action: none;
+    transition: color calc(120ms * var(--g-motion)) ease, background calc(120ms * var(--g-motion)) ease, box-shadow calc(120ms * var(--g-motion)) ease;
+}
+
+/*
+ * Where a tab being carried would land in this strip.
+ *
+ * A caret between two tabs, rather than the whole panel lighting up: dropping
+ * into a strip is a question of *where* in the strip, and a wash over the
+ * panel cannot say that.
+ */
+.dock-tab-insert {
+    flex: 0 0 2px;
+    align-self: stretch;
+    margin: 4px 0;
+    background: var(--g-accent);
+    border-radius: calc(1px * var(--g-radius));
+    box-shadow: 0 0 6px color-mix(in srgb, var(--g-accent) 70%, transparent);
+}
+
+/* The tab left behind while its copy is under the pointer. */
+.dock-tab.is-dragging,
+body.dock-dragging .dock-tab {
+    cursor: grabbing;
+}
+
+.dock-tab.is-dragging {
+    opacity: 0.4;
+}
+
+/*
+ * 这里原先有一条「鼠标在这块面板上时，整排标签用次级色」。
+ *
+ * 它做的事和 `.dock-tab` 的基础色一模一样（都是 --g-text-dim），却因为多一个
+ * 选择器而压过了 `.dock-tab.is-active` —— 于是鼠标一进面板，**选中的那个标签也
+ * 跟着变灰**，反倒比没选中的更不起眼。选中态该是整排里最显眼的那一个，不能被
+ * 一条什么都没做的规则盖掉。
+ */
+
+.dock-tab:hover {
+    color: var(--g-text);
+    background: var(--g-hover);
+}
+
+.dock-tab.is-active {
+    color: var(--g-text);
+    background: var(--g-panel);
+    box-shadow: inset 0 -2px 0 var(--g-accent);
+}
+
+/*
+ * 拖着东西停在一个没在前面的标签上：再停一下这一页就会翻上来。
+ *
+ * 一圈描边而不是整块变色 —— 它说的是"这个标签要动了"，不是"这里能放"（标签
+ * 不是落点，见 DockView 的 useSpringTabs）。
+ */
+.dock-tab.is-springing {
+    color: var(--g-text);
+    background: var(--g-hover);
+    box-shadow: inset 0 0 0 1px var(--g-accent);
+}
+
+.dock-tab-icon {
+    display: flex;
+    flex: 0 0 auto;
+    opacity: 0.85;
+}
+
+/*
+ * 这一条只给停靠面板组那一排 —— 浮窗的标签在 .dock-float-tabs 里，没有那两颗按钮，
+ * 长相也是跟窗口连成一体的另一套（见 .dock-tab.is-float）。
+ */
+
+.dock-tabs > .dock-tab {
+    position: relative;
+    /* 标题再短也得有一块像样的靶子：「资源」两个字原先整个标签才 92px。 */
+    min-width: 104px;
+    /* 有了缝，每个标签就是一块自己的牌子：上面两角圆，下面两角直（连着正文）。 */
+    border-radius: calc(6px * var(--g-radius)) calc(6px * var(--g-radius)) 0 0;
+}
+
+/*
+ * 缝中间一条极淡的竖线。
+ *
+ * 缝本身是看不见的 —— 没选中的标签不画底色，和标签条一个颜色，于是「标签到哪儿
+ * 为止」全靠文字去猜，这正是点错的另一半原因。一条线把交界说出来，点之前就知道
+ * 边在哪。拖拽时两个标签之间会插进落点竖线，那一对就不画（相邻选择器自然断开）。
+ */
+.dock-tabs > .dock-tab + .dock-tab::before {
+    content: '';
+    position: absolute;
+    top: 9px;
+    bottom: 9px;
+    left: -4px;
+    width: 1px;
+    background: var(--g-line);
+}
+
+/* 标题吃掉剩下的宽度，于是按钮永远贴着标签右边，而不是跟着标题长短浮动。 */
+.dock-tab-title {
+    flex: 1 1 auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.dock-tab-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    padding: 0;
+    font-size: 14px;
+    line-height: 1;
+    color: inherit;
+    background: none;
+    border: 0;
+    border-radius: calc(3px * var(--g-radius));
+    opacity: 0;
+    cursor: pointer;
+    /*
+     * 看不见的时候也点不到。
+     *
+     * opacity: 0 只是画不出来，命中测试照旧 —— 一颗透明的「关闭」就压在标签右边，
+     * 指针扫过去那一瞬间它才显形，手已经按下去了。没显形就不接指针，这个误触来源
+     * 直接没了；下面每条让它显形的规则都把这一行还回去。
+     */
+    pointer-events: none;
+}
+
+/* Controls appear when the pointer is anywhere on the panel, which is what
+   keeps a wall of panels quiet. */
+.dock-group:hover .dock-tab.is-active .dock-tab-btn,
+.dock-float:hover .dock-tab.is-active .dock-tab-btn,
+.dock-tab:hover .dock-tab-btn {
+    opacity: 0.6;
+    pointer-events: auto;
+}
+
+.dock-tab-btn.is-close:hover {
+    background: var(--g-danger);
+    color: var(--g-on-danger);
+    opacity: 1;
+}
+
+.dock-tab-btn:not(.is-close):hover {
+    background: var(--g-hover);
+    color: var(--g-text);
+    opacity: 1;
+}
+
+.dock-content {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.dock-body {
+    position: absolute;
+    inset: 0;
+    overflow: auto;
+    /*
+     * 切页签时，进来的那一页统一走这一条。
+     *
+     * ## 为什么放在这里，而不是各个面板自己写
+     *
+     * 在这之前每个面板的入场是各写各的：声音编辑器的根节点挂着 `s2-page-in`
+     * （260ms，位移 14px，还带 `scale(0.985)`），造型页什么都不做、只有时间轴的
+     * 格子自己浮起来，工作区和资源页完全是硬切。于是同一个动作 ——「点一下上面
+     * 那排页签」—— 在四个页签上是四种观感；声音页因为整页带缩放，看着像一扇窗
+     * 「弹」出来，而不是一页内容换了。用户的原话是「声音页面的切换动效就很怪，
+     * 整个页面弹出来的感觉」。
+     *
+     * 入场是**容器**的事：换的是哪一页，只有 dock 知道，面板自己不知道也不该
+     * 知道。写在 `.dock-body` 上，四个页签自动是同一条，以后新加的面板也不用
+     * 再想一遍。
+     *
+     * ## 为什么是这几个数
+     *
+     * 切页签是高频动作 —— 写一段脚本要在工作区和造型之间来回几十趟。高频的
+     * 动效只有一个要求：**别让人等**。所以：
+     *
+     * - 140ms。比这短看不出"换了一页"，比这长（原来是 260ms）每一趟都要多等
+     *   一眼。
+     * - 只有淡入 + 4px 上浮。**没有缩放** —— 「弹出来」那股劲全在缩放上：一整页
+     *   同时变大，眼睛会读成"一扇窗冲到面前"，而不是"内容换了"。4px 只够暗示
+     *   一个方向，不够让人重新找落点。
+     * - 减速曲线，不回弹。和资源页瓦片（`lib-tile-in`）是同一条，这套界面里
+     *   「东西进来」就是这个手感。
+     *
+     * ## 收尾用 backwards，不许用 both
+     *
+     * `both` 会让 `transform` 的计算值永远停在 `matrix(1,0,0,1,0,0)` 而不是
+     * `none`，而只要 transform 不是 none，这个元素就给它所有 `position: fixed`
+     * 的后代造了一个包含块 —— 面板里的全屏舞台、弹层会整块跑偏。同样的坑在
+     * `.dock-float.is-morphing` 和 sound2 的 motion.css 里都记过。
+     *
+     * ## 重的页面为什么也敢动
+     *
+     * 只动 opacity 和 transform，两个都走合成器，不触发布局：工作区那几千块
+     * 积木是一张已经画好的 SVG，整层做一次 140ms 的淡入不重排任何东西。真正贵
+     * 的是面板挂载本身（声音编辑器挂上来要七八十毫秒），动效正好盖住它。
+     *
+     * keepMounted 的面板（工作区 / 积木栏 / 舞台）是用 `display: none` 藏起来
+     * 的，从 none 变回来时浏览器会把动画重新播一遍 —— 不用额外的 JS 去掐时机，
+     * 这四个页签自然就是同一条。
+     */
+    animation: dock-body-in calc(140ms * var(--g-motion)) cubic-bezier(0.2, 0, 0, 1) backwards;
+}
+
+@keyframes dock-body-in {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 4px, 0);
+    }
+}
+
+/*
+ * 拖着一块积木路过页签、把页面换掉的时候不淡入：拖动中画布正在一帧一帧地改，
+ * 这时候再套一层合成动画，只会让指针底下的东西发虚。
+ *
+ * 压时长而不是 `animation: none`：动画是按「元素 + 动画名」认的，名字一旦变成
+ * none 再变回来，浏览器会当成**另一个**动画从头播。于是从积木栏拖一块积木出来
+ * 这种最常见的动作，每松一次手整页就重新淡入一次。名字不变、只把时长压到 0，
+ * 已经播完的那一次仍然是播完的状态，不会复活。
+ */
+.dock-group:has(.blocklyBlockDragActive) .dock-body {
+    animation-duration: 0s;
+}
+
+.dock-missing {
+    padding: 12px;
+    font-size: 12px;
+    color: var(--g-text-dim);
+}
+
+/*
+ * Where the panel would land if it were dropped now.
+ *
+ * The 2024 3.0 design shows this as five buttons that slide in from the
+ * direction they stand for; this keeps the highlighted area, which says more
+ * about the result, and borrows the slide.
+ */
+.dock-dropzone {
+    position: absolute;
+    background: color-mix(in srgb, var(--g-accent) 28%, transparent);
+    border: 1px solid var(--g-accent);
+    border-radius: calc(6px * var(--g-radius));
+    pointer-events: none;
+    z-index: 5;
+    animation: dock-zone-in calc(140ms * var(--g-motion)) ease-out;
+    /*
+     * Not `all`.  The zones differ in `inset`, so moving between them animated
+     * width and height -- a layout and a repaint per frame, for a rectangle
+     * whose only job is to be seen.  Opacity is the part worth easing.
+     */
+    transition: opacity calc(80ms * var(--g-motion)) ease;
+}
+
+@keyframes dock-zone-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.dock-dropzone.is-center {
+    inset: 0;
+}
+
+.dock-dropzone.is-left {
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 35%;
+}
+
+.dock-dropzone.is-right {
+    top: 0;
+    bottom: 0;
+    right: 0;
+    width: 35%;
+}
+
+.dock-dropzone.is-top {
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 35%;
+}
+
+.dock-dropzone.is-bottom {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 35%;
+}
+
+/* Floating windows ------------------------------------------------------- */
+
+.dock-float {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    /* As above: a window stacks as one thing. */
+    isolation: isolate;
+    background: var(--g-panel);
+    border: 1px solid var(--g-line-strong);
+    border-radius: calc(8px * var(--g-radius));
+    box-shadow: 0 12px 40px rgb(0 0 0 / calc(45% * var(--g-shadow)));
+    overflow: hidden;
+}
+
+/*
+ * 贴住 dock 边缘的窗口：铺满，或者占一半。
+ *
+ * 用 inset 顶住 dock 的边，而不是把当时量到的宽高写进 style —— 浏览器窗口一变大，
+ * 写死的尺寸就成了「上次那么大」，得再拖一次才对得上。这样贴边是一条规则，不是
+ * 一次测量。
+ */
+.dock-float.is-snapped {
+    top: 0;
+    bottom: 0;
+    width: auto;
+    height: auto;
+    box-shadow: none;
+}
+
+.dock-float.is-snap-fill {
+    left: 0;
+    right: 0;
+    border-radius: 0;
+}
+
+.dock-float.is-snap-left {
+    left: 0;
+    right: 50%;
+    border-radius: 0 calc(8px * var(--g-radius)) calc(8px * var(--g-radius)) 0;
+}
+
+.dock-float.is-snap-right {
+    left: 50%;
+    right: 0;
+    border-radius: calc(8px * var(--g-radius)) 0 0 calc(8px * var(--g-radius));
+}
+
+/*
+ * 松手之前先给个位置的预览，跟系统一样。
+ *
+ * 拖着窗口贴边的时候，窗口本身还跟着指针走，落点却不是指针所在的地方 —— 不先画
+ * 出来的话，松手那一下窗口会毫无预兆地跳走。
+ */
+.dock-snap-preview {
+    position: absolute;
+    z-index: 200;
+    background: color-mix(in srgb, var(--g-accent) 16%, transparent);
+    border: 2px solid var(--g-accent);
+    border-radius: calc(8px * var(--g-radius));
+    pointer-events: none;
+    animation: dock-snap-in calc(120ms * var(--g-motion)) ease-out;
+}
+
+@keyframes dock-snap-in {
+    from { opacity: 0; transform: scale(0.99); }
+    to { opacity: 1; transform: none; }
+}
+
+/* 贴边时标题栏是这个窗口唯一还能抓的边，双击它还原，所以留着 cursor: move。 */
+.dock-float-head {
+    display: flex;
+    /* 内容再高也不许把标题栏压扁：它不参与收缩。 */
+    flex: 0 0 auto;
+    /*
+     * 拉伸，不是居中。
+     *
+     * 居中的话标签是一张 30px 的卡片浮在 32px 的条子中间，上下左右各留一圈缝 ——
+     * 窗口的圆角在那儿，标签却够不着，看着像贴歪了的贴纸。拉伸之后标签和按钮都
+     * 是满高的，窗口自己的 `overflow: hidden` 顺手把它们裁成圆角。
+     */
+    align-items: stretch;
+    /*
+     * 32：和页签条同高。触屏在 ui/touch.css 里回到 38。
+     */
+    height: 32px;
+    background: var(--g-panel-head);
+    border-bottom: 1px solid var(--g-line);
+    cursor: move;
+    user-select: none;
+    /* 拖标题栏搬窗口，别让它变成滚页面；见 .dock-divider。 */
+    touch-action: none;
+}
+
+.dock-float-title {
+    flex: 1 1 auto;
+    padding: 0 6px;
+    font-size: 12px;
+    color: var(--g-text);
+}
+
+/*
+ * 满高的方按钮，跟系统窗口一样。
+ *
+ * 图标居中靠 flex，不靠文字基线 —— 之前三个图标是三个字符，各自的字形高度和
+ * 基线都不一样，排出来参差不齐。现在三个都是同一个 12x12 的框、同样的线宽，
+ * 见 DockRoot 的 FloatIcon。
+ */
+.dock-float-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    align-self: stretch;
+    flex: 0 0 auto;
+    width: 34px;
+    padding: 0;
+    color: var(--g-text-dim);
+    background: none;
+    border: 0;
+    cursor: pointer;
+    transition: color calc(120ms * var(--g-motion)) ease, background calc(120ms * var(--g-motion)) ease;
+}
+
+.dock-float-btn:hover {
+    color: var(--g-text);
+    background: var(--g-hover);
+}
+
+.dock-float-btn.is-close:hover {
+    background: var(--g-danger);
+    color: var(--g-on-danger);
+}
+
+.dock-float-body {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+}
+
+/*
+ * The eight handles round a window.
+ *
+ * They sit above whatever the window is showing: the panel inside can be a
+ * Blockly workspace, whose toolbox and flyout are positioned and numbered high
+ * enough to bury a handle that stacked normally -- which is why the palette's
+ * window could not be resized at all.
+ */
+.dock-float-grip {
+    position: absolute;
+    z-index: 60;
+    /* 拉边框改窗口大小，别让它变成滚页面；见 .dock-divider。 */
+    touch-action: none;
+}
+
+/*
+ * 上边缘故意比其它三边窄。
+ *
+ * 它正压在标题栏上，而标题栏是「搬窗口」的地方 —— 两个动作叠在同一片像素上，
+ * 手指按下去算哪个全看运气。别的三边没有这个矛盾（下面是窗口内容，不是另一个
+ * 拖动区），所以给到 10px。
+ *
+ * 这里留 4px：鼠标够得着，也不至于吃掉标题栏那一条。触屏上则整个让开，见下面
+ * 的 pointer: coarse。
+ */
+.dock-float-grip.is-n {
+    left: 16px;
+    right: 16px;
+    height: 4px;
+    cursor: ns-resize;
+}
+
+/*
+ * 手指操作时，上边缘完全让给标题栏。
+ *
+ * 4px 对鼠标够用，对手指等于不存在 —— 按下去只会变成「本想搬窗口，结果在改高度」。
+ * 改高度还有下边和四个角可用，而「搬窗口」只有标题栏这一处，让给它。
+ */
+@media (pointer: coarse) {
+    .dock-float-grip.is-n {
+        display: none;
+    }
+
+    /* 手指够得着的尺寸：下边和左右各加宽一倍。 */
+    .dock-float-grip.is-s {
+        height: 16px;
+    }
+
+    .dock-float-grip.is-e,
+    .dock-float-grip.is-w {
+        width: 16px;
+    }
+
+    /*
+     * 下面两个角放大，上面两个角保持小。
+     *
+     * 上面两个角也压在标题栏上（而且正好压在标签那一端），放大等于把标题栏两头
+     * 又切掉一块。改高度用下面两个角就够了。
+     */
+    .dock-float-grip.is-se,
+    .dock-float-grip.is-sw {
+        width: 22px;
+        height: 22px;
+    }
+}
+
+.dock-float-grip.is-s {
+    left: 16px;
+    right: 16px;
+    height: 10px;
+    cursor: ns-resize;
+}
+
+.dock-float-grip.is-e,
+.dock-float-grip.is-w {
+    top: 16px;
+    bottom: 16px;
+    width: 10px;
+    cursor: ew-resize;
+}
+
+/* Inside the frame, not straddling it: a window clips to its own box, so a
+   handle hanging over the edge is only half there and the half the pointer
+   goes for is the half that was clipped away. */
+.dock-float-grip.is-n { top: 0; }
+.dock-float-grip.is-s { bottom: 0; }
+.dock-float-grip.is-w { left: 0; }
+.dock-float-grip.is-e { right: 0; }
+
+.dock-float-grip.is-ne,
+.dock-float-grip.is-nw,
+.dock-float-grip.is-se,
+.dock-float-grip.is-sw {
+    width: 14px;
+    height: 14px;
+}
+
+.dock-float-grip.is-nw { top: 0; left: 0; cursor: nwse-resize; }
+.dock-float-grip.is-se { bottom: 0; right: 0; cursor: nwse-resize; }
+.dock-float-grip.is-ne { top: 0; right: 0; cursor: nesw-resize; }
+.dock-float-grip.is-sw { bottom: 0; left: 0; cursor: nesw-resize; }
+
+/* The cursor has to hold while the pointer wanders off the handle mid-drag. */
+body.dock-resizing-window {
+    user-select: none;
+}
+
+/* Maximised panel -------------------------------------------------------- */
+
+/*
+ * Maximised: the panel where it is, grown to cover everything.
+ *
+ * The body is not moved and not drawn again -- it is the same live panel --
+ * so nothing it holds is torn down and rebuilt on the way in or out.  The bar
+ * with the restore button is drawn over it by the dock root.
+ */
+.dock-body.is-maximised,
+.dock-float-body.is-maximised {
+    position: fixed;
+    inset: 32px 0 0;
+    /* Above the floating windows: maximised means nothing else is in the way. */
+    z-index: 150;
+    background: var(--g-panel-solid, var(--g-panel));
+}
+
+/*
+ * 浮窗自带 isolation: isolate 与行内 zIndex（30 + rank），毛玻璃主题下还带 backdrop-filter
+ * （会为 position: fixed 造新包含块）。里面的面板最大化或舞台全屏时，把这扇浮窗一起抬到对应
+ * 层级并摘掉毛玻璃，防止被其它浮窗或悬浮积木栏压住、或被关在浮窗盒子里（#657）。
+ */
+.dock-float:has(.dock-float-body.is-maximised) {
+    z-index: 150 !important;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+}
+
+.dock-float:has(.stage-panel.is-fullscreen) {
+    z-index: 400 !important;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+}
+
+.dock-group:has(.dock-body.is-maximised),
+.dock-group:has(.stage-panel.is-fullscreen) {
+    z-index: auto;
+}
+
+.dock-maximised-head {
+    position: fixed;
+    top: 0;
+    right: 0;
+    left: 0;
+    z-index: 151;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 32px;
+    padding: 0 8px;
+    background: var(--g-panel-head);
+    border-bottom: 1px solid var(--g-line);
+}
+
+/* Carrying a block out of a panel --------------------------------------- */
+
+/*
+ * A block being dragged rides a surface inside the injection div of the panel
+ * it started in, so as far as the DOM is concerned it never leaves that panel.
+ * Two things then hide it the moment it crosses the boundary: the panel clips
+ * to its own frame, and the neighbouring panel paints over it.
+ *
+ * gandi-blocks marks the injection div for as long as a block is on the drag
+ * surface, so the clipping comes off when the drag *starts* rather than when
+ * the pointer first crosses the edge -- otherwise the block is cut in half on
+ * its way out and only appears once the pointer is clear of the panel.
+ *
+ * These rules are last in the file on purpose: they override the frames set up
+ * above, and at equal specificity later wins.
+ */
+/*
+ * Layers inside a panel.
+ *
+ * Blockly numbers its own parts for a page where it is the only thing there:
+ * the toolbox 40, the flyout 20, the drag surface 50.  A docked panel is not a
+ * stacking context -- it cannot be, or a block dragged out of it could never
+ * be drawn outside it -- so those numbers compete directly with the floating
+ * windows, which start at 31.  A docked palette painted over any window that
+ * overlapped it, purely because 40 is more than 31.
+ *
+ * So they are renumbered here, keeping their order but well below the windows,
+ * and the one layer that genuinely has to be on top of everything -- the
+ * surface a block rides on while it is being carried -- is put above them.
+ */
+.dock-group .blocklyToolboxDiv {
+    z-index: 4;
+}
+
+.dock-group .blocklyFlyoutScrollbar,
+/* The "drop a block here to delete it" overlay the palette shows mid-drag. */
+.dock-group .toolboxBody::after {
+    z-index: 3;
+}
+
+.dock-group .blocklyFlyout,
+.dock-group .blocklyMainWorkspaceScrollbar {
+    z-index: 2;
+}
+
+.dock-group .blocklyBlockDragSurface {
+    z-index: 200;
+}
+
+/*
+ * A block being carried out of a floating window is the one case that needs
+ * the whole panel lifted: a window has a z-index of its own, which makes it a
+ * stacking context whatever the surface inside it says.  Bringing the window
+ * to the front is no loss -- a window one is dragging inside of belongs there.
+ * The !important is because that z-index is an inline style, and a stylesheet
+ * only outranks one this way.
+ */
+.dock-group:has(.blocklyBlockDragActive),
+.dock-float:has(.blocklyBlockDragActive) {
+    overflow: visible;
+}
+
+.dock-float:has(.blocklyBlockDragActive) {
+    z-index: 100 !important;
+}
+
+.dock-group:has(.blocklyBlockDragActive) .dock-content,
+.dock-group:has(.blocklyBlockDragActive) .dock-body,
+.dock-float:has(.blocklyBlockDragActive) .dock-content,
+.dock-float:has(.blocklyBlockDragActive) .dock-body,
+/* A window's body scrolls on its own, and would clip the block on its way
+   out just as the panel frame does. */
+.dock-float:has(.blocklyBlockDragActive) .dock-float-body {
+    overflow: visible;
+}
+
+/* The root clips too, which catches a block dragged towards the window edge. */
+.dock-root:has(.blocklyBlockDragActive) {
+    overflow: visible;
+}
+
+/* Carrying a panel or a window ------------------------------------------- */
+
+/*
+ * What is being carried, following the pointer.
+ *
+ * Shaped like the tab it came from rather than like a blue pill: what is being
+ * dragged is that tab, and it is about to become a tab again wherever it
+ * lands.  It sits under the pointer at the point the user took hold of it,
+ * which is what the transform written by DragLayer is doing.
+ */
+.dock-drag-ghost {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 12px;
+    font-size: 12px;
+    color: var(--g-text);
+    white-space: nowrap;
+    background: var(--g-panel);
+    border-radius: calc(6px * var(--g-radius));
+    box-shadow: inset 0 -2px 0 var(--g-accent), 0 8px 24px rgb(0 0 0 / calc(45% * var(--g-shadow)));
+    opacity: 0.95;
+    pointer-events: none;
+    /* Its transform is written every frame; keep it off the main thread. */
+    will-change: transform;
+}
+
+.dock-drag-count {
+    padding: 0 5px;
+    font-size: 10px;
+    color: var(--g-on-accent);
+    background: var(--g-accent);
+    border-radius: 100px;
+}
+
+/*
+ * Both of these inherit, so the body is enough.
+ *
+ * The universal selector with !important beat every cursor in the editor --
+ * the divider's resize arrows, the window grips -- and made the browser
+ * recompute style for every element in the page when the drag began and again
+ * when it ended.
+ */
+body.dock-dragging {
+    cursor: grabbing;
+    user-select: none;
+}
+
+/* While something is being carried, every panel says where it would take it:
+   its tab strip is the "make me a tab" target. */
+.dock-group.is-dock-target .dock-tabs {
+    box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--g-accent) 55%, transparent);
+}
+
+.dock-tab.is-dragging {
+    opacity: 0.4;
+}
+
+/* The window being carried gets out of its own way. */
+.dock-float.is-carried {
+    opacity: 0.75;
+}
+
+.dock-float.is-merge-target {
+    outline: 2px solid var(--g-accent);
+}
+
+/* A floating window's title bar holds tabs, like a docked group's. */
+.dock-float-tabs {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: stretch;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+    /*
+     * 这一条铺满整条标题栏（flex: 1），所以按标题栏其实是按在它身上。
+     *
+     * 它是可横向滚动的（overflow-x: auto），父级 .dock-float-head 又写了
+     * touch-action: none —— 两边打架：浏览器既被告知「这块不要做默认手势」，又
+     * 看见一个能滚的子元素，于是在派发 touchstart 时卡在那里等结果，手指按上去
+     * 整个窗口就没反应了。
+     *
+     * 标签条装不下时用横滑翻页是好事，但那要让位给「拖标题栏搬窗口」—— 后者是
+     * 每个桌面窗口的通用动作，前者只在标签特别多时才用得上（那时还能用滚轮）。
+     */
+    touch-action: none;
+}
+
+.dock-float-tabs::-webkit-scrollbar {
+    display: none;
+}
+
+/*
+ * 悬浮窗的标签：跟窗口连成一体的那种，不是浮在标题栏上的一张卡。
+ *
+ * 满高，所以它的下边就是标题栏的下边 —— 选中时底色跟窗口正文一样、底下压一条
+ * 强调色，读起来就是「下面这一页是它的」。上一版是一张矮 8px、还往里缩 4px 的
+ * 卡片，四周一圈缝，跟窗口没有任何连接关系。
+ */
+.dock-tab.is-float {
+    padding: 0 14px;
+    /* 标签之间一条极淡的竖线，只在有第二个标签时才看得见。 */
+    box-shadow: inset -1px 0 0 var(--g-line);
+}
+
+.dock-tab.is-float:last-child {
+    box-shadow: none;
+}
+
+.dock-tab.is-float.is-active {
+    /* 正文的底色 + 底下的强调线；两条阴影得写在一起，不然后来的会盖掉前面的。 */
+    background: var(--g-panel);
+    box-shadow: inset 0 -2px 0 var(--g-accent);
+    font-weight: 500;
+}
+
+/*
+ * 悬浮窗的标签也会被"停一下就翻过来"。
+ *
+ * 单独写一条是为了压过上面那两条 —— 标签之间的竖线和最后一个的 none 都是
+ * box-shadow，同样的特指度写在前面，那圈描边会被它们吃掉。
+ */
+.dock-tab.is-float.is-springing,
+.dock-tab.is-float.is-springing:last-child {
+    background: var(--g-hover);
+    box-shadow: inset 0 0 0 1px var(--g-accent);
+}
+
+/* A panel that gave up, saying so where the panel was. */
+.panel-broken {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    height: 100%;
+    padding: 24px;
+    overflow: auto;
+    font-size: 13px;
+    color: var(--g-text);
+    background: var(--g-panel);
+}
+
+.panel-broken-what {
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.panel-broken-why {
+    max-width: 60ch;
+    font-family: var(--g-font-mono);
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--g-danger);
+    overflow-wrap: anywhere;
+}
+
+.panel-broken-again {
+    padding: 6px 14px;
+    font: inherit;
+    font-size: 13px;
+    color: var(--g-on-accent);
+    background: var(--g-accent);
+    border: 0;
+    border-radius: calc(6px * var(--g-radius));
+    cursor: pointer;
+}
+
+/* 「打开版本历史」：次要的那一颗，不抢「重新打开」 */
+.panel-broken-again.is-quiet {
+    color: var(--g-text);
+    background: var(--g-btn);
+    border: 1px solid var(--g-line);
+}
+
+.panel-broken-note {
+    font-size: 12px;
+    color: var(--g-text-dim);
+}
+
+/* Windows that follow the tab under them ---------------------------------- */
+
+/*
+ * 面板给小窗留的避让区，见 floatContext.ts 的 insetsOf。
+ *
+ * 注册成 <length>，getComputedStyle 读回来才是算好的像素 —— 不注册的自定义属性
+ * 只做 var() 替换不算 calc()，读到的是一串 "calc(12px * 2 + 288px)"。
+ */
+@property --dock-inset-right {
+    syntax: '<length>';
+    inherits: false;
+    initial-value: 0px;
+}
+
+@property --dock-inset-bottom {
+    syntax: '<length>';
+    inherits: false;
+    initial-value: 0px;
+}
+
+/*
+ * 换形态（普通 ↔ 小窗、最大化 / 还原 / 贴边）、换上下文挪位置的时候滑过去，别跳。
+ *
+ * 只在形态切换的那 180ms 里挂这两个类：拖动是一帧一帧写位置的，带着过渡会拖不动。
+ * 挂类、量几何、摁起点、冲刷、再写终点的整套时序在 DockRoot 的 playMorph 里，
+ * 那段注释讲了为什么非这么绕不可 —— 简单说：过渡要求「变化之前」元素上就已经
+ * 声明了过渡，而 React 的一次提交把类和新几何一起写下去，起点根本没存在过。
+ *
+ * 时长 180ms、减速曲线 (0.2, 0, 0, 1)：和页签切换（140ms）、资源瓦片是同一家的
+ * 手感，只因为窗口挪的距离大才比它们多给一点。MORPH_MS 在 DockRoot 里，改一处
+ * 要改两处。
+ *
+ * 不用 transform —— 那会给里面 position: fixed 的全屏舞台、下拉菜单、右键菜单
+ * 造一个包含块，它们会整块跑偏。同样的坑 `.dock-body` 那条 backwards 的注释和
+ * sound2 的 motion.css 里都记过。
+ */
+.dock-float.is-morphing {
+    transition:
+        left calc(180ms * var(--g-motion)) cubic-bezier(0.2, 0, 0, 1),
+        top calc(180ms * var(--g-motion)) cubic-bezier(0.2, 0, 0, 1),
+        width calc(180ms * var(--g-motion)) cubic-bezier(0.2, 0, 0, 1),
+        height calc(180ms * var(--g-motion)) cubic-bezier(0.2, 0, 0, 1);
+}
+
+.dock-float.is-morphing .dock-float-head {
+    transition: height calc(180ms * var(--g-motion)) cubic-bezier(0.2, 0, 0, 1);
+}
+
+/*
+ * 滑动期间，几何由 JS 摁在这几个自定义属性上。
+ *
+ * `!important` 是必须的：它要同时盖过行内 style（普通窗口的 left/top/width/height
+ * 写在那儿）和 `.dock-float.is-snapped` / `.is-snap-*`（贴边和最大化的几何写在
+ * CSS 里，而且是 `right`/`bottom` + `width: auto`）。两种来源换算成同一组像素，
+ * 四种形态切换才走同一条路 —— 不然 `width: 300px → auto` 是插不了值的，只会跳。
+ *
+ * right / bottom 要显式归位：`.is-snapped` 把它们顶死了，不清掉的话被 pin 住的
+ * 宽高会和它们打架。
+ */
+.dock-float.is-morph-pin {
+    left: var(--morph-x) !important;
+    top: var(--morph-y) !important;
+    right: auto !important;
+    bottom: auto !important;
+    width: var(--morph-w) !important;
+    height: var(--morph-h) !important;
+}
+
+.dock-float.is-morph-pin .dock-float-head {
+    height: var(--morph-head) !important;
+}
+
+/* 从收起变回来：淡入 + 微微放大；收起去：反过来，走完再卸载。 */
+.dock-float.is-entering {
+    animation: dock-float-in calc(220ms * var(--g-motion)) cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.dock-float.is-leaving {
+    animation: dock-float-out calc(180ms * var(--g-motion)) ease both;
+    pointer-events: none;
+}
+
+@keyframes dock-float-in {
+    from { opacity: 0; transform: scale(0.96); }
+    to { opacity: 1; transform: none; }
+}
+
+@keyframes dock-float-out {
+    to { opacity: 0; transform: scale(0.96); }
+}
+
+/*
+ * 缩进页签条那颗胶囊里 / 从它长出来的那一档：位移本身已经把「去哪了」说清楚，
+ * 动画只管淡，再叠一层 scale 就是缩两次。
+ */
+.dock-float.is-chipmorph.is-leaving {
+    animation-name: dock-float-fade-out;
+}
+
+.dock-float.is-chipmorph.is-entering {
+    animation-name: dock-float-fade-in;
+}
+
+@keyframes dock-float-fade-out {
+    to { opacity: 0; }
+}
+
+@keyframes dock-float-fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+/*
+ * 小窗：矮标题栏、更圆、影子更重。
+ *
+ * 它是浮在画布角上的一块预览，不是一扇工作窗 —— 标题栏只剩名字和两个按钮，
+ * 正文不滚动（舞台本来就不滚）。
+ */
+.dock-float.is-mini {
+    border-radius: calc(10px * var(--g-radius));
+    box-shadow: 0 10px 32px rgb(0 0 0 / calc(50% * var(--g-shadow)));
+}
+
+.dock-float.is-mini .dock-float-head {
+    height: 28px;
+}
+
+.dock-float.is-mini .dock-float-title {
+    display: flex;
+    align-items: center;
+    padding: 0 10px;
+    font-size: 11px;
+    color: var(--g-text-dim);
+}
+
+.dock-float.is-mini:hover .dock-float-title {
+    color: var(--g-text);
+}
+
+.dock-float.is-mini .dock-float-btn {
+    width: 28px;
+}
+
+.dock-float.is-mini .dock-float-body {
+    overflow: hidden;
+}
+
+/* 小窗的角落还没量出来那一帧：占着位置但别画，免得先按家的位置闪一下。 */
+.dock-float.is-unplaced {
+    visibility: hidden;
+}
+
+/*
+ * 收起来的窗在那一组标签条右端留的胶囊。
+ *
+ * 它得看得见：底下这一页确实还有个舞台，只是这个页签下用不上；完全消失的话
+ * 用户会以为舞台被关掉了，去插件条上找。一个胶囊说的是「它在，点我回来」。
+ */
+.dock-tab-chips {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 4px;
+    margin-left: auto;
+    padding: 0 6px;
+}
+
+.dock-tab-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 22px;
+    padding: 0 9px;
+    font: inherit;
+    font-size: 11px;
+    color: var(--g-text-dim);
+    white-space: nowrap;
+    background: var(--g-panel);
+    border: 1px solid var(--g-line);
+    border-radius: calc(11px * var(--g-radius));
+    cursor: pointer;
+    transition: color calc(120ms * var(--g-motion)) ease, background calc(120ms * var(--g-motion)) ease, border-color calc(120ms * var(--g-motion)) ease;
+}
+
+.dock-tab-chip:hover {
+    color: var(--g-text);
+    background: var(--g-hover);
+    border-color: var(--g-line-strong);
+}
+
+.dock-tab-chip svg {
+    width: 12px;
+    height: 12px;
+    opacity: 0.8;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dock-float.is-morphing,
+    .dock-float.is-morphing .dock-float-head {
+        transition: none;
+    }
+
+    .dock-float.is-entering,
+    .dock-float.is-leaving,
+    /* 前庭失调的人看一次滑动就会晕：不是减慢，是没有。 */
+    .dock-body {
+        animation: none;
+    }
+}
+
+/* Layout lock -------------------------------------------------------------- */
+
+/*
+ * 布局锁着（dock/userLock.ts）：拖放要用的缝、只有一页的标签条、浮窗标题栏都收掉，
+ * 地方让给内容。
+ *
+ * 面板之间、面板与屏幕边缘都不留缝：有背景图时缝里会透出图来，被用户嫌丑（反馈 #193）。
+ * 组与组之间只剩 1px 的分隔线（就是分隔条本身，所以锁定时照样能拖着调大小），四角也不再
+ * 圆 —— 圆角贴着圆角会在每个交角漏出一个小三角。浮窗不受影响，仍是圆角的悬浮块。
+ * 两个尺寸是变量，主题的圆角倍数照乘。
+ */
+.dock-root {
+    --dock-lock-gap: 1px;
+    --dock-lock-radius: 0px;
+    --dock-float-lock-radius: calc(6px * var(--g-radius));
+}
+
+.dock-root.is-locked {
+    padding: 0;
+}
+
+.dock-root.is-locked .dock-group {
+    margin: 0;
+    border-color: transparent;
+    border-width: 0;
+    border-radius: var(--dock-lock-radius);
+}
+
+/*
+ * 分隔条：占的就是组间那 1px，平时整条是细线；指针放上去、拖着的时候加粗成强调色。
+ * 能按到的范围往两边各多伸 3px，别让人找不到。
+ */
+.dock-root.is-locked .dock-divider.is-row {
+    width: var(--dock-lock-gap);
+    margin: 0;
+}
+
+.dock-root.is-locked .dock-divider.is-column {
+    height: var(--dock-lock-gap);
+    margin: 0;
+}
+
+.dock-root.is-locked .dock-divider::before {
+    content: '';
+    position: absolute;
+    inset: -3px;
+}
+
+.dock-root.is-locked .dock-divider::after {
+    inset: 0;
+    width: auto;
+    height: auto;
+    background: var(--g-line);
+    transition: background calc(120ms * var(--g-motion)) ease, inset calc(120ms * var(--g-motion)) ease;
+}
+
+.dock-root.is-locked .dock-divider.is-row:hover::after,
+.dock-root.is-locked .dock-divider.is-row.is-dragging::after {
+    inset: 0 -1px;
+    background: var(--g-accent);
+}
+
+.dock-root.is-locked .dock-divider.is-column:hover::after,
+.dock-root.is-locked .dock-divider.is-column.is-dragging::after {
+    inset: -1px 0;
+    background: var(--g-accent);
+}
+
+/* 只有一页的组：不要标签条。 */
+.dock-root.is-locked .dock-group.is-bare > .dock-tabs {
+    height: 0;
+    opacity: 0;
+    pointer-events: none;
+}
+
+/*
+ * 好几页的组：标签条保持原样，高度、间距、分隔线都和解锁时一样（压矮条、去分隔线会让页签
+ * 挤成一团分不清）。关闭 / 浮出按钮只是看不见、按不到，仍占着位置，标签宽度锁定前后不变。
+ */
+.dock-root.is-locked .dock-tab-btn {
+    visibility: hidden;
+    pointer-events: none;
+}
+
+/*
+ * 浮窗：没有标题栏，钉在原地，窗口大小不变 —— 让出来的那条高度给了里面的内容。
+ * 圆角和柔和的影子留着，它仍然是浮在上面的一块；描边淡一点。
+ * 好几页的窗留一排 30px 的标签（没有窗口按钮）；小窗的标题栏整个留着，那是展开 /
+ * 收起的地方。
+ */
+.dock-root.is-locked .dock-float:not(.is-mini) {
+    border-color: color-mix(in srgb, var(--g-line-strong) 55%, transparent);
+    border-radius: var(--dock-float-lock-radius);
+}
+
+.dock-root.is-locked .dock-float:not(.is-mini):not(.has-titlebar) .dock-float-head {
+    height: 12px;
+    overflow: hidden;
+    border-bottom-width: 0;
+}
+
+/* 只有一页的窗：横条和窗口同一块底，只剩中间那枚小白条。 */
+.dock-root.is-locked .dock-float:not(.is-mini):not(.has-tabs):not(.has-titlebar) .dock-float-head {
+    padding: 0;
+    background: none;
+}
+
+.dock-root.is-locked .dock-float.has-tabs:not(.is-mini):not(.has-titlebar) .dock-float-head {
+    height: 30px;
+}
+
+/*
+ * 锁的是停靠布局，浮窗照样能搬、能拉、能关。标题栏收掉后窗口顶上只留一条 12px 的横条，
+ * 里面一枚居中的小白条（iPad 窗口那种）：按住它搬窗口，点一下弹出小菜单（缩成小窗、收起、
+ * 关闭）。条是窗口自己的一部分，不压住面板里的任何东西，也没有常驻的按钮。
+ */
+.dock-float-pill {
+    position: relative;
+    flex: 1 1 auto;
+    align-self: stretch;
+    padding: 0;
+    background: none;
+    border: 0;
+    cursor: grab;
+    touch-action: none;
+}
+
+.dock-float-pill:active {
+    cursor: grabbing;
+}
+
+.dock-float-pill::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 36px;
+    height: 4px;
+    margin: -2px 0 0 -18px;
+    background: var(--g-text);
+    border-radius: 2px;
+    opacity: 0.3;
+    transition: opacity calc(120ms * var(--g-motion)) ease, width calc(120ms * var(--g-motion)) ease,
+        margin-left calc(120ms * var(--g-motion)) ease;
+}
+
+.dock-float:hover .dock-float-pill::after {
+    opacity: 0.5;
+}
+
+/* 选择器要比上一条权重高，不然悬停时的 0.5 会压住这里的 0.9。 */
+.dock-float .dock-float-pill:hover::after,
+.dock-float .dock-float-pill:focus-visible::after,
+.dock-float.is-pill-open .dock-float-pill::after,
+.dock-float.is-carried .dock-float-pill::after {
+    width: 48px;
+    margin-left: -24px;
+    opacity: 0.9;
+}
+
+.dock-float-pill:focus-visible {
+    outline: none;
+}
+
+@media (pointer: coarse) {
+    /* 手指够不着 12px：横条加高一点，小白条也更醒目。 */
+    .dock-root.is-locked .dock-float:not(.is-mini):not(.has-tabs):not(.has-titlebar) .dock-float-head {
+        height: 20px;
+    }
+
+    .dock-float-pill::after {
+        width: 44px;
+        height: 5px;
+        margin: -2.5px 0 0 -22px;
+        opacity: 0.45;
+    }
+}
+
+/*
+ * 点小白条弹出的胶囊：一排「图标 + 短文字」的按钮，圆头，和小白条同一种形状。
+ * 画在 body 上（z-index 260，和右键菜单同档），所以不被窗口裁剪。
+ */
+.dock-pillmenu {
+    position: fixed;
+    z-index: 260;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 3px;
+    background: color-mix(in srgb, var(--g-panel-head) 92%, transparent);
+    border: 1px solid var(--g-line-strong);
+    border-radius: 999px;
+    box-shadow: 0 8px 24px rgb(0 0 0 / calc(35% * var(--g-shadow)));
+    backdrop-filter: blur(calc(14px * var(--g-blur)));
+    transform-origin: 50% 0;
+    animation: dock-pillmenu-in calc(150ms * var(--g-motion)) cubic-bezier(0.2, 0, 0, 1) backwards;
+}
+
+.dock-pillmenu button {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 26px;
+    padding: 0 11px 0 9px;
+    font: inherit;
+    font-size: 12px;
+    color: var(--g-text-dim);
+    white-space: nowrap;
+    background: none;
+    border: 0;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: color calc(120ms * var(--g-motion)) ease, background calc(120ms * var(--g-motion)) ease;
+}
+
+.dock-pillmenu button svg {
+    flex: 0 0 auto;
+    width: 12px;
+    height: 12px;
+}
+
+/* 只在键盘走到时才画高亮，鼠标点开时第一个按钮不亮。 */
+.dock-pillmenu button:hover,
+.dock-pillmenu button:focus-visible {
+    color: var(--g-text);
+    background: var(--g-hover);
+    outline: none;
+}
+
+.dock-pillmenu button.is-danger:hover,
+.dock-pillmenu button.is-danger:focus-visible {
+    color: var(--g-on-danger);
+    background: var(--g-danger);
+}
+
+@keyframes dock-pillmenu-in {
+    from {
+        opacity: 0;
+        transform: translate3d(0, -4px, 0) scale(0.9);
+    }
+}
+
+@media (pointer: coarse) {
+    .dock-pillmenu button {
+        height: 34px;
+        padding: 0 14px 0 12px;
+        font-size: 13px;
+    }
+}
+
+/*
+ * 锁 / 解锁那一下：缝、圆角、标签条、标题栏一起滑过去（DockRoot 只在这 240ms 挂
+ * is-lock-anim）。
+ */
+.dock-root.is-lock-anim,
+.dock-root.is-lock-anim .dock-group,
+.dock-root.is-lock-anim .dock-divider,
+.dock-root.is-lock-anim .dock-tabs,
+.dock-root.is-lock-anim .dock-float,
+.dock-root.is-lock-anim .dock-float-head {
+    transition:
+        padding calc(240ms * var(--g-motion)) cubic-bezier(0.2, 0, 0, 1),
+        margin calc(240ms * var(--g-motion)) cubic-bezier(0.2, 0, 0, 1),
+        width calc(240ms * var(--g-motion)) cubic-bezier(0.2, 0, 0, 1),
+        height calc(240ms * var(--g-motion)) cubic-bezier(0.2, 0, 0, 1),
+        border-radius calc(240ms * var(--g-motion)) cubic-bezier(0.2, 0, 0, 1),
+        border-color calc(240ms * var(--g-motion)) ease,
+        opacity calc(240ms * var(--g-motion)) ease,
+        background calc(240ms * var(--g-motion)) ease;
+}
+
+/* 「布局已锁定 · 解锁」 */
+.dock-lock-hint {
+    position: fixed;
+    z-index: 260;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 30px;
+    padding: 0 6px 0 10px;
+    font-size: 12px;
+    color: var(--g-text);
+    white-space: nowrap;
+    background: var(--g-panel-head);
+    border: 1px solid var(--g-line-strong);
+    border-radius: calc(8px * var(--g-radius));
+    box-shadow: 0 8px 24px rgb(0 0 0 / calc(35% * var(--g-shadow)));
+    animation: dock-lock-hint-in calc(140ms * var(--g-motion)) cubic-bezier(0.2, 0, 0, 1) backwards;
+}
+
+.dock-lock-hint svg {
+    color: var(--g-text-dim);
+}
+
+.dock-lock-hint-dot {
+    color: var(--g-text-dim);
+}
+
+.dock-lock-hint button {
+    height: 22px;
+    padding: 0 8px;
+    font: inherit;
+    color: var(--g-accent);
+    background: none;
+    border: 0;
+    border-radius: calc(5px * var(--g-radius));
+    cursor: pointer;
+}
+
+.dock-lock-hint button:hover {
+    background: color-mix(in srgb, var(--g-accent) 14%, transparent);
+}
+
+@keyframes dock-lock-hint-in {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 3px, 0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dock-root.is-lock-anim,
+    .dock-root.is-lock-anim .dock-group,
+    .dock-root.is-lock-anim .dock-divider,
+    .dock-root.is-lock-anim .dock-tabs,
+    .dock-root.is-lock-anim .dock-float,
+    .dock-root.is-lock-anim .dock-float-head {
+        transition: none;
+    }
+
+    .dock-lock-hint {
+        animation: none;
+    }
+}
+
+/*
+ * 停靠的舞台随编辑区页签收起（dock/dockedStage.ts）：
+ * 声音等页签下，竖排分栏里舞台那一格只留标签条，内容藏起来，右上角一颗按钮拿回来。
+ */
+.dock-cell.is-stage-parked {
+    flex-grow: 0;
+    flex-basis: auto;
+    position: relative;
+    overflow: hidden;
+}
+
+.dock-cell.is-stage-parked .dock-content {
+    display: none;
+}
+
+.dock-cell[data-stage-auto] {
+    position: relative;
+}
+
+.dock-stage-restore {
+    position: absolute;
+    top: 3px;
+    right: 6px;
+    z-index: 5;
+    height: 22px;
+    padding: 0 8px;
+    border: 1px solid var(--g-line);
+    border-radius: 6px;
+    background: var(--g-panel);
+    color: var(--g-text);
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.dock-cell.is-stage-mini .dock-stage-restore {
+    opacity: 0;
+}
+
+.dock-cell.is-stage-mini:hover .dock-stage-restore,
+.dock-stage-restore:focus-visible {
+    opacity: 1;
+}
+
+/* 横排分栏整列收起（#556：经典布局下编辑造型/声音时收起右侧舞台+角色列，留细条可一键展开） */
+.dock-cell.is-side-parked {
+    flex: 0 0 28px;
+    width: 28px;
+    min-width: 28px;
+    position: relative;
+    overflow: hidden;
+    background: var(--surface-panel, var(--panel-bg, #1e1e22));
+    border-left: 1px solid var(--border-subtle, rgba(128, 128, 128, 0.2));
+}
+
+.dock-cell.is-side-parked > :not(.dock-side-restore) {
+    display: none;
+}
+
+.dock-side-restore {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+    letter-spacing: 0.12em;
+    font-size: 12px;
+    color: var(--text-muted, #9aa0a6);
+    background: transparent;
+    border: 0;
+    padding: 8px 0;
+    cursor: pointer;
+    transition: background-color 120ms ease, color 120ms ease;
+}
+
+.dock-side-restore:hover,
+.dock-side-restore:focus-visible {
+    background: var(--surface-hover, rgba(128, 128, 128, 0.14));
+    color: var(--text-primary, #e8eaed);
+}

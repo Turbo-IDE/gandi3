@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="372" viewBox="0 0 600 372">
+  <title>scene-cover</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7B61FF"/>
+      <stop offset="1" stop-color="#5B41C9"/>
+    </linearGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#ECE8FF"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="372" fill="url(#bg)"/>
+  <circle cx="500" cy="60" r="170" fill="#FFFFFF" opacity="0.07"/>
+  <circle cx="90" cy="340" r="140" fill="#000000" opacity="0.10"/>
+  <g transform="translate(246 78)">
+    <rect x="0" y="0" width="230" height="166" rx="18" fill="#6A4FE0" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="5"/>
+    <circle cx="176" cy="46" r="17" fill="#FFFFFF" opacity="0.7"/>
+    <path d="M14 130 Q66 76 118 114 T216 102 V150 Q216 166 200 166 H30 Q14 166 14 150 Z" fill="#FFFFFF" opacity="0.25"/>
+  </g>
+  <g transform="translate(124 128)">
+    <rect x="0" y="0" width="230" height="166" rx="18" fill="url(#card)" stroke="#5B41C9" stroke-width="5"/>
+    <circle cx="54" cy="50" r="20" fill="#7B61FF"/>
+    <path d="M14 132 Q72 82 128 122 T216 108 V150 Q216 166 200 166 H30 Q14 166 14 150 Z" fill="#7B61FF" opacity="0.45"/>
+    <path d="M14 142 Q90 104 150 134 T216 128 V150 Q216 166 200 166 H30 Q14 166 14 150 Z" fill="#5B41C9" opacity="0.75"/>
+  </g>
+  <path d="M378 300 H430 M414 286 L430 300 L414 314" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity="0.92"/>
+</svg>

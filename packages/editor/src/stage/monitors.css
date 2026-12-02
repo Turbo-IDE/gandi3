@@ -1,0 +1,394 @@
+/*
+ * The readouts on the stage, taken from Gandi 2.0's monitor components.
+ *
+ * A monitor is part of the project rather than part of the editor -- it looks
+ * the same in the player -- so these are 2.0's own values rather than the
+ * editor's theme: the var(--g-monitor-bg) card with white text, the coloured value pill,
+ * and the darker header and footer on a list.
+ */
+
+.monitor-layer {
+    position: absolute;
+    top: 0;
+
+    /*
+     * 层级是写出来的，不再靠 DOM 顺序。
+     *
+     * 在此之前这里没有 z-index：它是定位元素、画布不是，所以自然就压在画布上，
+     * 顺序问题从来没出现过。扩展能往舞台上加自己的层之后（stageOverlays.ts）
+     * 就不行了 —— 那些层必须落在画布之上、监视器之下，而 z-index 都是 auto 的
+     * 话就只能靠「谁在 DOM 里更靠后」，于是覆盖层得插到监视器**前面**去，跟
+     * React 管着的子节点抢位置。写死一个数，覆盖层就能跟画布一样安心追加到末尾。
+     *
+     * 2 是覆盖层，3 是这里，上面还有 crossfade(5)、拖放浮标(6)、提问框(10)。
+     */
+    left: 0;
+    z-index: 3;
+    transform-origin: 0 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.monitor {
+    position: absolute;
+    top: 0;
+    left: 0;
+    overflow: hidden;
+    font-family: var(--g-blocks-font);
+    font-size: 12px;
+    /*
+     * Stated rather than inherited: the stack the monitors sit in has
+     * line-height 0, so that the canvas leaves no gap under it, and a monitor
+     * that inherited that came out as a flattened bar with its text sliced
+     * through the middle.  1.2 of 12px is 2.0's own 22px-tall readout.
+     */
+    line-height: 1.2;
+    color: var(--g-monitor-text);
+    background: var(--g-monitor-bg);
+    border: 1px solid rgb(0 0 0 / 15%);
+    border-radius: calc(4px * var(--g-radius));
+    cursor: pointer;
+    pointer-events: auto;
+    user-select: none;
+    /*
+     * 手指按在显示器上是拖它，不是滚页面。不写的话触屏上浏览器把「按住再划」当成
+     * 滚动收走（pointercancel），显示器拖不动。列表的行区域要能用手指上下滚，
+     * 在 .monitor-list-rows 上单独放开。
+     */
+    touch-action: none;
+    transition: box-shadow calc(0.2s * var(--g-motion));
+}
+
+.monitor.is-dragging {
+    box-shadow: 3px 3px 5px #888;
+}
+
+.monitor-default {
+    display: flex;
+    flex-direction: column;
+    padding: 3px;
+}
+
+.monitor-row {
+    display: flex;
+    flex-direction: row;
+}
+
+.monitor-label {
+    margin: 0 5px;
+    font-weight: bold;
+    text-align: center;
+}
+
+.monitor-label-tag {
+    margin-left: 5px;
+    font-size: 0.75em;
+    font-weight: normal;
+    opacity: 0.6;
+}
+
+.monitor-value {
+    min-width: 40px;
+    margin: 0 5px;
+    padding: 0 2px;
+    color: var(--g-monitor-text);
+    text-align: center;
+    white-space: pre-wrap;
+    border-radius: calc(4px * var(--g-radius));
+    /* Stops the value flickering as it changes, which 2.0 hit too. */
+    transform: translateZ(0);
+}
+
+/* 写 px 不写 rem：嵌在别的网站里时根字号是宿主定的（社区站会按屏宽缩到 12px）。 */
+.monitor-large {
+    min-width: 48px;
+    min-height: 22.4px;
+    padding: 1.6px 4px;
+    font-size: 16px;
+    color: var(--g-monitor-text);
+    text-align: center;
+    white-space: pre-wrap;
+    border-radius: calc(4px * var(--g-radius));
+    transform: translateZ(0);
+}
+
+.monitor-slider {
+    width: 100%;
+    transform: translateZ(0);
+}
+
+/* A list monitor: header, scrolling rows, footer. */
+.monitor-list {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    line-height: 16px;
+}
+
+.monitor-list-head {
+    width: 100%;
+    padding: 3px;
+    font-size: 12px;
+    font-weight: bold;
+    text-align: center;
+    background: var(--g-monitor-head);
+    border-bottom: 1px solid var(--g-monitor-line);
+}
+
+.monitor-list-rows {
+    position: relative;
+    flex: 1 1 auto;
+    width: 100%;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    background: var(--g-monitor-bg);
+    scrollbar-width: thin;
+    /* 行区域里手指上下划是滚列表（外层 .monitor 关掉了触屏滚动）。 */
+    touch-action: pan-y;
+}
+
+/*
+ * 行是虚拟滚动的（MonitorLayer 的 ListMonitor）：占位层撑出总高度，看得见的那几十行
+ * 按序号绝对定位在里面。行高因此必须一样：带换行的项在 ListValue 里把换行画成空格，
+ * 每一项都只占一行；行高本身从画出来的行上量。
+ */
+.monitor-list-space {
+    position: relative;
+    width: 100%;
+}
+
+.monitor-list-row {
+    position: absolute;
+    left: 0;
+    right: 0;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-around;
+    padding: 2px;
+    transform: translateZ(0);
+}
+
+.monitor-list-no {
+    flex-shrink: 0;
+    margin: 0 3px;
+    font-weight: bold;
+    /* 宽度按最大序号的位数给（行内样式），数字靠右、等宽，值那一列才对得齐 */
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+}
+
+.monitor-list-value {
+    flex-grow: 1;
+    min-width: 40px;
+    min-height: 22px;
+    margin: 0 3px;
+    padding: 3px 5px;
+    overflow: hidden;
+    line-height: 14px;
+    text-overflow: ellipsis;
+    white-space: pre;
+    border: 1px solid transparent;
+    border-radius: calc(4px * var(--g-radius));
+}
+
+/*
+ * 正在改的那一行：输入框占满，右边留出删除按钮的位置。
+ *
+ * 按钮是绝对定位压在输入框上的，不占流 —— 让它参与布局的话，一进入编辑态输入框
+ * 就会窄一截，光标跟着跳一下。
+ */
+.monitor-list-value.is-editing {
+    position: relative;
+    padding: 0;
+    border-color: var(--g-accent);
+}
+
+.monitor-list-value.is-editing .monitor-list-input {
+    padding-right: 22px;
+}
+
+.monitor-list-del {
+    position: absolute;
+    top: 50%;
+    right: 3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    padding: 0;
+    font-size: 13px;
+    line-height: 1;
+    color: #fff;
+    background: rgb(0 0 0 / 35%);
+    border: 0;
+    border-radius: 50%;
+    cursor: pointer;
+    transform: translateY(-50%);
+}
+
+.monitor-list-del:hover {
+    background: var(--g-danger, #fa594c);
+}
+
+.monitor-list-input {
+    width: 100%;
+    padding: 3px 5px;
+    font: inherit;
+    font-size: 12px;
+    color: var(--g-monitor-text);
+    background: none;
+    border: 0;
+    outline: none;
+}
+
+.monitor-list-empty {
+    width: 100%;
+    padding: 5px;
+    text-align: center;
+}
+
+.monitor-list-foot {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 3px;
+    font-size: 12px;
+    font-weight: bold;
+    background: var(--g-monitor-head);
+}
+
+.monitor-list-add,
+.monitor-list-resize {
+    padding: 0 3px;
+    font: inherit;
+    color: var(--g-monitor-text);
+    background: none;
+    border: 0;
+    cursor: pointer;
+}
+
+.monitor-list-resize {
+    display: flex;
+    align-items: center;
+    cursor: nwse-resize;
+    opacity: 0.75;
+}
+
+.monitor-list-resize:hover {
+    opacity: 1;
+}
+
+/* 滑杆范围对话框是编辑器自己的东西，所以跟着主题走。
+   右键菜单不在这里：它用的是编辑器统一的那一套，见 ui/context-menu.css。 */
+.monitor-range-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgb(0 0 0 / 45%);
+}
+
+.monitor-range {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 280px;
+    padding: 18px;
+    background: var(--g-panel);
+    border: 1px solid var(--g-line-strong);
+    border-radius: calc(12px * var(--g-radius));
+}
+
+.monitor-range-head {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--g-text);
+}
+
+.monitor-range label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--g-text-dim);
+}
+
+.monitor-range input {
+    width: 140px;
+    padding: 6px 10px;
+    font: inherit;
+    font-size: 13px;
+    color: var(--g-text);
+    background: var(--g-page);
+    border: 1px solid var(--g-line-strong);
+    border-radius: calc(8px * var(--g-radius));
+}
+
+/* 填得不对的那一下：输入框描红 + 一句话，填对了这两样都不存在。 */
+.monitor-range input.is-bad {
+    border-color: var(--g-danger, #e5534b);
+}
+
+.monitor-range-bad {
+    margin-top: -2px;
+    font-size: 12px;
+    color: var(--g-danger, #e5534b);
+}
+.monitor-range-foot {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.monitor-range-foot button {
+    padding: 7px 18px;
+    font: inherit;
+    font-size: 13px;
+    border-radius: calc(8px * var(--g-radius));
+    cursor: pointer;
+}
+
+.monitor-range-foot .is-ghost {
+    color: var(--g-text-dim);
+    background: none;
+    border: 1px solid var(--g-line-strong);
+}
+
+.monitor-range-foot .is-primary {
+    color: var(--g-monitor-text);
+    background: var(--g-accent);
+    border: 0;
+}
+
+/* The pointer's place on the stage, shown under it as 2.0 does. */
+.stage-mouse-position {
+    position: absolute;
+    right: 4px;
+    bottom: 4px;
+    padding: 2px 6px;
+    font-size: 11px;
+    line-height: 1.4;
+    color: var(--g-text-dim);
+    background: rgb(0 0 0 / 35%);
+    border-radius: calc(4px * var(--g-radius));
+    pointer-events: none;
+}
+
+/* A sprite being carried on the stage: the renderer hides the real one and
+   this is what follows the pointer.  Positioned by stageInput. */
+.stage-drag-canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    transform-origin: 0 0;
+    pointer-events: none;
+    z-index: 10;
+}

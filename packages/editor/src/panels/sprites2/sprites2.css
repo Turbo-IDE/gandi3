@@ -1,0 +1,1096 @@
+/*
+ * 角色栏（新版）。按资源管理器的规矩写：东西多，所以每样东西都只许用一种样子。
+ *
+ * 规则（改样式前先看，别一处一处加例外）：
+ *
+ * 0. 尺寸分三档（设置 spritesDensity → .sp2-panel 的 data-density）：紧凑 / 舒适（默认）/ 宽松。
+ *    三档只是下面那三组变量的值不同；行高、图标、字号、缩进、标题栏、行尾按钮、改名框全部读变量，
+ *    不许为某一档单写规则。吸顶的 top、引导线、插入线也都从同一批变量算，JS 里不存任何尺寸。
+ * 1. 舞台是面板的标题栏，不是树里的一行。高 --sp2-head，贴在滚动区顶上；树的第一层就是舞台根下的内容。
+ * 2. 树里只有一种行：高 --sp2-row（触屏至少 36px）、--sp2-font。容器行（角色、文件夹）的名字是 --g-text，
+ *    叶子行（造型、声音、积木页、代码文件）的名字暗一档。
+ *    整棵树排在等宽的格子上：箭头位、图标位、每层缩进都是 --sp2-icon 这一个宽度，结构固定为
+ *    [缩进][箭头位][图标位][名字][行尾区]，所以子项的箭头正好在父项图标的正下方。
+ *    只有「非等宽缩进」（设置 spritesIndent → data-indent）把这三个宽度分开。
+ *    没有子项的行也留着箭头位，所以同一层的图标和名字左边缘一定对齐。
+ * 3. 图标位里的东西分两种大小：角色和造型 = 铺满格子的 --sp2-thumb 缩略图（角色多 1px 边），
+ *    其余（文件夹、积木页、声音、代码文件、模块、「跨场景」）= --sp2-glyph 的图标居中。
+ *    字重只有两种：舞台标题 600，其余常规。文件夹不加粗：「造型」「声音」每个角色下都有，粗了就盖过角色名。
+ *    名字别用 500：Windows 上微软雅黑画成常规、Segoe UI 画成半粗，「角色1」就只有那个 1 变粗。
+ * 4. 引导线常显（鼠标所在那一层亮一档），有竖线、分支线两种，也可以不显示（设置 spritesGuides → data-guides）；
+ *    行尾的「⋯」「＋」和灰字只在那一行悬停 / 键盘聚焦时出现，名字不被挤占。
+ *    常驻的只有状态和可见性：谁在看（头像）、角色的眼睛和紧跟它的「⋯」。
+ *    文件夹行平时不带底：只有悬停和选中的行有底。
+ * 5. 状态各用一种手段，不叠加：悬停 = --g-hover 底；选中（编辑目标、选中集合）= 强调色 16% 的底；
+ *    正在工作区里打开的页 / 文件 = 名字变强调色；键盘焦点 = 1px 强调色内描边；
+ *    拖放落点 = 同样的底 + 描边 / 2px 插入线 / 整块描边。
+ * 6. 展开的容器行（角色、文件夹、「跨场景」）在自己的子树范围内吸顶，最多叠 3 层；
+ *    吸着的时候（useStuck 打的 data-stuck）才换成不透明的底，最下面那一行带一条阴影线。
+ * 7. 颜色只读 --g-*；圆角、阴影、时长乘主题的倍数。背景图铺满（data-bg='app'）时行本来就没有底，
+ *    只有标题栏和吸顶行是不透明的面板色。
+ *
+ * 行的底色分两层：--sp2-base（平时透明，吸顶时是面板色）上面盖一层 --sp2-tint（悬停 / 选中的颜色）。
+ * 这样吸顶的行悬停、选中时底下的内容也透不上来。
+ *
+ * 旧逻辑模块往 DOM 里放的几样东西（改名框 .sx-rename、红字 .sx-problem、搜索命中 .sx-hit、
+ * 拖放浮标 .sx-drop-tag / .sx-drop-float、拖影 .sx-dragimg）
+ * 以及为它们带上的兼容类名（.sx-name、.sx-branch），在这里按 .sp2-panel 的规矩重新写一遍，
+ * 不依赖旧样式表。
+ */
+
+/*
+ * 三档密度。带 -d 的是档位给的值；--sp2-row / --sp2-head / --sp2-act / --sp2-rename 是实际用的，
+ * 平时等于档位值，触屏时取「档位值和触屏下限里大的那个」（见文件末尾的两段 @media）。
+ * 没有 data-density（理论上不会）时按舒适。
+ *
+ * 调尺寸先看比例：缩略图比文字大太多，整列就成了一排方块，视线全落在它们身上，行也显得虚胖。
+ * 舒适档的缩略图是文字的 1.5 倍左右。
+ */
+.sp2-panel,
+.sp2-panel[data-density='cozy'] {
+    --sp2-row-d: 28px;
+    --sp2-head-d: 34px;
+    --sp2-thumb: 20px;
+    --sp2-glyph: 16px;
+    --sp2-icon: 20px;
+    --sp2-gap: 6px;
+    --sp2-font: 13.5px;
+    --sp2-act-d: 24px;
+    --sp2-rename-d: 26px;
+    --sp2-face: 16px;
+}
+
+.sp2-panel[data-density='compact'] {
+    --sp2-row-d: 26px;
+    --sp2-head-d: 30px;
+    --sp2-thumb: 18px;
+    --sp2-glyph: 16px;
+    --sp2-icon: 18px;
+    --sp2-gap: 4px;
+    --sp2-font: 13px;
+    --sp2-act-d: 20px;
+    --sp2-rename-d: 22px;
+    --sp2-face: 14px;
+}
+
+.sp2-panel[data-density='roomy'] {
+    --sp2-row-d: 40px;
+    --sp2-head-d: 40px;
+    --sp2-thumb: 32px;
+    --sp2-glyph: 20px;
+    --sp2-icon: 32px;
+    --sp2-gap: 8px;
+    --sp2-font: 14px;
+    --sp2-act-d: 28px;
+    --sp2-rename-d: 30px;
+    --sp2-face: 18px;
+}
+
+.sp2-panel {
+    --sp2-row: var(--sp2-row-d);
+    --sp2-head: var(--sp2-head-d);
+    --sp2-act: var(--sp2-act-d);
+    --sp2-rename: var(--sp2-rename-d);
+    --sp2-pad: 4px;
+    --sp2-twist: var(--sp2-icon);
+    --sp2-step-d: var(--sp2-icon);
+    /* 设置里的缩进倍数乘在这里；取整是因为缩略图落在半个像素上会发虚。 */
+    --sp2-step: calc(var(--sp2-step-d) * var(--sp2-indent-scale, 1));
+    --sp2-sel: color-mix(in srgb, var(--g-accent) 16%, transparent);
+    --sp2-solid: var(--g-panel-solid);
+
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+    font-size: var(--sp2-font);
+    color: var(--g-text);
+    /*
+     * 面板自己铺一层面板色：背景图铺满（data-bg='app'）时外面的停靠组是透明的，底只由最里面的面板铺，
+     * 不铺这一层，主题的「面板透明度」就管不到角色栏，图整张透出来。
+     */
+    background: var(--g-panel);
+}
+
+@supports (width: round(1.5px, 1px)) {
+    .sp2-panel {
+        --sp2-step: round(calc(var(--sp2-step-d) * var(--sp2-indent-scale, 1)), 1px);
+    }
+}
+
+/* 非等宽缩进（设置 spritesIndent = narrow）：三个宽度分开，每层省出地方，放得下更深的树。 */
+.sp2-panel[data-indent='narrow'] {
+    --sp2-twist: 16px;
+    --sp2-step-d: 14px;
+    --sp2-icon: calc(var(--sp2-thumb) + 2px);
+}
+
+.sp2-panel[data-indent='narrow'][data-density='compact'] {
+    --sp2-step-d: 12px;
+}
+
+.sp2-panel[data-indent='narrow'][data-density='roomy'] {
+    --sp2-step-d: 16px;
+}
+
+/* 这一档图标位比缩略图宽：造型比角色小一圈，舞台缩略图也略宽一点。 */
+.sp2-panel[data-indent='narrow'] .sp2-thumb:not(.is-sprite) {
+    width: calc(var(--sp2-thumb) - 4px);
+    height: calc(var(--sp2-thumb) - 4px);
+}
+
+.sp2-panel[data-indent='narrow'] .sp2-stage-thumb img,
+.sp2-panel[data-indent='narrow'] .sp2-stage-thumb:empty::before {
+    width: calc(var(--sp2-thumb) + 2px);
+    height: calc((var(--sp2-thumb) + 2px) * 0.75);
+}
+
+/* --- 搜索和工具条 --------------------------------------------------------- */
+
+.sp2-bar {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    gap: 4px;
+    padding: 8px 8px 4px;
+}
+
+.sp2-search {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    box-sizing: border-box;
+    height: 28px;
+    padding: 0 4px 0 8px;
+    color: var(--g-text-dim);
+    background: var(--g-input);
+    border: 1px solid transparent;
+    border-radius: calc(6px * var(--g-radius));
+}
+
+.sp2-search:focus-within {
+    border-color: var(--g-accent);
+}
+
+.sp2-search svg {
+    flex: none;
+}
+
+.sp2-search input {
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+    font: inherit;
+    font-size: 12px;
+    color: var(--g-text);
+    background: none;
+    border: 0;
+    outline: none;
+}
+
+.sp2-search input::placeholder {
+    color: var(--g-text-dim);
+}
+
+.sp2-search-clear,
+.sp2-tool,
+.sp2-act {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    padding: 0;
+    font: inherit;
+    color: var(--g-text-dim);
+    cursor: pointer;
+    background: none;
+    border: 0;
+    border-radius: calc(4px * var(--g-radius));
+}
+
+.sp2-search-clear {
+    width: 20px;
+    height: 20px;
+}
+
+.sp2-search-clear:hover,
+.sp2-tool:hover,
+.sp2-act:hover {
+    color: var(--g-text);
+    background: var(--g-hover);
+}
+
+.sp2-search-clear:focus-visible,
+.sp2-tool:focus-visible,
+.sp2-act:focus-visible {
+    outline: 1px solid var(--g-accent);
+    outline-offset: -1px;
+}
+
+.sp2-tools {
+    display: flex;
+    gap: 2px;
+    align-items: center;
+}
+
+.sp2-tools-gap {
+    flex: 1;
+}
+
+.sp2-tool {
+    min-width: 26px;
+    height: 26px;
+}
+
+/* 「新建」：唯一带字的按钮，字用正文色；不用强调色，这一条上没有哪个按钮比树更重要。 */
+.sp2-new {
+    display: inline-flex;
+    gap: 4px;
+    align-items: center;
+    padding: 0 5px 0 4px;
+    font-size: 12px;
+    color: var(--g-text);
+}
+
+.sp2-new svg:last-child {
+    color: var(--g-text-dim);
+}
+
+/* --- 滚动区 --------------------------------------------------------------- */
+
+.sp2-list {
+    position: relative;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden auto;
+    outline: none;
+    border-top: 1px solid var(--g-line);
+}
+
+.sp2-list > * {
+    flex: none;
+}
+
+.sp2-tree {
+    padding-bottom: 8px;
+}
+
+/* 旧拖放模块给角色的块带的类名自带 flex 布局和落点描边，这里按新规矩重来。 */
+.sp2-panel .sp2-block {
+    display: block;
+    box-shadow: none;
+}
+
+/* 文件夹设了颜色：移除整行浅底，改为左侧 3px 彩色标签条 + 文件夹三角与名称着色，避免多色杂乱且不遮挡选中态（反馈 #703）。 */
+.sp2-panel .sp2-row.is-hued {
+    box-shadow: inset 3px 0 0 var(--sp2-hue);
+}
+
+.sp2-panel .sp2-block.is-hued {
+    background: none;
+}
+
+.sp2-panel .sp2-block.is-hued .sp2-row {
+    box-shadow: inset 3px 0 0 var(--sp2-hue);
+}
+
+.sp2-panel .sp2-row.is-hued .sp2-twist,
+.sp2-panel .sp2-row.is-hued .sp2-name,
+.sp2-panel .sp2-block.is-hued .sp2-row .sp2-twist,
+.sp2-panel .sp2-block.is-hued .sp2-row .sp2-name {
+    color: var(--sp2-hue);
+}
+
+/* --- 舞台标题栏 ----------------------------------------------------------- */
+
+.sp2-stage {
+    --sp2-tint: transparent;
+
+    position: sticky;
+    top: 0;
+    z-index: 12;
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    height: var(--sp2-head);
+    padding: 0 6px 0 var(--sp2-pad);
+    cursor: pointer;
+    user-select: none;
+    background: linear-gradient(var(--sp2-tint), var(--sp2-tint)) var(--sp2-solid);
+    border-bottom: 1px solid var(--g-line);
+    outline: none;
+}
+
+.sp2-stage:hover {
+    --sp2-tint: var(--g-hover);
+}
+
+/* 选中了舞台：和树里的行同一种底。光是「编辑目标」不带底也不带色 —— 整棵树任何时刻只有选中的行有底。 */
+.sp2-stage.is-picked {
+    --sp2-tint: var(--sp2-sel);
+}
+
+.sp2-stage-thumb {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: var(--sp2-icon);
+    margin-right: var(--sp2-gap);
+}
+
+.sp2-stage-thumb img {
+    display: block;
+    box-sizing: border-box;
+    width: var(--sp2-thumb);
+    height: calc(var(--sp2-thumb) * 0.75);
+    object-fit: cover;
+    border: 1px solid var(--g-line);
+    border-radius: calc(3px * var(--g-radius));
+}
+
+.sp2-stage .sp2-stage-name {
+    flex: none;
+    overflow: visible;
+    font-size: var(--sp2-font);
+    font-weight: 600;
+}
+
+/* 工作区正显示舞台自己的那一页：和树里「正在打开」的行一样，只换名字的颜色。 */
+.sp2-stage.is-open .sp2-stage-name {
+    color: var(--g-accent);
+}
+
+.sp2-stage-note {
+    flex: 1;
+    min-width: 0;
+    margin-left: 8px;
+    overflow: hidden;
+    font-size: 12px;
+    color: var(--g-text-dim);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* --- 行 ------------------------------------------------------------------- */
+
+.sp2-row {
+    --sp2-tint: transparent;
+    --sp2-base: transparent;
+
+    position: relative;
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    height: var(--sp2-row);
+    padding: 0 6px 0 calc(var(--sp2-pad) + var(--sp2-d, 0) * var(--sp2-step));
+    font-size: var(--sp2-font);
+    font-weight: 400;
+    color: var(--g-text);
+    cursor: pointer;
+    user-select: none;
+    background: linear-gradient(var(--sp2-tint), var(--sp2-tint)) var(--sp2-base);
+    outline: none;
+    /* 键盘走到一行时别停在标题栏和吸顶的祖先行底下。 */
+    scroll-margin-top: calc(var(--sp2-head) + min(var(--sp2-d, 0), 3) * var(--sp2-row));
+}
+
+.sp2-row:hover {
+    --sp2-tint: var(--g-hover);
+}
+
+/* 选中态：角色行用醒目的主题强调色底 + 白色前景（含三角、眼睛、更多按钮），其他行维持淡选底（反馈 #703）。 */
+.sp2-row.is-picked {
+    --sp2-tint: var(--sp2-sel);
+}
+
+.sp2-row.is-sprite.is-picked {
+    --sp2-tint: var(--g-accent);
+    color: #fff;
+}
+
+.sp2-row.is-sprite.is-picked:hover {
+    --sp2-tint: var(--g-accent);
+}
+
+.sp2-row.is-sprite.is-picked .sp2-name,
+.sp2-row.is-sprite.is-picked .sp2-twist,
+.sp2-row.is-sprite.is-picked .sp2-act,
+.sp2-row.is-sprite.is-picked .sp2-act:hover,
+.sp2-row.is-sprite.is-picked .sp2-act.is-on {
+    color: #fff;
+}
+
+.sp2-row:focus-visible,
+.sp2-stage:focus-visible {
+    outline: 1px solid var(--g-accent);
+    outline-offset: -1px;
+}
+
+/* 箭头位：没有子项的行也占着。 */
+.sp2-twist {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: var(--sp2-twist);
+    height: 100%;
+    /* 和工具条、行尾按钮同一个颜色：它们都是「能点的东西」，不该有两种灰。 */
+    color: var(--g-text-dim);
+}
+
+.sp2-twist svg {
+    transition: transform calc(120ms * var(--g-motion));
+}
+
+.sp2-twist.is-open svg {
+    transform: rotate(90deg);
+}
+
+.sp2-twist:hover {
+    color: var(--g-text);
+}
+
+/* 图标位：--sp2-icon 见方，里面的东西居中。 */
+.sp2-icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: var(--sp2-icon);
+    height: var(--sp2-icon);
+    margin-right: var(--sp2-gap);
+}
+
+.sp2-thumb {
+    display: block;
+    box-sizing: border-box;
+    width: var(--sp2-thumb);
+    height: var(--sp2-thumb);
+    overflow: hidden;
+}
+
+.sp2-thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+/* 角色：圆角 + 1px 边 + 一点底，认得出「这是个角色」；尺寸和别的图标一样。 */
+.sp2-thumb.is-sprite {
+    padding: 1px;
+    background: color-mix(in srgb, var(--g-text) 3.5%, transparent);
+    border: 1px solid color-mix(in srgb, var(--g-text) 12%, transparent);
+    border-radius: calc(4px * var(--g-radius));
+}
+
+/* 一张造型都没有的角色：没有图可放，画一个空心虚线框。 */
+.sp2-thumb.is-sprite:empty {
+    background: none;
+    border-style: dashed;
+    border-color: var(--g-line-strong);
+}
+
+/* 没有背景的舞台：同样一个虚线框，尺寸和有背景时那张图一样。 */
+.sp2-stage-thumb:empty::before {
+    box-sizing: border-box;
+    width: var(--sp2-thumb);
+    height: calc(var(--sp2-thumb) * 0.75);
+    content: '';
+    border: 1px dashed var(--g-line-strong);
+    border-radius: calc(3px * var(--g-radius));
+}
+
+/* 不是缩略图的图标（FileIcon，形状和颜色都归图标库）一律 --sp2-glyph。 */
+.sp2-row .fi {
+    width: var(--sp2-glyph);
+    height: var(--sp2-glyph);
+}
+
+.sp2-row .sp2-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    font-size: var(--sp2-font);
+    font-weight: 400;
+    color: inherit;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* 叶子行的名字暗一档，先看到结构再看到内容。要写在下面 .is-open、.is-dim 之前，让它们盖得住。 */
+.sp2-row.is-asset .sp2-name,
+.sp2-row.is-page .sp2-name,
+.sp2-row.is-code .sp2-name {
+    color: color-mix(in srgb, var(--g-text) 82%, transparent);
+}
+
+/*
+ * 造型缩略图和角色一样大，只是不带框：造型是行里的内容，角色才是一个对象。
+ * 垫一层淡底：透明或全白的造型（比如空背景）没有这层就只剩一片空白，看不出这里有张图。
+ */
+.sp2-thumb:not(.is-sprite) {
+    padding: 1px;
+    background: color-mix(in srgb, var(--g-text) 10%, transparent);
+    border-radius: calc(3px * var(--g-radius));
+}
+
+/*
+ * 工作区此刻真正显示的那一行（页 / 文件；造型、声音编辑器在前时是那张造型 / 那个声音）：只换名字的颜色，
+ * 全树只有一行。角色行带它 = 开着的是角色自己那一页。
+ */
+.sp2-row.is-open .sp2-name {
+    color: var(--g-accent);
+}
+
+/* 休眠的跨场景角色、空着的「跨场景」组：弱化文字，不另起样式。 */
+.sp2-row.is-dim .sp2-name {
+    color: var(--g-text-dim);
+}
+
+.sp2-row.is-dim .sp2-thumb {
+    opacity: 0.5;
+}
+
+.sp2-row .sx-hit {
+    font-weight: 700;
+    color: inherit;
+}
+
+/* --- 行尾区 --------------------------------------------------------------- */
+
+.sp2-tail {
+    display: flex;
+    flex: none;
+    gap: 2px;
+    align-items: center;
+    margin-left: 6px;
+}
+
+.sp2-tail:empty {
+    display: none;
+}
+
+/* 按钮和灰字：平时不在，那一行悬停或键盘聚焦时才出现。 */
+.sp2-act {
+    display: none;
+    width: var(--sp2-act);
+    height: var(--sp2-act);
+}
+
+.sp2-meta,
+.sp2-tag {
+    display: none;
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    color: var(--g-text-dim);
+    white-space: nowrap;
+}
+
+.sp2-tag {
+    padding: 0 4px;
+    line-height: 18px;
+    border-radius: calc(4px * var(--g-radius));
+}
+
+.sp2-tag:hover {
+    color: var(--g-text);
+    background: var(--g-hover);
+}
+
+.sp2-row:hover .sp2-act,
+.sp2-row:focus-visible .sp2-act,
+.sp2-row:has(.sp2-act:focus-visible) .sp2-act,
+.sp2-stage:hover .sp2-act,
+.sp2-stage:focus-visible .sp2-act,
+.sp2-stage:has(.sp2-act:focus-visible) .sp2-act {
+    display: inline-grid;
+}
+
+.sp2-row:hover .sp2-meta,
+.sp2-row:focus-visible .sp2-meta,
+.sp2-row:hover .sp2-tag,
+.sp2-row:focus-visible .sp2-tag {
+    display: block;
+}
+
+/* 眼睛是状态，常驻、暗色，显示和隐藏靠图标区分；悬停时回到正常亮度。 */
+.sp2-act.is-eye {
+    display: inline-grid;
+    opacity: 0.4;
+}
+
+.sp2-row:hover .sp2-act.is-eye {
+    opacity: 1;
+}
+
+/* 紧跟眼睛的「⋯」也常驻：悬停才出现的话，它会把眼睛往左挤，正要点眼睛时点到它。 */
+.sp2-act.is-eye + .sp2-act {
+    display: inline-grid;
+    opacity: 0.4;
+}
+
+.sp2-row:hover .sp2-act.is-eye + .sp2-act {
+    opacity: 1;
+}
+
+/* 谁在看：小圆（--sp2-face），叠着排。 */
+.sp2-faces {
+    display: flex;
+    flex: none;
+    align-items: center;
+    padding: 0 2px;
+}
+
+.sp2-face {
+    display: grid;
+    box-sizing: border-box;
+    flex: none;
+    place-items: center;
+    width: var(--sp2-face);
+    height: var(--sp2-face);
+    margin-left: -4px;
+    overflow: hidden;
+    font-size: 8px;
+    font-weight: 600;
+    line-height: 1;
+    color: #fff;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px var(--sp2-solid);
+}
+
+.sp2-face:first-child {
+    margin-left: 0;
+}
+
+.sp2-face img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.sp2-face.is-more {
+    background: var(--g-text-dim);
+}
+
+.sp2-faces.is-inside {
+    opacity: 0.45;
+}
+
+/* --- 引导线 --------------------------------------------------------------- */
+
+.sp2-kids {
+    --sp2-line: color-mix(in srgb, var(--g-text) 8%, transparent);
+
+    position: relative;
+}
+
+/* 每个展开的容器一条竖线，画在它自己箭头位的正中，贯穿整个子树。 */
+.sp2-kids::before {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(var(--sp2-pad) + var(--sp2-d, 0) * var(--sp2-step) + var(--sp2-twist) / 2 - 0.5px);
+    width: 1px;
+    pointer-events: none;
+    content: '';
+    background: var(--sp2-line);
+    transition: background calc(120ms * var(--g-motion));
+}
+
+.sp2-panel[data-guides='none'] .sp2-kids::before {
+    display: none;
+}
+
+/* 鼠标所在的那一行属于哪一层，那一层的线亮一档。 */
+.sp2-list .sp2-kids:has(> .sp2-row:hover, > .sp2-block > .sp2-row:hover) {
+    --sp2-line: color-mix(in srgb, var(--g-text) 16%, transparent);
+}
+
+/*
+ * 分支线（设置 spritesGuides = branch，Godot 那样）：竖线分出横线连到每个子项，到最后一个子项为止。
+ *
+ * 竖线在哪结束取决于最后一个子项的那一行，而它下面可能还展开着一棵子树，.sp2-kids 一条线量不出来，
+ * 所以竖线由子项一段一段接起来：普通行画满自己一行；容器块的竖线画在块上（贯穿它的子树），
+ * 最后一个子项只画到行的中线。容器的横线停在箭头前，别的停在图标前。
+ */
+.sp2-panel[data-guides='branch'] .sp2-kids::before {
+    display: none;
+}
+
+.sp2-panel[data-guides='branch'] .sp2-kids > .sp2-block {
+    position: relative;
+}
+
+.sp2-panel[data-guides='branch'] .sp2-kids > .sp2-block:not(:last-child)::before {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(var(--sp2-pad) + var(--sp2-d, 0) * var(--sp2-step) + var(--sp2-twist) / 2 - 0.5px);
+    width: 1px;
+    pointer-events: none;
+    content: '';
+    background: var(--sp2-line);
+}
+
+.sp2-panel[data-guides='branch'] .sp2-kids > .sp2-row::before,
+.sp2-panel[data-guides='branch'] .sp2-kids > .sp2-block > .sp2-row::before {
+    --sp2-reach: calc(var(--sp2-step) + var(--sp2-twist) / 2 - 2px);
+    --sp2-down: 100%;
+
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(var(--sp2-pad) + (var(--sp2-d, 1) - 1) * var(--sp2-step) + var(--sp2-twist) / 2 - 0.5px);
+    width: var(--sp2-reach);
+    pointer-events: none;
+    content: '';
+    background:
+        linear-gradient(var(--sp2-line), var(--sp2-line)) 0 0 / 1px var(--sp2-down) no-repeat,
+        linear-gradient(var(--sp2-line), var(--sp2-line)) 0 calc(var(--sp2-row) / 2) / 100% 1px no-repeat;
+}
+
+/* 带箭头的行（箭头 14px，在箭头位里居中）。 */
+.sp2-panel[data-guides='branch'] .sp2-kids > .sp2-row:has(> .sp2-twist > svg)::before,
+.sp2-panel[data-guides='branch'] .sp2-kids > .sp2-block > .sp2-row:has(> .sp2-twist > svg)::before {
+    --sp2-reach: calc(var(--sp2-step) - 7px - 1px);
+}
+
+.sp2-panel[data-guides='branch'] .sp2-kids > .sp2-row:last-child::before,
+.sp2-panel[data-guides='branch'] .sp2-kids > .sp2-block > .sp2-row::before {
+    --sp2-down: calc(var(--sp2-row) / 2 + 1px);
+}
+
+/* --- 吸顶 ----------------------------------------------------------------- */
+
+.sp2-row.is-sticky {
+    position: sticky;
+    top: calc(var(--sp2-head) + var(--sp2-d, 0) * var(--sp2-row));
+    z-index: calc(9 - var(--sp2-d, 0));
+}
+
+.sp2-row[data-stuck] {
+    --sp2-base: var(--sp2-solid);
+}
+
+.sp2-row[data-stuck='last'] {
+    box-shadow:
+        0 1px 0 var(--g-line),
+        0 6px 6px -6px rgb(0 0 0 / calc(45% * var(--g-shadow)));
+}
+
+/* --- 改名 / 行内新建 ------------------------------------------------------ */
+
+/* 输入框和行等高地嵌在名字的位置上：字的左边缘不动（-5px = 边框 1 + 内边距 4）。 */
+.sp2-row .sx-rename {
+    box-sizing: border-box;
+    flex: 1 1 auto;
+    min-width: 0;
+    height: var(--sp2-rename);
+    padding: 0 4px;
+    margin: 0 0 0 -5px;
+    font: inherit;
+    font-size: var(--sp2-font);
+    color: var(--g-text);
+    background: var(--sp2-solid);
+    border: 1px solid var(--g-accent);
+    border-radius: calc(3px * var(--g-radius));
+    outline: none;
+}
+
+/* 重名之类的红字挂在这一行下面，不挤开任何东西。 */
+.sp2-row:has(> .sx-problem) {
+    z-index: 11;
+}
+
+.sp2-row .sx-problem {
+    position: absolute;
+    top: calc(100% - 2px);
+    right: auto;
+    bottom: auto;
+    left: calc(var(--sp2-pad) + var(--sp2-d, 0) * var(--sp2-step) + var(--sp2-twist) + var(--sp2-icon) + var(--sp2-gap) - 5px);
+    z-index: 3;
+    flex: none;
+    max-width: calc(100% - 60px);
+    padding: 1px 6px;
+    font-size: 11px;
+    line-height: 16px;
+    color: var(--g-danger);
+    white-space: normal;
+    background: var(--sp2-solid);
+    border: 1px solid color-mix(in srgb, var(--g-danger) 45%, transparent);
+    border-radius: calc(3px * var(--g-radius));
+}
+
+/* --- 拖放落点 ------------------------------------------------------------- */
+
+.sp2-row.is-drop,
+.sp2-stage.is-drop {
+    --sp2-tint: var(--sp2-sel);
+
+    outline: 1px solid var(--g-accent);
+    outline-offset: -1px;
+}
+
+/*
+ * 插在两行之间：2px 的线，左端对齐目标那一层的图标位（--sp2-ins 是目标层级，拖放时写在落点上；
+ * 没写就是这一行自己的层）—— 看缩进就知道是插进容器里还是容器外。
+ */
+.sp2-row.is-insert-before::after,
+.sp2-row.is-insert-after::after,
+.sp2-gap.is-insert-after::after,
+.sp2-end.is-insert-after::after {
+    position: absolute;
+    right: 6px;
+    left: calc(var(--sp2-pad) + var(--sp2-ins, var(--sp2-d, 0)) * var(--sp2-step) + var(--sp2-twist));
+    z-index: 1;
+    height: 2px;
+    pointer-events: none;
+    content: '';
+    background: var(--g-accent);
+    border-radius: 1px;
+}
+
+.sp2-row.is-insert-before::after {
+    top: -1px;
+}
+
+.sp2-row.is-insert-after::after {
+    bottom: -1px;
+}
+
+/*
+ * 展开容器子树末尾的缝：落在这里 = 排在这个容器之后（和它同级）。平时不参与命中（点它等于点空白），
+ * 拖动经过列表时才接事件。高度一直占着，拖起来的那一刻行不会跳。
+ */
+.sp2-gap {
+    position: relative;
+    height: 6px;
+    pointer-events: none;
+}
+
+.sp2-list.is-dragging .sp2-gap {
+    pointer-events: auto;
+}
+
+/*
+ * 子树的最后一个容器展开着时，它的缝不占地方：这条缝在外层的 .sp2-kids 里，占了地方外层的竖线就比
+ * 里层的长出一截。拖动时要有地方落，才撑开。
+ */
+.sp2-list:not(.is-dragging) .sp2-kids > .sp2-block:last-child > .sp2-gap {
+    height: 0;
+}
+
+.sp2-gap.is-insert-after::after {
+    top: 2px;
+}
+
+/* 舞台根的末尾：拖到列表下方的空白处时，线画在最后一行的下面。 */
+.sp2-end {
+    position: relative;
+    height: 0;
+}
+
+.sp2-end.is-insert-after::after {
+    top: 0;
+}
+
+/* 落进这个角色（悬在它展开区里没有行认领的地方）：整块描边。 */
+.sp2-panel .sp2-block.is-drop-block {
+    background: color-mix(in srgb, var(--g-accent) 6%, transparent);
+    outline: 1px solid var(--g-accent);
+    outline-offset: -1px;
+}
+
+/* 落在空白处（舞台根 / 新建角色）：整个列表描边。 */
+.sp2-list.is-drop-root {
+    box-shadow: inset 0 0 0 1px var(--g-accent);
+}
+
+.sp2-panel .sx-drop-tag {
+    flex: none;
+    max-width: 60%;
+    padding: 0 6px;
+    margin-left: 6px;
+    overflow: hidden;
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 16px;
+    color: var(--g-on-accent);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    pointer-events: none;
+    background: var(--g-accent);
+    border-radius: 100px;
+    box-shadow: none;
+}
+
+.sp2-panel .sx-drop-float,
+.sp2-chip {
+    position: sticky;
+    bottom: 6px;
+    z-index: 13;
+    box-sizing: border-box;
+    max-width: calc(100% - 12px);
+    height: 22px;
+    margin-top: auto;
+    overflow: hidden;
+    font-size: 11px;
+    line-height: 22px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    border-radius: 100px;
+    box-shadow: 0 1px 4px rgb(0 0 0 / calc(30% * var(--g-shadow)));
+}
+
+.sp2-panel .sx-drop-float {
+    align-self: center;
+    padding: 0 10px;
+    font-weight: 600;
+    color: var(--g-on-accent);
+    pointer-events: none;
+    background: var(--g-accent);
+}
+
+/* 拖代码文件时手上那一小块（挂在 body 上，所以不带面板前缀）。 */
+.sx-dragimg {
+    position: fixed;
+    top: -200px;
+    left: 0;
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    max-width: 220px;
+    padding: 4px 10px;
+    font-size: 12px;
+    color: var(--g-text);
+    white-space: nowrap;
+    background: var(--g-panel-solid);
+    border: 1px solid var(--g-accent);
+    border-radius: calc(6px * var(--g-radius));
+}
+
+.sx-dragimg span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.sx-dragimg b {
+    min-width: 16px;
+    padding: 0 5px;
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 16px;
+    color: var(--g-on-accent);
+    text-align: center;
+    background: var(--g-accent);
+    border-radius: 100px;
+}
+
+/* --- 「舞台正在演…」 ------------------------------------------------------- */
+
+.sp2-chip {
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+    align-self: flex-start;
+    padding: 0 3px 0 9px;
+    margin-right: 6px;
+    margin-left: 6px;
+    line-height: 20px;
+    color: var(--g-text-dim);
+    background: var(--sp2-solid);
+    border: 1px solid var(--g-line-strong);
+}
+
+.sp2-chip span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.sp2-chip button {
+    flex: none;
+    height: 16px;
+    padding: 0 7px;
+    font: inherit;
+    font-size: 10.5px;
+    line-height: 16px;
+    color: var(--g-on-accent);
+    cursor: pointer;
+    background: var(--g-accent);
+    border: 0;
+    border-radius: 100px;
+}
+
+/* --- 空状态 --------------------------------------------------------------- */
+
+.sp2-none {
+    height: var(--sp2-row);
+    padding: 0 calc(var(--sp2-pad) + var(--sp2-twist));
+    font-size: 12px;
+    line-height: var(--sp2-row);
+    color: var(--g-text-dim);
+}
+
+/* --- 触屏：热区放大，别的不变 ----------------------------------------------- */
+
+@media (pointer: coarse) {
+    .sp2-search {
+        height: 36px;
+    }
+
+    .sp2-tool {
+        min-width: 36px;
+        height: 36px;
+    }
+}
+
+/* --- 造型 / 背景的编号 ------------------------------------------------------- */
+
+/*
+ * 「下一个造型」「造型编号」按的是角色里造型的先后，不是树里看到的先后（树按文件夹分组）。
+ * 所以把编号写在行尾：平时不在，悬停、键盘走到、选中或正开着这一张时出现。
+ */
+.sp2-num {
+    display: none;
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    color: var(--g-text-dim);
+    white-space: nowrap;
+    opacity: 0.8;
+}
+
+.sp2-row:hover .sp2-num,
+.sp2-row:focus-visible .sp2-num,
+.sp2-row.is-picked .sp2-num,
+.sp2-row.is-open .sp2-num {
+    display: block;
+}
+
+/* --- 触屏：没有悬停，选中的那一行把按钮亮出来 --------------------------------- */
+
+@media (hover: none), (pointer: coarse) {
+    /*
+     * 没有悬停的设备不一定报 coarse：行高照触屏的来，32px 的按钮才放得下。
+     * 下限和档位值取大的：宽松档本来就比下限高，不能被压回 36。
+     */
+    .sp2-panel {
+        --sp2-row: max(var(--sp2-row-d), 36px);
+        --sp2-head: max(var(--sp2-head-d), 40px);
+        --sp2-act: max(var(--sp2-act-d), 32px);
+        --sp2-rename: max(var(--sp2-rename-d), 30px);
+    }
+
+    /* 选中的、键盘焦点所在的行：眼睛、「＋」、「⋮」常驻；别的行保持干净。 */
+    .sp2-row.is-picked .sp2-act,
+    .sp2-row.is-focus .sp2-act,
+    .sp2-stage .sp2-act {
+        display: inline-grid;
+    }
+
+    .sp2-row.is-picked .sp2-meta,
+    .sp2-row.is-focus .sp2-meta,
+    .sp2-row.is-picked .sp2-tag,
+    .sp2-row.is-focus .sp2-tag {
+        display: block;
+    }
+}

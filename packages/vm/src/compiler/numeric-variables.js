@@ -1,0 +1,604 @@
+/**
+ * @fileoverview Numeric variable slots for the compiler.
+ *
+ * A Scratch variable is a `Variable` object whose `value` field has usually held both strings and
+ * numbers over its life, so V8 stores it as a tagged pointer and every non-integer write allocates a
+ * heap number. For a variable that the whole project only ever writes numbers into, that is pure
+ * overhead: compiled scripts can keep its value in a dedicated number-only slot object instead, whose
+ * single field V8 keeps in its unboxed double representation.
+ *
+ * This module decides which variables qualify (a conservative whole-project analysis over the block
+ * containers) and moves qualifying variables into "slot mode": `variable._slot` is the NumberSlot
+ * and `variable.value` becomes an accessor over it, so everything that is not compiled code (the
+ * interpreter, monitors, serialization, extensions) keeps working unchanged.
+ *
+ * The analysis only sees blocks. Extensions write `variable.value` directly -- Dolly Pro's "preset
+ * variable of the next clone" stores whatever the user typed into the clone's variable -- so two
+ * guards keep their strings intact:
+ *   - a variable an extension block names in a menu or text input is never a candidate;
+ *   - a value the slot cannot hold exactly (anything but a number or a canonical number string)
+ *     written through the accessor takes that instance out of slot mode and marks the variable id
+ *     non-numeric for good: compiled scripts are thrown away once so that recompiled code reads it
+ *     through `.value`, and clones made from then on start in plain mode. Threads that were already
+ *     running on that instance keep reading the old slot until they restart; the first guard is what
+ *     keeps that from happening for the common case.
+ *
+ * The analysis is redone whenever any block container resets its cache (the same trigger that throws
+ * away compiled scripts), and variables that stop qualifying are moved back to a plain `value`.
+ */
+
+const Cast = require('../util/cast');
+const ExtensionCompile = require('./extension-compile');
+
+/**
+ * Opcodes whose compiled form always evaluates to a JS number (possibly NaN). Must agree with the
+ * TYPE_NUMBER / TYPE_NUMBER_NAN cases in jsgen.
+ */
+const NUMERIC_OPCODES = new Set([
+    'operator_add',
+    'operator_subtract',
+    'operator_multiply',
+    'operator_divide',
+    'operator_mod',
+    'operator_round',
+    'operator_mathop',
+    'operator_random',
+    'operator_length',
+    'data_lengthoflist',
+    'data_itemnumoflist',
+    'looks_size',
+    'motion_xposition',
+    'motion_yposition',
+    'motion_direction',
+    'sensing_mousex',
+    'sensing_mousey',
+    'sensing_timer',
+    'sensing_dayssince2000',
+    'sensing_distanceto',
+    'sensing_current'
+]);
+
+/**
+ * Shadow opcodes that are compiled as constants.
+ */
+const CONSTANT_OPCODES = new Set([
+    'text',
+    'math_number',
+    'math_integer',
+    'math_whole_number',
+    'math_positive_number',
+    'math_angle'
+]);
+
+/**
+ * The storage for a numeric variable. Every instance only ever holds numbers, so V8 keeps the field
+ * in its unboxed double representation: stores update in place and never allocate. (A one-element
+ * Float64Array works too but pays a bounds/backing-store check on every access.)
+ */
+class NumberSlot {
+    /**
+     * @param {number} value Initial value.
+     * @param {?import('../engine/runtime')} runtime The runtime, to invalidate compiled scripts.
+     */
+    constructor (value, runtime) {
+        this.v = value;
+        this.runtime = runtime;
+        /*
+         * 进槽之前存着的那串字（`'12'`），和它换算成的数。槽里还是这个数（没被写过，或者写回了
+         * 同一个数）时，`value` 交回的是原来那串字，不是数：只读的变量存档写回去一个字节都不变。
+         * 没有字时 textNum 是 NaN，`v === textNum` 恒为假，取值器只多一次比较。
+         */
+        this.text = null;
+        this.textNum = NaN;
+    }
+}
+
+/**
+ * What compiled code gets for a slotted variable whose instance has no slot (any more). It reads and
+ * writes through the variable's plain `value`, as the number compiled code expects, so a script compiled
+ * for the slot still runs correctly -- only without the unboxed storage.
+ *
+ * Every path that takes a variable out of slot mode throws the compiled scripts away, but a script can
+ * be compiled against one instance and instantiated for another, or keep running across the change:
+ * the factory's `_slot` lookup then found null, and the script threw "Cannot read properties of null
+ * (reading 'v')" on every frame -- which, uncaught, stopped the whole step before the stage was drawn.
+ */
+class PlainSlot {
+    /**
+     * @param {import('../engine/variable')} variable The variable.
+     */
+    constructor (variable) {
+        this.variable = variable;
+    }
+
+    get v () {
+        return Cast.toNumber(this.variable.value);
+    }
+
+    set v (value) {
+        this.variable.value = value;
+    }
+}
+
+/**
+ * The slot compiled code reads a variable through: its NumberSlot, or a PlainSlot when it has none.
+ * @param {import('../engine/variable')} variable The variable.
+ * @returns {NumberSlot|PlainSlot} Something with a numeric `v`.
+ */
+const slotOf = variable => variable._slot || new PlainSlot(variable);
+
+/**
+ * Ids of variables that something outside compiled code has written a non-number into. Keyed by id
+ * rather than by runtime because irgen only has the Variable; ids are random, so a collision between
+ * two projects costs an optimization, never correctness.
+ * @type {Set<string>}
+ */
+const nonNumericIds = new Set();
+
+/**
+ * @param {*} value A variable's current value.
+ * @returns {boolean} true if compiled code would treat this stored value as the number it converts to.
+ */
+const isNumericValue = value => {
+    if (typeof value === 'number') return true;
+    if (typeof value === 'string') {
+        /*
+         * 只认有限数的规范写法。`'NaN'` 换成数以后就不是 Scratch 里那串字了：Cast.toNumber 把它当 0、
+         * 比大小按字符串比（`'NaN' > 1` 为真），槽里却是一个按数比的 NaN（原来进槽时还直接换成了 0，
+         * 一跑作品变量就被改写成 0）。`'Infinity'` / `'-Infinity'` 同理不收，存档里也只该是原来那串字。
+         */
+        if (value === '') return false;
+        const n = Number(value);
+        return Number.isFinite(n) && n.toString() === value;
+    }
+    return false;
+};
+
+/**
+ * Throw away every compiled script, so scripts started from now on are regenerated.
+ * @param {import('../engine/runtime')} runtime The runtime.
+ */
+const discardCompiledScripts = runtime => {
+    const originals = runtime.scenes ? runtime.scenes.allOriginalTargets() : runtime.targets;
+    const containers = originals.filter(t => t.isOriginal).map(t => t.blocks);
+    containers.push(runtime.flyoutBlocks);
+    for (const blocks of containers) {
+        if (!blocks || !blocks._cache) continue;
+        blocks._cache.compiledScripts = {};
+        blocks._cache.compiledProcedures = {};
+    }
+};
+
+const slotGetter = function () {
+    const slot = this._slot;
+    const v = slot.v;
+    return v === slot.textNum ? slot.text : v;
+};
+
+const slotSetter = function (value) {
+    const slot = this._slot;
+    if (typeof value === 'number') {
+        slot.v = value;
+        slot.textNum = NaN;
+    } else if (isNumericValue(value)) {
+        // 写进来的是规范的数字串：记下这串字，读回去还是它
+        slot.v = Number(value);
+        slot.text = value;
+        slot.textNum = slot.v;
+    } else {
+        evict(this, value);
+    }
+};
+
+/**
+ * A non-number was written into a slot-mode variable from outside compiled code. Store it as
+ * written and keep the variable id out of slot mode from now on.
+ * @param {import('../engine/variable')} variable The variable.
+ * @param {*} value The value being written.
+ */
+const evict = (variable, value) => {
+    const slot = variable._slot;
+    // Threads compiled before this keep the slot; give them what they used to see.
+    slot.v = Cast.toNumber(value);
+    delete variable.value;
+    variable.value = value;
+    variable._slot = null;
+    const runtime = slot.runtime;
+    if (!runtime) {
+        nonNumericIds.add(variable.id);
+        return;
+    }
+    if (!nonNumericIds.has(variable.id)) {
+        nonNumericIds.add(variable.id);
+        // Compiled code reads this variable's slot directly and would find none on this instance.
+        discardCompiledScripts(runtime);
+    }
+    // Functions kept for later threads (Thread.reuseInstance) hold this instance's old slot, and would
+    // go on reading and writing it instead of the value; they are made again.
+    if (typeof runtime.invalidateCompiledInstances === 'function') {
+        runtime.invalidateCompiledInstances();
+    }
+    // A clone's scripts are started, and compiled, while the clone is being made -- before
+    // `runtime.addTarget`, which is exactly where Dolly Pro writes its presets. Those threads have
+    // not run a step yet and already hold the slot, so compile them again.
+    for (const thread of runtime.threads) {
+        const target = thread.target;
+        if (!thread.isCompiled || !target || target.variables[variable.id] !== variable) continue;
+        if (runtime.targets.indexOf(target) !== -1) continue; // may have run already
+        if (runtime.scenes) {
+            runtime.withSceneContext(runtime.scenes.sceneOf(target), () => thread.tryCompile());
+        } else {
+            thread.tryCompile();
+        }
+    }
+};
+
+/**
+ * @param {import('../engine/variable')} variable A variable.
+ * @returns {boolean} true if compiled code should read this variable through its slot.
+ */
+const isSlotted = variable => !!variable._slot && !nonNumericIds.has(variable.id);
+
+/**
+ * Move a variable into slot mode.
+ * @param {import('../engine/variable')} variable The variable.
+ */
+// Reused: defineProperty only reads the descriptor, and cloning a sprite promotes one variable per
+// clone, so allocating a fresh descriptor each time shows up when thousands of clones are made.
+const SLOT_DESCRIPTOR = {
+    get: slotGetter,
+    set: slotSetter,
+    configurable: true,
+    enumerable: true
+};
+
+const promote = (variable, runtime) => {
+    if (variable._slot || nonNumericIds.has(variable.id)) return;
+    const value = variable.value;
+    // 候选都过了 isNumericValue：数原样进槽（NaN 也照旧是 NaN，编译产物按 TYPE_NUMBER_NAN 读），
+    // 字符串进槽的是它的数、同时记下原文。原来用 Cast.toNumber，会把 NaN 换成 0。
+    const slot = new NumberSlot(typeof value === 'number' ? value : Number(value), runtime || null);
+    if (typeof value === 'string') {
+        slot.text = value;
+        slot.textNum = slot.v;
+    }
+    variable._slot = slot;
+    Object.defineProperty(variable, 'value', SLOT_DESCRIPTOR);
+};
+
+/**
+ * Move a variable back to a plain value.
+ * @param {import('../engine/variable')} variable The variable.
+ */
+const demote = variable => {
+    if (!variable._slot) return false;
+    // 经取值器取：没被写过的变量还原成进槽前那串字
+    const value = variable.value;
+    delete variable.value;
+    variable.value = value;
+    // Keep the array alive: scripts compiled against it may still be running until they restart.
+    variable._slot = null;
+    return true;
+};
+
+/**
+ * Every target instance in the project, including clones and targets of sleeping scenes.
+ * @param {import('../engine/runtime')} runtime The runtime.
+ * @returns {Array<import('../engine/target')>} Targets.
+ */
+const allTargetInstances = runtime => {
+    const originals = runtime.scenes ? runtime.scenes.allOriginalTargets() : runtime.targets.filter(t => t.isOriginal);
+    const result = [];
+    for (const target of originals) {
+        if (target.sprite && target.sprite.clones && target.sprite.clones.length) {
+            for (const clone of target.sprite.clones) result.push(clone);
+        } else {
+            result.push(target);
+        }
+    }
+    return result;
+};
+
+/**
+ * Resolve a variable field the way the IR generator does, so the analysis attributes writes to the
+ * same Variable object the compiled code will use.
+ * @param {import('../engine/target')} target The target owning the block.
+ * @param {import('../engine/target')} stage The stage.
+ * @param {object} field The VARIABLE field.
+ * @returns {string|null} Variable ID, or null if it would be created on the fly.
+ */
+const resolveVariableId = (target, stage, field) => {
+    if (!field) return null;
+    const id = field.id;
+    if (id) {
+        if (Object.prototype.hasOwnProperty.call(target.variables, id)) return id;
+        if (stage && !target.isStage && Object.prototype.hasOwnProperty.call(stage.variables, id)) return id;
+    }
+    const name = field.value;
+    for (const varId in target.variables) {
+        const v = target.variables[varId];
+        if (v.name === name && v.type === '') return varId;
+    }
+    if (stage && !target.isStage) {
+        for (const varId in stage.variables) {
+            const v = stage.variables[varId];
+            if (v.name === name && v.type === '') return varId;
+        }
+    }
+    return null;
+};
+
+/**
+ * Run the analysis and put every variable in the mode it should be in.
+ * @param {import('../engine/runtime')} runtime The runtime.
+ */
+const update = runtime => {
+    // A precompiled program says which variables live in slots (compiled-program.js installProgram); with no
+    // blocks to read the analysis would find nothing and put them all back.
+    if (runtime._compiledProgramInstalled) {
+        runtime._numericVariablesDirty = false;
+        return;
+    }
+    const stage = runtime.getTargetForStage();
+    const instances = allTargetInstances(runtime);
+
+    // Names that jsgen refuses to fold into numbers because they name a costume or sound.
+    const unsafeNames = new Set();
+    for (const target of instances) {
+        if (!target.sprite) continue;
+        for (const c of target.sprite.costumes) unsafeNames.add(c.name);
+        for (const s of target.sprite.sounds) unsafeNames.add(s.name);
+    }
+
+    const containers = [];
+    for (const target of instances) {
+        if (target.isOriginal) containers.push([target, target.blocks]);
+    }
+    containers.push([stage, runtime.flyoutBlocks]);
+
+    // Ids and names an extension block refers to in its fields (menus included: a menu is an
+    // extension-owned shadow block) or in the constants plugged into its inputs.
+    const extensionIds = new Set(runtime._blockInfo.map(ci => ci.id));
+    const isExtensionOpcode = opcode => {
+        const i = opcode.indexOf('_');
+        return i > 0 && extensionIds.has(opcode.slice(0, i));
+    };
+    const namedByExtensions = new Set();
+    const addFieldValues = block => {
+        for (const name in block.fields) {
+            const value = block.fields[name].value;
+            if (typeof value === 'string' && value !== '') namedByExtensions.add(value);
+        }
+    };
+    if (extensionIds.size) {
+        for (const [, blocks] of containers) {
+            const all = blocks._blocks;
+            for (const blockId in all) {
+                const block = all[blockId];
+                if (!isExtensionOpcode(block.opcode)) continue;
+                addFieldValues(block);
+                for (const name in block.inputs) {
+                    const input = block.inputs[name];
+                    const child = input && all[input.block];
+                    if (child && CONSTANT_OPCODES.has(child.opcode)) addFieldValues(child);
+                }
+            }
+        }
+    }
+
+    // Candidates: scalar, not cloud, every instance currently holds a numeric value, and nothing
+    // outside the blocks the analysis sees has written a non-number into it or might.
+    const candidates = new Set();
+    const rejected = new Set();
+    for (const target of instances) {
+        for (const id in target.variables) {
+            const v = target.variables[id];
+            if (nonNumericIds.has(id)) continue; // leave instances as they are, see evict()
+            if (v.type !== '' || v.isCloud || !isNumericValue(v.value) ||
+                namedByExtensions.has(id) || namedByExtensions.has(v.name)) {
+                rejected.add(id);
+            } else {
+                candidates.add(id);
+            }
+        }
+    }
+    for (const id of rejected) candidates.delete(id);
+
+    // Procedure parameters take part in the analysis too: a parameter is numeric when every call
+    // site (of any procedure with that proccode, in any target) passes a numeric value. Parameters
+    // are tracked in the same candidate set under "P:<proccode>#<index>" keys.
+    const paramKey = (proccode, index) => `P:${proccode}#${index}`;
+
+    const parseJSONArray = text => {
+        try {
+            const parsed = JSON.parse(text);
+            return Array.isArray(parsed) ? parsed : [];
+        } catch (e) {
+            return [];
+        }
+    };
+
+    // Every parameter of every prototype starts as a candidate; call sites remove them.
+    const procedureParamNames = new Map(); // proccode -> argument names of the prototype
+    for (const [, blocks] of containers) {
+        const all = blocks._blocks;
+        for (const blockId in all) {
+            const block = all[blockId];
+            if (block.opcode !== 'procedures_prototype' || !block.mutation) continue;
+            const names = parseJSONArray(block.mutation.argumentnames);
+            procedureParamNames.set(block.mutation.proccode, names);
+            for (let i = 0; i < names.length; i++) candidates.add(paramKey(block.mutation.proccode, i));
+        }
+    }
+
+    // Parent links rebuilt from inputs and next pointers, since `block.parent` is not reliable in
+    // every project file.
+    const parentMaps = new Map(); // blocks object -> Map(childId -> parentId)
+    const parentMapFor = all => {
+        let map = parentMaps.get(all);
+        if (map) return map;
+        map = new Map();
+        for (const blockId in all) {
+            const block = all[blockId];
+            for (const name in block.inputs) {
+                const input = block.inputs[name];
+                if (input && input.block) map.set(input.block, blockId);
+            }
+            if (block.next) map.set(block.next, blockId);
+        }
+        parentMaps.set(all, map);
+        return map;
+    };
+
+    /**
+     * @param {object} all The block container's blocks.
+     * @param {object} block A block.
+     * @returns {string|null} proccode of the procedure definition this block sits in, if any.
+     */
+    const enclosingProcedure = (all, block) => {
+        const parents = parentMapFor(all);
+        let top = block;
+        let guard = 0;
+        while (top && parents.has(top.id) && guard++ < 10000) top = all[parents.get(top.id)];
+        if (!top || top.opcode !== 'procedures_definition') return null;
+        const proto = top.inputs.custom_block && all[top.inputs.custom_block.block];
+        return proto && proto.mutation ? proto.mutation.proccode : null;
+    };
+
+    const classifyValue = (all, target, block) => {
+        if (!block) return {numeric: true}; // missing input compiles to the constant 0
+        if (NUMERIC_OPCODES.has(block.opcode)) return {numeric: true};
+        if (CONSTANT_OPCODES.has(block.opcode)) {
+            const fieldNames = Object.keys(block.fields);
+            const value = fieldNames.length === 1 ? block.fields[fieldNames[0]].value : '';
+            const safe = !(typeof value === 'string' && unsafeNames.has(value));
+            return {numeric: safe && isNumericValue(value)};
+        }
+        if (block.opcode === 'looks_costumenumbername' || block.opcode === 'looks_backdropnumbername') {
+            const f = block.fields.NUMBER_NAME;
+            return {numeric: !!f && f.value === 'number'};
+        }
+        if (block.opcode === 'data_variable') {
+            const id = resolveVariableId(target, stage, block.fields.VARIABLE);
+            return id ? {dependsOn: id} : {numeric: false};
+        }
+        if (block.opcode === 'argument_reporter_string_number') {
+            const proccode = enclosingProcedure(all, block);
+            const names = proccode ? procedureParamNames.get(proccode) : null;
+            const f = block.fields.VALUE;
+            const index = names && f ? names.indexOf(f.value) : -1;
+            // Two parameters with the same name are ambiguous; leave those alone.
+            if (index < 0 || names.lastIndexOf(f.value) !== index) return {numeric: false};
+            return {dependsOn: paramKey(proccode, index)};
+        }
+        // An extension block that declared `compile: {returns: 'number'}` is a number source too.
+        if (ExtensionCompile.enabled && block.opcode.indexOf('_') > 0) {
+            const spec = ExtensionCompile.specOf(runtime, block.opcode);
+            if (spec && spec.returns === 'number') return {numeric: true};
+        }
+        return {numeric: false};
+    };
+
+    // Each entry: [candidateKey, dependsOnKey]; the candidate is numeric only while the dependency is.
+    const conditional = [];
+    const constrain = (key, info) => {
+        if (!candidates.has(key) || info.numeric) return;
+        if (info.dependsOn) {
+            conditional.push([key, info.dependsOn]);
+        } else {
+            candidates.delete(key);
+        }
+    };
+
+    for (const [target, blocks] of containers) {
+        const all = blocks._blocks;
+        for (const blockId in all) {
+            const block = all[blockId];
+            if (block.opcode === 'data_setvariableto') {
+                const id = resolveVariableId(target, stage, block.fields.VARIABLE);
+                if (!id) continue;
+                const input = block.inputs.VALUE;
+                constrain(id, classifyValue(all, target, input ? all[input.block] : null));
+            } else if ((block.opcode === 'procedures_call' || block.opcode === 'procedures_call_with_return') && block.mutation) {
+                const proccode = block.mutation.proccode;
+                const argIds = parseJSONArray(block.mutation.argumentids);
+                for (let i = 0; i < argIds.length; i++) {
+                    const input = block.inputs[argIds[i]];
+                    // An unconnected argument falls back to the procedure's default, which is not a number.
+                    const info = input && input.block ? classifyValue(all, target, all[input.block]) : {numeric: false};
+                    constrain(paramKey(proccode, i), info);
+                }
+            }
+        }
+    }
+
+    // Fixpoint over the dependencies.
+    let changed = true;
+    while (changed) {
+        changed = false;
+        for (const [key, dep] of conditional) {
+            if (candidates.has(key) && !candidates.has(dep)) {
+                candidates.delete(key);
+                changed = true;
+            }
+        }
+    }
+
+    let demoted = false;
+    for (const target of instances) {
+        for (const id in target.variables) {
+            const v = target.variables[id];
+            if (nonNumericIds.has(id)) continue;
+            if (candidates.has(id)) {
+                promote(v, runtime);
+            } else if (demote(v)) {
+                demoted = true;
+            }
+        }
+    }
+    runtime._numericVariablesDirty = false;
+    /*
+     * A variable left slot mode. The analysis runs because one container's cache was reset, but scripts
+     * of every other container were compiled to read this variable's slot, and are still cached --
+     * as are the instances later threads take over (Thread.reuseInstance). Throw all of them away, so
+     * scripts started from now on are compiled to read `.value`.
+     */
+    if (demoted) {
+        discardCompiledScripts(runtime);
+        if (typeof runtime.invalidateCompiledInstances === 'function') {
+            runtime.invalidateCompiledInstances();
+        }
+    }
+};
+
+/**
+ * Make sure the analysis reflects the current blocks. Called before compiling a script.
+ * @param {import('../engine/runtime')} runtime The runtime.
+ */
+const ensure = runtime => {
+    if (runtime._numericVariablesDirty !== false) {
+        update(runtime);
+    }
+};
+
+/**
+ * Put every variable back to plain mode (used when the compiler is switched off).
+ * @param {import('../engine/runtime')} runtime The runtime.
+ */
+const demoteAll = runtime => {
+    for (const target of allTargetInstances(runtime)) {
+        for (const id in target.variables) demote(target.variables[id]);
+    }
+    runtime._numericVariablesDirty = true;
+};
+
+module.exports = {
+    ensure,
+    update,
+    promote,
+    demote,
+    demoteAll,
+    isSlotted,
+    slotOf,
+    NUMERIC_OPCODES
+};

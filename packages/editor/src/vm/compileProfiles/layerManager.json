@@ -1,0 +1,11 @@
+{
+    "id": "layerManager",
+    "blocks": {
+        "setTargetLayerLevel": {
+            "sync": true
+        },
+        "setTargetLayerPriority": {
+            "sync": true
+        }
+    }
+}

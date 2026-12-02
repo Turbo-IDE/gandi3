@@ -1,0 +1,106 @@
+/* 文件和文件夹的图标（FileIcon.tsx）。三套预设和换上去的图都在这个盒子里，不加底色；
+   「单色」模式由设置 fileIcons 切，<html data-file-icons> 是它的旗子（ui/uiFlags.ts） ------------------------------------ */
+
+.fi {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: 16px;
+    height: 16px;
+    line-height: 0;
+}
+
+.fi svg,
+.fi img {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.fi img {
+    object-fit: contain;
+}
+
+/*
+ * 线描、实心两套的颜色：只按家族分，全部取主题已有的变量（声音、外观、控制、扩展是积木类别色），换主题跟着变。
+ * 类别色是给深底配的，浅色主题上压暗一点，不然橙色和绿色发虚。
+ */
+.fi[data-fam='plain'] {
+    color: var(--g-text-dim);
+}
+
+.fi[data-fam='block'] {
+    color: color-mix(in srgb, var(--g-accent) 60%, var(--g-text-dim));
+}
+
+.fi[data-fam='sound'] {
+    color: var(--g-cat-sounds);
+}
+
+.fi[data-fam='media'] {
+    color: var(--g-cat-looks);
+}
+
+.fi[data-fam='code'] {
+    color: var(--g-cat-control);
+}
+
+.fi[data-fam='ext'] {
+    color: var(--g-cat-extension);
+}
+
+:root[data-theme='light'] .fi[data-fam='sound'] {
+    color: color-mix(in srgb, var(--g-cat-sounds) 85%, #000);
+}
+
+:root[data-theme='light'] .fi[data-fam='media'] {
+    color: color-mix(in srgb, var(--g-cat-looks) 90%, #000);
+}
+
+:root[data-theme='light'] .fi[data-fam='code'] {
+    color: color-mix(in srgb, var(--g-cat-control) 72%, #000);
+}
+
+:root[data-theme='light'] .fi[data-fam='ext'] {
+    color: color-mix(in srgb, var(--g-cat-extension) 78%, #000);
+}
+
+:root[data-file-icons='mono'] .fi[data-fam] {
+    color: var(--g-text-dim);
+}
+
+/* 有专门浅色版的图标：浅色主题（含自定义的浅色底）换成深一点的那张 */
+.fi .fi-l {
+    display: none;
+}
+
+:root[data-theme='light'] .fi.has-light .fi-d {
+    display: none;
+}
+
+:root[data-theme='light'] .fi.has-light .fi-l {
+    display: inline;
+}
+
+/* 单色：Material 的彩色图标靠滤镜把剪影填成 --g-text-dim（滤镜定义在 sprite 里）。换上去的图是用户自己的，不动。 */
+:root[data-file-icons='mono'] .fi:not([data-fam]) svg {
+    filter: url('#fi-mono');
+}
+
+/* Material 的文件夹是 span，不是 svg，用背景图；单色时改成遮罩 */
+.fi-folder {
+    background: var(--fi-folder) center / contain no-repeat;
+}
+
+.fi-folder.is-open {
+    background-image: var(--fi-folder-open);
+}
+
+:root[data-file-icons='mono'] .fi-folder {
+    background: var(--g-text-dim);
+    mask: var(--fi-folder) center / contain no-repeat;
+}
+
+:root[data-file-icons='mono'] .fi-folder.is-open {
+    mask-image: var(--fi-folder-open);
+}

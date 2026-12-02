@@ -1,0 +1,75 @@
+/*
+ * 「积木坑」自测板的样子。只在 ?wellDemo=1 时存在，不进正式界面。
+ *
+ * 浮在右上角而不是铺满整屏：吸管和拖入都要够得着底下真的编辑器。
+ */
+
+.wd-host {
+    position: fixed;
+    top: 0;
+    right: 0;
+    z-index: 400;
+    font: 12px/1.5 var(--g-font);
+}
+
+.wd {
+    display: flex;
+    flex-direction: column;
+    width: 420px;
+    max-height: 94vh;
+    margin: 8px;
+    overflow: hidden;
+    color: var(--g-text);
+    background: var(--g-panel-solid, var(--g-panel));
+    border: 1px solid var(--g-line-strong);
+    border-radius: calc(12px * var(--g-radius));
+    box-shadow: 0 20px 60px rgb(0 0 0 / calc(50% * var(--g-shadow)));
+}
+
+.wd-head {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px;
+    background: var(--g-panel-head, transparent);
+    border-bottom: 1px solid var(--g-line);
+}
+
+.wd-head button,
+.wd-tab {
+    padding: 3px 8px;
+    font: inherit;
+    color: var(--g-text-dim);
+    cursor: pointer;
+    background: transparent;
+    border: 1px solid var(--g-line);
+    border-radius: calc(6px * var(--g-radius));
+}
+
+.wd-tab {
+    margin: 8px;
+    color: var(--g-text);
+    background: var(--g-panel-solid, var(--g-panel));
+}
+
+.wd-body {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 12px;
+    overflow-y: auto;
+}
+
+.wd-dump {
+    max-height: 180px;
+    margin: 0;
+    padding: 8px;
+    overflow: auto;
+    font: 11px/1.5 var(--g-font-mono);
+    color: var(--g-text-dim);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    background: var(--g-input);
+    border-radius: calc(8px * var(--g-radius));
+}

@@ -1,0 +1,389 @@
+/*
+ * 扩展详情。盖在扩展库这一页（.extlib，z-index 60 的整页）里面：
+ * 层级是 .extlib 内部的 4，高于关闭按钮（2）、低于网址输入框（5）。它们都在 .extlib 自己的
+ * 层叠上下文里比，对外还是 60，所以顶栏下拉（240）、右键菜单（260）、设置（300）照常压过它，
+ * 不用在 CLAUDE.md 的层级表里另开一档。
+ */
+
+/* 卡片整张可点，开详情；里面的按钮、链接自己的点击不受影响（见 ExtensionLibrary 的 openFrom）。 */
+.extlib .extlib-card { cursor: pointer; }
+
+/* 名字是卡片上给键盘用的入口：看起来还是一段文字。 */
+.extlib .extlib-title-btn {
+    min-width: 0;
+    padding: 0;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    background: none;
+    border: 0;
+    border-radius: 3px;
+    cursor: pointer;
+}
+
+.extlib .extlib-title-btn:hover { text-decoration: underline; }
+
+.extlib .extlib-title-btn:focus-visible {
+    outline: 2px solid var(--g-accent);
+    outline-offset: 2px;
+}
+
+/* 网址输入框要压在详情上面（从「自定义扩展」的详情里点安装会弹它）。 */
+.extlib .extlib-prompt-backdrop { z-index: 5; }
+
+.extdet-backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    background: rgb(0 0 0 / 46%);
+    animation: extdet-fade calc(180ms * var(--g-motion)) ease backwards;
+}
+
+.extdet {
+    position: relative;
+    display: grid;
+    grid-template-columns: 330px minmax(0, 1fr);
+    width: min(980px, 100%);
+    height: min(680px, 100%);
+    color: var(--g-text);
+    background: var(--g-panel);
+    border: 1px solid var(--g-line);
+    border-radius: calc(16px * var(--g-radius));
+    box-shadow: 0 24px 80px rgb(0 0 0 / calc(40% * var(--g-shadow, 1)));
+    overflow: hidden;
+    outline: none;
+    animation: extdet-in calc(300ms * var(--g-motion)) cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+@keyframes extdet-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes extdet-in {
+    from { opacity: 0; transform: translateY(14px) scale(0.985); }
+    to { opacity: 1; transform: none; }
+}
+
+.extdet-close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    color: var(--g-text-dim);
+    background: color-mix(in srgb, var(--g-panel) 88%, transparent);
+    border: 1px solid var(--g-line);
+    border-radius: calc(9px * var(--g-radius));
+    cursor: pointer;
+    transition: color calc(160ms * var(--g-motion)) ease, background calc(160ms * var(--g-motion)) ease;
+}
+
+.extdet-close:hover {
+    color: var(--g-text);
+    background: var(--g-hover);
+}
+
+.extdet-close:focus-visible,
+.extdet-doc:focus-visible,
+.extdet-meta-val a:focus-visible,
+.extdet-retry:focus-visible,
+.extdet-shelf:focus-visible {
+    outline: 2px solid var(--g-accent);
+    outline-offset: 2px;
+}
+
+/* 左：介绍 ------------------------------------------------------------- */
+
+.extdet-info {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 0;
+    padding: 20px;
+    overflow: auto;
+    border-right: 1px solid var(--g-line);
+}
+
+.extdet-cover {
+    position: relative;
+    flex: 0 0 auto;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: var(--g-btn);
+    border-radius: calc(12px * var(--g-radius));
+}
+
+.extdet-cover > img:first-child {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.extdet-inset {
+    position: absolute;
+    left: 10px;
+    bottom: 10px;
+    box-sizing: border-box;
+    width: 40px;
+    height: 40px;
+    padding: 6px;
+    /* 扩展的小图标大多没有底，不垫一层就和封面的画面连在一起；和卡片上的小图标同一种底 */
+    object-fit: contain;
+    background: var(--g-panel-head);
+    border: 1px solid var(--g-line);
+    border-radius: calc(10px * var(--g-radius));
+    box-shadow: 0 4px 14px rgb(0 0 0 / 35%);
+}
+
+.extdet-title {
+    margin: 4px 0 0;
+    padding-right: 28px;
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+
+.extdet-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.extdet-tag {
+    padding: 2px 9px;
+    font-size: 11px;
+    color: var(--g-text-dim);
+    background: var(--g-btn);
+    border-radius: 100px;
+}
+
+.extdet-desc {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--g-text-dim);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.extdet-meta {
+    display: flex;
+    gap: 10px;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.extdet-meta-key {
+    flex: 0 0 auto;
+    color: var(--g-text-dim);
+}
+
+.extdet-meta-val a {
+    color: var(--g-text);
+    text-decoration: none;
+    border-radius: 3px;
+}
+
+.extdet-meta-val a:hover { text-decoration: underline; }
+
+.extdet-doc {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    align-self: flex-start;
+    font-size: 12px;
+    color: var(--g-text);
+    text-decoration: none;
+    border-radius: 3px;
+}
+
+.extdet-doc img {
+    width: 15px;
+    height: 15px;
+    opacity: 0.75;
+}
+
+.extdet-doc:hover { text-decoration: underline; }
+
+.extdet-install {
+    flex: 0 0 auto;
+    margin-top: auto;
+    /* 说明很长、左栏要滚的时候，按钮还留在底下 */
+    position: sticky;
+    bottom: 0;
+}
+
+/* 已安装的悬停（或键盘聚焦）成红色的「卸载」，跟卡片上一个意思。 */
+.extdet-install.is-installed:is(:hover, :focus-visible):not(:disabled) {
+    color: var(--g-on-accent);
+    background: var(--g-danger);
+}
+
+.extdet-install.is-installed:is(:hover, :focus-visible) .extlib-btn-idle { display: none; }
+.extdet-install.is-installed:is(:hover, :focus-visible) .extlib-btn-hot { display: inline; }
+
+/* 右：积木 ------------------------------------------------------------- */
+
+.extdet-blocks {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+}
+
+.extdet-blocks-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 16px 56px 10px 20px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.extdet-count {
+    padding: 1px 8px;
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--g-text-dim);
+    background: var(--g-btn);
+    border-radius: 100px;
+}
+
+/* 底色取积木栏的底色：积木的颜色是照着它配的，浅色主题里放在别的底上会发灰。 */
+.extdet-shelf,
+.extdet-note {
+    flex: 1 1 auto;
+    min-height: 0;
+    margin: 0 16px 16px;
+    padding: 14px 16px;
+    background: var(--g-blocks-flyout);
+    border: 1px solid var(--g-line);
+    border-radius: calc(12px * var(--g-radius));
+}
+
+.extdet-shelf {
+    overflow: auto;
+    overscroll-behavior: contain;
+}
+
+.extdet-block {
+    padding: 5px 0;
+    /* 屏幕外的先不排版：五六十块积木，滚到才算 */
+    content-visibility: auto;
+    contain-intrinsic-size: auto 40px;
+}
+
+.extdet-block svg {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    overflow: visible;
+}
+
+.extdet-label {
+    margin: 12px 0 4px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--g-text-dim);
+}
+
+.extdet-label:first-child { margin-top: 0; }
+
+/* 扩展在积木栏里放的按钮：这里只是个样子，不能点。 */
+.extdet-chip {
+    display: inline-block;
+    margin: 6px 0;
+    padding: 5px 14px;
+    font-size: 12px;
+    color: var(--g-text-dim);
+    background: var(--g-btn);
+    border: 1px solid var(--g-line);
+    border-radius: 100px;
+}
+
+.extdet-sentinel { height: 1px; }
+
+.extdet-note {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: center;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--g-text-dim);
+    text-align: center;
+}
+
+.extdet-note-why {
+    flex: 1 0 100%;
+    font-size: 12px;
+    opacity: 0.8;
+    overflow-wrap: anywhere;
+}
+
+.extdet-retry {
+    min-height: 30px;
+    padding: 0 14px;
+    font: inherit;
+    font-size: 12px;
+    color: var(--g-text);
+    background: transparent;
+    border: 1px solid var(--g-line);
+    border-radius: calc(8px * var(--g-radius));
+    cursor: pointer;
+}
+
+.extdet-retry:hover { background: var(--g-hover); }
+
+/* 窄窗口：一栏，整块对话框自己滚；积木跟在介绍后面，不再各滚各的 ------------- */
+
+@media screen and (max-width: 760px) {
+    .extdet-backdrop { padding: 10px; }
+
+    .extdet {
+        display: block;
+        overflow: auto;
+        overscroll-behavior: contain;
+    }
+
+    /* 整块在滚，关闭按钮要跟着屏幕走，而不是滚出去 */
+    .extdet-close {
+        position: sticky;
+        top: 8px;
+        float: right;
+        margin: 8px 8px -38px 0;
+    }
+
+    .extdet-info {
+        overflow: visible;
+        border-right: 0;
+        border-bottom: 1px solid var(--g-line);
+    }
+
+    .extdet-install { bottom: 8px; }
+
+    .extdet-blocks-head { padding-right: 20px; }
+
+    .extdet-shelf,
+    .extdet-note { min-height: 200px; }
+
+    .extdet-shelf { overflow: visible; }
+}
+
+html[data-reduced-effects="on"] .extdet,
+html[data-reduced-effects="on"] .extdet-backdrop { animation: none; }
+
+@media (prefers-reduced-motion: reduce) {
+    .extdet,
+    .extdet-backdrop { animation: none; }
+}

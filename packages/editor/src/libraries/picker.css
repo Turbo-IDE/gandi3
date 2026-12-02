@@ -1,0 +1,289 @@
+/*
+ * Choosing from the stock library: a window over the whole editor.
+ *
+ * It is drawn into the page rather than into the panel that opened it -- a
+ * panel can be a narrow column, and the chooser needs room -- so it dims what
+ * is behind it and comes up in the middle.
+ */
+
+.picker-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgb(0 0 0 / 45%);
+    animation: picker-fade calc(140ms * var(--g-motion)) ease-out;
+}
+
+.picker {
+    display: flex;
+    flex-direction: column;
+    width: min(1040px, 92vw);
+    height: min(720px, 86vh);
+    overflow: hidden;
+    background: var(--g-page);
+    border: 1px solid var(--g-line-strong);
+    border-radius: calc(14px * var(--g-radius));
+    box-shadow: 0 24px 70px rgb(0 0 0 / calc(50% * var(--g-shadow)));
+    /* Rising slightly as it grows, so it reads as opening rather than
+       appearing. */
+    animation: picker-in calc(180ms * var(--g-motion)) cubic-bezier(0.16, 0.9, 0.3, 1);
+}
+
+@keyframes picker-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes picker-in {
+    from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.96);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+.picker-head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex: 0 0 auto;
+    padding: 16px 20px 0;
+}
+
+.picker-title {
+    font-size: 18px;
+    font-weight: 500;
+}
+
+.picker-search {
+    position: relative;
+    flex: 0 1 320px;
+    margin-left: auto;
+}
+
+.picker-search input {
+    width: 100%;
+    padding: 8px 38px 8px 14px;
+    font: inherit;
+    font-size: 13px;
+    color: var(--g-text);
+    background: var(--g-panel);
+    border: 1px solid var(--g-line);
+    border-radius: 100px;
+}
+
+.picker-search input:focus {
+    outline: none;
+    border-color: var(--g-accent);
+}
+
+.picker-search img {
+    position: absolute;
+    top: 50%;
+    right: 13px;
+    width: 16px;
+    height: 16px;
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+
+.picker-close {
+    flex: 0 0 auto;
+    width: 32px;
+    height: 32px;
+    font-size: 20px;
+    line-height: 1;
+    color: var(--g-text-dim);
+    background: none;
+    border: 0;
+    border-radius: calc(8px * var(--g-radius));
+    cursor: pointer;
+}
+
+.picker-close:hover {
+    color: var(--g-text);
+    background: var(--g-hover);
+}
+
+.picker-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    flex: 0 0 auto;
+    padding: 14px 20px 0;
+}
+
+.picker-tag {
+    padding: 5px 14px;
+    font: inherit;
+    font-size: 12px;
+    color: var(--g-text-dim);
+    background: transparent;
+    border: 1px solid var(--g-line-strong);
+    border-radius: 100px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.picker-tag:hover {
+    color: var(--g-text);
+}
+
+.picker-tag.is-on {
+    color: var(--g-on-accent);
+    background: var(--g-accent);
+    border-color: var(--g-accent);
+}
+
+.picker-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+    gap: 12px;
+    flex: 1 1 auto;
+    align-content: start;
+    padding: 16px 20px 32px;
+    overflow: auto;
+}
+
+.picker-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 6px;
+    font: inherit;
+    font-size: 11px;
+    color: var(--g-text);
+    background: var(--g-panel);
+    border: 2px solid transparent;
+    border-radius: calc(8px * var(--g-radius));
+    cursor: pointer;
+}
+
+.picker-item:hover {
+    border-color: var(--g-accent);
+}
+
+/*
+ * 瓦片里面不接鼠标。
+ *
+ * 试听是「停在上面就响」，而响起来的那一刻瓦片里的音符会换成跳动的条 —— 指针底下
+ * 那个节点被换掉，浏览器就要重新判定 hover，React 于是补出一对 leave / enter，听上去
+ * 就是同一条声音放完一遍又自己重放一遍。让指针只认瓦片本身，里面怎么换都与它无关。
+ */
+.picker-item > * {
+    pointer-events: none;
+}
+
+.picker-art {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 72px;
+    background: var(--g-thumb);
+    border-radius: calc(6px * var(--g-radius));
+    overflow: hidden;
+}
+
+.picker-art img {
+    max-width: 90%;
+    max-height: 90%;
+    object-fit: contain;
+}
+
+.picker-note {
+    font-size: 26px;
+    color: var(--g-text-dim);
+}
+
+.picker-wave-slot {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+}
+
+.picker-wave {
+    width: calc(100% - 16px);
+    height: calc(100% - 12px);
+    color: var(--g-accent);
+}
+
+.picker-wave path {
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 1;
+    stroke-linecap: round;
+}
+
+.picker-name {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.picker-empty {
+    grid-column: 1 / -1;
+    padding: 50px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--g-text-dim);
+}
+
+/*
+ * 声音瓦片的试听态。
+ *
+ * 鼠标停住就响，所以「哪一条在响」必须一眼看得见 —— 只有声音没有画面，光靠边框亮
+ * 是认不出来的。等下载的那一下把音符按住不动地淡起淡落，响起来换成跳动的三根条。
+ */
+
+.picker-item.is-loading,
+.picker-item.is-playing {
+    border-color: var(--g-accent);
+}
+
+.picker-item.is-loading .picker-note {
+    animation: picker-wait calc(900ms * var(--g-motion)) ease-in-out infinite;
+}
+
+@keyframes picker-wait {
+    0%, 100% { opacity: 0.35; }
+    50% { opacity: 1; }
+}
+
+.picker-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+    height: 26px;
+}
+
+.picker-bars i {
+    width: 4px;
+    height: 100%;
+    background: var(--g-accent);
+    border-radius: 2px;
+    transform-origin: bottom;
+    animation: picker-bar calc(620ms * var(--g-motion)) ease-in-out infinite;
+}
+
+.picker-bars i:nth-child(2) {
+    animation-delay: calc(-210ms * var(--g-motion));
+}
+
+.picker-bars i:nth-child(3) {
+    animation-delay: calc(-410ms * var(--g-motion));
+}
+
+@keyframes picker-bar {
+    0%, 100% { transform: scaleY(0.28); }
+    50% { transform: scaleY(1); }
+}

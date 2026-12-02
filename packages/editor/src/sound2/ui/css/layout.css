@@ -1,0 +1,738 @@
+/*
+ * sound2 的版式：画布满铺做底，浮岛在上面。
+ *
+ * 规范在 ../UI-SPEC.md，数字都从那里来。这份文件取代第一版的 shell.css ——
+ * 那一版是"三栏贴边"，结果是四行工具栏 + 一张浮在空白里的卡片 + 右栏堆到截断。
+ *
+ * 这一版的骨架只有两层：
+ *   1. `.s2-stage` —— 画布，满铺，`overflow: hidden`，什么都不装饰。
+ *   2. 浮岛 —— 绝对定位在 stage 上面，毛玻璃 + 发丝边 + 一层阴影。
+ *
+ * 清爽不是靠塞得更紧，是靠**同时露出来的东西更少**：默认可见的可点控件
+ * 不超过 12 个，其余进折叠区、右栏页签、溢出菜单。
+ *
+ * 只写版式。颜色和尺寸全部来自 tokens.css 的 --s2-*，这里一个色值字面量都没有。
+ */
+
+/* ======================================================================
+ * 骨架
+ * ==================================================================== */
+
+.s2-shell {
+    position: relative;
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+}
+
+/*
+ * 画布区。
+ *
+ * `overflow: hidden` 是必须的不是保险：卷帘和频谱的画布常常比这块宽（视口按
+ * 内容算，不按容器裁），溢出去会从浮岛底下透上来，看起来像面板叠印 ——
+ * 第一版在这上面绕过一圈。
+ */
+.s2-stage {
+    position: relative;
+    display: flex;
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    background: var(--s2-well);
+}
+
+/*
+ * 画布本体。
+ *
+ * 背景（`.s2-stage`）是真满铺的，但**内容要给走带条让位**：卷帘顶上是小节标尺，
+ * 它和"信息量为零的一块波形"不一样，被浮岛盖住就等于没有。
+ *
+ * 左边不再让位了：那里以前有一个装着轨道列表的浮岛，而编曲台自己就有一排
+ * 和网格对齐的轨道头 —— 同一件事画两遍。岛删掉之后画布铺到最左边。
+ *
+ * 右边和下面同样不让：右边只有一条 40px 的图标带、下面只有视图切换那一小块，
+ * 盖住的都是可以滚过去的内容。
+ */
+.s2-stage > .s2-canvas-host {
+    position: absolute;
+    inset: 0;
+    padding-top: calc(var(--s2-float) + var(--s2-toolbar) + var(--s2-3));
+    padding-left: var(--s2-float);
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+}
+
+/*
+ * 空状态是个例外：它要在**整块可见区域**里居中，不是在让位之后那块里。
+ * 不撤销缩进的话，"这个角色还没有声音"会被顶到偏下，看着像没对齐。
+ */
+.s2-stage > .s2-canvas-host > .s2-empty {
+    margin-top: calc(-1 * (var(--s2-float) + var(--s2-toolbar) + var(--s2-3)));
+}
+
+/* ======================================================================
+ * 浮岛
+ * ==================================================================== */
+
+/*
+ * 所有浮在画布上的东西共用这一个类。
+ *
+  * 不透明 + 发丝边 + 一层柔和阴影 + 13px 圆角。**只有浮岛有阴影** ——
+ * 贴边的固定面板是平的。
+ */
+.s2-float {
+    position: absolute;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    border: var(--s2-border);
+    border-radius: var(--s2-r-lg);
+    background: var(--s2-glass);
+    box-shadow: var(--s2-shadow);
+}
+
+/* 顶部工具条：一行，靠左，见 UI-SPEC §3。 */
+.s2-float.is-toolbar {
+    top: var(--s2-float);
+    left: var(--s2-float);
+    height: var(--s2-toolbar);
+    gap: var(--s2-2);
+    padding: 0 var(--s2-3);
+}
+
+/* 形态切换：单独一岛，永远在右上角。 */
+.s2-float.is-shapes {
+    top: var(--s2-float);
+    right: calc(var(--s2-float) + var(--s2-rail-tab) + var(--s2-3));
+    height: var(--s2-toolbar);
+    gap: 1px;
+    padding: 0 var(--s2-2);
+}
+
+/* 左边那块列表（声音 / 轨道）。是浮起来的卡片，不是贴边的一整栏。 */
+.s2-float.is-tools {
+    height: var(--s2-h-lg);
+    gap: var(--s2-2);
+    padding: 0 var(--s2-3);
+    opacity: 0.35;
+    transition: opacity var(--s2-slow);
+}
+
+.s2-stage:hover .s2-float.is-tools,
+.s2-float.is-tools:focus-within,
+.s2-float.is-tools.is-open {
+    opacity: 1;
+}
+
+/* ======================================================================
+ * 右栏：默认收起成一条图标带，同时只开一个页签
+ * ==================================================================== */
+
+.s2-rail-tabs {
+    position: absolute;
+    z-index: 12;
+    top: var(--s2-float);
+    right: var(--s2-float);
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    padding: var(--s2-2) 0;
+    width: var(--s2-rail-tab);
+    border: var(--s2-border);
+    border-radius: var(--s2-r-lg);
+    background: var(--s2-glass);
+    box-shadow: var(--s2-shadow);
+}
+
+.s2-rail-tab {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: var(--s2-h-lg);
+    margin: 0 var(--s2-2);
+    border: 1px solid transparent;
+    border-radius: var(--s2-r-sm);
+    background: none;
+    color: var(--g-text-dim);
+    font: inherit;
+    font-size: var(--s2-fs-dim);
+    cursor: pointer;
+    transition: background var(--s2-fast), color var(--s2-fast);
+}
+
+.s2-rail-tab:hover {
+    background: var(--g-hover);
+    color: var(--g-text);
+}
+
+.s2-rail-tab.is-on {
+    background: var(--s2-wash);
+    border-color: var(--s2-ring);
+    color: var(--g-text);
+}
+
+/* 展开的那一页。 */
+.s2-rail {
+    position: absolute;
+    z-index: 11;
+    top: var(--s2-float);
+    right: calc(var(--s2-float) + var(--s2-rail-tab) + var(--s2-3));
+    bottom: var(--s2-float);
+    display: flex;
+    flex-direction: column;
+    width: var(--s2-rail);
+    border: var(--s2-border);
+    border-radius: var(--s2-r-lg);
+    background: var(--s2-glass);
+    box-shadow: var(--s2-shadow);
+    overflow: hidden;
+}
+
+/* 右栏展开时，形态切换让开。 */
+.s2-shell.is-rail-open .s2-float.is-shapes {
+    right: calc(var(--s2-float) + var(--s2-rail-tab) + var(--s2-3)
+        + var(--s2-rail) + var(--s2-3));
+}
+
+.s2-rail-head {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: var(--s2-3);
+    height: var(--s2-toolbar);
+    padding: 0 var(--s2-4);
+    border-bottom: var(--s2-border);
+    color: var(--g-text);
+    font-size: var(--s2-fs-dim);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+}
+
+.s2-rail-head .s2-rail-close {
+    margin-left: auto;
+}
+
+.s2-rail-body {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: var(--s2-3);
+    min-height: 0;
+    padding: var(--s2-4);
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+/*
+ * 右栏里的东西按自己的高度排，整列滚动。
+ *
+ * 选择器要写够权重：tokens.css 里 `.s2 .s2` 是两个类，`.s2-rail-body > *`
+ * 只有一个，压不住 —— 第一版就是这么让三块面板互相挤到文字叠印的。
+ */
+.s2.s2-shell .s2-rail-body > * {
+    flex: 0 0 auto;
+    min-width: 0;
+    max-width: 100%;
+}
+
+/* ======================================================================
+ * 左栏内部
+ * ==================================================================== */
+
+.s2-lane-head {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: var(--s2-2);
+    height: var(--s2-h-lg);
+    padding: 0 var(--s2-4);
+    border-bottom: var(--s2-border);
+    color: var(--g-text-dim);
+    font-size: var(--s2-fs-dim);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+}
+
+.s2-lane-head .s2-lane-count {
+    margin-left: auto;
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+}
+
+.s2-lane-body {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: var(--s2-1);
+    min-height: 0;
+    padding: var(--s2-3);
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+.s2-lane-foot {
+    display: flex;
+    flex: 0 0 auto;
+    padding: var(--s2-3);
+    border-top: var(--s2-border);
+}
+
+.s2-lane-foot > .s2-btn {
+    flex: 1 1 auto;
+}
+
+/* ---- 声音列表的一条 ---- */
+
+.s2-sound {
+    display: flex;
+    align-items: center;
+    gap: var(--s2-3);
+    height: var(--s2-h-lg);
+    padding: 0 var(--s2-3);
+    border: 1px solid transparent;
+    border-radius: var(--s2-r-sm);
+    color: var(--g-text-dim);
+    cursor: pointer;
+    transition: background var(--s2-fast), color var(--s2-fast);
+}
+
+.s2-sound:hover {
+    background: var(--g-hover);
+    color: var(--g-text);
+}
+
+.s2-sound.is-on {
+    background: var(--s2-wash);
+    border-color: var(--s2-ring);
+    color: var(--g-text);
+}
+
+.s2-sound-icon {
+    flex: 0 0 auto;
+    opacity: 0.7;
+}
+
+.s2-sound-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.s2-sound-len {
+    flex: 0 0 auto;
+    color: var(--g-text-dim);
+    font-size: var(--s2-fs-dim);
+    font-variant-numeric: tabular-nums;
+}
+
+/* 删除键只在鼠标放上去时出现，平时那一列不该有二十个小方块。 */
+.s2-sound-del {
+    flex: 0 0 auto;
+    display: none;
+    border-color: transparent;
+    background: none;
+}
+
+.s2-sound:hover .s2-sound-del {
+    display: inline-flex;
+}
+
+/* 露出删除键时，时长让位，免得整行变宽把名字挤没。 */
+.s2-sound:hover .s2-sound-len {
+    display: none;
+}
+
+/* ======================================================================
+ * 工具条内部
+ * ==================================================================== */
+
+/* 溢出菜单：宽度不够时收进去的那些。 */
+.s2-overflow {
+    position: absolute;
+    z-index: 20;
+    top: calc(100% + var(--s2-2));
+    right: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--s2-3);
+    min-width: 220px;
+    padding: var(--s2-4);
+    border: var(--s2-border);
+    border-radius: var(--s2-r);
+    background: var(--s2-glass);
+    box-shadow: var(--s2-shadow);
+}
+
+.s2-overflow-host {
+    position: relative;
+}
+
+/* 从底部往上弹的那种（左栏的「添加声音」）。 */
+.s2-overflow.is-up {
+    top: auto;
+    right: auto;
+    bottom: calc(100% + var(--s2-2));
+    left: 0;
+    min-width: 100%;
+}
+
+.s2-overflow.is-up > .s2-btn {
+    justify-content: flex-start;
+}
+
+/* ======================================================================
+ * 渲染进度 · 加载态
+ * ==================================================================== */
+
+/*
+ * 存回声音要跑一遍离线渲染，长曲子要几秒。设计文档 §4.4 说必须给进度，
+ * 而且渲染时还能继续编辑 —— 所以它是一块浮在底部的窄岛，不是模态框。
+ */
+.s2-progress {
+    position: absolute;
+    z-index: 15;
+    right: var(--s2-float);
+    bottom: var(--s2-float);
+    display: flex;
+    align-items: center;
+    gap: var(--s2-4);
+    min-width: 280px;
+    height: var(--s2-toolbar);
+    padding: 0 var(--s2-4);
+    border: var(--s2-border);
+    border-radius: var(--s2-r-lg);
+    background: var(--s2-glass);
+    box-shadow: var(--s2-shadow);
+    font-size: var(--s2-fs-dim);
+}
+
+.s2-progress-bar {
+    flex: 1 1 auto;
+    height: 3px;
+    border-radius: var(--s2-r-xs);
+    background: var(--s2-well);
+    overflow: hidden;
+}
+
+.s2-progress-fill {
+    height: 100%;
+    border-radius: var(--s2-r-xs);
+    background: var(--g-accent);
+    transition: width var(--s2-fast);
+}
+
+/*
+ * 音色库的加载 / 降级条。
+ *
+ * 靠**左**下角，不跟 `.s2-progress` 和 `.s2-save` 抢右下角那块地 —— 存回声音时
+ * 两条同时出现是完全可能的（曲子里有 GM 轨、音色库还在下、用户已经点了存回）。
+ *
+ * 尺寸跟着 `.s2-progress` 走：这两条是同一类东西（一件后台的事 + 它的进度），
+ * 长得不一样只会让人以为它们是两种不同的提示。
+ */
+.s2-sf {
+    position: absolute;
+    z-index: 15;
+    bottom: var(--s2-float);
+    left: var(--s2-float);
+    display: flex;
+    align-items: center;
+    gap: var(--s2-3);
+    max-width: 520px;
+    height: var(--s2-toolbar);
+    padding: 0 var(--s2-4);
+    border: var(--s2-border);
+    border-radius: var(--s2-r-lg);
+    background: var(--s2-glass);
+    box-shadow: var(--s2-shadow);
+    color: var(--g-text-dim);
+    font-size: var(--s2-fs-dim);
+}
+
+/*
+ * 降级不是错误，是"没拿到最好的那个"，曲子照样响。所以只把边描出来、把字提亮，
+ * 不整块染红 —— 用 `--s2-danger-wash` 那种铺满的红是给"这一步失败了"用的。
+ */
+.s2-sf.is-warn {
+    border-color: color-mix(in srgb, var(--g-danger) 45%, transparent);
+    color: var(--g-text);
+}
+
+/* 铁律 3：提示文字不许截断成省略号，放不下就换行，条子自己长高。 */
+.s2-sf-text {
+    min-width: 0;
+}
+
+.s2-sf-bar {
+    flex: 1 1 auto;
+    min-width: 80px;
+    height: 3px;
+    border-radius: var(--s2-r-xs);
+    background: var(--s2-well);
+    overflow: hidden;
+}
+
+.s2-sf-fill {
+    display: block;
+    height: 100%;
+    border-radius: var(--s2-r-xs);
+    background: var(--g-accent);
+    transition: width var(--s2-fast);
+}
+
+/* 数字用等宽，进度跳动时不会把左边的字推来推去。 */
+.s2-sf-num {
+    flex: 0 0 auto;
+    font-variant-numeric: tabular-nums;
+}
+
+.s2-loading {
+    position: absolute;
+    z-index: 14;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--s2-3);
+    color: var(--g-text-dim);
+    background: color-mix(in srgb, var(--g-bg) 45%, transparent);
+    pointer-events: none;
+}
+
+/* ======================================================================
+ * 存回声音：右下角一个主按钮，不占一整条底栏
+ * ==================================================================== */
+
+/*
+ * 右下角那一组：乐曲是「导出 MIDI」+「存回声音」，别的只有存回。
+ *
+ * 定位挪到这一行上，按钮自己不再定位 —— 两个各自 absolute 的话，改一个的宽度
+ * 另一个就会被压住，而且这种重叠在窄窗口下才出现，平时看不见。
+ */
+.s2-save-row {
+    position: absolute;
+    z-index: 13;
+    right: var(--s2-float);
+    bottom: var(--s2-float);
+    display: flex;
+    align-items: center;
+    gap: var(--s2-2);
+}
+
+.s2-save {
+    position: absolute;
+    z-index: 13;
+    right: var(--s2-float);
+    bottom: var(--s2-float);
+}
+
+/* ======================================================================
+ * 第一级：声音库
+ *
+ * 版式全在 css/list.css（组件是 ui/SoundList.tsx）。这里只留外壳那一层：
+ * 它是**满铺的一页**，不是浮岛 —— 浮岛是"漂在正在编的东西上面"的语言，
+ * 而这一层下面什么都没有。
+ * ==================================================================== */
+
+.s2-shell.is-list {
+    display: flex;
+    flex-direction: column;
+    background: var(--g-bg);
+}
+
+/* ======================================================================
+ * 编辑器顶上那条返回路径
+ *
+ * 贴边一条，**一直在**，和列表页的面包屑同一个位置同一种样子 —— 换层时它是
+ * 屏幕上唯一不动的东西，切换才不像闪现到另一个地方。
+ *
+ * 上一版这个入口是左边浮岛里一个带 ▸ 的按钮，被读成了"展开一个折叠面板"。
+ * 所以这一版：贴边、在最上面、左箭头（不是转过来的 chevron）、有文字。
+ * ==================================================================== */
+
+.s2-crumb {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: var(--s2-1);
+    height: 30px;
+    padding: 0 var(--s2-4);
+    border-bottom: var(--s2-border);
+    background: var(--s2-panel);
+    color: var(--g-text-dim);
+    font-size: var(--s2-fs-dim);
+}
+
+.s2-crumb-back,
+.s2-crumb-step {
+    display: flex;
+    align-items: center;
+    gap: var(--s2-2);
+    padding: 2px var(--s2-2);
+    border: 0;
+    border-radius: var(--s2-r-xs);
+    background: none;
+    color: var(--g-text-dim);
+    font-size: var(--s2-fs-dim);
+    cursor: pointer;
+    transition: background var(--s2-fast), color var(--s2-fast), transform var(--s2-fast);
+}
+
+.s2-crumb-back:hover,
+.s2-crumb-step:hover {
+    background: var(--s2-raised);
+    color: var(--g-text);
+}
+
+/* 返回时箭头往左挪一点：动作的方向和它的意思对上。 */
+.s2-crumb-back:hover .s2-icon {
+    transform: translate3d(-2px, 0, 0);
+}
+
+.s2-crumb-back .s2-icon {
+    transition: transform var(--s2-fast);
+}
+
+.s2-crumb-sep {
+    opacity: 0.4;
+}
+
+.s2-crumb-icon {
+    margin-left: var(--s2-1);
+    color: var(--g-text-dim);
+}
+
+/* 当前这一条是**终点**，不是链接：不给 hover，也不能点。 */
+.s2-crumb-now {
+    max-width: 42ch;
+    color: var(--g-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.s2-lane-now {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: var(--s2-2);
+    padding: var(--s2-2) var(--s2-3);
+    border-bottom: var(--s2-border);
+    color: var(--g-text);
+    font-size: var(--s2-fs);
+}
+
+/* ======================================================================
+ * 动效
+ *
+ * 关键帧在 css/motion.css，时长和曲线在 tokens.css。这里只说"编辑器里的哪个
+ * 东西用哪一条"。
+ *
+ * 上一版整个编辑器**一个动画都没有**：换形态、开右栏、进卷帘全是瞬间替换。
+ * 用户的原话是"感觉像是瞬间跳到了另外一个维度空间" —— 硬切之所以让人失去
+ * 方向，是因为它没告诉你新东西是从哪儿来的、旧东西去了哪儿。
+ * ==================================================================== */
+
+/* 浮岛进场：从各自贴的那条边浮出来一点点。 */
+.s2-float.is-toolbar,
+.s2-float.is-shapes,
+.s2-float.is-tools {
+    animation: s2-rise var(--s2-t-slow) var(--s2-out) backwards;
+}
+
+/*
+ * 右栏是从**右边**滑出来的，不是浮起来的 —— 它贴在右边，从下面冒出来会读成
+ * "另一块面板"，从右边推进来才是"抽屉拉开了"。
+ */
+@keyframes s2-rail-in {
+    from {
+        opacity: 0;
+        transform: translate3d(16px, 0, 0);
+    }
+}
+
+.s2-rail {
+    animation: s2-rail-in var(--s2-t-slow) var(--s2-out) backwards;
+}
+
+.s2-rail-tab {
+    transition: background var(--s2-fast), color var(--s2-fast), transform var(--s2-fast);
+}
+
+.s2-rail-tab:active {
+    transform: scale(0.94);
+}
+
+/*
+ * 换形态（波形 / 频谱 / 编谱）时画布整块淡入。
+ *
+ * 这三种画面差得太远，硬切会让人以为点错了地方。淡入很短（fast 那一档）：
+ * 它要说明的只是"这是新画出来的"，不是一次转场。
+ */
+/*
+ * 编曲台和卷帘**不走这条**：它们自己有方向感更强的换层动画（arrange.css /
+ * roll.css）。两条 `animation` 落在同一个元素上时谁赢取决于 CSS 的先后顺序，
+ * 而那取决于 import 顺序 —— 那种赢法是不能依赖的，所以这里直接排除掉。
+ */
+.s2-canvas-host > *:not(.s2-arr):not(.s2-roll) {
+    animation: s2-fade var(--s2-t-fast) var(--s2-ease) backwards;
+}
+
+/* 溢出菜单：从它挂着的那条边弹出来。 */
+.s2-overflow {
+    transform-origin: top left;
+    animation: s2-pop var(--s2-t-slow) var(--s2-out) backwards;
+}
+
+.s2-overflow.is-up {
+    transform-origin: bottom left;
+}
+
+/* 渲染进度岛、音色库那条：从下面/上面滑进来，不要"啪"地出现。 */
+.s2-progress {
+    animation: s2-slide-up var(--s2-t-slow) var(--s2-out) backwards;
+}
+
+.s2-sf {
+    animation: s2-rise var(--s2-t-slow) var(--s2-out) backwards;
+}
+
+/* 顶上那条返回路径跟着页面一起进来，比页面稍晚一点，读起来是"落位"。 */
+.s2-crumb {
+    animation: s2-fade var(--s2-t-slow) var(--s2-ease) calc(60ms * var(--g-motion)) both;
+}
+
+/*
+ * 视图搬到走带条上的那一组工具。
+ *
+ * `.s2-float.is-tools` 是它们没有宿主时的样子（一个浮在画布上的岛）；有宿主
+ * 时它们是走带条的一部分，所以既不要背景也不要边框和阴影 —— 岛中岛看着就是
+ * 两条栏。
+ */
+.s2-tools {
+    display: flex;
+    align-items: center;
+    gap: var(--s2-2);
+    min-width: 0;
+}
+
+/*
+ * 波形 / 频谱的横向滚动条贴在画布底边。
+ *
+ * `.s2-canvas-host` 是 `position: absolute; inset: 0` 铺满整个 stage 的，所以这条
+ * 要是留在流里就只剩零宽 —— 它没有内容撑，flex 一算就没了。
+ */
+.s2-stage > .s2-hscroll {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 4;
+}

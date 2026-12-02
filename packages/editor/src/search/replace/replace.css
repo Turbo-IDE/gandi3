@@ -1,0 +1,535 @@
+/*
+ * 查找替换面板。
+ *
+ * 一扇浮在编辑器上面的小窗：标题栏、两行输入、一行条件、结果区、底栏一句统计加一颗主
+ * 按钮。层级 300 那一档，动效乘 --g-motion。
+ *
+ * 是**窗口不是弹窗**：没有遮罩，点外面关不掉，按住标题栏可以搬走，开着的时候编辑器照常
+ * 用。所以尺寸和阴影都按窗口来 —— 居中的大卡片是给有遮罩的弹窗用的，没有遮罩就压不住。
+ *
+ * 关键的一条：**没有遮罩**。吸管要点底下工作区里的积木，从积木栏往里拖也要能起手势，罩一
+ * 层全屏遮罩这两条路就都断了。外面那层 .gr-wrap 只负责定位，指针事件留给面板自己。
+ */
+
+.gr-wrap {
+    position: fixed;
+    inset: 0;
+    z-index: 300;
+    pointer-events: none;
+}
+
+.gr {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    width: min(520px, 94vw);
+    max-height: 82vh;
+    overflow: hidden;
+    color: var(--g-text);
+    pointer-events: auto;
+    background: var(--g-panel);
+    border: 1px solid var(--g-line-strong);
+    border-radius: calc(14px * var(--g-radius));
+    box-shadow: 0 10px 28px rgb(0 0 0 / calc(34% * var(--g-shadow)));
+    animation: gr-in calc(140ms * var(--g-motion)) ease-out;
+}
+
+/* 标题栏：认出这是一扇窗，也是搬它的把手。 */
+.gr-title {
+    display: flex;
+    flex: none;
+    gap: 8px;
+    align-items: center;
+    padding: 0 6px 0 14px;
+    cursor: move;
+    /* 触屏上不写这一行，手指拖一点点浏览器就接管成滚动、发 pointercancel，窗口只挪一小段就停。 */
+    touch-action: none;
+    background: var(--g-panel-2, var(--g-input));
+    border-bottom: 1px solid var(--g-line);
+}
+
+.gr-title-t {
+    flex: 1;
+    min-width: 0;
+    padding: 8px 0;
+    font-size: 12px;
+    color: var(--g-text-dim);
+    user-select: none;
+}
+
+/*
+ * 手里拖着积木的时候让它透过去。
+ *
+ * 拖动层长在积木栏那个面板里面，那个面板拖动期间被抬到最前，这扇窗压不到它上面去 ——
+ * 所以拖动期间把底色抽掉，手里那块积木隔着窗也看得见。抽的只是底色：字、边框、那一格
+ * 的高亮都照旧实的，要放哪儿仍然一目了然。整扇窗调 opacity 做不到这一点，那会把字
+ * 一起淡掉，而且积木飞到格子上那一刻正好最需要看清楚。
+ */
+body:has(.blocklyBlockDragActive) .gr {
+    background: color-mix(in srgb, var(--g-panel) 22%, transparent);
+    box-shadow: none;
+    transition: background calc(120ms * var(--g-motion)) ease;
+}
+
+body:has(.blocklyBlockDragActive) .gr-title,
+body:has(.blocklyBlockDragActive) .gr .bw-box {
+    background: color-mix(in srgb, var(--g-input) 30%, transparent);
+}
+
+/* 悬在这一格上：这时候要认的是这一格，实心画回来。 */
+body:has(.blocklyBlockDragActive) .gr .bw-box.is-over {
+    background: color-mix(in srgb, var(--g-accent) 20%, var(--g-input));
+}
+
+@keyframes gr-in {
+    from {
+        opacity: 0;
+        transform: translateY(-6px);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+/* 吸管开着时面板让开，让人看得见也点得到底下的工作区。 */
+body.bw-picking .gr-wrap {
+    opacity: 0.1;
+    transition: opacity calc(140ms * var(--g-motion)) ease;
+}
+
+body.bw-picking .gr {
+    pointer-events: none;
+}
+
+/* 头：两行输入加一行条件。第三行让出左边那一列标题的位置。 */
+.gr-head {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 10px;
+    row-gap: 8px;
+    align-items: start;
+    padding: 12px 14px 10px;
+}
+
+.gr-tag {
+    padding-top: 10px;
+    font-size: 12px;
+    color: var(--g-text-dim);
+    white-space: nowrap;
+}
+
+.gr-close {
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    font: inherit;
+    font-size: 18px;
+    line-height: 1;
+    color: var(--g-text-dim);
+    cursor: pointer;
+    background: none;
+    border: 0;
+    border-radius: 50%;
+}
+
+.gr-close:hover {
+    color: var(--g-text);
+    background: var(--g-hover);
+}
+
+/* 条件那一行：范围、在哪找、两个开关。 */
+.gr-opt {
+    display: flex;
+    flex-wrap: wrap;
+    grid-column: 2 / 3;
+    gap: 6px;
+    align-items: center;
+}
+
+.gr-scope {
+    padding: 4px 8px;
+    font: inherit;
+    font-size: 12px;
+    color: var(--g-text);
+    cursor: pointer;
+    background: var(--g-input);
+    border: 1px solid transparent;
+    border-radius: calc(7px * var(--g-radius));
+    outline: none;
+}
+
+.gr-scope:focus-visible {
+    border-color: var(--g-accent);
+}
+
+.gr-chip {
+    padding: 3px 11px;
+    font: inherit;
+    font-size: 12px;
+    color: var(--g-text-dim);
+    cursor: pointer;
+    background: var(--g-input);
+    border: 1px solid transparent;
+    border-radius: 999px;
+    transition: color calc(120ms * var(--g-motion)) ease,
+        background calc(120ms * var(--g-motion)) ease;
+}
+
+.gr-chip:hover {
+    color: var(--g-text);
+}
+
+.gr-chip.is-on {
+    color: var(--g-text);
+    background: color-mix(in srgb, var(--g-accent) 26%, transparent);
+    border-color: color-mix(in srgb, var(--g-accent) 55%, transparent);
+}
+
+.gr-sep {
+    width: 1px;
+    height: 14px;
+    margin: 0 2px;
+    background: var(--g-line);
+}
+
+/* 「换成」底下那排候选值。 */
+.gr-opts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    align-items: center;
+}
+
+.gr-opts .bw-flat {
+    background: var(--g-input);
+}
+
+/* 结果区：面板的主体，滚动条只在这里面。 */
+.gr-results {
+    position: relative;
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    border-top: 1px solid var(--g-line);
+}
+
+.gr-list {
+    flex: 1;
+    min-width: 0;
+    padding: 2px 10px 10px;
+    overflow: hidden auto;
+    transition: opacity calc(140ms * var(--g-motion)) ease;
+}
+
+/* 正在重找：旧结果留在原地变淡，不整块清空重画。 */
+.gr-list.is-stale {
+    opacity: 0.45;
+    pointer-events: none;
+}
+
+/* 进行态：结果区顶上一条细线，晚 140ms 才露面，所以快的那几次不会闪。 */
+.gr-bar {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    height: 2px;
+    overflow: hidden;
+    opacity: 0;
+    background: color-mix(in srgb, var(--g-accent) 16%, transparent);
+    animation: gr-bar-in calc(120ms * var(--g-motion)) linear 140ms forwards;
+}
+
+.gr-bar::after {
+    position: absolute;
+    inset: 0;
+    width: 34%;
+    content: '';
+    background: var(--g-accent);
+    animation: gr-bar-run 900ms ease-in-out infinite;
+}
+
+@keyframes gr-bar-in {
+    to { opacity: 1; }
+}
+
+@keyframes gr-bar-run {
+    from { transform: translateX(-110%); }
+    to { transform: translateX(330%); }
+}
+
+.gr-empty {
+    padding: 18px 12px;
+    font-size: 12px;
+    color: var(--g-text-dim);
+    text-align: center;
+}
+
+/* 拦下来的、警告的、没列全的：只在有话说的时候才占地方。 */
+.gr-note {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 11px;
+    margin: 8px 4px;
+    font-size: 12px;
+    line-height: 1.65;
+    color: var(--g-text);
+    background: color-mix(in srgb, var(--g-warn) 14%, transparent);
+    border: 1px solid color-mix(in srgb, var(--g-warn) 38%, transparent);
+    border-radius: calc(9px * var(--g-radius));
+}
+
+.gr-note.is-bad {
+    background: color-mix(in srgb, var(--g-danger) 13%, transparent);
+    border-color: color-mix(in srgb, var(--g-danger) 38%, transparent);
+}
+
+.gr-note button {
+    flex: none;
+    padding: 4px 12px;
+    font: inherit;
+    font-size: 12px;
+    color: var(--g-text);
+    cursor: pointer;
+    background: var(--g-input);
+    border: 1px solid var(--g-line-strong);
+    border-radius: calc(8px * var(--g-radius));
+}
+
+.gr-note-dim {
+    flex: none;
+    color: var(--g-text-dim);
+}
+
+/* 一组：角色 · 代码页，右边写着这一组有几处。 */
+.gr-group-t {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+    padding: 11px 8px 4px;
+    font-size: 11px;
+    color: var(--g-text-dim);
+}
+
+.gr-group-t span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.gr-group-t em {
+    flex: none;
+    padding: 0 7px;
+    font-style: normal;
+    background: var(--g-input);
+    border-radius: 999px;
+}
+
+.gr-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    padding: 2px 6px;
+    border-radius: calc(8px * var(--g-radius));
+}
+
+.gr-row:hover {
+    background: var(--g-hover);
+}
+
+.gr-row.is-skip {
+    opacity: 0.75;
+}
+
+.gr-check {
+    flex: none;
+    margin: 0;
+    accent-color: var(--g-accent);
+}
+
+.gr-body {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    gap: 8px;
+    align-items: center;
+    padding: 2px 0;
+    overflow: hidden;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    background: none;
+    border: 0;
+}
+
+.gr-thumb {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    min-width: 12px;
+    min-height: 32px;
+}
+
+.gr-arrow {
+    flex: none;
+    font-size: 13px;
+    color: var(--g-text-dim);
+}
+
+.gr-pair {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    min-width: 0;
+    font-size: 12px;
+}
+
+.gr-val {
+    padding: 2px 7px;
+    overflow: hidden;
+    color: var(--g-text-dim);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    background: var(--g-input);
+    border-radius: calc(6px * var(--g-radius));
+}
+
+.gr-val.is-new {
+    color: var(--g-text);
+    background: color-mix(in srgb, var(--g-accent) 22%, transparent);
+}
+
+.gr-why {
+    flex: none;
+    max-width: 38%;
+    font-size: 11px;
+    color: var(--g-warn);
+}
+
+/* 只换这一处：指针落到这一行上才显形。 */
+.gr-one {
+    flex: none;
+    padding: 3px 10px;
+    font: inherit;
+    font-size: 12px;
+    color: var(--g-text);
+    visibility: hidden;
+    cursor: pointer;
+    background: var(--g-input);
+    border: 1px solid var(--g-line-strong);
+    border-radius: calc(7px * var(--g-radius));
+    opacity: 0;
+    transition: opacity calc(120ms * var(--g-motion)) ease;
+}
+
+.gr-row:hover .gr-one,
+.gr-row:focus-within .gr-one {
+    visibility: visible;
+    opacity: 1;
+}
+
+/* 底栏：左边一句统计，右边一颗主按钮，点不动时在旁边写明为什么。 */
+.gr-foot {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    padding: 9px 14px;
+    font-size: 12px;
+    color: var(--g-text-dim);
+    border-top: 1px solid var(--g-line);
+}
+
+.gr-count {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.gr-blocked {
+    flex: none;
+    max-width: 55%;
+    overflow: hidden;
+    color: var(--g-warn);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.gr-apply {
+    flex: none;
+    padding: 6px 18px;
+    font: inherit;
+    font-size: 13px;
+    color: var(--g-on-accent);
+    cursor: pointer;
+    background: var(--g-accent);
+    border: 0;
+    border-radius: calc(8px * var(--g-radius));
+}
+
+/* 删除排在替换前面，是次要的一档：描边，字用危险色。 */
+.gr-apply.is-delete {
+    color: var(--g-danger);
+    background: transparent;
+    border: 1px solid var(--g-line-strong);
+}
+
+.gr-apply.is-delete:not(:disabled):hover {
+    background: color-mix(in srgb, var(--g-danger) 12%, transparent);
+}
+
+.gr-apply:disabled {
+    color: var(--g-text-dim);
+    cursor: default;
+    background: var(--g-input);
+}
+
+/*
+ * 正在问「作品正在运行」的时候，把那个对话框顶到面板上面。
+ *
+ * 公用的命名与选择对话框排在 80 那一档（面板里弹出来的用），而查找替换自己浮在 300。不动
+ * 公用样式，只在问的这一刻认这个标记。
+ */
+body.gr-asking .name-dialog-backdrop {
+    z-index: 320;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .gr {
+        animation: none;
+    }
+
+    .gr-bar {
+        opacity: 1;
+        animation: none;
+    }
+
+    .gr-bar::after {
+        animation: none;
+    }
+
+    .gr-list,
+    .gr-chip,
+    .gr-one {
+        transition: none;
+    }
+}
+
+/* 空结果那句话里也能跟一块积木（「你是要找积木『如果 ◇ 那么』吗？」）。 */
+.gr-empty {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: center;
+    justify-content: center;
+}
+
+.gr-empty .bw-tip {
+    border-color: var(--g-line);
+}

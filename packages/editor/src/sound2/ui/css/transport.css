@@ -1,0 +1,198 @@
+/*
+ * 走带条的版式 —— 只有这一条浮岛的排布，别的什么都不管。
+ *
+ * 尺寸、圆角、玻璃、阴影全部来自 `tokens.css` 的 `--s2-*`，浮岛本身的定位来自
+ * `layout.css` 的 `.s2-float.is-toolbar`。**这里一个 --s2-* 都不重新定义，一个
+ * 色值字面量都没有。**
+ *
+ * 两条写法上的规矩，破了会出很难查的 bug：
+ *
+ * 1. **权重要写够，不能指望加载顺序。** 这个文件是 `Transport.tsx` 里 import 的，
+ *    而外壳是先 import 组件、后 import `tokens.css` —— 也就是说 tokens 比这里
+ *    **后**加载，同权重的规则一律是 tokens 赢。所以凡是要盖住 tokens 的地方，
+ *    选择器都比它多一个类。
+ *
+ * 2. **走带条的根同时挂着 `s2`**，而 `tokens.css` 里的 `.s2 .s2` 会把嵌套的 `s2`
+ *    压成 `height: auto; background: none`，`.s2` 自己还写着
+ *    `flex-direction: column`。三条都得明确顶回来，不然这条会变成一根竖着的、
+ *    没有玻璃的透明条 —— 第一版正是这么炸的。
+ *
+ * 类名用 `s2-tb-*`（toolbar）而不是旧的 `s2-tp-*`：`chrome.css` 里还留着一整套
+ * `.s2-tp-*`（那是别人的文件），撞了名字两边会互相打。
+ */
+
+/* ======================================================================
+ * 根：一行，40px，浮在画布上
+ * ==================================================================== */
+
+.s2.s2-tb.is-toolbar {
+    flex-direction: row;
+    /* 这条的全部意义所在：**永远不换行**（UI-SPEC 铁律 1）。 */
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: var(--s2-2);
+    height: var(--s2-toolbar);
+    min-height: var(--s2-toolbar);
+    padding: 0 var(--s2-3);
+    background: var(--s2-glass);
+    /* 溢出菜单要从底下掉出来，别裁掉它。 */
+    overflow: visible;
+}
+
+/*
+ * 谁都不许被挤扁。
+ *
+ * 放不下是靠**收进 `⋯`** 解决的，不是靠把图标压成一条缝 —— 一压就是"文字被
+ * 截断"（UI-SPEC 铁律 3）的另一种形式。
+ */
+.s2-tb > * {
+    flex: 0 0 auto;
+    min-width: 0;
+    white-space: nowrap;
+}
+
+/* ======================================================================
+ * 走带键与开关
+ * ==================================================================== */
+
+/*
+ * 工具栏上的键是**无框的**，鼠标碰到才浮出一块底。
+ *
+ * 一排各自带边框的小方块看着像表单不像工具栏，这是第一版被点名的观感问题。
+ * 选中态（节拍器亮着、循环开着）和播放键的强调色不在这里改，交给 tokens 的
+ * `.is-on` / `.is-primary`，所以两个 `:not()` 把它们让开。
+ */
+.s2-tb .s2-tb-key:not(.is-primary):not(.is-on) {
+    background: transparent;
+    border-color: transparent;
+}
+
+/* 上面那条权重比 tokens 的 hover 高，hover 得自己再写一遍，不然按了没反馈。 */
+.s2-tb .s2-tb-key:not(.is-primary):hover:not(:disabled) {
+    background: var(--g-hover);
+    border-color: transparent;
+}
+
+/* ======================================================================
+ * 读数
+ * ==================================================================== */
+
+/*
+ * 读数每一帧都在变，位数一多一少整条工具栏就跟着呼吸，量宽度的那个
+ * ResizeObserver 也会跟着抖。给一个下限钉住它。
+ *
+ * 只给下限不给上限：写死宽度就会截断长曲子的 `128:3:000`（铁律 3）。
+ */
+.s2-tb .s2-tb-clock {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: calc(var(--s2-fs-readout) * 11);
+    padding: 0 var(--s2-2);
+}
+
+/*
+ * 正在走的那个数字。
+ *
+ * 等宽数字：位数不变宽度就不变，`1` 和 `8` 一样宽，读数不会一边跳字一边抖。
+ * `contain` 是给浏览器的一句"这里面的改动出不去" —— 它每 50 毫秒就要换一次
+ * 内容，别让这一下惊动整条工具栏。
+ */
+.s2-tb .s2-tb-now {
+    display: inline-block;
+    font-variant-numeric: tabular-nums;
+    contain: layout paint;
+}
+
+/* ======================================================================
+ * 乐谱参数
+ * ==================================================================== */
+
+.s2-tb .s2-tb-fields {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s2-2);
+}
+
+/*
+ * 视图自己的工具挂进来的那条槽位（卷帘的画笔 / 框选 / 跟着音阶 / ⚙）。
+ *
+ * 上一版这些浮在画布左上角另起一条栏，和走带条上下并排、「量化」两边各有一
+ * 个 —— 看着就是两条栏在干同一件事。现在整块 portal 进走带条，界面上只有一条。
+ *
+ * `:empty` 时连间距都不占：没有视图挂东西时它必须完全不存在，否则走带条右边
+ * 会凭空多出一段空白，而且找不到是谁撑的。
+ */
+.s2-tb .s2-tb-tools {
+    display: inline-flex;
+    align-items: center;
+    min-width: 0;
+}
+
+.s2-tb .s2-tb-tools:empty {
+    display: none;
+}
+
+/* portal 进来的那一层：本身不是浮岛，只是走带条里的一组控件。 */
+.s2-tb .s2-tb-tools-in {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s2-2);
+    /* 和左边的读数/字段隔开，用分隔线而不是空隙：走带条已经很挤了。 */
+    margin-left: var(--s2-3);
+    padding-left: var(--s2-3);
+    border-left: var(--s2-border);
+}
+
+/*
+ * ⚙ 的弹出层现在挂在走带条里。走带条本身已经是 `overflow: visible`（第 39 行），
+ * `.s2-roll-pop` 又是 `position: absolute; top: 100%`，所以它会正常地从条子下面
+ * 掉出来，这里不用再补什么 —— 记一笔是因为"弹出层挂进一条工具栏"这件事第一反应
+ * 是会被裁掉，改到这儿的人容易顺手加一堆没用的 overflow 覆盖。
+ */
+
+.s2-tb .s2-tb-field {
+    display: inline-flex;
+    align-items: center;
+    /* ♩ 和数字之间的那道空隙，UI-SPEC 铁律 4。 */
+    gap: var(--s2-2);
+}
+
+.s2-tb .s2-tb-name {
+    color: var(--g-text-dim);
+    font-size: var(--s2-fs-dim);
+}
+
+/*
+ * BPM 框跟着旁边的小下拉走 24px。
+ *
+ * `bits.tsx` 的 `NumInput` 没有 sm 尺寸，而那个文件是冻结的 —— 一行里混着 28
+ * 和 24 两种高度，正是第一版"杂乱无章"的来源之一。
+ */
+.s2-tb .s2-tb-field > .s2-input {
+    height: var(--s2-h-sm);
+    padding: 0 var(--s2-2);
+    border-radius: var(--s2-r-xs);
+    font-size: var(--s2-fs-dim);
+}
+
+/* ======================================================================
+ * 溢出菜单
+ * ==================================================================== */
+
+/* `⋯` 是个字不是图标（图标表是冻结的，里面没有这一个），补上方钮的宽度。 */
+.s2-tb .s2-tb-more {
+    min-width: var(--s2-h-sm);
+}
+
+/* 收进来的东西在这里是竖着的一列，每行"标签 + 控件"，控件占满剩下的宽度。 */
+.s2-tb .s2-tb-menu .s2-row > .s2-select,
+.s2-tb .s2-tb-menu .s2-row > .s2-input {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+/* 菜单里的按钮是一条一条的菜单项，图标和文字左对齐才读得下去。 */
+.s2-tb .s2-tb-menu > .s2-btn {
+    justify-content: flex-start;
+}

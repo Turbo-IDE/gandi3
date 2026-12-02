@@ -1,0 +1,292 @@
+/*
+ * 通用拾色器（ui/ColourPicker.tsx）。
+ *
+ * 浮层：一块毛玻璃卡片，portal 到 body。色块：棋盘格打底、颜色铺在里层，半透明
+ * 的颜色才看得出是半透明。
+ */
+
+.cp-field {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.cp-field-hex {
+    font-family: var(--g-font-mono);
+    font-size: 11.5px;
+    color: var(--g-text-dim);
+    letter-spacing: 0.02em;
+}
+
+.cp-chip {
+    position: relative;
+    flex: 0 0 auto;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    overflow: hidden;
+    background:
+        repeating-conic-gradient(rgb(128 128 128 / 55%) 0% 25%, rgb(200 200 200 / 55%) 0% 50%) 0 / 8px 8px;
+    border: 1px solid var(--g-line-strong);
+    border-radius: calc(8px * var(--g-radius));
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 8%);
+    cursor: pointer;
+    transition:
+        transform calc(130ms * var(--g-motion)) ease,
+        box-shadow calc(130ms * var(--g-motion)) ease,
+        border-color calc(130ms * var(--g-motion)) ease;
+}
+
+.cp-chip:hover {
+    transform: scale(1.06);
+    border-color: var(--g-accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--g-accent) 30%, transparent);
+}
+
+.cp-chip:active {
+    transform: scale(0.97);
+}
+
+.cp-chip:disabled {
+    cursor: default;
+    opacity: 0.5;
+    transform: none;
+    box-shadow: none;
+}
+
+.cp-chip-fill {
+    position: absolute;
+    inset: 0;
+}
+
+.cp {
+    position: fixed;
+    z-index: 420;
+    width: 248px;
+    padding: 12px;
+    color: var(--g-text);
+    background: color-mix(in srgb, var(--g-panel-head) 92%, transparent);
+    -webkit-backdrop-filter: blur(calc(18px * var(--g-blur))) saturate(1.4);
+    backdrop-filter: blur(calc(18px * var(--g-blur))) saturate(1.4);
+    border: 1px solid var(--g-line-strong);
+    border-radius: calc(12px * var(--g-radius));
+    box-shadow:
+        0 18px 44px -14px rgb(0 0 0 / calc(55% * var(--g-shadow))),
+        0 2px 6px -2px rgb(0 0 0 / calc(30% * var(--g-shadow)));
+    animation: cp-pop calc(140ms * var(--g-motion)) cubic-bezier(0.16, 1, 0.3, 1);
+    user-select: none;
+}
+
+@keyframes cp-pop {
+    from { opacity: 0; transform: translateY(4px) scale(0.98); }
+    to { opacity: 1; transform: none; }
+}
+
+/* 正方形：往右下挪多远，饱和度和明度就各变多少，和绘画软件一致（#409）。 */
+.cp-sv {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: calc(8px * var(--g-radius));
+    cursor: crosshair;
+    touch-action: none;
+}
+
+.cp-sv-dot {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    transform: translate(-50%, -50%);
+    border: 2px solid #fff;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 40%);
+    pointer-events: none;
+}
+
+.cp-slider {
+    position: relative;
+    height: 12px;
+    margin-top: 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    touch-action: none;
+}
+
+.cp-hue {
+    background: linear-gradient(to right,
+        #f00 0%, #ff0 17%, #0f0 33%, #0ff 50%, #00f 67%, #f0f 83%, #f00 100%);
+}
+
+.cp-alpha {
+    background:
+        linear-gradient(to right, transparent, var(--c)),
+        repeating-conic-gradient(#888 0% 25%, #ccc 0% 50%) 0 / 8px 8px;
+}
+
+.cp-knob {
+    position: absolute;
+    top: 50%;
+    width: 14px;
+    height: 14px;
+    transform: translate(-50%, -50%);
+    background: #fff;
+    border: 1px solid rgb(0 0 0 / 35%);
+    border-radius: 50%;
+    box-shadow: 0 1px 3px rgb(0 0 0 / 40%);
+    pointer-events: none;
+}
+
+.cp-foot {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    margin-top: 12px;
+}
+
+.cp-preview {
+    flex: 0 0 auto;
+    width: 26px;
+    height: 26px;
+    overflow: hidden;
+    background: repeating-conic-gradient(#888 0% 25%, #ccc 0% 50%) 0 / 8px 8px;
+    border-radius: calc(7px * var(--g-radius));
+}
+
+.cp-preview span {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.cp-hex,
+.cp-a {
+    height: 26px;
+    padding: 0 8px;
+    font: inherit;
+    font-family: var(--g-font-mono);
+    font-size: 12px;
+    color: var(--g-text);
+    background: var(--g-input);
+    border: 1px solid transparent;
+    border-radius: calc(7px * var(--g-radius));
+    outline: none;
+    transition: border-color calc(120ms * var(--g-motion)) ease;
+}
+
+.cp-hex {
+    flex: 1 1 auto;
+    min-width: 0;
+    text-transform: uppercase;
+}
+
+.cp-a {
+    flex: 0 0 auto;
+    width: 52px;
+    -moz-appearance: textfield;
+}
+
+.cp-a::-webkit-inner-spin-button,
+.cp-a::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+}
+
+.cp-hex:focus,
+.cp-a:focus {
+    border-color: var(--g-accent);
+}
+
+.cp-eye {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    color: var(--g-text-dim);
+    background: var(--g-input);
+    border: 1px solid transparent;
+    border-radius: calc(7px * var(--g-radius));
+    cursor: pointer;
+    transition: color calc(120ms * var(--g-motion)) ease, background calc(120ms * var(--g-motion)) ease;
+}
+
+.cp-eye:hover {
+    color: var(--g-text);
+    background: var(--g-hover);
+}
+
+.cp-swatches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid color-mix(in srgb, var(--g-line) 70%, transparent);
+}
+
+.cp-swatch {
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    border: 1px solid rgb(0 0 0 / 25%);
+    border-radius: calc(6px * var(--g-radius));
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 12%);
+    cursor: pointer;
+    transition: transform calc(120ms * var(--g-motion)) ease;
+}
+
+.cp-swatch:hover {
+    transform: scale(1.15);
+}
+
+/* 精确数值：HSB / RGB / HSL 三格。 */
+.cp-channels {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    margin-top: 8px;
+}
+
+.cp-mode {
+    flex: 0 0 38px;
+    height: 26px;
+    padding: 0;
+    font: inherit;
+    font-size: 11px;
+    color: var(--g-text-dim);
+    cursor: pointer;
+    background: var(--g-input);
+    border: 0;
+    border-radius: calc(5px * var(--g-radius));
+}
+
+.cp-mode:hover {
+    color: var(--g-text);
+}
+
+.cp-channel {
+    flex: 1 1 0;
+    width: 0;
+    min-width: 0;
+    height: 26px;
+    padding: 0 4px;
+    font-family: var(--g-font-mono);
+    font-size: 12px;
+    color: var(--g-text);
+    text-align: center;
+    background: var(--g-input);
+    border: 1px solid transparent;
+    border-radius: calc(5px * var(--g-radius));
+    outline: none;
+    -moz-appearance: textfield;
+}
+
+.cp-channel:focus {
+    border-color: var(--g-accent);
+}
+
+.cp-channel::-webkit-inner-spin-button,
+.cp-channel::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+}

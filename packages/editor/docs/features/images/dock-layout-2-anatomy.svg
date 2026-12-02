@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 500" width="920" height="500"
+     font-family="'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" font-size="14">
+  <rect width="920" height="500" fill="#f6f7f9"/>
+  <text x="40" y="40" font-size="18" fill="#22262e">停靠区的结构：分栏 · 组 · 标签 · 浮窗</text>
+
+  <!-- 停靠区 -->
+  <rect x="40" y="66" width="700" height="330" rx="10" fill="#ffffff" stroke="#c6ccd6"/>
+  <text x="48" y="60" font-size="12" fill="#6b7280">停靠区（整个编辑器主体）</text>
+
+  <!-- 组 1 -->
+  <rect x="56" y="82" width="150" height="298" rx="7" fill="#eef1f6" stroke="#b9c1cd"/>
+  <rect x="56" y="82" width="150" height="30" rx="7" fill="#dfe5ee" stroke="#b9c1cd"/>
+  <rect x="62" y="88" width="58" height="18" rx="4" fill="#ffffff" stroke="#9aa5b5"/>
+  <text x="70" y="101" font-size="11" fill="#39404c">角色</text>
+  <text x="98" y="250" font-size="12" fill="#8b93a1" text-anchor="middle">面板内容</text>
+
+  <!-- 分隔条 -->
+  <rect x="210" y="82" width="6" height="298" rx="3" fill="#9aa5b5"/>
+
+  <!-- 组 2 -->
+  <rect x="220" y="82" width="150" height="298" rx="7" fill="#eef1f6" stroke="#b9c1cd"/>
+  <rect x="220" y="82" width="150" height="30" rx="7" fill="#dfe5ee" stroke="#b9c1cd"/>
+  <rect x="226" y="88" width="70" height="18" rx="4" fill="#ffffff" stroke="#9aa5b5"/>
+  <text x="234" y="101" font-size="11" fill="#39404c">积木栏</text>
+  <text x="295" y="250" font-size="12" fill="#8b93a1" text-anchor="middle">面板内容</text>
+
+  <!-- 分隔条 -->
+  <rect x="374" y="82" width="6" height="298" rx="3" fill="#9aa5b5"/>
+
+  <!-- 组 3：四个标签 -->
+  <rect x="384" y="82" width="340" height="298" rx="7" fill="#eef1f6" stroke="#b9c1cd"/>
+  <rect x="384" y="82" width="340" height="30" rx="7" fill="#dfe5ee" stroke="#b9c1cd"/>
+  <rect x="390" y="88" width="66" height="18" rx="4" fill="#ffffff" stroke="#4b78d8"/>
+  <text x="398" y="101" font-size="11" fill="#22262e">工作区</text>
+  <text x="466" y="101" font-size="11" fill="#7b8494">造型</text>
+  <text x="512" y="101" font-size="11" fill="#7b8494">声音</text>
+  <text x="558" y="101" font-size="11" fill="#7b8494">资源</text>
+  <text x="470" y="250" font-size="12" fill="#8b93a1" text-anchor="middle">当前标签的内容</text>
+
+  <!-- 浮窗 -->
+  <rect x="556" y="150" width="240" height="160" rx="8" fill="#e8effb" stroke="#4b78d8"/>
+  <rect x="556" y="150" width="240" height="28" rx="8" fill="#d5e2f7" stroke="#4b78d8"/>
+  <text x="566" y="169" font-size="11" fill="#22262e">舞台</text>
+  <text x="676" y="245" font-size="12" fill="#4b6ba8" text-anchor="middle">浮在所有面板上面</text>
+
+  <!-- 引线 -->
+  <path d="M126 396 L126 424" stroke="#8b93a1" fill="none"/>
+  <text x="126" y="440" font-size="12" fill="#39404c" text-anchor="middle">组：一叠面板，一次显示一个</text>
+  <path d="M213 396 L213 462" stroke="#8b93a1" fill="none"/>
+  <text x="213" y="478" font-size="12" fill="#39404c" text-anchor="middle">分隔条：拖它改两边的比例</text>
+  <path d="M470 112 L470 130 L560 130" stroke="#8b93a1" fill="none"/>
+  <text x="566" y="134" font-size="12" fill="#39404c">标签条</text>
+  <path d="M796 230 L830 230" stroke="#4b78d8" fill="none"/>
+  <text x="836" y="222" font-size="12" fill="#39404c">浮窗</text>
+  <text x="836" y="240" font-size="11" fill="#6b7280">不在这棵树里</text>
+  <path d="M740 96 L780 96" stroke="#8b93a1" fill="none"/>
+  <text x="786" y="92" font-size="12" fill="#39404c">分栏</text>
+  <text x="786" y="110" font-size="11" fill="#6b7280">横排三格</text>
+</svg>

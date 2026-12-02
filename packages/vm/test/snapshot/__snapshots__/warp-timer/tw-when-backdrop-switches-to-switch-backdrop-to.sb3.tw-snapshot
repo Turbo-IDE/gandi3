@@ -1,0 +1,29 @@
+// TW Snapshot
+// Input SHA-256: 503e54070a6a749f8ffbcfad08d64cff3c1abb9400a7519b623b3876bd97e54a
+
+// Sprite1 script
+(function factoryXYZ(thread) { const target = thread.target; const runtime = target.runtime; const stage = runtime.getTargetForStage();
+const b0 = runtime.getOpcodeFunction("looks_say");
+const b1 = globalState.blockUtility;
+const $fn = function funXYZ () {
+let a0, a1;
+a0 = {"MESSAGE":"end",}, b1.init(thread, "Ny4npe`j3|CTeaIS.:6O", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+retire(); return;
+};
+$fn.rebind = t => { thread = t; };
+return $fn; })
+
+// Sprite1 script
+(function factoryXYZ(thread) { const target = thread.target; const runtime = target.runtime; const stage = runtime.getTargetForStage();
+const b0 = runtime.getOpcodeFunction("looks_say");
+const b1 = globalState.blockUtility;
+const $fn = function funXYZ () {
+let a0, a1;
+a0 = {"MESSAGE":"plan 0",}, b1.init(thread, "2T.vCF,K}vA=XNZ=kY+v", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+runtime.ext_scratch3_looks._setBackdrop(stage, "backdrop2");
+retire(); return;
+};
+$fn.rebind = t => { thread = t; };
+return $fn; })

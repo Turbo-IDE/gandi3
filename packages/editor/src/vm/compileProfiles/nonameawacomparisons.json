@@ -1,0 +1,21 @@
+{
+    "id": "nonameawacomparisons",
+    "blocks": {
+        "true": {"returns": "boolean", "pure": true, "js": "true"},
+        "false": {"returns": "boolean", "pure": true, "js": "false"},
+        "equal": {"returns": "boolean", "pure": true, "raw": true, "js": "$a == $b"},
+        "notEqual": {"returns": "boolean", "pure": true, "raw": true, "js": "$a != $b"},
+        "equalNegative": {"returns": "boolean", "pure": true, "raw": true, "js": "(isNaN($a) || isNaN($b)) ? false : $a == 0 - $b"},
+        "equalPlusMinus": {"returns": "boolean", "pure": true, "raw": true, "js": "(isNaN($a) || isNaN($b)) ? false : ($a == 0 - $b || $a == $b)"},
+        "almostEqual2n": {"returns": "boolean", "pure": true, "raw": true, "js": "Math.round($a) == Math.round($b)"},
+        "almostEqual3n": {"returns": "boolean", "pure": true, "raw": true, "js": "Math.abs($a - $b) <= $c"},
+        "equalOrGreater": {"returns": "boolean", "pure": true, "raw": true, "js": "$a >= $b"},
+        "equalOrLess": {"returns": "boolean", "pure": true, "raw": true, "js": "$a <= $b"},
+        "between": {"returns": "boolean", "pure": true, "raw": true, "js": "$a < (+$b || 0) && (+$b || 0) < $c"},
+        "betweenEqual": {"returns": "boolean", "pure": true, "raw": true, "js": "$a <= (+$b || 0) && (+$b || 0) <= $c"},
+        "vertical": {"returns": "boolean", "pure": true, "raw": true, "js": "(isNaN($a) || isNaN($b)) ? false : ($a - ($b - 90)) % 180 == 0"},
+        "segment": {"returns": "number", "pure": true, "raw": true, "js": "Math.sqrt(Math.pow($x1 - $x2, 2) + Math.pow($y1 - $y2, 2))"},
+        "segment_one": {"returns": "boolean", "pure": true, "raw": true, "js": "Math.round(Math.sqrt(Math.pow($x1 - $x2, 2) + Math.pow($y1 - $y2, 2))) == $n"},
+        "segment_two": {"returns": "boolean", "pure": true, "raw": true, "js": "Math.round(Math.sqrt(Math.pow($x11 - $x12, 2) + Math.pow($y11 - $y12, 2))) == Math.round(Math.sqrt(Math.pow($x21 - $x22, 2) + Math.pow($y21 - $y22, 2)))"}
+    }
+}

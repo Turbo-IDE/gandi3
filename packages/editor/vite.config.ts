@@ -1,0 +1,238 @@
+import {defineConfig, type BuildOptions} from 'vite';
+import react from '@vitejs/plugin-react';
+import {webpackLoaderCompat, webpackLoaderCompatEsbuild} from './vite-plugin-webpack-loaders';
+import {engineStaleWarning} from './vite-plugin-engine-stale';
+import {uiScale} from './vite-plugin-ui-scale';
+import path from 'node:path';
+import fs from 'node:fs';
+import {createHash} from 'node:crypto';
+import {fileURLToPath} from 'node:url';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+/** 同一个 workspace 里的兄弟包（packages/<名字>）。 */
+const pkg = (...p: string[]) => path.resolve(here, '..', ...p);
+
+// The engine packages are consumed as source from the workspace rather than
+// installed copies, so changing them shows up here without a publish.
+const VM = pkg('vm');
+const RENDER = pkg('render');
+/*
+ * GANDI_BLOCKS_DIR 指到别处就用别处的积木库产物。
+ *
+ * packages/blocks 的编译产物有时是半成品（2026-09-06 那次把拖动弄坏了，还随手部署上线了）。
+ * 发布时把这个变量指到一份验过的产物（比如从上一个好的提交里取出来的那三个文件），
+ * 构建就不碰工作区里的那份。
+ */
+const BLOCKS = process.env.GANDI_BLOCKS_DIR ? path.resolve(process.env.GANDI_BLOCKS_DIR) : pkg('blocks');
+
+/**
+ * The compiled blocks, copied into the build.
+ *
+ * packages/blocks is loaded as plain scripts rather than imported (see
+ * src/blocks/loadBlockly), so the bundler never sees those files and would not
+ * put them anywhere.  The dev server reads them straight out of packages/blocks; a build has to carry its own copy, or the editor opens to a page
+ * that cannot make a workspace.
+ */
+const BLOCKS_DIR = 'blocks';
+
+/** 要随编译产物一起带走、也一起算版本号的那几个文件。 */
+const BLOCK_FILES = [
+    'blockly_compressed_vertical.js',
+    'blocks_compressed.js',
+    'blocks_compressed_vertical.js',
+    path.join('msg', 'messages.js'),
+    path.join('msg', 'scratch_msgs.js')
+];
+
+/**
+ * 积木产物的内容指纹，拼在脚本地址后面当 `?v=`。
+ *
+ * 这几个文件**名字里没有哈希**（它们是 Closure 编好的成品，照原名拷过去），而
+ * 页面里其余的 JS 都是 Vite 带哈希的。结果是部署之后：index.html 不缓存、新的
+ * index-xxxx.js 拿到了，积木那几个却还是浏览器缓存里的旧版 —— 新应用配旧积木，
+ * 积木栏当场报错。用户得清缓存或者换浏览器才好，而这两件事没人愿意做。
+ *
+ * 换个地址就换一份缓存：内容变了指纹就变，浏览器自然去取新的；内容没变的话地址
+ * 也没变，照旧命中缓存，不会平白多下 1.9 MB。
+ *
+ * 只在构建时算。开发服务器直接读旁边的仓库，本来就不缓存。
+ */
+const blocksVersion = (): string => {
+    try {
+        const hash = createHash('sha1');
+        for (const file of BLOCK_FILES) {
+            hash.update(fs.readFileSync(path.join(BLOCKS, file)));
+        }
+        return hash.digest('hex').slice(0, 10);
+    } catch {
+        // 读不到就不带版本号：地址退回原样，和以前一个行为。
+        return '';
+    }
+};
+
+const copyBlocks = (outDir = 'dist') => ({
+    name: 'gandi-copy-blocks',
+    apply: 'build' as const,
+    closeBundle() {
+        const out = path.join(here, outDir, BLOCKS_DIR);
+        const files = BLOCK_FILES;
+        for (const file of files) {
+            const from = path.join(BLOCKS, file);
+            const to = path.join(out, file);
+            fs.mkdirSync(path.dirname(to), {recursive: true});
+            fs.copyFileSync(from, to);
+        }
+        // The icons and cursors Blockly asks for by URL.
+        fs.cpSync(path.join(BLOCKS, 'media'), path.join(out, 'media'), {recursive: true});
+        const size = files.reduce(
+            (n, file) => n + fs.statSync(path.join(out, file)).size, 0
+        );
+        // eslint-disable-next-line no-console
+        console.log(`  copied blocks -> ${outDir}/${BLOCKS_DIR} ` +
+            `(${(size / 1048576).toFixed(1)} MB of script + media)`);
+    }
+});
+
+/*
+ * 嵌入包（`vite build --mode embed`，见 src/embed/index.ts）：给别的网站同页挂载用。
+ *
+ *  - 入口是 `gandi3.js`，名字固定，宿主按这个名字 import；其余文件带内容哈希，可以钉死缓存。
+ *  - base 是相对的：脚本、样式、worker 都按入口脚本自己的地址找，放在宿主的哪个目录下都行。
+ *  - public 里只带运行要的几样。音色库两百多兆不带：默认那套走 CDN，本地那几套宿主要的话自己放。
+ */
+const EMBED_OUT = 'dist-embed';
+const EMBED_PUBLIC = ['engine', 'tilemap', 'examples'];
+const EMBED_ROLLUP: NonNullable<BuildOptions['rollupOptions']> = {
+    /*
+     * 编辑器本体（boot.tsx）也是一个入口，而不只是 gandi3.js 动态 import 出来的 chunk：
+     * 当成 chunk 时 Rollup 拆出来的公共 chunk 互相引用，模块求值顺序和独立页面不一样，
+     * 模块顶层读 engine 的地方（scenes/thumbnails 等）会在引擎建好之前跑到。
+     * 设成入口后拆包的样子和独立页面（main.tsx 入口）一致。
+     */
+    input: {
+        gandi3: path.resolve(here, 'src/embed/index.ts'),
+        editor: path.resolve(here, 'src/boot.tsx'),
+        // 播放器同理：gandi3-player.js 是给宿主 import 的固定名字，本体 player/mount.tsx 也是入口。
+        'gandi3-player': path.resolve(here, 'src/player/index.ts'),
+        player: path.resolve(here, 'src/player/mount.tsx'),
+        runner: path.resolve(here, 'runner.html')
+    },
+    // 应用构建默认不保留入口的导出，嵌入包的入口就是给人 import 的。
+    preserveEntrySignatures: 'exports-only',
+    output: {
+        entryFileNames: chunk => ['gandi3', 'gandi3-player'].includes(chunk.name) ?
+            `${chunk.name}.js` : 'assets/[name]-[hash].js'
+    }
+};
+
+const copyPublic = (outDir: string, dirs: string[]) => ({
+    name: 'gandi-copy-public',
+    apply: 'build' as const,
+    closeBundle() {
+        for (const dir of dirs) {
+            fs.cpSync(path.join(here, 'public', dir), path.join(here, outDir, dir), {recursive: true});
+        }
+    }
+});
+
+export default defineConfig(({command, mode}) => ({
+    plugins: [
+        webpackLoaderCompat(), react(), copyBlocks(mode === 'embed' ? EMBED_OUT : 'dist'),
+        ...(mode === 'embed' ? [copyPublic(EMBED_OUT, EMBED_PUBLIC)] : []),
+        engineStaleWarning([VM, RENDER])
+    ],
+    ...(mode === 'embed' ? {base: './', publicDir: false as const} : {}),
+    // 界面大小：样式表里的像素乘上 --g-ui，见 vite-plugin-ui-scale.ts 和 src/ui/uiScale.ts。
+    css: {postcss: {plugins: [uiScale(path.resolve(here, 'src'))]}},
+    resolve: {
+        alias: {
+            '@': path.resolve(here, 'src'),
+            // scratch-render's package.json names a main that is not in the
+            // tree, so point at the entry directly.
+            'scratch-render': path.join(RENDER, 'src', 'index.js'),
+            'scratch-vm': path.join(VM, 'src', 'index.js'),
+            'scratch-blocks': path.join(BLOCKS, 'shim', 'vertical.js'),
+            /*
+             * The editor and the VM must share one instance of these, not each
+             * load its own; the editor declares them itself (package.json) and
+             * this pins the VM's requires to the same copy.
+             */
+            'scratch-storage': path.resolve(here, 'node_modules', 'scratch-storage'),
+            'scratch-audio': path.resolve(here, 'node_modules', 'scratch-audio'),
+            'scratch-svg-renderer': path.resolve(here, 'node_modules', '@turbowarp', 'scratch-svg-renderer')
+        },
+        dedupe: ['react', 'react-dom']
+    },
+    define: {
+        // scratch-vm and friends are written for a bundler that defines these.
+        'process.env.NODE_ENV': JSON.stringify(process.env.NODE_ENV || 'development'),
+        'process.env.DEBUG': 'false',
+        global: 'globalThis',
+        /*
+         * Where the compiled blocks bundles are; they are loaded as scripts
+         * rather than imported, see src/blocks/loadBlockly.
+         *
+         * The dev server reads them straight out of packages/blocks, so
+         * rebuilding the blocks and reloading picks the new build up.  A build
+         * carries its own copy beside itself; see copyBlocks above.
+         */
+        __BLOCKS_BASE__: JSON.stringify(
+            command === 'build' ?
+                `./${BLOCKS_DIR}` :
+                `/@fs/${BLOCKS.split(path.sep).join('/')}`
+        ),
+        // 积木产物的内容指纹，见 blocksVersion。开发时是空串。
+        __BLOCKS_VERSION__: JSON.stringify(command === 'build' ? blocksVersion() : ''),
+        // 打包那天的日期，「关于」页上显示。开发时是空串，那一行不画。
+        __BUILD_DATE__: JSON.stringify(command === 'build' ? new Date().toISOString().slice(0, 10) : '')
+    },
+    optimizeDeps: {
+        // The engine is CommonJS.  In a build the commonjs plugin handles
+        // that, but the dev server does not transform files outside
+        // node_modules, so these are pre-bundled by name -- the aliases above
+        // point the optimizer at the workspace packages.
+        include: [
+            'react', 'react-dom',
+            'scratch-vm', 'scratch-render', 'scratch-storage', 'scratch-audio'
+        ],
+        esbuildOptions: {
+            define: {global: 'globalThis'},
+            plugins: [webpackLoaderCompatEsbuild()]
+        }
+    },
+    server: {
+        port: 5173,
+        fs: {
+            // Reading source out of the other workspace packages.
+            allow: [here, VM, RENDER, BLOCKS]
+        }
+    },
+    // Workers are started with {type: 'module'}, and the agent sandbox worker
+    // loads QuickJS with a dynamic import, which an iife worker cannot split.
+    worker: {
+        format: 'es'
+    },
+    build: {
+        target: 'es2020',
+        sourcemap: true,
+        ...(mode === 'embed' ? {outDir: EMBED_OUT} : {}),
+        // runner.html：AI 的后台舞台（同源 iframe 里的一台独立 VM），见 src/runner/main.ts
+        rollupOptions: mode === 'embed' ? EMBED_ROLLUP : {
+            input: {main: path.resolve(here, 'index.html'), runner: path.resolve(here, 'runner.html')}
+        },
+        commonjsOptions: {
+            // The engine is CommonJS and lives outside node_modules, so the
+            // commonjs plugin has to be told to look at it -- otherwise the
+            // build cannot find a default export in any of it.
+            include: [/node_modules/, /packages[\/](vm|render|blocks)[\/]/],
+            // Its files mix require() with the odd ES import.
+            transformMixedEsModules: true,
+            // The webpack-loader shims hand back ES modules with a single
+            // default export, and the engine reaches for them with require()
+            // expecting the value itself -- a font's base64, a shader's text.
+            // Without this, require() gives back a namespace object wrapped
+            // round the value and the font never loads.
+            requireReturnsDefault: 'auto'
+        }
+    }
+}));

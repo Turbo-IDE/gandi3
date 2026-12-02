@@ -1,0 +1,89 @@
+/* The sound editor: the sprite's sounds down the side, the waveform beside. */
+
+.sound-editor {
+    display: flex;
+    width: 100%;
+    height: 100%;
+}
+
+.sound-main {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 10px;
+    gap: 10px;
+}
+
+.sound-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.sound-name {
+    flex: 0 1 220px;
+    padding: 5px 10px;
+    font: inherit;
+    font-size: 13px;
+    color: var(--g-text);
+    background: var(--g-btn);
+    border: 1px solid var(--g-line);
+    border-radius: calc(6px * var(--g-radius));
+}
+
+.sound-name:focus {
+    outline: none;
+    border-color: var(--g-accent);
+}
+
+.sound-length {
+    font-size: 11px;
+    color: var(--g-text-dim);
+}
+
+.sound-wave {
+    flex: 1 1 auto;
+    min-height: 120px;
+    background: var(--g-blocks-workspace);
+    border: 1px solid var(--g-line);
+    border-radius: calc(8px * var(--g-radius));
+    cursor: text;
+    touch-action: none;
+}
+
+.sound-actions,
+.sound-effects {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.sound-actions button,
+.sound-effects button {
+    padding: 4px 12px;
+    font: inherit;
+    font-size: 12px;
+    color: var(--g-text);
+    background: var(--g-btn);
+    border: 1px solid var(--g-line);
+    border-radius: calc(6px * var(--g-radius));
+    cursor: pointer;
+}
+
+.sound-actions button:hover:not(:disabled),
+.sound-effects button:hover {
+    border-color: var(--g-accent);
+    background: var(--g-hover);
+}
+
+.sound-actions button:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+.sound-hint {
+    font-size: 11px;
+    color: var(--g-text-dim);
+}

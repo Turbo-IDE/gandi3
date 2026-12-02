@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {build} from 'esbuild';
+const {outputFiles} = await build({entryPoints: ['src/codemode/commentFix.ts'], bundle: true, platform: 'node', format: 'esm', write: false});
+const {blockCommentFix} = await import(`data:text/javascript;base64,${Buffer.from(outputFiles[0].contents).toString('base64')}`);
+assert.equal(blockCommentFix('// hello\nlooks.say("hi");', 0)?.text, '/** hello */');
+assert.equal(blockCommentFix('/* hello */\nwait(1);', 0)?.text, '/** hello */');
+assert.equal(blockCommentFix('wait(1); // tail\nwait(2);', 9), null);
+assert.equal(blockCommentFix('/** saved */\nwait(1);', 0), null);
+assert.equal(blockCommentFix('// note\nconst x = 0;', 0), null);
+assert.equal(blockCommentFix('// note\nwait(', 0), null);
+assert.equal(blockCommentFix('// note\nif (true) { wait(1); }', 0)?.text, '/** note */');
+console.log('commentFix: safe leading comments, trailing/invalid/declaration rejection passed');

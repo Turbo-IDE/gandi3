@@ -1,0 +1,76 @@
+{
+ "tile": 32,
+ "tileHeight": 48,
+ "columns": 8,
+ "rows": 2,
+ "tiles": {
+  "1": {
+   "name": "草地"
+  },
+  "2": {
+   "name": "花地"
+  },
+  "3": {
+   "name": "泥土"
+  },
+  "4": {
+   "name": "石板"
+  },
+  "5": {
+   "name": "沙地"
+  },
+  "6": {
+   "name": "水",
+   "collide": "solid",
+   "tags": [
+    "水"
+   ]
+  },
+  "7": {
+   "name": "木板"
+  },
+  "8": {
+   "name": "深草"
+  },
+  "9": {
+   "name": "石块",
+   "collide": "solid"
+  },
+  "10": {
+   "name": "石墙",
+   "collide": "solid"
+  },
+  "11": {
+   "name": "木箱",
+   "collide": "solid"
+  },
+  "12": {
+   "name": "树篱",
+   "collide": "solid"
+  },
+  "13": {
+   "name": "松树",
+   "collide": "solid"
+  },
+  "14": {
+   "name": "圆树",
+   "collide": "solid"
+  },
+  "15": {
+   "name": "石头",
+   "collide": "solid"
+  },
+  "16": {
+   "name": "草丛"
+  }
+ },
+ "terrains": [],
+ "map": {
+  "orientation": "iso",
+  "tileWidth": 32,
+  "tileHeight": 16,
+  "cols": 16,
+  "rows": 16
+ },
+ "tags": []
+}

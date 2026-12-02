@@ -1,0 +1,659 @@
+/*
+ * 引擎层自己的一点样式。
+ *
+ * 分节、行、数字框这些用的是 paint2.css 的 .p2-*（Section.tsx 会把那份表 import
+ * 进来，不指望造型编辑器先打开过）。这里只放 paint2 没有的小东西：色点、chip、
+ * 标签胶囊、滑杆、槽位探针。只用 --g-* 令牌，换主题跟着变。
+ */
+
+/* 分节标题左边那颗色点 —— 引擎节和内置节唯一的视觉差别 */
+.eng-dot {
+    display: inline-block;
+    flex: none;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+}
+
+.eng-toggle {
+    display: flex;
+    flex: 1 1 auto;
+    gap: 5px;
+    align-items: center;
+    min-width: 0;
+    height: 22px;
+    padding: 0;
+    margin: 0 0 0 -6px;
+    padding-left: 6px;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    background: none;
+    border: 0;
+    border-radius: calc(4px * var(--g-radius));
+    cursor: pointer;
+}
+
+.eng-toggle:hover .p2-group-title {
+    color: var(--g-text);
+}
+
+.eng-toggle .p2-caret {
+    display: inline-block;
+    width: 10px;
+    font-size: 9px;
+    color: var(--g-text-dim);
+    transition: transform calc(160ms * var(--g-motion)) ease;
+}
+
+.eng-toggle .p2-caret:not(.is-open) {
+    transform: rotate(-90deg);
+}
+
+.eng-chip {
+    font-size: 10.5px;
+    padding: 1px 7px;
+    border-radius: 100px;
+    color: var(--g-text-dim);
+    background: color-mix(in srgb, var(--g-text) 12%, transparent);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+/* 作用域 chip：这一节改的是哪个物体 */
+.eng-scope {
+    color: var(--g-eng-physics, #35d0c4);
+}
+
+.eng-sections {
+    border-top: 1px solid var(--g-line);
+}
+
+.eng-hint {
+    flex: 1 0 100%;
+    font-size: 11px;
+    color: var(--g-warn);
+}
+
+.eng-note {
+    font-size: 11px;
+    line-height: 1.6;
+    color: var(--g-text-dim);
+}
+
+.eng-btn {
+    flex: 1 1 auto;
+    height: 26px;
+    padding: 0 10px;
+    font: inherit;
+    font-size: 11.5px;
+    color: var(--g-text-dim);
+    background: none;
+    border: 1px solid var(--g-line);
+    border-radius: calc(6px * var(--g-radius));
+    cursor: pointer;
+    transition: color calc(130ms * var(--g-motion)) ease, background calc(130ms * var(--g-motion)) ease;
+}
+
+.eng-btn:hover {
+    color: var(--g-text);
+    background: var(--g-hover);
+}
+
+.eng-btn.is-primary {
+    color: var(--g-on-accent);
+    background: var(--g-accent);
+    border-color: transparent;
+}
+
+/* 多选小胶囊 */
+.eng-tags {
+    display: flex;
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+
+.eng-tag {
+    font: inherit;
+    font-size: 11px;
+    padding: 2px 8px;
+    color: var(--g-text-dim);
+    background: none;
+    border: 1px solid var(--g-line);
+    border-radius: 100px;
+    cursor: pointer;
+}
+
+.eng-tag.is-on {
+    color: var(--g-on-accent);
+    background: var(--g-accent);
+    border-color: transparent;
+}
+
+/* 滑杆：轨道 4px，拇指 12px 白点 */
+.eng-slider {
+    flex: 1 1 0;
+    min-width: 0;
+    height: 4px;
+    margin: 0;
+    background: linear-gradient(to right, var(--g-accent) var(--k, 0%), var(--g-input) var(--k, 0%));
+    border-radius: 3px;
+    appearance: none;
+    cursor: ew-resize;
+}
+
+.eng-slider::-webkit-slider-thumb {
+    width: 12px;
+    height: 12px;
+    background: #fff;
+    border: 0;
+    border-radius: 50%;
+    box-shadow: 0 1px 3px rgb(0 0 0 / calc(50% * var(--g-shadow)));
+    appearance: none;
+}
+
+.eng-readout {
+    flex: 0 0 34px;
+    font-size: 11px;
+    color: var(--g-text-dim);
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+/* 档 3 的空地：画歪了不会顶坏检查器 */
+.eng-mount {
+    display: block;
+    flex: 1 1 auto;
+    min-width: 0;
+    contain: layout;
+}
+
+/* 槽位探针：按住 Alt，每个槽位浮出自己的名字 */
+body.eng-peek .eng-slot {
+    display: inline !important;
+    position: relative;
+}
+
+body.eng-peek .eng-slot::before {
+    content: attr(data-slot);
+    position: absolute;
+    top: -14px;
+    left: 0;
+    z-index: 50;
+    padding: 0 5px;
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 10px;
+    line-height: 14px;
+    color: var(--g-on-accent);
+    white-space: nowrap;
+    background: var(--g-accent);
+    border-radius: 3px 3px 0 0;
+    pointer-events: none;
+}
+
+body.eng-peek .eng-slot {
+    outline: 1px dashed var(--g-accent);
+    outline-offset: 1px;
+}
+
+/* 舞台叠加层：压在画布和监视器上，不吃鼠标 */
+.eng-stage-overlay {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+/* 舞台底下那排开关 */
+.eng-overlaybar {
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    min-height: 32px;
+    padding: 5px 8px;
+    background: var(--g-panel-head);
+    border-top: 1px solid var(--g-line);
+}
+
+.eng-tog {
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+    height: 22px;
+    padding: 0 9px;
+    font: inherit;
+    font-size: 11px;
+    color: var(--g-text-dim);
+    background: none;
+    border: 1px solid var(--g-line);
+    border-radius: 100px;
+    cursor: pointer;
+    transition: color calc(130ms * var(--g-motion)) ease, background calc(130ms * var(--g-motion)) ease;
+}
+
+.eng-tog:hover {
+    color: var(--g-text);
+}
+
+.eng-tog.is-on {
+    color: var(--g-text);
+    background: var(--g-hover);
+    border-color: transparent;
+}
+
+/* 调试面板「引擎」页 */
+.eng-debug {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 12px;
+}
+
+.eng-debug-empty {
+    padding: 24px;
+    color: var(--g-text-dim);
+    text-align: center;
+}
+
+.eng-debug-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 8px;
+}
+
+.eng-debug-card {
+    padding: 10px 12px;
+    background: var(--g-bg);
+    border-radius: calc(9px * var(--g-radius));
+}
+
+.eng-debug-card.is-sum {
+    border: 1px solid var(--g-line);
+}
+
+.eng-debug-label {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    font-size: 11px;
+    color: var(--g-text-dim);
+}
+
+.eng-debug-ms {
+    font-family: var(--g-font-mono);
+    font-size: 19px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.eng-debug-note {
+    font-size: 11px;
+    color: var(--g-text-dim);
+}
+
+.eng-debug-advice {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.eng-debug-row {
+    padding: 10px 12px;
+    background: var(--g-bg);
+    border-radius: calc(9px * var(--g-radius));
+}
+
+.eng-debug-fix {
+    display: flex;
+    align-items: center;
+    margin-top: 4px;
+    font-size: 12px;
+    color: var(--g-text-dim);
+}
+
+/* 舞台编辑：只有手柄接指针，别处照旧归舞台 */
+.eng-stage-overlay.is-edit [data-handle] {
+    pointer-events: auto;
+}
+
+.eng-tog-edit {
+    margin-left: auto;
+    font-weight: 600;
+}
+
+.eng-tog-edit.is-on {
+    color: var(--g-accent);
+    border-color: var(--g-accent);
+}
+
+/* ---------- 一节里的行：两列网格 ---------- */
+
+.eng-rows {
+    display: grid;
+    grid-template-columns: 52px minmax(0, 1fr);
+    column-gap: 8px;
+    row-gap: 7px;
+    align-items: center;
+    padding: 2px 0;
+}
+
+.eng-row-label {
+    min-width: 0;
+    overflow: hidden;
+    font-size: 11px;
+    color: var(--g-text-dim);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.eng-row-ctl {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.eng-row-ctl > * {
+    width: 100%;
+}
+
+.eng-row-wide {
+    grid-column: 1 / -1;
+    min-width: 0;
+}
+
+.eng-row-label.is-off,
+.eng-row-ctl.is-off,
+.eng-row-wide.is-off {
+    opacity: 0.5;
+}
+
+/* 一行放几个：等分，不折行；标签在控件里 */
+.eng-group {
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+}
+
+.eng-group > * {
+    min-width: 0;
+}
+
+.eng-group .p2-number {
+    min-width: 0;
+}
+
+.eng-group .p2-seg {
+    display: inline-flex;
+    width: 100%;
+}
+
+.eng-group .p2-seg button {
+    flex: 1 1 0;
+    justify-content: center;
+}
+
+.eng-cell {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    min-width: 0;
+}
+
+.eng-cell > :last-child {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.eng-cell-label {
+    flex: 0 0 auto;
+    font-size: 10.5px;
+    color: var(--g-text-dim);
+    white-space: nowrap;
+}
+
+/* 文本框：和 .p2-select 一个长相（paint2 的 .p2-text-input 是画布上改字用的，不是表单） */
+.eng-text {
+    width: 100%;
+    min-width: 0;
+    height: 30px;
+    padding: 0 9px;
+    font: inherit;
+    font-size: 12px;
+    color: var(--g-text);
+    background: var(--g-input);
+    border: 1px solid transparent;
+    border-radius: var(--p2-r-sm);
+    outline: none;
+    box-sizing: border-box;
+    transition: border-color calc(130ms * var(--g-motion)) ease, box-shadow calc(130ms * var(--g-motion)) ease;
+}
+
+.eng-text::placeholder {
+    color: var(--g-text-dim);
+}
+
+.eng-text:hover {
+    border-color: var(--g-line);
+}
+
+.eng-text:focus {
+    border-color: var(--g-accent);
+    box-shadow: 0 0 0 3px var(--p2-ring);
+}
+
+.eng-slider-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    min-width: 0;
+}
+
+.eng-rows .eng-hint {
+    flex: none;
+}
+
+/* 单独一行的开关 / 分段：按内容宽，不撑满整列 */
+.eng-row-ctl > .p2-seg {
+    width: auto;
+    align-self: flex-start;
+}
+
+.eng-group .p2-seg button {
+    padding: 0 6px;
+    white-space: nowrap;
+}
+
+/* 角色栏里的一列挂件 */
+.eng-items {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.eng-item {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    height: 24px;
+    padding: 0 6px;
+    font-size: 12px;
+    border-radius: var(--p2-r-sm);
+    background: color-mix(in srgb, var(--g-text) 4%, transparent);
+}
+
+.eng-item-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.eng-item-sum {
+    flex: 0 0 auto;
+    font-size: 11px;
+    color: var(--g-text-dim);
+}
+
+/* 一行右边的动作（发射器的「编辑效果」）：悬停时才出来 */
+.eng-item-act {
+    flex: none;
+    height: 20px;
+    padding: 0 7px;
+    font: inherit;
+    font-size: 11px;
+    color: var(--g-accent);
+    background: none;
+    border: 1px solid color-mix(in srgb, var(--g-accent) 45%, transparent);
+    border-radius: 5px;
+    cursor: pointer;
+    opacity: 0;
+}
+
+.eng-item:hover .eng-item-act,
+.eng-item-act:focus-visible {
+    opacity: 1;
+}
+
+/* 分段控件里的字不折行：窄的角色栏里「静止 / 动态 / 随脚本」也得排成一行 */
+.eng-rows .p2-seg button {
+    padding: 0 7px;
+    white-space: nowrap;
+}
+
+/* ---------- 控件那一格 ---------- */
+
+/*
+ * 控件和它右边的「回默认」在同一行：小圆箭头是贴着控件的附属物，自己占一整行时
+ * 每个改过的参数都会把右栏撑高一截，看着像出了错。
+ */
+.eng-ctl-line {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    min-width: 0;
+}
+
+.eng-ctl-line > :first-child {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.eng-revert {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    color: var(--g-text-dim, rgb(255 255 255 / 45%));
+    cursor: pointer;
+    background: none;
+    border: none;
+    border-radius: calc(5px * var(--g-radius));
+}
+
+.eng-revert:hover {
+    color: var(--g-text, #e8eaed);
+    background: rgb(255 255 255 / 8%);
+}
+
+/* 一排并列的按钮（光源预设那种）：字不折行，挤不下就自己小一点 */
+.eng-group .eng-btn {
+    padding-inline: 4px;
+    overflow: hidden;
+    font-size: 11px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/*
+ * 装配台页头里那一段：舞台显示 [关|选中|全部]  运行时。
+ * 和右边那句状态（「逐像素」）之间一条竖线隔开。
+ */
+.eng-guides {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    padding-right: 10px;
+    margin-right: 4px;
+    font-size: 11px;
+    color: var(--g-text-dim);
+    border-right: 1px solid var(--g-line);
+}
+
+.eng-guides:last-child {
+    padding-right: 0;
+    margin-right: 0;
+    border-right: 0;
+}
+
+.eng-guides-layer {
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+    white-space: nowrap;
+}
+
+/* 「运行时」：一颗按下 / 弹起的小按钮，按下的样子和分段里选中的那一档一样 */
+.eng-guides-run {
+    height: 22px;
+    padding: 0 8px;
+    font: inherit;
+    font-size: 11px;
+    color: var(--g-text-dim);
+    white-space: nowrap;
+    background: none;
+    border: 1px solid var(--g-line);
+    border-radius: calc(6px * var(--g-radius));
+    cursor: pointer;
+}
+
+.eng-guides-run:hover {
+    color: var(--g-text);
+}
+
+.eng-guides-run.is-on {
+    color: var(--g-text);
+    background: var(--g-panel-head);
+    border-color: transparent;
+    box-shadow: 0 1px 2px rgb(0 0 0 / calc(25% * var(--g-shadow)));
+}
+
+/* 三档分段：关 / 选中 / 全部 */
+.eng-overlay-seg {
+    display: inline-flex;
+    flex: none;
+    padding: 2px;
+    background: var(--g-hover);
+    border-radius: calc(7px * var(--g-radius));
+}
+
+.eng-overlay-seg button {
+    height: 22px;
+    padding: 0 8px;
+    font: inherit;
+    font-size: 11px;
+    color: var(--g-text-dim);
+    background: none;
+    border: none;
+    border-radius: calc(5px * var(--g-radius));
+    cursor: pointer;
+}
+
+.eng-overlay-seg button:hover {
+    color: var(--g-text);
+}
+
+.eng-overlay-seg button.is-on {
+    color: var(--g-text);
+    background: var(--g-panel-head);
+    box-shadow: 0 1px 2px rgb(0 0 0 / calc(25% * var(--g-shadow)));
+}
+

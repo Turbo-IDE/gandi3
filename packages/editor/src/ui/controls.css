@@ -1,0 +1,140 @@
+/*
+ * The stage controls, following Gandi 2.0: 48x24 rounded buttons in the
+ * project's three colours, half-lit until there is something to act on.
+ */
+
+.controls {
+    /* The bar is the whole width of the stage's header: the run buttons sit at
+       one end and the mode switches at the other, as they do in 2.0.  Without
+       this the row is only as wide as its contents and "push to the right"
+       has nothing to push against. */
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.control {
+    width: 48px;
+    height: 24px;
+    padding: 6px;
+    border-radius: calc(4px * var(--g-radius));
+    cursor: pointer;
+    user-select: none;
+    opacity: 0.5;
+    transition: opacity calc(120ms * var(--g-motion)) ease;
+}
+
+.control.is-active {
+    opacity: 1;
+}
+
+/* The flag is always live -- it is how a project starts. */
+.control.is-go {
+    background-color: #5fc454;
+    opacity: 1;
+}
+
+.control.is-go.is-active {
+    background-color: rgb(95 196 84 / 60%);
+    box-shadow: 0 0 6px rgb(45 140 255 / 80%);
+}
+
+.control.is-pause {
+    background-color: #f4be50;
+}
+
+.control.is-stop {
+    background-color: #ee6a5f;
+}
+
+/* Where the pointer is, beside the run buttons as 2.0 has it. */
+.controls-mouse {
+    /* 读数位数变化不能重排邻居；极端舞台尺寸仍在自己的格子里裁住。 */
+    flex: 0 1 11ch;
+    width: 11ch;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-left: 10px;
+    white-space: nowrap;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--g-accent);
+    font-variant-numeric: tabular-nums;
+}
+
+/*
+ * 右边那一组：帧率 │ 加速 编译 │ 画中画 全屏。
+ *
+ * 改怎么跑、怎么看舞台的东西都在这头，离开始 / 停止那三颗远一点 —— 2.0 就是这么摆的，
+ * 两类东西不会误按成对方。
+ *
+ * 只有一种按钮 `.tool`：同样大小、透明底、悬停一层底色；「开着」是橙色图标加一层淡橙底。
+ * 用橙色不用主色蓝：编辑器里到处都是蓝色，唯独这里要一眼看出「正开着」（2.0 的加速 / 编译
+ * 也是橙色）。图标全是 stageToolIcons 里那一套线条图，颜色跟着 color 走。
+ */
+.controls-tools {
+    display: flex;
+    flex: none;
+    gap: 2px;
+    align-items: center;
+    margin-left: auto;
+}
+
+.controls-tools .tool {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    min-width: 26px;
+    height: 26px;
+    padding: 0;
+    font: inherit;
+    color: var(--g-text-dim);
+    background: none;
+    border: 0;
+    border-radius: calc(6px * var(--g-radius));
+    cursor: pointer;
+    user-select: none;
+    transition: color calc(120ms * var(--g-motion)) ease,
+        background calc(120ms * var(--g-motion)) ease;
+}
+
+.controls-tools .tool:hover,
+.controls-tools .tool.is-open {
+    color: var(--g-text);
+    background: var(--g-hover);
+}
+
+.controls-tools .tool.is-on {
+    color: var(--g-warn);
+    background: color-mix(in srgb, var(--g-warn) 14%, transparent);
+}
+
+.controls-tools .tool.is-on:hover,
+.controls-tools .tool.is-on.is-open {
+    background: color-mix(in srgb, var(--g-warn) 22%, transparent);
+}
+
+/*
+ * 帧率角标：一颗写字的 .tool。它是**读数**不是开关，所以不管是几帧都是灭着的颜色、
+ * 没有底。橙色在这一排只表示「开着」（加速、编译、画中画）；以前 30 帧也染成橙色，
+ * 摆在加速旁边就像一个开着的开关，30 和 60 看着是两种状态，其实只是两个数。
+ */
+.controls-tools .tool.is-text {
+    padding: 0 7px;
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+/* 组与组之间那条细竖线 */
+.controls-sep {
+    flex: none;
+    width: 1px;
+    height: 14px;
+    margin: 0 5px;
+    background: var(--g-line);
+}

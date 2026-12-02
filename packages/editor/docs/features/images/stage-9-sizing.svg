@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="336" viewBox="0 0 900 336" font-family="'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">
+  <rect x="0" y="0" width="900" height="336" fill="#f6f7f9"/>
+  <rect x="0.5" y="0.5" width="899" height="335" fill="none" stroke="#d6dae0"/>
+
+  <text x="28" y="36" font-size="15" font-weight="600" fill="#2a2f36">同一个 501 × 327 的舞台面板，基准尺寸 480 × 360，三种模式各算出多大的舞台</text>
+
+  <!-- 固定 -->
+  <rect x="28" y="58" width="270" height="206" fill="#ffffff" stroke="#d6dae0"/>
+  <text x="44" y="82" font-size="14" font-weight="600" fill="#2a2f36">固定</text>
+  <rect x="44" y="94" width="238" height="150" fill="#e4e7ec"/>
+  <rect x="61" y="95" width="204" height="148" fill="#3b82f6"/>
+  <text x="163" y="160" font-size="14" font-weight="600" fill="#ffffff" text-anchor="middle">480 × 360</text>
+  <text x="163" y="182" font-size="11" fill="#dbeafe" text-anchor="middle">x −240…240   y −180…180</text>
+  <text x="163" y="258" font-size="11" fill="#8a93a0" text-anchor="middle">灰色是面板里空着的部分</text>
+
+  <!-- 跟随面板 / 横向扩展 -->
+  <rect x="315" y="58" width="270" height="206" fill="#ffffff" stroke="#d6dae0"/>
+  <text x="331" y="82" font-size="14" font-weight="600" fill="#2a2f36">跟随面板 ＝ 横向扩展</text>
+  <rect x="331" y="94" width="238" height="150" fill="#3b82f6"/>
+  <text x="450" y="160" font-size="14" font-weight="600" fill="#ffffff" text-anchor="middle">552 × 360</text>
+  <text x="450" y="182" font-size="11" fill="#dbeafe" text-anchor="middle">x −276…276   y −180…180</text>
+  <text x="450" y="258" font-size="11" fill="#8a93a0" text-anchor="middle">铺满面板，左右各多看到 36 格</text>
+
+  <!-- 纵向扩展 -->
+  <rect x="602" y="58" width="270" height="206" fill="#ffffff" stroke="#d6dae0"/>
+  <text x="618" y="82" font-size="14" font-weight="600" fill="#2a2f36">纵向扩展</text>
+  <rect x="618" y="94" width="238" height="150" fill="#3b82f6"/>
+  <text x="737" y="160" font-size="14" font-weight="600" fill="#ffffff" text-anchor="middle">480 × 313</text>
+  <text x="737" y="182" font-size="11" fill="#dbeafe" text-anchor="middle">x −240…240   y −156…156</text>
+  <text x="737" y="258" font-size="11" fill="#8a93a0" text-anchor="middle">铺满面板，上下反而少了 47 格</text>
+
+  <text x="44" y="288" font-size="12" fill="#4a5261">舞台就是 480 × 360，面板</text>
+  <text x="44" y="306" font-size="12" fill="#4a5261">多宽都不变。</text>
+
+  <text x="331" y="288" font-size="12" fill="#4a5261">高锁在基准的 360，宽按面板</text>
+  <text x="331" y="306" font-size="12" fill="#4a5261">的宽高比铺开。</text>
+
+  <text x="618" y="288" font-size="12" fill="#4a5261">宽锁在基准的 480，高按面板</text>
+  <text x="618" y="306" font-size="12" fill="#4a5261">算——面板是宽的，高就变矮。</text>
+
+  <text x="28" y="328" font-size="11" fill="#8a93a0">三种模式改的都是「舞台有多少格」，不是「一格有多大」——同一个角色在任何面板尺寸下看着一样大，变的是看得到多大范围。</text>
+</svg>

@@ -1,0 +1,68 @@
+/*
+ * "Ask and wait", along the bottom of the stage.
+ *
+ * Sized in the stage's own units and scaled with it, the way the monitors are:
+ * a prompt drawn at the editor's font size looks enormous on a small stage and
+ * tiny in full screen.
+ */
+.stage-question {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 10;
+    box-sizing: border-box;
+    padding: 6px;
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--g-blocks-field-text);
+    text-align: left;
+    background: var(--g-blocks-field);
+    border-top: 1px solid rgb(0 0 0 / 15%);
+}
+
+.stage-question-ask {
+    padding: 2px 4px 6px;
+    line-height: 1.45;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.stage-question-row {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+
+.stage-question-input {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 24px;
+    padding: 0 8px;
+    font: inherit;
+    color: var(--g-blocks-field-text);
+    background: var(--g-blocks-field);
+    border: 1px solid var(--g-accent);
+    border-radius: 100px;
+    outline: none;
+}
+
+.stage-question-send {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    background: var(--g-accent);
+    border: 0;
+    border-radius: 100px;
+    cursor: pointer;
+}
+
+.stage-question-send img {
+    width: 14px;
+    height: 14px;
+}

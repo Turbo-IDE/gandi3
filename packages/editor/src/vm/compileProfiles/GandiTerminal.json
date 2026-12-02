@@ -1,0 +1,8 @@
+{
+    "id": "GandiTerminal",
+    "blocks": {
+        "log": {
+            "sync": true
+        }
+    }
+}

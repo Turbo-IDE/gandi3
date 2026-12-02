@@ -1,0 +1,609 @@
+/*
+ * 状态图（Graph.tsx）。类名前缀 sg-。
+ *
+ * 层次：画布最暗（--g-bg）、节点抬起来（--g-panel-head，细描边 + 一层薄影），缩略图又落回一口暗井。
+ * 种类只用左边一条细色条和名字前的小图标区分：片段、混合空间、子动画机各一种轨道色，选中用强调色。
+ * 不发光（被嫌过「雷霆发光」）：选中是描边加粗，当前状态是一条进度。
+ */
+
+.sg {
+    --sg-clip: var(--g-track-1);
+    --sg-blend: var(--g-track-3);
+    --sg-machine: var(--g-track-5);
+    --sg-entry: var(--g-track-2);
+    --sg-any: var(--g-track-6);
+    --sg-exit: var(--g-track-4);
+    --sg-edge: color-mix(in srgb, var(--g-text-dim) 75%, transparent);
+
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    cursor: default;
+    user-select: none;
+    background-color: var(--g-bg);
+    background-image:
+        radial-gradient(circle, color-mix(in srgb, var(--g-line) 75%, transparent) 1px, transparent 1.3px),
+        radial-gradient(circle, color-mix(in srgb, var(--g-line-strong) 80%, transparent) 1.2px, transparent 1.6px);
+    outline: none;
+    touch-action: none;
+}
+
+.sg.is-space {
+    cursor: grab;
+}
+
+.sg.is-panning,
+.sg.is-panning * {
+    cursor: grabbing !important;
+}
+
+.sg.is-linking,
+.sg.is-linking * {
+    cursor: crosshair !important;
+}
+
+.sg-world {
+    position: absolute;
+    top: 0;
+    left: 0;
+    transform-origin: 0 0;
+}
+
+.sg-edges {
+    position: absolute;
+    top: 0;
+    left: 0;
+    overflow: visible;
+    pointer-events: none;
+}
+
+/* ---------- 线 ---------- */
+
+.sg-edge {
+    color: var(--sg-edge);
+    pointer-events: auto;
+    cursor: pointer;
+}
+
+.sg-edge-hit {
+    fill: none;
+    stroke: transparent;
+    stroke-width: 12px;
+    vector-effect: non-scaling-stroke;
+}
+
+.sg-edge-line {
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 1.5px;
+    vector-effect: non-scaling-stroke;
+    transition: stroke calc(100ms * var(--g-motion));
+}
+
+.sg-edge-arrow {
+    fill: currentcolor;
+}
+
+.sg-edge:hover {
+    color: var(--g-text);
+}
+
+.sg-edge.is-dim {
+    color: color-mix(in srgb, var(--g-text-dim) 30%, transparent);
+}
+
+.sg-edge.is-out {
+    color: var(--g-text);
+}
+
+.sg-edge.is-any .sg-edge-line {
+    stroke-dasharray: 5 4;
+}
+
+.sg-edge.is-any {
+    color: color-mix(in srgb, var(--sg-any) 70%, var(--g-text-dim));
+}
+
+path.sg-edge.is-entry {
+    color: color-mix(in srgb, var(--sg-entry) 60%, var(--g-text-dim));
+    pointer-events: none;
+    stroke-dasharray: 2 4;
+}
+
+.sg-edge.is-on {
+    color: var(--g-accent);
+}
+
+.sg-edge.is-on .sg-edge-line {
+    stroke-width: 2.25px;
+}
+
+.sg-edge.is-last {
+    color: var(--g-accent);
+    animation: sg-flash calc(700ms * var(--g-motion)) ease-out;
+}
+
+.sg-edge.is-last .sg-edge-line {
+    stroke-width: 2.25px;
+}
+
+@keyframes sg-flash {
+    0% {
+        opacity: 0.25;
+    }
+
+    35% {
+        opacity: 1;
+    }
+
+    100% {
+        opacity: 1;
+    }
+}
+
+.sg-link {
+    fill: none;
+    stroke: var(--g-accent);
+    stroke-width: 1.75px;
+    stroke-dasharray: 6 4;
+    vector-effect: non-scaling-stroke;
+}
+
+.sg-link.is-ok {
+    stroke-dasharray: none;
+}
+
+/* ---------- 节点 ---------- */
+
+.sg-node {
+    --sg-kind: var(--sg-clip);
+
+    position: absolute;
+    box-sizing: border-box;
+    display: flex;
+    gap: 9px;
+    align-items: center;
+    padding: 0 12px 0 10px;
+    cursor: grab;
+    background: var(--g-panel-head);
+    border: 1px solid var(--g-line-strong);
+    border-radius: calc(8px * var(--g-radius));
+    box-shadow: 0 1px 2px rgb(0 0 0 / calc(22% * var(--g-shadow))), 0 4px 12px rgb(0 0 0 / calc(16% * var(--g-shadow)));
+    transition: border-color calc(100ms * var(--g-motion)), box-shadow calc(100ms * var(--g-motion));
+}
+
+.sg-node.is-blend {
+    --sg-kind: var(--sg-blend);
+}
+
+.sg-node.is-machine {
+    --sg-kind: var(--sg-machine);
+}
+
+/* 子动画机：里面再描一圈，像一叠 */
+.sg-node.is-machine::after {
+    position: absolute;
+    inset: 3px;
+    pointer-events: none;
+    content: '';
+    border: 1px solid var(--g-line);
+    border-radius: calc(6px * var(--g-radius));
+}
+
+.sg-node:hover {
+    border-color: color-mix(in srgb, var(--g-text-dim) 70%, transparent);
+}
+
+.sg-node.is-on {
+    border-color: var(--g-accent);
+    box-shadow: 0 0 0 1px var(--g-accent), 0 4px 12px rgb(0 0 0 / calc(20% * var(--g-shadow)));
+}
+
+.sg-node.is-moving {
+    cursor: grabbing;
+    box-shadow: 0 0 0 1px var(--g-accent), 0 8px 22px rgb(0 0 0 / calc(28% * var(--g-shadow)));
+}
+
+.sg-node.is-live {
+    border-color: color-mix(in srgb, var(--g-accent) 70%, var(--g-line-strong));
+}
+
+.sg-node.is-target {
+    border-style: dashed;
+    border-color: color-mix(in srgb, var(--g-accent) 55%, var(--g-line-strong));
+}
+
+.sg-node.is-over {
+    border-style: solid;
+    border-color: var(--g-accent);
+    box-shadow: 0 0 0 1px var(--g-accent);
+}
+
+.sg-node-thumb {
+    display: grid;
+    flex: 0 0 auto;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    overflow: hidden;
+    color: var(--g-text-dim);
+    background: var(--g-bg);
+    border-radius: calc(5px * var(--g-radius));
+}
+
+.sg-node-thumb img {
+    max-width: 86%;
+    max-height: 86%;
+    image-rendering: pixelated;
+}
+
+.sg-node-text {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.sg-node-name {
+    display: flex;
+    gap: 5px;
+    align-items: center;
+    min-width: 0;
+    /* 缩小看全貌时名字不跟着缩到看不清：屏幕上至少按 85% 的字号画 */
+    font-size: calc(12.5px * max(1, 0.85 / var(--sg-k, 1)));
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--g-text);
+}
+
+/* 缩得很小时副标题（片段名、帧数）收起来，只留名字 */
+.sg-world.is-far .sg-node-sub {
+    display: none;
+}
+
+.sg-node-name > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.sg-node-name svg {
+    flex: 0 0 auto;
+    color: var(--sg-kind);
+}
+
+.sg-node-sub {
+    overflow: hidden;
+    font-size: 11px;
+    line-height: 14px;
+    color: var(--g-text-dim);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.sg-node-input {
+    box-sizing: border-box;
+    width: 100%;
+    height: 20px;
+    padding: 0 5px;
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--g-text);
+    background: var(--g-input);
+    border: 1px solid var(--g-accent);
+    border-radius: calc(4px * var(--g-radius));
+    outline: none;
+}
+
+/* 当前状态：底边一条进度 */
+.sg-node-progress {
+    position: absolute;
+    bottom: 3px;
+    left: 8px;
+    max-width: calc(100% - 16px);
+    height: 2px;
+    background: var(--g-accent);
+    border-radius: 1px;
+    transition: width calc(50ms * var(--g-motion)) linear;
+}
+
+/* 连线的圆点：右边框正中，悬停才出来 */
+.sg-port {
+    position: absolute;
+    top: 50%;
+    right: -7px;
+    box-sizing: border-box;
+    width: 13px;
+    height: 13px;
+    cursor: crosshair;
+    background: var(--g-panel-head);
+    border: 1.5px solid var(--g-text-dim);
+    border-radius: 50%;
+    opacity: 0;
+    transform: translateY(-50%);
+    transition: opacity calc(100ms * var(--g-motion)), transform calc(100ms * var(--g-motion));
+}
+
+.sg-port::after {
+    position: absolute;
+    inset: -6px;
+    content: '';
+    border-radius: 50%;
+}
+
+.sg-node:hover .sg-port,
+.sg-node.is-on .sg-port,
+.sg-node.is-source .sg-port {
+    opacity: 1;
+}
+
+.sg-port:hover,
+.sg-node.is-source .sg-port {
+    background: var(--g-accent);
+    border-color: var(--g-accent);
+    transform: translateY(-50%) scale(1.15);
+}
+
+.sg.is-linking .sg-node:not(.is-source) .sg-port,
+.sg.is-readonly .sg-port {
+    display: none;
+}
+
+.sg.is-readonly .sg-node {
+    cursor: default;
+}
+
+/* ---------- 入口 / 任意状态 / 出口 ---------- */
+
+.sg-pill {
+    position: absolute;
+    box-sizing: border-box;
+    display: inline-flex;
+    gap: 7px;
+    align-items: center;
+    justify-content: center;
+    /* 同节点名：缩小看全貌时不缩到看不清（框是定死的，放大得少一点） */
+    font-size: calc(11.5px * max(1, 0.7 / var(--sg-k, 1)));
+    font-weight: 500;
+    color: var(--g-text);
+    white-space: nowrap;
+    cursor: pointer;
+    background: var(--g-panel);
+    border: 1px solid var(--g-line-strong);
+    border-radius: 14px;
+    box-shadow: 0 1px 2px rgb(0 0 0 / calc(18% * var(--g-shadow)));
+}
+
+.sg-pill:hover {
+    border-color: color-mix(in srgb, var(--g-text-dim) 70%, transparent);
+}
+
+.sg-pill-dot {
+    flex: 0 0 auto;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+}
+
+.sg-pill.is-entry .sg-pill-dot {
+    background: var(--sg-entry);
+}
+
+.sg-pill.is-any {
+    border-style: dashed;
+}
+
+.sg-pill.is-any .sg-pill-dot {
+    border: 1.5px solid var(--sg-any);
+}
+
+.sg-pill.is-exit {
+    cursor: default;
+}
+
+.sg-pill.is-exit .sg-pill-dot {
+    background: var(--sg-exit);
+}
+
+.sg-pill em {
+    font-style: normal;
+    color: var(--g-text-dim);
+}
+
+.sg-pill.is-on,
+.sg-pill.is-source {
+    border-style: solid;
+    border-color: var(--g-accent);
+    box-shadow: 0 0 0 1px var(--g-accent);
+}
+
+.sg-pill.is-target {
+    border-style: dashed;
+    border-color: color-mix(in srgb, var(--g-accent) 55%, var(--g-line-strong));
+}
+
+.sg-pill.is-over {
+    border-style: solid;
+    border-color: var(--g-accent);
+}
+
+/* ---------- 框选、提示、角上的工具条 ---------- */
+
+.sg-box {
+    position: absolute;
+    pointer-events: none;
+    background: color-mix(in srgb, var(--g-accent) 10%, transparent);
+    border: 1px solid color-mix(in srgb, var(--g-accent) 70%, transparent);
+    border-radius: 2px;
+}
+
+.sg-hint {
+    position: absolute;
+    bottom: 12px;
+    left: 12px;
+    font-size: 11.5px;
+    color: var(--g-text-dim);
+    pointer-events: none;
+}
+
+.sg-tools {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    display: flex;
+    gap: 1px;
+    align-items: center;
+    padding: 3px;
+    background: var(--g-panel);
+    border: 1px solid var(--g-line);
+    border-radius: calc(7px * var(--g-radius));
+    box-shadow: 0 2px 8px rgb(0 0 0 / calc(18% * var(--g-shadow)));
+}
+
+.sg-tool {
+    display: grid;
+    place-items: center;
+    min-width: 26px;
+    height: 24px;
+    padding: 0 4px;
+    font: inherit;
+    font-size: 11.5px;
+    font-variant-numeric: tabular-nums;
+    color: var(--g-text-dim);
+    cursor: pointer;
+    background: none;
+    border: 0;
+    border-radius: calc(5px * var(--g-radius));
+}
+
+.sg-tool:hover {
+    color: var(--g-text);
+    background: var(--g-hover);
+}
+
+.sg-zoom {
+    min-width: 44px;
+}
+
+.sg-tools-sep {
+    width: 1px;
+    height: 14px;
+    margin: 0 3px;
+    background: var(--g-line);
+}
+
+/* ---------- 片段搜索浮层 ---------- */
+
+.sg-pop {
+    gap: 6px;
+    padding: 8px;
+}
+
+.sg-pop-search {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    height: 28px;
+    padding: 0 8px;
+    color: var(--g-text-dim);
+    background: var(--g-input);
+    border: 1px solid var(--g-line);
+    border-radius: calc(6px * var(--g-radius));
+}
+
+.sg-pop-search:focus-within {
+    border-color: var(--g-accent);
+}
+
+.sg-pop-search input {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 0;
+    font: inherit;
+    font-size: 12.5px;
+    color: var(--g-text);
+    background: none;
+    border: 0;
+    outline: none;
+}
+
+.sg-pop-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    max-height: 320px;
+    overflow-y: auto;
+}
+
+.sg-pop-list .anchor-pop-title {
+    margin: 6px 4px 2px;
+}
+
+.sg-pop-row {
+    display: flex;
+    flex: 0 0 auto;
+    gap: 8px;
+    align-items: center;
+    height: 34px;
+    padding: 0 6px;
+    font: inherit;
+    font-size: 12.5px;
+    color: var(--g-text);
+    text-align: left;
+    cursor: pointer;
+    background: none;
+    border: 0;
+    border-radius: calc(5px * var(--g-radius));
+}
+
+.sg-pop-row.is-active {
+    background: var(--g-hover);
+}
+
+.sg-pop-thumb {
+    display: grid;
+    flex: 0 0 auto;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    overflow: hidden;
+    color: var(--g-text-dim);
+    background: var(--g-bg);
+    border-radius: calc(4px * var(--g-radius));
+}
+
+.sg-pop-thumb img {
+    max-width: 86%;
+    max-height: 86%;
+    image-rendering: pixelated;
+}
+
+.sg-pop-thumb.is-blend {
+    color: var(--g-track-3);
+}
+
+.sg-pop-thumb.is-machine {
+    color: var(--g-track-5);
+}
+
+.sg-pop-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.sg-pop-meta {
+    flex: 0 0 auto;
+    font-size: 11px;
+    color: var(--g-text-dim);
+}
+
+.sg-pop-empty {
+    padding: 8px 6px;
+    font-size: 12px;
+    color: var(--g-text-dim);
+}

@@ -1,0 +1,236 @@
+/* 动画页「导入」对话框。层级用设置对话框那一档（300），下拉菜单抬到 320（设置对话框内部弹层）。 */
+
+.anim-imp-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 300;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgb(0 0 0 / 45%);
+}
+
+body:has(.anim-imp-backdrop) .p2-select-menu {
+    z-index: 320;
+}
+
+.anim-imp {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    width: min(760px, 100%);
+    max-height: calc(100vh - 32px);
+    padding: 20px;
+    overflow: auto;
+    color: var(--g-text);
+    background: var(--g-panel-solid, var(--g-panel));
+    border: 1px solid var(--g-line-strong);
+    border-radius: calc(12px * var(--g-radius));
+    box-shadow: 0 20px 50px rgb(0 0 0 / calc(45% * var(--g-shadow)));
+}
+
+.anim-imp-head {
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.anim-imp-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 20px;
+    min-height: 0;
+}
+
+.anim-imp-side {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.anim-imp-preview {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 300px;
+    overflow: hidden;
+    /* 透明的地方画成浅浅的棋盘格，看得出帧的边 */
+    background-color: var(--g-page);
+    background-image:
+        linear-gradient(45deg, rgb(127 127 127 / 12%) 25%, transparent 25%, transparent 75%, rgb(127 127 127 / 12%) 75%),
+        linear-gradient(45deg, rgb(127 127 127 / 12%) 25%, transparent 25%, transparent 75%, rgb(127 127 127 / 12%) 75%);
+    background-position: 0 0, 8px 8px;
+    background-size: 16px 16px;
+    border: 1px solid var(--g-line);
+    border-radius: calc(8px * var(--g-radius));
+}
+
+.anim-imp-preview canvas {
+    display: block;
+    image-rendering: pixelated;
+}
+
+.anim-imp-preview.is-empty {
+    flex-direction: column;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--g-text-dim);
+    background-image: none;
+}
+
+.anim-imp-summary {
+    font-size: 12px;
+    color: var(--g-text-dim);
+    font-variant-numeric: tabular-nums;
+}
+
+.anim-imp-form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.anim-imp-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    min-height: 30px;
+}
+
+.anim-imp-label {
+    flex: 0 0 84px;
+    font-size: 12px;
+    color: var(--g-text-dim);
+}
+
+.anim-imp-control {
+    display: flex;
+    flex: 1 1 0;
+    gap: 6px;
+    align-items: center;
+    min-width: 0;
+}
+
+.anim-imp-control > .p2-seg,
+.anim-imp-control > .p2-select {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.anim-imp-input {
+    flex: 1 1 0;
+    min-width: 0;
+    height: 30px;
+    padding: 0 8px;
+    font: inherit;
+    font-size: 12px;
+    color: var(--g-text);
+    background: var(--g-input);
+    border: 1px solid transparent;
+    border-radius: var(--p2-r-sm, calc(8px * var(--g-radius)));
+    outline: none;
+}
+
+.anim-imp-input:hover {
+    border-color: var(--g-line);
+}
+
+.anim-imp-input:focus {
+    background: var(--g-panel);
+    border-color: var(--g-accent);
+}
+
+.anim-imp-note {
+    font-size: 12px;
+    line-height: 18px;
+    color: var(--g-text-dim);
+}
+
+.anim-imp-clips {
+    display: flex;
+    flex-direction: column;
+    max-height: 168px;
+    overflow-y: auto;
+    border-top: 1px solid var(--g-line);
+    border-bottom: 1px solid var(--g-line);
+}
+
+.anim-imp-clip {
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 6px 0;
+    font-size: 12px;
+}
+
+.anim-imp-clip + .anim-imp-clip {
+    border-top: 1px solid var(--g-line);
+}
+
+.anim-imp-clip-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.anim-imp-clip-meta {
+    flex: 0 0 auto;
+    color: var(--g-text-dim);
+    font-variant-numeric: tabular-nums;
+}
+
+.anim-imp-error {
+    font-size: 12px;
+    color: var(--g-danger);
+}
+
+.anim-imp-foot {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.anim-imp-btn {
+    padding: 7px 20px;
+    font: inherit;
+    font-size: 13px;
+    color: var(--g-text-dim);
+    background: none;
+    border: 1px solid var(--g-line-strong);
+    border-radius: calc(8px * var(--g-radius));
+    cursor: pointer;
+}
+
+.anim-imp-btn:hover:not(:disabled) {
+    color: var(--g-text);
+}
+
+.anim-imp-btn.is-primary {
+    color: var(--g-on-accent);
+    background: var(--g-accent);
+    border-color: transparent;
+}
+
+.anim-imp-btn.is-primary:hover:not(:disabled) {
+    color: var(--g-on-accent);
+    filter: brightness(1.1);
+}
+
+.anim-imp-btn:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+@media (max-width: 720px) {
+    .anim-imp-body {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .anim-imp-preview {
+        height: 200px;
+    }
+}

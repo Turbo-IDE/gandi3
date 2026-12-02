@@ -1,0 +1,245 @@
+/*
+ * 「问题」面板。颜色全走 --g-* 令牌；三档严重程度的色条和调试面板的结论卡片一个做法。
+ */
+
+.glint {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+    font-size: 12.5px;
+    color: var(--g-text);
+    --glint-error: #ff5b3d;
+    --glint-warning: #f5a524;
+    --glint-hint: var(--g-accent);
+}
+
+/* ---- 工具条 ------------------------------------------------------------ */
+
+.glint-bar {
+    flex: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 8px;
+    align-items: center;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--g-line);
+    background: var(--g-panel-head);
+}
+
+.glint-spacer { flex: 1; }
+
+.glint-btn {
+    display: inline-flex;
+    align-items: center;
+    height: 26px;
+    padding: 0 10px;
+    font: inherit;
+    font-size: 12px;
+    color: var(--g-text);
+    background: var(--g-btn);
+    border: 1px solid var(--g-line);
+    border-radius: calc(8px * var(--g-radius));
+    cursor: pointer;
+    transition: background calc(120ms * var(--g-motion)) ease, transform calc(160ms * var(--g-motion)) cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.glint-btn:hover { background: var(--g-hover); }
+.glint-btn:active { transform: scale(0.96); }
+.glint-btn:disabled { opacity: 0.55; cursor: default; transform: none; }
+.glint-btn.is-on { color: var(--g-on-accent); background: var(--g-accent); border-color: transparent; }
+
+.glint-badge {
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+    font-variant-numeric: tabular-nums;
+    color: var(--g-text-dim);
+}
+
+.glint-badge b { font-weight: 600; }
+.glint-badge i { font-style: normal; opacity: 0.5; }
+.glint .is-error { color: var(--glint-error); }
+.glint .is-warning { color: var(--glint-warning); }
+.glint .is-hint { color: var(--glint-hint); }
+
+/* ---- 规则开关 ---------------------------------------------------------- */
+
+.glint-rules {
+    flex: none;
+    display: grid;
+    gap: 2px;
+    padding: 6px 10px 8px;
+    border-bottom: 1px solid var(--g-line);
+    background: color-mix(in srgb, var(--g-panel) 60%, transparent);
+}
+
+.glint-rule {
+    display: grid;
+    grid-template-columns: auto auto auto 1fr;
+    gap: 0 8px;
+    align-items: center;
+    padding: 3px 0;
+    cursor: pointer;
+}
+
+.glint-rule input { margin: 0; accent-color: var(--g-accent); }
+.glint-rule-name { white-space: nowrap; }
+.glint-rule-desc {
+    overflow: hidden;
+    color: var(--g-text-dim);
+    font-size: 11.5px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.glint-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--glint-hint);
+}
+
+.glint-dot.is-error { background: var(--glint-error); }
+.glint-dot.is-warning { background: var(--glint-warning); }
+
+/* ---- 结果 -------------------------------------------------------------- */
+
+.glint-body {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    padding: 8px 10px 14px;
+}
+
+.glint[data-scanning] .glint-body { opacity: 0.7; transition: opacity calc(120ms * var(--g-motion)) ease; }
+
+.glint-empty {
+    padding: 24px 14px;
+    text-align: center;
+    color: var(--g-text-dim);
+}
+
+.glint-empty h4 {
+    margin: 0 0 4px;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.4;
+    color: var(--g-text);
+}
+
+.glint-empty p {
+    max-width: 240px;
+    margin: 0 auto;
+    font-size: 11px;
+    line-height: 1.45;
+}
+
+.glint-group { margin-bottom: 10px; }
+
+.glint-group h3 {
+    position: sticky;
+    top: -8px;
+    z-index: 1;
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    margin: 0 0 6px;
+    padding: 6px 4px;
+    font-size: 12.5px;
+    font-weight: 600;
+    background: var(--g-panel);
+    cursor: pointer;
+    user-select: none;
+}
+
+.glint-group-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.glint-group-counts { display: inline-flex; gap: 8px; font-variant-numeric: tabular-nums; }
+
+.glint-chev {
+    flex: none;
+    width: 6px;
+    height: 6px;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: rotate(-45deg);
+    opacity: 0.6;
+    transition: transform calc(120ms * var(--g-motion)) ease;
+}
+
+.glint-chev.is-open { transform: rotate(45deg); }
+
+.glint-finding {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 3px 10px;
+    align-items: center;
+    margin-bottom: 6px;
+    padding: 8px 10px 8px 14px;
+    background: color-mix(in srgb, var(--g-panel) 70%, transparent);
+    border: 1px solid var(--g-line);
+    border-radius: calc(9px * var(--g-radius));
+}
+
+.glint-finding::before {
+    position: absolute;
+    top: 8px;
+    bottom: 8px;
+    left: 0;
+    width: 3px;
+    content: '';
+    background: var(--glint-hint);
+    border-radius: 0 2px 2px 0;
+}
+
+.glint-finding.is-error::before { background: var(--glint-error); }
+.glint-finding.is-warning::before { background: var(--glint-warning); }
+
+.glint-finding h4 {
+    grid-column: 1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    margin: 0;
+    font-size: 12.5px;
+    font-weight: 500;
+    line-height: 1.4;
+}
+
+.glint-finding p {
+    grid-column: 1;
+    max-width: 56ch;
+    margin: 0;
+    font-size: 11px;
+    line-height: 1.45;
+    color: var(--g-text-dim);
+}
+
+.glint-finding .glint-jump { grid-column: 2; grid-row: 1 / span 2; }
+
+.glint-tag {
+    display: inline-flex;
+    align-items: center;
+    height: 18px;
+    padding: 0 7px;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--g-on-accent);
+    background: var(--glint-hint);
+    border-radius: calc(9px * var(--g-radius));
+}
+
+.glint-finding.is-error .glint-tag { color: #fff; background: var(--glint-error); }
+.glint-finding.is-warning .glint-tag { color: #1c2330; background: var(--glint-warning); }
+
+/* 窄面板：跳转按钮落到下一行 */
+@container (max-width: 360px) {
+    .glint-finding { grid-template-columns: 1fr; }
+    .glint-finding .glint-jump { grid-column: 1; grid-row: auto; justify-self: start; }
+}
+
+.glint-body { container-type: inline-size; }

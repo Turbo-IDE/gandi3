@@ -1,0 +1,20 @@
+{
+    "id": "Biter",
+    "blocks": {
+        "and": {"pure": true, "raw": true, "js": "BigInt($A) & BigInt($B)"},
+        "or": {"pure": true, "raw": true, "js": "BigInt($A) | BigInt($B)"},
+        "xor": {"pure": true, "raw": true, "js": "BigInt($A) ^ BigInt($B)"},
+        "shl": {"pure": true, "raw": true, "js": "BigInt($A) << BigInt($B)"},
+        "shr": {"pure": true, "raw": true, "js": "BigInt($A) >> BigInt($B)"},
+        "not": {"pure": true, "raw": true, "js": "~BigInt($A)"},
+        "Dec2Bin": {"returns": "string", "pure": true, "raw": true, "js": "isNaN(Number($A)) ? '' : Number($A).toString(2)"},
+        "Bin2Dec": {"pure": true, "raw": true, "js": "parseInt($A, 2) || ''"},
+        "Dec2Hex": {"returns": "string", "pure": true, "raw": true, "js": "isNaN(Number($A)) ? '' : Number($A).toString(16)"},
+        "Bin2Hex": {"returns": "string", "pure": true, "raw": true, "js": "isNaN(Number($A)) ? '' : Number($A).toString(16)"},
+        "Hex2Dec": {"pure": true, "raw": true, "js": "parseInt($A, 16) || ''"},
+        "Hex2Bin": {"returns": "string", "pure": true, "raw": true, "js": "isNaN(parseInt($A, 16)) ? '' : parseInt($A, 16).toString(2)"},
+        "Rad2Rad": {"returns": "string", "pure": true, "raw": true, "js": "parseInt($A, Number($R)).toString(Number($B)) == 'NaN' ? '' : parseInt($A, Number($R)).toString(Number($B))"},
+        "Dec2Rad": {"returns": "string", "pure": true, "raw": true, "js": "Number($A).toString(Number($B)) == 'NaN' ? '' : Number($A).toString(Number($B))"},
+        "Rad2Dec": {"pure": true, "raw": true, "js": "parseInt($A, Number($R)) || ''"}
+    }
+}

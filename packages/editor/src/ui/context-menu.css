@@ -1,0 +1,257 @@
+/*
+ * The right-click menu, in 2.0's shape.
+ *
+ * These are the figures from 2.0's own context menu (components/context-menu),
+ * down to the two-layer shadow, so a menu opened on a sprite looks like a menu
+ * opened on a block: same card, same 208px, same hover.
+ */
+
+.context-menu {
+    position: fixed;
+    /*
+     * 500：右键菜单几乎总是从别的层里弹出来的，得压过它们。
+     *
+     * 顶栏那些往下拉的单子是 240，主题菜单里右键一张主题卡片就是从它里面弹的
+     * （原来 200，整块被盖住，只有超出右边缘的一小截露在外面，2026-09-09 修）。
+     * 后来舞台全屏（400）又盖了一层：全屏里右键一个变量监视器，「大字显示 / 滑杆」
+     * 那张单子在黑底下面，点不到。
+     *
+     * 比对话框（600）低：对话框开着的时候，它背后那张单子不该浮在它上面。
+     */
+    z-index: 500;
+    min-width: 208px;
+    margin: 2px 0 0; /* Below the cursor, comfortably. */
+    padding: 8px 0;
+    /*
+     * 比窗口还高就压进一屏、自己滚：矮窗口里角色的菜单有十七八项，原来伸到窗口底下
+     * 的那几项看不见也够不着。上下各留 8px，和 ContextMenu.tsx 的 EDGE_PX 是同一个数。
+     * 滚到头不带着后面的页面走；触屏上竖着拖就是滚。
+     */
+    max-height: calc(100vh - 16px);
+    max-height: calc(100dvh - 16px);
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--theme-text-primary) 22%, transparent) transparent;
+    font-size: 14px;
+    text-align: left;
+    background: var(--theme-color-300);
+    border: 1px solid var(--theme-color-200);
+    border-radius: calc(12px * var(--g-radius));
+    box-shadow: 0 4px 15px 2px rgb(0 0 0 / calc(20% * var(--g-shadow)));
+    animation: context-menu-in calc(120ms * var(--g-motion)) ease;
+}
+
+@keyframes context-menu-in {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+.context-menu-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 8px 16px;
+    font: inherit;
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--theme-text-primary);
+    text-align: left;
+    white-space: nowrap;
+    background: none;
+    border: 0;
+    cursor: pointer;
+    transition: calc(0.1s * var(--g-motion)) ease;
+}
+
+.context-menu-item:hover {
+    color: var(--g-on-accent);
+    background: var(--theme-brand-color);
+}
+
+/*
+ * 展开着子菜单的那一项一直亮着。
+ *
+ * 指针这会儿多半已经走到子菜单里了，父项不亮的话就看不出自己在哪一支上 ——
+ * 三层菜单尤其。
+ */
+.context-menu-item.is-open,
+.context-menu-item.is-open:hover {
+    color: var(--g-on-accent);
+    background: var(--theme-brand-color);
+}
+
+.context-menu-item.is-open .context-menu-icon {
+    opacity: 1;
+}
+
+/*
+ * 「还有下一层」的箭头。
+ *
+ * 用两条边转 45° 画出来，不用 › 那类字符：字符的大小和位置跟着字体走，换一套
+ * 字体就歪。它和 hint 共存 —— hint 在前，箭头永远在最右。
+ */
+.context-menu-arrow {
+    flex: 0 0 auto;
+    width: 6px;
+    height: 6px;
+    margin-left: 8px;
+    border-top: 1.5px solid currentcolor;
+    border-right: 1.5px solid currentcolor;
+    border-radius: calc(1px * var(--g-radius));
+    transform: rotate(45deg);
+    opacity: 0.55;
+}
+
+.context-menu-item:hover .context-menu-arrow,
+.context-menu-item.is-open .context-menu-arrow {
+    opacity: 1;
+}
+
+/*
+ * 子菜单和主卡片是同一张卡片，只是位置由父项算出来（见 ContextMenu.tsx），
+ * 所以不要那 2px 的下坠，也不要另写一份配色。
+ */
+.context-menu.is-submenu {
+    margin: 0;
+    animation: context-menu-slide-in calc(100ms * var(--g-motion)) ease;
+}
+
+.context-menu.is-submenu.is-left {
+    animation-name: context-menu-slide-in-left;
+}
+
+@keyframes context-menu-slide-in {
+    from {
+        opacity: 0;
+        transform: translateX(-2px);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+/* 从左边出来的就往左飘，别反着飞。 */
+@keyframes context-menu-slide-in-left {
+    from {
+        opacity: 0;
+        transform: translateX(2px);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .context-menu,
+    .context-menu.is-submenu {
+        animation: none;
+    }
+}
+
+/* 线上面多留 4px，和积木右键菜单的分隔线（.goog-menu-separator）同一个数。 */
+.context-menu-item.is-bordered {
+    margin-top: 4px;
+    border-top: 1px solid var(--theme-color-200);
+}
+
+/* 排第一的那一项上面没东西可分：有的菜单是拼出来的，拼完第一项还带着线。 */
+.context-menu-item.is-bordered:first-child {
+    margin-top: 0;
+    border-top: 0;
+}
+
+/*
+ * 危险项平时就是红字（图标跟着 currentcolor 一起红），和积木右键菜单的「删除」
+ * 一个样子：只在悬停时才红，扫一眼菜单分不出哪条会删东西。
+ */
+.context-menu-item.is-dangerous {
+    color: var(--theme-error-color);
+}
+
+.context-menu-item.is-dangerous:hover {
+    color: var(--theme-text-primary);
+    background: var(--theme-error-color-p3);
+}
+
+/*
+ * An item that does not apply is kept and greyed out rather than removed:
+ * a menu whose items move around between openings has to be read afresh every
+ * time.  It must not light up on hover either -- that would promise a click.
+ */
+.context-menu-item:disabled {
+    opacity: 0.38;
+    cursor: default;
+}
+
+.context-menu-item:disabled:hover {
+    color: var(--theme-text-primary);
+    background: none;
+}
+
+/*
+ * The icon column.
+ *
+ * Fixed width so every label in the menu starts at the same x, whether or not
+ * its own item has an icon -- a ragged left edge is what makes an icon menu
+ * look worse than a plain one.
+ */
+.context-menu-icon {
+    display: flex;
+    flex: 0 0 16px;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    opacity: 0.75;
+}
+
+.context-menu-item:hover:not(:disabled) .context-menu-icon {
+    opacity: 1;
+}
+
+.context-menu-label {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/*
+ * The shortcut, at the right end.
+ *
+ * This is where the menu teaches the keyboard: someone who opens the menu for
+ * 删除 twice and reads `Delete` beside it stops opening the menu.
+ */
+.context-menu-hint {
+    flex: 0 0 auto;
+    margin-left: 12px;
+    /* 字号跟着项走、灰色用 g500：和积木右键菜单的快捷键（.keyboard-shortcuts）一个样子。 */
+    color: var(--theme-color-g500, #6b7280);
+    font-variant-numeric: tabular-nums;
+}
+
+/* 亮起来的那一行底色是强调色，灰字压在上面看不清，跟着标签一起变色（积木菜单也是这样）。 */
+.context-menu-item:hover:not(:disabled) .context-menu-hint,
+.context-menu-item.is-open .context-menu-hint {
+    color: inherit;
+}
+
+/*
+ * A menu where **some** items have icons still lines up: the ones without get
+ * the same 16px of space, so nothing is indented differently from its
+ * neighbours.
+ */
+.context-menu:has(.has-icon) .context-menu-item:not(.has-icon) {
+    padding-left: 42px;
+}

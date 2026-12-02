@@ -1,0 +1,150 @@
+/*
+ * Opening a project, after 2.0's loader: three blocks sliding into place, one
+ * after the other, over everything else.
+ */
+
+.loader {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--g-text);
+    background: var(--g-page);
+    animation: loader-in calc(160ms * var(--g-motion)) ease-out;
+}
+
+@keyframes loader-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.loader-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+.loader-blocks {
+    width: 125px;
+    height: 150px;
+    margin-bottom: 8px;
+}
+
+.loader-blocks span {
+    display: block;
+    height: 30%;
+    margin-top: -4px;
+    text-align: left;
+}
+
+.loader-blocks svg {
+    transform: scale(calc(1.3 * var(--g-ui, 1)));
+    transform-origin: left;
+}
+
+/* The three run on the same 1.5s cycle, each starting a third later, so they
+   stack up from the top down. */
+.loader-top {
+    animation: loader-top-slide calc(1.5s * var(--g-motion)) ease infinite;
+}
+
+.loader-middle {
+    animation: loader-middle-slide calc(1.5s * var(--g-motion)) ease infinite;
+}
+
+.loader-bottom {
+    animation: loader-bottom-slide calc(1.5s * var(--g-motion)) ease infinite;
+}
+
+@keyframes loader-top-slide {
+    0% {
+        transform: translateY(50px);
+        opacity: 0;
+    }
+
+    33% {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+@keyframes loader-middle-slide {
+    0% {
+        transform: translateY(50px);
+        opacity: 0;
+    }
+
+    33% {
+        transform: translateY(50px);
+        opacity: 0;
+    }
+
+    66% {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+@keyframes loader-bottom-slide {
+    0% {
+        transform: translateY(50px);
+        opacity: 0;
+    }
+
+    66% {
+        transform: translateY(50px);
+        opacity: 0;
+    }
+
+    100% {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+.loader-title {
+    margin: 8px 0;
+    font-size: 30px;
+    font-weight: bold;
+}
+
+.loader-message {
+    font-size: 13px;
+    color: var(--g-text-dim);
+}
+
+/* 出错：方块停在原地不再滑动，原因用危险色显示，长一点的说明可以换行。 */
+.loader.is-error .loader-top,
+.loader.is-error .loader-middle,
+.loader.is-error .loader-bottom {
+    animation: none;
+}
+
+.loader.is-error .loader-message {
+    max-width: min(520px, 86vw);
+    color: var(--g-danger);
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    user-select: text;
+}
+
+/* 2.0 has no bar, but a project of ours can take half a minute and a count
+   alone does not show how much of it is left. */
+.loader-bar {
+    width: 240px;
+    height: 4px;
+    margin-top: 14px;
+    overflow: hidden;
+    background: var(--g-line);
+    border-radius: 100px;
+}
+
+.loader-bar-fill {
+    height: 100%;
+    background: var(--g-accent);
+    border-radius: 100px;
+    transition: width calc(120ms * var(--g-motion)) linear;
+}

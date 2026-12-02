@@ -1,0 +1,3765 @@
+[
+ {
+  "key": "motion_movesteps",
+  "opcode": "motion_movesteps",
+  "head": 3,
+  "literalLength": 3,
+  "softOptional": true,
+  "shape": "stack",
+  "statements": [],
+  "category": "运动",
+  "categoryKey": "motion",
+  "colour": "#4C97FF",
+  "parts": [
+   {
+    "lit": "移动",
+    "core": "移动",
+    "soft": false
+   },
+   {
+    "slot": {
+     "kind": "number",
+     "input": "STEPS",
+     "field": "NUM",
+     "shadow": "math_number",
+     "fallback": "10"
+    }
+   },
+   {
+    "lit": "步",
+    "core": "步",
+    "soft": false
+   }
+  ]
+ },
+ {
+  "key": "motion_movegrids",
+  "opcode": "motion_movegrids",
+  "head": 6,
+  "literalLength": 6,
+  "softOptional": true,
+  "shape": "stack",
+  "statements": [],
+  "category": "运动",
+  "categoryKey": "motion",
+  "colour": "#4C97FF",
+  "parts": [
+   {
+    "lit": "移动",
+    "core": "移动",
+    "soft": false
+   },
+   {
+    "slot": {
+     "kind": "number",
+     "input": "GRIDS",
+     "field": "NUM",
+     "shadow": "math_number",
+     "fallback": "1"
+    }
+   },
+   {
+    "lit": "格",
+    "core": "格",
+    "soft": false
+   },
+   {
+    "lit": "(",
+    "core": "(",
+    "soft": true
+   },
+   {
+    "lit": "40步",
+    "core": "40步",
+    "soft": false
+   },
+   {
+    "lit": ")",
+    "core": ")",
+    "soft": true
+   }
+  ]
+ },
+ {
+  "key": "motion_turnright",
+  "opcode": "motion_turnright",
+  "head": 3,
+  "literalLength": 5,
+  "softOptional": true,
+  "shape": "stack",
+  "statements": [],
+  "category": "运动",
+  "categoryKey": "motion",
+  "colour": "#4C97FF",
+  "parts": [
+   {
+    "lit": "向右旋转",
+    "core": "向右旋转",
+    "soft": false
+   },
+   {
+    "slot": {
+     "kind": "number",
+     "input": "DEGREES",
+     "field": "NUM",
+     "shadow": "math_number",
+     "fallback": "15"
+    }
+   },
+   {
+    "lit": "度",
+    "core": "度",
+    "soft": false
+   }
+  ]
+ },
+ {
+  "key": "motion_turnleft",
+  "opcode": "motion_turnleft",
+  "head": 3,
+  "literalLength": 5,
+  "softOptional": true,
+  "shape": "stack",
+  "statements": [],
+  "category": "运动",
+  "categoryKey": "motion",
+  "colour": "#4C97FF",
+  "parts": [
+   {
+    "lit": "向左旋转",
+    "core": "向左旋转",
+    "soft": false
+   },
+   {
+    "slot": {
+     "kind": "number",
+     "input": "DEGREES",
+     "field": "NUM",
+     "shadow": "math_number",
+     "fallback": "15"
+    }
+   },
+   {
+    "lit": "度",
+    "core": "度",
+    "soft": false
+   }
+  ]
+ },
+ {
+  "key": "motion_goto",
+  "opcode": "motion_goto",
+  "head": 2,
+  "literalLength": 2,
+  "softOptional": true,
+  "shape": "stack",
+  "statements": [],
+  "category": "运动",
+  "categoryKey": "motion",
+  "colour": "#4C97FF",
+  "parts": [
+   {
+    "lit": "移到",
+    "core": "移到",
+    "soft": false
+   },
+   {
+    "slot": {
+     "kind": "menu",
+     "input": "TO",
+     "field": "TO",
+     "shadow": "motion_goto_menu",
+     "options": [
+      {
+       "label": "随机位置",
+       "value": "_random_"
+      },
+      {
+       "label": "鼠标指针",
+       "value": "_mouse_"
+      }
+     ],
+     "fallback": ""
+    }
+   }
+  ]
+ },
+ {
+  "key": "motion_gotoxy",
+  "opcode": "motion_gotoxy",
+  "head": 7,
+  "literalLength": 2,
+  "softOptional": true,
+  "shape": "stack",
+  "statements": [],
+  "category": "运动",
+  "categoryKey": "motion",
+  "colour": "#4C97FF",
+  "parts": [
+   {
+    "lit": "移到",
+    "core": "移到",
+    "soft": false
+   },
+   {
+    "lit": "x",
+    "core": "x",
+    "soft": true
+   },
+   {
+    "lit": ":",
+    "core": ":",
+    "soft": true
+   },
+   {
+    "slot": {
+     "kind": "number",
+     "input": "X",
+     "field": "NUM",
+     "shadow": "math_number",
+     "fallback": "0"
+    }
+   },
+   {
+    "lit": "y",
+    "core": "y",
+    "soft": true
+   },
+   {
+    "lit": ":",
+    "core": ":",
+    "soft": true
+   },
+   {
+    "slot": {
+     "kind": "number",
+     "input": "Y",
+     "field": "NUM",
+     "shadow": "math_number",
+     "fallback": "0"
+    }
+   }
+  ]
+ },
+ {
+  "key": "motion_glideto",
+  "opcode": "motion_glideto",
+  "head": 4,
+  "literalLength": 6,
+  "softOptional": true,
+  "shape": "stack",
+  "statements": [],
+  "category": "运动",
+  "categoryKey": "motion",
+  "colour": "#4C97FF",
+  "parts": [
+   {
+    "lit": "在",
+    "core": "在",
+    "soft": false
+   },
+   {
+    "slot": {
+     "kind": "number",
+     "input": "SECS",
+     "field": "NUM",
+     "shadow": "math_number",
+     "fallback": "1"
+    }
+   },
+   {
+    "lit": "秒内滑行到",
+    "core": "秒内滑行到",
+    "soft": false
+   },
+   {
+    "slot": {
+     "kind": "menu",
+     "input": "TO",
+     "field": "TO",
+     "shadow": "motion_glideto_menu",
+     "options": [
+      {
+       "label": "随机位置",
+       "value": "_random_"
+      },
+      {
+       "label": "鼠标指针",
+       "value": "_mouse_"
+      }
+     ],
+     "fallback": ""
+    }
+   }
+  ]
+ },
+ {
+  "key": "motion_glidesecstoxy",
+  "opcode": "motion_glidesecstoxy",
+  "head": 9,
+  "literalLength": 6,
+  "softOptional": true,
+  "shape": "stack",
+  "statements": [],
+  "category": "运动",
+  "categoryKey": "motion",
+  "colour": "#4C97FF",
+  "parts": [
+   {
+    "lit": "在",
+    "core": "在",
+    "soft": false
+   },
+   {
+    "slot": {
+     "kind": "number",
+     "input": "SECS",
+     "field": "NUM",
+     "shadow": "math_number",
+     "fallback": "1"
+    }
+   },
+   {
+    "lit": "秒内滑行到",
+    "core": "秒内滑行到",
+    "soft": false
+   },
+   {
+    "lit": "x",
+    "core": "x",
+    "soft": true
+   },
+   {
+    "lit": ":",
+    "core": ":",
+    "soft": true
+   },
+   {
+    "slot": {
+     "kind": "number",
+     "input": "X",
+     "field": "NUM",
+     "shadow": "math_number",
+     "fallback": "0"
+    }
+   },
+   {
+    "lit": "y",
+    "core": "y",
+    "soft": true
+   },
+   {
+    "lit": ":",
+    "core": ":",
+    "soft": true
+   },
+   {
+    "slot": {
+     "kind": "number",
+     "input": "Y",
+     "field": "NUM",
+     "shadow": "math_number",
+     "fallback": "0"
+    }
+   }
+  ]
+ },
+ {
+  "key": "motion_pointindirection",
+  "opcode": "motion_pointindirection",
+  "head": 3,
+  "literalLength": 4,
+  "softOptional": true,
+  "shape": "stack",
+  "statements": [],
+  "category": "运动",
+  "categoryKey": "motion",
+  "colour": "#4C97FF",
+  "parts": [
+   {
+    "lit": "面向",
+    "core": "面向",
+    "soft": false
+   },
+   {
+    "slot": {
+     "kind": "number",
+     "input": "DIRECTION",
+     "field": "NUM",
+     "shadow": "math_angle",
+     "fallback": "90"
+    }
+   },
+   {
+    "lit": "方向",
+    "core": "方向",
+    "soft": false
+   }
+  ]
+ },
+ {
+  "key": "motion_pointtowards",
+  "opcode": "motion_pointtowards",
+  "head": 2,
+  "literalLength": 2,
+  "softOptional": true,
+  "shape": "stack",
+  "statements": [],
+  "category": "运动",
+  "categoryKey": "motion",
+  "colour": "#4C97FF",
+  "parts": [
+   {
+    "lit": "面向",
+    "core": "面向",
+    "soft": false
+   },
+   {
+    "slot": {
+     "kind": "menu",
+     "input": "TOWARDS",
+     "field": "TOWARDS",
+     "shadow": "motion_pointtowards_menu",
+     "options": [
+      {
+       "label": "鼠标指针",
+       "value": "_mouse_"
+      }
+     ],
+     "fallback": ""
+    }
+   }
+  ]
+ },
+ {
+  "key": "motion_changexby",
+  "opcode": "motion_changexby",
+  "head": 2,
+  "literalLength": 6,
+  "softOptional": true,
+  "shape": "stack",
+  "statements": [],
+  "category": "运动",
+  "categoryKey": "motion",
+  "colour": "#4C97FF",
+  "parts": [
+   {
+    "lit": "将x坐标增加",
+    "core": "将x坐标增加",
+    "soft": false
+   },
+   {
+    "slot": {
+     "kind": "number",
+     "input": "DX",
+     "field": "NUM",
+     "shadow": "math_number",
+     "fallback": "10"
+    }
+   }
+  ]
+ },
+ {
+  "key": "motion_setx",
+  "opcode": "motion_setx",
+  "head": 2,
+  "literalLength": 6,
+  "softOptional": true,
+  "shape": "stack",
+  "statements": [],
+  "category": "运动",
+  "categoryKey": "motion",
+  "colour": "#4C97FF",
+  "parts": [
+   {
+    "lit": "将x坐标设为",
+    "core": "将x坐标设为",
+    "soft": false
+   },
+   {
+    "slot": {
+     "kind": "number",
+     "input": "X",
+     "field": "NUM",
+     "shadow": "math_number",
+     "fallback": "0"
+    }
+   }
+  ]
+ },
+ {
+  "key": "motion_changeyby",
+  "opcode": "motion_changeyby",
+  "head": 2,
+  "literalLength": 6,
+  "softOptional": true,
+  "shape": "stack",
+  "statements": [],
+  "category": "运动",
+  "categoryKey": "motion",
+  "colour": "#4C97FF",
+  "parts": [
+   {
+    "lit": "将y坐标增加",
+    "core": "将y坐标增加",
+    "soft": false
+   },
+   {
+    "slot": {
+     "kind": "number",
+     "input": "DY",
+     "field": "NUM",
+     "shadow": "math_number",
+     "fallback": "10"
+    }
+   }
+  ]
+ },
+ {
+  "key": "motion_sety",
+  "opcode": "motion_sety",
+  "head": 2,
+  "literalLength": 6,
+  "softOptional": true,
+  "shape": "stack",
+  "statements": [],
+  "category": "运动",
+  "categoryKey": "motion",
+  "colour": "#4C97FF",
+  "parts": [
+   {
+    "lit": "将y坐标设为",
+    "core": "将y坐标设为",
+    "soft": false
+   },
+   {
+    "slot": {
+     "kind": "number",
+     "input": "Y",
+     "field": "NUM",
+     "shadow": "math_number",
+     "fallback": "0"
+    }
+   }
+  ]
+ },
+ {
+  "key": "motion_ifonedgebounce",
+  "opcode": "motion_ifonedgebounce",
+  "head": 1,
+  "literalLength": 7,
+  "softOptional": true,
+  "shape": "stack",
+  "statements": [],
+  "category": "运动",
+  "categoryKey": "motion",
+  "colour": "#4C97FF",
+  "parts": [
+   {
+    "lit": "碰到边缘就反弹",
+    "core": "碰到边缘就反弹",
+    "soft": false
+   }
+  ]
+ },
+ {
+  "key": "motion_setrotationstyle",
+  "opcode": "motion_setrotationstyle",
+  "head": 2,
+  "literalLength": 7,
+  "softOptional": true,
+  "shape": "stack",
+  "statements": [],
+  "category": "运动",
+  "categoryKey": "motion",
+  "colour": "#4C97FF",
+  "parts": [
+   {
+    "lit": "将旋转方式设为",
+    "core": "将旋转方式设为",
+    "soft": false
+   },
+   {
+    "slot": {
+     "kind": "menu",
+     "field": "STYLE",
+     "options": [
+      {
+       "label": "左右翻转",
+       "value": "left-right"
+      },
+      {
+       "label": "不可旋转",
+       "value": "don't rotate"
+      },
+      {
+       "label": "任意旋转",
+       "value": "all around"
+      }
+     ],
+     "fallback": "left-right"
+    }
+   }
+  ]
+ },
+ {
+  "key": "motion_xposition",
+  "opcode": "motion_xposition",
+  "head": 2,
+  "literalLength": 2,
+  "softOptional": true,
+  "shape": "reporter",
+  "statements": [],
+  "category": "运动",
+  "categoryKey": "motion",
+  "colour": "#4C97FF",
+  "parts": [
+   {
+    "lit": "x",
+    "core": "x",
+    "soft": true
+   },
+   {
+    "lit": "坐标",
+    "core": "坐标",
+    "soft": false
+   }
+  ]
+ },
+ {
+  "key": "motion_yposition",
+  "opcode": "motion_yposition",
+  "head": 2,
+  "literalLength": 2,
+  "softOptional": true,
+  "shape": "reporter",
+  "statements": [],
+  "category": "运动",
+  "categoryKey": "motion",
+  "colour": "#4C97FF",
+  "parts": [
+   {
+    "lit": "y",
+    "core": "y",
+    "soft": true
+   },
+   {
+    "lit": "坐标",
+    "core": "坐标",
+    "soft": false
+   }
+  ]
+ },
+ {
+  "key": "motion_direction",
+  "opcode": "motion_direction",
+  "head": 1,
+  "literalLength": 2,
+  "softOptional": true,
+  "shape": "reporter",
+  "statements": [],
+  "category": "运动",
+  "categoryKey": "motion",
+  "colour": "#4C97FF",
+  "parts": [
+   {
+    "lit": "方向",
+    "core": "方向",
+    "soft": false
+   }
+  ]
+ },
+ {
+  "key": "looks_sayforsecs",
+  "opcode": "looks_sayforsecs",
+  "head": 4,
+  "literalLength": 2,
+  "softOptional": true,
+  "shape": "stack",
+  "statements": [],
+  "category": "外观",
+  "categoryKey": "looks",
+  "colour": "#9966FF",
+  "parts": [
+   {
+    "lit": "说",
+    "core": "说",
+    "soft": false
+   },
+   {
+    "slot": {
+     "kind": "text",
+     "input": "MESSAGE",
+     "field": "TEXT",
+     "shadow": "text",
+     "fallback": "你好！"
+    }
+   },
+   {
+    "slot": {
+     "kind": "number",
+     "input": "SECS",
+     "field": "NUM",
+     "shadow": "math_number",
+     "fallback": "2"
+    }
+   },
+   {
+    "lit": "秒",
+    "core": "秒",
+    "soft": false
+   }
+  ]
+ },
+ {
+  "key": "looks_say",
+  "opcode": "looks_say",
+  "head": 2,
+  "literalLength": 1,
+  "softOptional": true,
+  "shape": "stack",
+  "statements": [],
+  "category": "外观",
+  "categoryKey": "looks",
+  "colour": "#9966FF",
+  "parts": [
+   {
+    "lit": "说",
+    "core": "说",
+    "soft": false
+   },
+   {
+    "slot": {
+     "kind": "text",
+     "input": "MESSAGE",
+     "field": "TEXT",
+     "shadow": "text",
+     "fallback": "你好！"
+    }
+   }
+  ]
+ },
+ {
+  "key": "looks_thinkforsecs",
+  "opcode": "looks_thinkforsecs",
+  "head": 4,
+  "literalLength": 3,
+  "softOptional": true,
+  "shape": "stack",
+  "statements": [],
+  "category": "外观",
+  "categoryKey": "looks",
+  "colour": "#9966FF",
+  "parts": [
+   {
+    "lit": "思考",
+    "core": "思考",
+    "soft": false
+   },
+   {
+    "slot": {
+     "kind": "text",
+     "input": "MESSAGE",
+     "field": "TEXT",
+     "shadow": "text",
+     "fallback": "嗯……"
+    }
+   },
+   {
+    "slot": {
+     "kind": "number",
+     "input": "SECS",
+     "field": "NUM",
+     "shadow": "math_number",
+     "fallback": "2"
+    }
+   },
+   {
+    "lit": "秒",
+    "core": "秒",
+    "soft": false
+   }
+  ]
+ },
+ {
+  "key": "looks_think",
+  "opcode": "looks_think",
+  "head": 2,
+  "literalLength": 2,
+  "softOptional": true,
+  "shape": "stack",
+  "statements": [],
+  "category": "外观",
+  "categoryKey": "looks",
+  "colour": "#9966FF",
+  "parts": [
+   {
+    "lit": "思考",
+    "core": "思考",
+    "soft": false
+   },
+   {
+    "slot": {
+     "kind": "text",
+     "input": "MESSAGE",
+     "field": "TEXT",
+     "shadow": "text",
+     "fallback": "嗯……"
+    }
+   }
+  ]
+ },
+ {
+  "key": "looks_switchcostumeto",
+  "opcode": "looks_switchcostumeto",
+  "head": 2,
+  "literalLength": 6,
+  "softOptional": true,
+  "shape": "stack",
+  "statements": [],
+  "category": "外观",
+  "categoryKey": "looks",
+  "colour": "#9966FF",
+  "parts": [
+   {
+    "lit": "将造型切换为",
+    "core": "将造型切换为",
+    "soft": false
+   },
+   {
+    "slot": {
+     "kind": "menu",
+     "input": "COSTUME",
+     "field": "COSTUME",
+     "shadow": "looks_costume",
+     "options": [
+      {
+       "label": "造型1",
+       "value": "造型1"
+      }
+     ],
+     "fallback": "造型1"
+    }
+   }
+  ]
+ },
+ {
+  "key": "looks_nextcostume",
+  "opcode": "looks_nextcostume",
+  "head": 1,
+  "literalLength": 5,
+  "softOptional": true,
+  "shape": "stack",
+  "statements": [],
+  "category": "外观",
+  "categoryKey": "looks",
+  "colour": "#9966FF",
+  "parts": [
+   {
+    "lit": "下一个造型",
+    "core": "下一个造型",
+    "soft": false
+   }
+  ]
+ },
+ {
+  "key": "looks_switchbackdropto",
+  "opcode": "looks_switchbackdropto",
+  "head": 2,
+  "literalLength": 6,
+  "softOptional": true,
+  "shape": "stack",
+  "statements": [],
+  "category": "外观",
+  "categoryKey": "looks",
+  "colour": "#9966FF",
+  "parts": [
+   {
+    "lit": "将背景切换为",
+    "core": "将背景切换为",
+    "soft": false
+   },
+   {
+    "slot": {
+     "kind": "menu",
+     "input": "BACKDROP",
+     "field": "BACKDROP",
+     "shadow": "looks_backdrops",
+     "options": [
+      {
+       "label": "backdrop1",
+       "value": "backdrop1"
+      },
+      {
+       "label": "下一个背景",
+       "value": "next backdrop"
+      },
+      {
+       "label": "上一个背景",
+       "value": "previous backdrop"
+      },
+      {
+       "label": "随机背景",
+       "value": "random backdrop"
+      }
+     ],
+     "fallback": "backdrop1"
+    }
+   }
+  ]
+ },
+ {
+  "key": "looks_nextbackdrop",
+  "opcode": "looks_nextbackdrop",
+  "head": 1,
+  "literalLength": 5,
+  "softOptional": true,
+  "shape": "stack",
+  "statements": [],
+  "category": "外观",
+  "categoryKey": "looks",
+  "colour": "#9966FF",
+  "parts": [
+   {
+    "lit": "下一个背景",
+    "core": "下一个背景",
+    "soft": false
+   }
+  ]
+ },
+ {
+  "key": "looks_changesizeby",
+  "opcode": "looks_changesizeby",
+  "head": 2,
+  "literalLength": 5,
+  "softOptional": true,
+  "shape": "stack",
+  "statements": [],
+  "category": "外观",
+  "categoryKey": "looks",
+  "colour": "#9966FF",
+  "parts": [
+   {
+    "lit": "将大小增加",
+    "core": "将大小增加",
+    "soft": false
+   },
+   {
+    "slot": {
+     "kind": "number",
+     "input": "CHANGE",
+     "field": "NUM",
+     "shadow": "math_number",
+     "fallback": "10"
+    }
+   }
+  ]
+ },
+ {
+  "key": "looks_setsizeto",
+  "opcode": "looks_setsizeto",
+  "head": 2,
+  "literalLength": 5,
+  "softOptional": true,
+  "shape": "stack",
+  "statements": [],
+  "category": "外观",
+  "categoryKey": "looks",
+  "colour": "#9966FF",
+  "parts": [
+   {
+    "lit": "将大小设为",
+    "core": "将大小设为",
+    "soft": false
+   },
+   {
+    "slot": {
+     "kind": "number",
+     "input": "SIZE",
+     "field": "NUM",
+     "shadow": "math_number",
+     "fallback": "100"
+    }
+   }
+  ]
+ },
+ {
+  "key": "looks_changeeffectby",
+  "opcode": "looks_changeeffectby",
+  "head": 4,
+  "literalLength": 5,
+  "softOptional": true,
+  "shape": "stack",
+  "statements": [],
+  "category": "外观",
+  "categoryKey": "looks",
+  "colour": "#9966FF",
+  "parts": [
+   {
+    "lit": "将",
+    "core": "将",
+    "soft": false
+   },
+   {
+    "slot": {
+     "kind": "menu",
+     "field": "EFFECT",
+     "options": [
+      {
+       "label": "颜色",
+       "value": "COLOR"
+      },
+      {
+       "label": "鱼眼",
+       "value": "FISHEYE"
+      },
+      {
+       "label": "漩涡",
+       "value": "WHIRL"
+      },
+      {
+       "label": "像素化",
+       "value": "PIXELATE"
+      },
+      {
+       "label": "马赛克",
+       "value": "MOSAIC"
+      },
+      {
+       "label": "亮度",
+       "value": "BRIGHTNESS"
+      },
+      {
+       "label": "虚像",
+       "value": "GHOST"
+      }
+     ],
+     "fallback": "COLOR"
+    }
+   },
+   {
+    "lit": "特效增加",
+    "core": "特效增加",
+    "soft": false
+   },
+   {
+    "slot": {
+     "kind": "number",
+     "input": "CHANGE",
+     "field": "NUM",
+     "shadow": "math_number",
+     "fallback": "25"
+    }
+   }
+  ]
+ },
+ {
+  "key": "looks_seteffectto",
+  "opcode": "looks_seteffectto",
+  "head": 4,
+  "literalLength": 6,
+  "softOptional": true,
+  "shape": "stack",
+  "statements": [],
+  "category": "外观",
+  "categoryKey": "looks",
+  "colour": "#9966FF",
+  "parts": [
+   {
+    "lit": "将",
+    "core": "将",
+    "soft": false
+   },
+   {
+    "slot": {
+     "kind": "menu",
+     "field": "EFFECT",
+     "options": [
+      {
+       "label": "颜色",
+       "value": "COLOR"
+      },
+      {
+       "label": "鱼眼",
+       "value": "FISHEYE"
+      },
+      {
+       "label": "漩涡",
+       "value": "WHIRL"
+      },
+      {
+       "label": "像素化",
+       "value": "PIXELATE"
+      },
+      {
+       "label": "马赛克",
+       "value": "MOSAIC"
+      },
+      {
+       "label": "亮度",
+       "value": "BRIGHTNESS"
+      },
+      {
+       "label": "虚像",
+       "value": "GHOST"
+      }
+     ],
+     "fallback": "COLOR"
+    }
+   },
+   {
+    "lit": "特效设定为",
+    "core": "特效设定为",
+    "soft": false
+   },
+   {
+    "slot": {
+     "kind": "number",
+     "input": "VALUE",
+     "field": "NUM",
+     "shadow": "math_number",
+     "fallback": "0"
+    }
+   }
+  ]
+ },
+ {
+  "key": "looks_cleargraphiceffects",
+  "opcode": "looks_cleargraphiceffects",
+  "head": 1,
+  "literalLength": 6,
+  "softOptional": true,
+  "shape": "stack",
+  "statements": [],
+  "category": "外观",
+  "categoryKey": "looks",
+  "colour": "#9966FF",
+  "parts": [
+   {
+    "lit": "清除图形特效",
+    "core": "清除图形特效",
+    "soft": false
+   }
+  ]
+ },
+ {
+  "key": "looks_show",
+  "opcode": "looks_show",
+  "head": 1,
+  "literalLength": 2,
+  "softOptional": true,
+  "shape": "stack",
+  "statements": [],
+  "category": "外观",
+  "categoryKey": "looks",
+  "colour": "#9966FF",
+  "parts": [
+   {
+    "lit": "显示",
+    "core": "显示",
+    "soft": false
+   }
+  ]
+ },
+ {
+  "key": "looks_hide",
+  "opcode": "looks_hide",
+  "head": 1,
+  "literalLength": 2,
+  "softOptional": true,
+  "shape": "stack",
+  "statements": [],
+  "category": "外观",
+  "categoryKey": "looks",
+  "colour": "#9966FF",
+  "parts": [
+   {
+    "lit": "隐藏",
+    "core": "隐藏",
+    "soft": false
+   }
+  ]
+ },
+ {
+  "key": "looks_gotofrontback",
+  "opcode": "looks_gotofrontback",
+  "head": 2,
+  "literalLength": 3,
+  "softOptional": true,
+  "shape": "stack",
+  "statements": [],
+  "category": "外观",
+  "categoryKey": "looks",
+  "colour": "#9966FF",
+  "parts": [
+   {
+    "lit": "移到最",
+    "core": "移到最",
+    "soft": false
+   },
+   {
+    "slot": {
+     "kind": "menu",
+     "field": "FRONT_BACK",
+     "options": [
+      {
+       "label": "前面",
+       "value": "front"
+      },
+      {
+       "label": "后面",
+       "value": "back"
+      }
+     ],
+     "fallback": "front"
+    }
+   }
+  ]
+ },
+ {
+  "key": "looks_goforwardbackwardlayers",
+  "opcode": "looks_goforwardbackwardlayers",
+  "head": 3,
+  "literalLength": 1,
+  "softOptional": true,
+  "shape": "stack",
+  "statements": [],
+  "category": "外观",
+  "categoryKey": "looks",
+  "colour": "#9966FF",
+  "parts": [
+   {
+    "slot": {
+     "kind": "menu",
+     "field": "FORWARD_BACKWARD",
+     "options": [
+      {
+       "label": "前移",
+       "value": "forward"
+      },
+      {
+       "label": "后移",
+       "value": "backward"
+      }
+     ],
+     "fallback": "forward"
+    }
+   },
+   {
+    "slot": {
+     "kind": "number",
+     "input": "NUM",
+     "field": "NUM",
+     "shadow": "math_integer",
+     "fallback": "1"
+    }
+   },
+   {
+    "lit": "层",
+    "core": "层",
+    "soft": false
+   }
+  ]
+ },
+ {
+  "key": "looks_costumenumbername",
+  "opcode": "looks_costumenumbername",
+  "head": 2,
+  "literalLength": 2,
+  "softOptional": true,
+  "shape": "reporter",
+  "statements": [],
+  "category": "外观",
+  "categoryKey": "looks",
+  "colour": "#9966FF",
+  "parts": [
+   {
+    "lit": "造型",
+    "core": "造型",
+    "soft": false
+   },
+   {
+    "slot": {
+     "kind": "menu",
+     "field": "NUMBER_NAME",
+     "options": [
+      {
+       "label": "编号",
+       "value": "number"
+      },
+      {
+       "label": "名称",
+       "value": "name"
+      }
+     ],
+     "fallback": "number"
+    }
+   }
+  ]
+ },
+ {
+  "key": "looks_backdropnumbername",
+  "opcode": "looks_backdropnumbername",
+  "head": 2,
+  "literalLength": 2,
+  "softOptional": true,
+  "shape": "reporter",
+  "statements": [],
+  "category": "外观",
+  "categoryKey": "looks",
+  "colour": "#9966FF",
+  "parts": [
+   {
+    "lit": "背景",
+    "core": "背景",
+    "soft": false
+   },
+   {
+    "slot": {
+     "kind": "menu",
+     "field": "NUMBER_NAME",
+     "options": [
+      {
+       "label": "编号",
+       "value": "number"
+      },
+      {
+       "label": "名称",
+       "value": "name"
+      }
+     ],
+     "fallback": "number"
+    }
+   }
+  ]
+ },
+ {
+  "key": "looks_size",
+  "opcode": "looks_size",
+  "head": 1,
+  "literalLength": 2,
+  "softOptional": true,
+  "shape": "reporter",
+  "statements": [],
+  "category": "外观",
+  "categoryKey": "looks",
+  "colour": "#9966FF",
+  "parts": [
+   {
+    "lit": "大小",
+    "core": "大小",
+    "soft": false
+   }
+  ]
+ },
+ {
+  "key": "sound_playuntildone",
+  "opcode": "sound_playuntildone",
+  "head": 5,
+  "literalLength": 10,
+  "softOptional": true,
+  "shape": "stack",
+  "statements": [],
+  "category": "声音",
+  "categoryKey": "sound",
+  "colour": "#D65CD6",
+  "parts": [
+   {
+    "lit": "播放",
+    "core": "播放",
+    "soft": false
+   },
+   {
+    "slot": {
+     "kind": "menu",
+     "input": "SOUND_MENU",
+     "field": "SOUND_MENU",
+     "shadow": "sound_sounds_menu",
+     "options": [
+      {
+       "label": "",
+       "value": ""
+      }
+     ],
+     "fallback": ""
+    }
+   },
+   {
+    "lit": "声音",
+    "core": "声音",
+    "soft": false
+   },
+   {
+    "lit": "，",
+    "core": "，",
+    "soft": true
+   },
+   {
+    "lit": "直到播放完毕",
+    "core": "直到播放完毕",
+    "soft": false
+   }
+  ]
+ },
+ {
+  "key": "sound_play",
+  "opcode": "sound_play",
+  "head": 2,
+  "literalLength": 4,
+  "softOptional": true,
+  "shape": "stack",
+  "statements": [],
+  "category": "声音",
+  "categoryKey": "sound",
+  "colour": "#D65CD6",
+  "parts": [
+   {
+    "lit": "播放声音",
+    "core": "播放声音",
+    "soft": false
+   },
+   {
+    "slot": {
+     "kind": "menu",
+     "input": "SOUND_MENU",
+     "field": "SOUND_MENU",
+     "shadow": "sound_sounds_menu",
+     "options": [
+      {
+       "label": "",
+       "value": ""
+      }
+     ],
+     "fallback": ""
+    }
+   }
+  ]
+ },
+ {
+  "key": "sound_stopallsounds",
+  "opcode": "sound_stopallsounds",
+  "head": 1,
+  "literalLength": 6,
+  "softOptional": true,
+  "shape": "stack",
+  "statements": [],
+  "category": "声音",
+  "categoryKey": "sound",
+  "colour": "#D65CD6",
+  "parts": [
+   {
+    "lit": "停止所有声音",
+    "core": "停止所有声音",
+    "soft": false
+   }
+  ]
+ },
+ {
+  "key": "sound_changeeffectby",
+  "opcode": "sound_changeeffectby",
+  "head": 4,
+  "literalLength": 5,
+  "softOptional": true,
+  "shape": "stack",
+  "statements": [],
+  "category": "声音",
+  "categoryKey": "sound",
+  "colour": "#D65CD6",
+  "parts": [
+   {
+    "lit": "将",
+    "core": "将",
+    "soft": false
+   },
+   {
+    "slot": {
+     "kind": "menu",
+     "field": "EFFECT",
+     "options": [
+      {
+       "label": "音调",
+       "value": "PITCH"
+      },
+      {
+       "label": "左右平衡",
+       "value": "PAN"
+      }
+     ],
+     "fallback": "PITCH"
+    }
+   },
+   {
+    "lit": "音效增加",
+    "core": "音效增加",
+    "soft": false
+   },
+   {
+    "slot": {
+     "kind": "number",
+     "input": "VALUE",
+     "field": "NUM",
+     "shadow": "math_number",
+     "fallback": "10"
+    }
+   }
+  ]
+ },
+ {
+  "key": "sound_seteffectto",
+  "opcode": "sound_seteffectto",
+  "head": 4,
+  "literalLength": 5,
+  "softOptional": true,
+  "shape": "stack",
+  "statements": [],
+  "category": "声音",
+  "categoryKey": "sound",
+  "colour": "#D65CD6",
+  "parts": [
+   {
+    "lit": "将",
+    "core": "将",
+    "soft": false
+   },
+   {
+    "slot": {
+     "kind": "menu",
+     "field": "EFFECT",
+     "options": [
+      {
+       "label": "音调",
+       "value": "PITCH"
+      },
+      {
+       "label": "左右平衡",
+       "value": "PAN"
+      }
+     ],
+     "fallback": "PITCH"
+    }
+   },
+   {
+    "lit": "音效设为",
+    "core": "音效设为",
+    "soft": false
+   },
+   {
+    "slot": {
+     "kind": "number",
+     "input": "VALUE",
+     "field": "NUM",
+     "shadow": "math_number",
+     "fallback": "100"
+    }
+   }
+  ]
+ },
+ {
+  "key": "sound_cleareffects",
+  "opcode": "sound_cleareffects",
+  "head": 1,
+  "literalLength": 4,
+  "softOptional": true,
+  "shape": "stack",
+  "statements": [],
+  "category": "声音",
+  "categoryKey": "sound",
+  "colour": "#D65CD6",
+  "parts": [
+   {
+    "lit": "清除音效",
+    "core": "清除音效",
+    "soft": false
+   }
+  ]
+ },
+ {
+  "key": "sound_changevolumeby",
+  "opcode": "sound_changevolumeby",
+  "head": 2,
+  "literalLength": 5,
+  "softOptional": true,
+  "shape": "stack",
+  "statements": [],
+  "category": "声音",
+  "categoryKey": "sound",
+  "colour": "#D65CD6",
+  "parts": [
+   {
+    "lit": "将音量增加",
+    "core": "将音量增加",
+    "soft": false
+   },
+   {
+    "slot": {
+     "kind": "number",
+     "input": "VOLUME",
+     "field": "NUM",
+     "shadow": "math_number",
+     "fallback": "-10"
+    }
+   }
+  ]
+ },
+ {
+  "key": "sound_setvolumeto",
+  "opcode": "sound_setvolumeto",
+  "head": 3,
+  "literalLength": 5,
+  "softOptional": true,
+  "shape": "stack",
+  "statements": [],
+  "category": "声音",
+  "categoryKey": "sound",
+  "colour": "#D65CD6",
+  "parts": [
+   {
+    "lit": "将音量设为",
+    "core": "将音量设为",
+    "soft": false
+   },
+   {
+    "slot": {
+     "kind": "number",
+     "input": "VOLUME",
+     "field": "NUM",
+     "shadow": "math_number",
+     "fallback": "100"
+    }
+   },
+   {
+    "lit": "%",
+    "core": "%",
+    "soft": true
+   }
+  ]
+ },
+ {
+  "key": "sound_volume",
+  "opcode": "sound_volume",
+  "head": 1,
+  "literalLength": 2,
+  "softOptional": true,
+  "shape": "reporter",
+  "statements": [],
+  "category": "声音",
+  "categoryKey": "sound",
+  "colour": "#D65CD6",
+  "parts": [
+   {
+    "lit": "音量",
+    "core": "音量",
+    "soft": false
+   }
+  ]
+ },
+ {
+  "key": "event_whenflagclicked",
+  "opcode": "event_whenflagclicked",
+  "head": 2,
+  "literalLength": 4,
+  "softOptional": true,
+  "shape": "hat",
+  "statements": [],
+  "category": "事件",
+  "categoryKey": "events",
+  "colour": "#FFD500",
+  "parts": [
+   {
+    "lit": "当",
+    "core": "当",
+    "soft": false
+   },
+   {
+    "lit": "被点击",
+    "core": "被点击",
+    "soft": false
+   }
+  ]
+ },
+ {
+  "key": "event_whenkeypressed",
+  "opcode": "event_whenkeypressed",
+  "head": 3,
+  "literalLength": 4,
+  "softOptional": true,
+  "shape": "hat",
+  "statements": [],
+  "category": "事件",
+  "categoryKey": "events",
+  "colour": "#FFD500",
+  "parts": [
+   {
+    "lit": "当按下",
+    "core": "当按下",
+    "soft": false
+   },
+   {
+    "slot": {
+     "kind": "menu",
+     "field": "KEY_OPTION",
+     "options": [
+      {
+       "label": "空格",
+       "value": "space"
+      },
+      {
+       "label": "↑",
+       "value": "up arrow"
+      },
+      {
+       "label": "↓",
+       "value": "down arrow"
+      },
+      {
+       "label": "→",
+       "value": "right arrow"
+      },
+      {
+       "label": "←",
+       "value": "left arrow"
+      },
+      {
+       "label": "任意",
+       "value": "any"
+      },
+      {
+       "label": "a",
+       "value": "a"
+      },
+      {
+       "label": "b",
+       "value": "b"
+      },
+      {
+       "label": "c",
+       "value": "c"
+      },
+      {
+       "label": "d",
+       "value": "d"
+      },
+      {
+       "label": "e",
+       "value": "e"
+      },
+      {
+       "label": "f",
+       "value": "f"
+      },
+      {
+       "label": "g",
+       "value": "g"
+      },
+      {
+       "label": "h",
+       "value": "h"
+      },
+      {
+       "label": "i",
+       "value": "i"
+      },
+      {
+       "label": "j",
+       "value": "j"
+      },
+      {
+       "label": "k",
+       "value": "k"
+      },
+      {
+       "label": "l",
+       "value": "l"
+      },
+      {
+       "label": "m",
+       "value": "m"
+      },
+      {
+       "label": "n",
+       "value": "n"
+      },
+      {
+       "label": "o",
+       "value": "o"
+      },
+      {
+       "label": "p",
+       "value": "p"
+      },
+      {
+       "label": "q",
+       "value": "q"
+      },
+      {
+       "label": "r",
+       "value": "r"
+      },
+      {
+       "label": "s",
+       "value": "s"
+      },
+      {
+       "label": "t",
+       "value": "t"
+      },
+      {
+       "label": "u",
+       "value": "u"
+      },
+      {
+       "label": "v",
+       "value": "v"
+      },
+      {
+       "label": "w",
+       "value": "w"
+      },
+      {
+       "label": "x",
+       "value": "x"
+      },
+      {
+       "label": "y",
+       "value": "y"
+      },
+      {
+       "label": "z",
+       "value": "z"
+      },
+      {
+       "label": "0",
+       "value": "0"
+      },
+      {
+       "label": "1",
+       "value": "1"
+      },
+      {
+       "label": "2",
+       "value": "2"
+      },
+      {
+       "label": "3",
+       "value": "3"
+      },
+      {
+       "label": "4",
+       "value": "4"
+      },
+      {
+       "label": "5",
+       "value": "5"
+      },
+      {
+       "label": "6",
+       "value": "6"
+      },
+      {
+       "label": "7",
+       "value": "7"
+      },
+      {
+       "label": "8",
+       "value": "8"
+      },
+      {
+       "label": "9",
+       "value": "9"
+      }
+     ],
+     "fallback": "space"
+    }
+   },
+   {
+    "lit": "键",
+    "core": "键",
+    "soft": false
+   }
+  ]
+ },
+ {
+  "key": "event_whenthisspriteclicked",
+  "opcode": "event_whenthisspriteclicked",
+  "head": 1,
+  "literalLength": 6,
+  "softOptional": true,
+  "shape": "hat",
+  "statements": [],
+  "category": "事件",
+  "categoryKey": "events",
+  "colour": "#FFD500",
+  "parts": [
+   {
+    "lit": "当角色被点击",
+    "core": "当角色被点击",
+    "soft": false
+   }
+  ]
+ },
+ {
+  "key": "event_whenbackdropswitchesto",
+  "opcode": "event_whenbackdropswitchesto",
+  "head": 2,
+  "literalLength": 6,
+  "softOptional": true,
+  "shape": "hat",
+  "statements": [],
+  "category": "事件",
+  "categoryKey": "events",
+  "colour": "#FFD500",
+  "parts": [
+   {
+    "lit": "当背景切换到",
+    "core": "当背景切换到",
+    "soft": false
+   },
+   {
+    "slot": {
+     "kind": "menu",
+     "field": "BACKDROP",
+     "options": [
+      {
+       "label": "backdrop1",
+       "value": "backdrop1"
+      }
+     ],
+     "fallback": "backdrop1"
+    }
+   }
+  ]
+ },
+ {
+  "key": "event_whengreaterthan",
+  "opcode": "event_whengreaterthan",
+  "head": 4,
+  "literalLength": 1,
+  "softOptional": true,
+  "shape": "hat",
+  "statements": [],
+  "category": "事件",
+  "categoryKey": "events",
+  "colour": "#FFD500",
+  "parts": [
+   {
+    "lit": "当",
+    "core": "当",
+    "soft": false
+   },
+   {
+    "slot": {
+     "kind": "menu",
+     "field": "WHENGREATERTHANMENU",
+     "options": [
+      {
+       "label": "响度",
+       "value": "LOUDNESS"
+      },
+      {
+       "label": "计时器",
+       "value": "TIMER"
+      }
+     ],
+     "fallback": "LOUDNESS"
+    }
+   },
+   {
+    "lit": ">",
+    "core": ">",
+    "soft": true
+   },
+   {
+    "slot": {
+     "kind": "number",
+     "input": "VALUE",
+     "field": "NUM",
+     "shadow": "math_number",
+     "fallback": "10"
+    }
+   }
+  ]
+ },
+ {
+  "key": "event_whenbroadcastreceived",
+  "opcode": "event_whenbroadcastreceived",
+  "head": 2,
+  "literalLength": 4,
+  "softOptional": true,
+  "shape": "hat",
+  "statements": [],
+  "category": "事件",
+  "categoryKey": "events",
+  "colour": "#FFD500",
+  "parts": [
+   {
+    "lit": "当接收到",
+    "core": "当接收到",
+    "soft": false
+   },
+   {
+    "slot": {
+     "kind": "variable",
+     "field": "BROADCAST_OPTION",
+     "options": [],
+     "fallback": ""
+    }
+   }
+  ]
+ },
+ {
+  "key": "event_broadcast",
+  "opcode": "event_broadcast",
+  "head": 2,
+  "literalLength": 2,
+  "softOptional": true,
+  "shape": "stack",
+  "statements": [],
+  "category": "事件",
+  "categoryKey": "events",
+  "colour": "#FFD500",
+  "parts": [
+   {
+    "lit": "广播",
+    "core": "广播",
+    "soft": false
+   },
+   {
+    "slot": {
+     "kind": "text",
+     "input": "BROADCAST_INPUT",
+     "field": "BROADCAST_OPTION",
+     "shadow": "event_broadcast_menu",
+     "options": [],
+     "fallback": ""
+    }
+   }
+  ]
+ },
+ {
+  "key": "event_broadcastandwait",
+  "opcode": "event_broadcastandwait",
+  "head": 3,
+  "literalLength": 5,
+  "softOptional": true,
+  "shape": "stack",
+  "statements": [],
+  "category": "事件",
+  "categoryKey": "events",
+  "colour": "#FFD500",
+  "parts": [
+   {
+    "lit": "广播",
+    "core": "广播",
+    "soft": false
+   },
+   {
+    "slot": {
+     "kind": "text",
+     "input": "BROADCAST_INPUT",
+     "field": "BROADCAST_OPTION",
+     "shadow": "event_broadcast_menu",
+     "options": [],
+     "fallback": ""
+    }
+   },
+   {
+    "lit": "并等待",
+    "core": "并等待",
+    "soft": false
+   }
+  ]
+ },
+ {
+  "key": "control_wait",
+  "opcode": "control_wait",
+  "head": 3,
+  "literalLength": 3,
+  "softOptional": true,
+  "shape": "stack",
+  "statements": [],
+  "category": "控制",
+  "categoryKey": "control",
+  "colour": "#FFAB19",
+  "parts": [
+   {
+    "lit": "等待",
+    "core": "等待",
+    "soft": false
+   },
+   {
+    "slot": {
+     "kind": "number",
+     "input": "DURATION",
+     "field": "NUM",
+     "shadow": "math_positive_number",
+     "fallback": "1"
+    }
+   },
+   {
+    "lit": "秒",
+    "core": "秒",
+    "soft": false
+   }
+  ]
+ },
+ {
+  "key": "control_repeat",
+  "opcode": "control_repeat",
+  "head": 3,
+  "literalLength": 5,
+  "softOptional": true,
+  "shape": "c",
+  "statements": [
+   "SUBSTACK"
+  ],
+  "category": "控制",
+  "categoryKey": "control",
+  "colour": "#FFAB19",
+  "parts": [
+   {
+    "lit": "重复执行",
+    "core": "重复执行",
+    "soft": false
+   },
+   {
+    "slot": {
+     "kind": "number",
+     "input": "TIMES",
+     "field": "NUM",
+     "shadow": "math_whole_number",
+     "fallback": "10"
+    }
+   },
+   {
+    "lit": "次",
+    "core": "次",
+    "soft": false
+   },
+   {
+    "stmt": "SUBSTACK"
+   }
+  ]
+ },
+ {
+  "key": "control_forever",
+  "opcode": "control_forever",
+  "head": 1,
+  "literalLength": 4,
+  "softOptional": true,
+  "shape": "c",
+  "statements": [
+   "SUBSTACK"
+  ],
+  "category": "控制",
+  "categoryKey": "control",
+  "colour": "#FFAB19",
+  "parts": [
+   {
+    "lit": "重复执行",
+    "core": "重复执行",
+    "soft": false
+   },
+   {
+    "stmt": "SUBSTACK"
+   }
+  ]
+ },
+ {
+  "key": "control_if",
+  "opcode": "control_if",
+  "head": 3,
+  "literalLength": 4,
+  "softOptional": true,
+  "shape": "c",
+  "statements": [
+   "SUBSTACK"
+  ],
+  "category": "控制",
+  "categoryKey": "control",
+  "colour": "#FFAB19",
+  "parts": [
+   {
+    "lit": "如果",
+    "core": "如果",
+    "soft": false
+   },
+   {
+    "slot": {
+     "kind": "boolean",
+     "input": "CONDITION",
+     "fallback": ""
+    }
+   },
+   {
+    "lit": "那么",
+    "core": "那么",
+    "soft": false
+   },
+   {
+    "stmt": "SUBSTACK"
+   }
+  ]
+ },
+ {
+  "key": "control_if_else",
+  "opcode": "control_if_else",
+  "head": 3,
+  "literalLength": 4,
+  "softOptional": true,
+  "shape": "c",
+  "statements": [
+   "SUBSTACK",
+   "SUBSTACK2"
+  ],
+  "category": "控制",
+  "categoryKey": "control",
+  "colour": "#FFAB19",
+  "parts": [
+   {
+    "lit": "如果",
+    "core": "如果",
+    "soft": false
+   },
+   {
+    "slot": {
+     "kind": "boolean",
+     "input": "CONDITION",
+     "fallback": ""
+    }
+   },
+   {
+    "lit": "那么",
+    "core": "那么",
+    "soft": false
+   },
+   {
+    "stmt": "SUBSTACK"
+   },
+   {
+    "lit": "否则",
+    "core": "否则",
+    "soft": false
+   },
+   {
+    "stmt": "SUBSTACK2"
+   }
+  ]
+ },
+ {
+  "key": "control_wait_until",
+  "opcode": "control_wait_until",
+  "head": 2,
+  "literalLength": 2,
+  "softOptional": true,
+  "shape": "stack",
+  "statements": [],
+  "category": "控制",
+  "categoryKey": "control",
+  "colour": "#FFAB19",
+  "parts": [
+   {
+    "lit": "等待",
+    "core": "等待",
+    "soft": false
+   },
+   {
+    "slot": {
+     "kind": "boolean",
+     "input": "CONDITION",
+     "fallback": ""
+    }
+   }
+  ]
+ },
+ {
+  "key": "control_repeat_until",
+  "opcode": "control_repeat_until",
+  "head": 2,
+  "literalLength": 6,
+  "softOptional": true,
+  "shape": "c",
+  "statements": [
+   "SUBSTACK"
+  ],
+  "category": "控制",
+  "categoryKey": "control",
+  "colour": "#FFAB19",
+  "parts": [
+   {
+    "lit": "重复执行直到",
+    "core": "重复执行直到",
+    "soft": false
+   },
+   {
+    "slot": {
+     "kind": "boolean",
+     "input": "CONDITION",
+     "fallback": ""
+    }
+   },
+   {
+    "stmt": "SUBSTACK"
+   }
+  ]
+ },
+ {
+  "key": "control_stop",
+  "opcode": "control_stop",
+  "head": 2,
+  "literalLength": 2,
+  "softOptional": true,
+  "shape": "cap",
+  "statements": [],
+  "category": "控制",
+  "categoryKey": "control",
+  "colour": "#FFAB19",
+  "parts": [
+   {
+    "lit": "停止",
+    "core": "停止",
+    "soft": false
+   },
+   {
+    "slot": {
+     "kind": "menu",
+     "field": "STOP_OPTION",
+     "options": [
+      {
+       "label": "全部脚本",
+       "value": "all"
+      },
+      {
+       "label": "这个脚本",
+       "value": "this script"
+      },
+      {
+       "label": "该角色的其他脚本",
+       "value": "other scripts in sprite"
+      }
+     ],
+     "fallback": "all"
+    }
+   }
+  ]
+ },
+ {
+  "key": "control_start_as_clone",
+  "opcode": "control_start_as_clone",
+  "head": 1,
+  "literalLength": 9,
+  "softOptional": true,
+  "shape": "hat",
+  "statements": [],
+  "category": "控制",
+  "categoryKey": "control",
+  "colour": "#FFAB19",
+  "parts": [
+   {
+    "lit": "当作为克隆体启动时",
+    "core": "当作为克隆体启动时",
+    "soft": false
+   }
+  ]
+ },
+ {
+  "key": "control_create_clone_of",
+  "opcode": "control_create_clone_of",
+  "head": 2,
+  "literalLength": 2,
+  "softOptional": true,
+  "shape": "stack",
+  "statements": [],
+  "category": "控制",
+  "categoryKey": "control",
+  "colour": "#FFAB19",
+  "parts": [
+   {
+    "lit": "克隆",
+    "core": "克隆",
+    "soft": false
+   },
+   {
+    "slot": {
+     "kind": "menu",
+     "input": "CLONE_OPTION",
+     "field": "CLONE_OPTION",
+     "shadow": "control_create_clone_of_menu",
+     "options": [
+      {
+       "label": "自己",
+       "value": "_myself_"
+      }
+     ],
+     "fallback": ""
+    }
+   }
+  ]
+ },
+ {
+  "key": "control_delete_this_clone",
+  "opcode": "control_delete_this_clone",
+  "head": 1,
+  "literalLength": 6,
+  "softOptional": true,
+  "shape": "cap",
+  "statements": [],
+  "category": "控制",
+  "categoryKey": "control",
+  "colour": "#FFAB19",
+  "parts": [
+   {
+    "lit": "删除此克隆体",
+    "core": "删除此克隆体",
+    "soft": false
+   }
+  ]
+ },
+ {
+  "key": "sensing_touchingobject",
+  "opcode": "sensing_touchingobject",
+  "head": 3,
+  "literalLength": 2,
+  "softOptional": true,
+  "shape": "boolean",
+  "statements": [],
+  "category": "侦测",
+  "categoryKey": "sensing",
+  "colour": "#4CBFE6",
+  "parts": [
+   {
+    "lit": "碰到",
+    "core": "碰到",
+    "soft": false
+   },
+   {
+    "slot": {
+     "kind": "menu",
+     "input": "TOUCHINGOBJECTMENU",
+     "field": "TOUCHINGOBJECTMENU",
+     "shadow": "sensing_touchingobjectmenu",
+     "options": [
+      {
+       "label": "鼠标指针",
+       "value": "_mouse_"
+      },
+      {
+       "label": "舞台边缘",
+       "value": "_edge_"
+      }
+     ],
+     "fallback": ""
+    }
+   },
+   {
+    "lit": "?",
+    "core": "?",
+    "soft": true
+   }
+  ]
+ },
+ {
+  "key": "sensing_touchingcolor",
+  "opcode": "sensing_touchingcolor",
+  "head": 3,
+  "literalLength": 4,
+  "softOptional": true,
+  "shape": "boolean",
+  "statements": [],
+  "category": "侦测",
+  "categoryKey": "sensing",
+  "colour": "#4CBFE6",
+  "parts": [
+   {
+    "lit": "碰到颜色",
+    "core": "碰到颜色",
+    "soft": false
+   },
+   {
+    "slot": {
+     "kind": "colour",
+     "input": "COLOR",
+     "field": "COLOUR",
+     "shadow": "colour_picker",
+     "fallback": ""
+    }
+   },
+   {
+    "lit": "?",
+    "core": "?",
+    "soft": true
+   }
+  ]
+ },
+ {
+  "key": "sensing_coloristouchingcolor",
+  "opcode": "sensing_coloristouchingcolor",
+  "head": 5,
+  "literalLength": 4,
+  "softOptional": true,
+  "shape": "boolean",
+  "statements": [],
+  "category": "侦测",
+  "categoryKey": "sensing",
+  "colour": "#4CBFE6",
+  "parts": [
+   {
+    "lit": "颜色",
+    "core": "颜色",
+    "soft": false
+   },
+   {
+    "slot": {
+     "kind": "colour",
+     "input": "COLOR",
+     "field": "COLOUR",
+     "shadow": "colour_picker",
+     "fallback": ""
+    }
+   },
+   {
+    "lit": "碰到",
+    "core": "碰到",
+    "soft": false
+   },
+   {
+    "slot": {
+     "kind": "colour",
+     "input": "COLOR2",
+     "field": "COLOUR",
+     "shadow": "colour_picker",
+     "fallback": ""
+    }
+   },
+   {
+    "lit": "?",
+    "core": "?",
+    "soft": true
+   }
+  ]
+ },
+ {
+  "key": "sensing_distanceto",
+  "opcode": "sensing_distanceto",
+  "head": 3,
+  "literalLength": 4,
+  "softOptional": true,
+  "shape": "reporter",
+  "statements": [],
+  "category": "侦测",
+  "categoryKey": "sensing",
+  "colour": "#4CBFE6",
+  "parts": [
+   {
+    "lit": "到",
+    "core": "到",
+    "soft": false
+   },
+   {
+    "slot": {
+     "kind": "menu",
+     "input": "DISTANCETOMENU",
+     "field": "DISTANCETOMENU",
+     "shadow": "sensing_distancetomenu",
+     "options": [
+      {
+       "label": "鼠标指针",
+       "value": "_mouse_"
+      }
+     ],
+     "fallback": ""
+    }
+   },
+   {
+    "lit": "的距离",
+    "core": "的距离",
+    "soft": false
+   }
+  ]
+ },
+ {
+  "key": "sensing_askandwait",
+  "opcode": "sensing_askandwait",
+  "head": 3,
+  "literalLength": 5,
+  "softOptional": true,
+  "shape": "stack",
+  "statements": [],
+  "category": "侦测",
+  "categoryKey": "sensing",
+  "colour": "#4CBFE6",
+  "parts": [
+   {
+    "lit": "询问",
+    "core": "询问",
+    "soft": false
+   },
+   {
+    "slot": {
+     "kind": "text",
+     "input": "QUESTION",
+     "field": "TEXT",
+     "shadow": "text",
+     "fallback": "你叫什么名字？"
+    }
+   },
+   {
+    "lit": "并等待",
+    "core": "并等待",
+    "soft": false
+   }
+  ]
+ },
+ {
+  "key": "sensing_answer",
+  "opcode": "sensing_answer",
+  "head": 1,
+  "literalLength": 2,
+  "softOptional": true,
+  "shape": "reporter",
+  "statements": [],
+  "category": "侦测",
+  "categoryKey": "sensing",
+  "colour": "#4CBFE6",
+  "parts": [
+   {
+    "lit": "回答",
+    "core": "回答",
+    "soft": false
+   }
+  ]
+ },
+ {
+  "key": "sensing_keypressed",
+  "opcode": "sensing_keypressed",
+  "head": 4,
+  "literalLength": 6,
+  "softOptional": true,
+  "shape": "boolean",
+  "statements": [],
+  "category": "侦测",
+  "categoryKey": "sensing",
+  "colour": "#4CBFE6",
+  "parts": [
+   {
+    "lit": "按键",
+    "core": "按键",
+    "soft": false
+   },
+   {
+    "slot": {
+     "kind": "menu",
+     "input": "KEY_OPTION",
+     "field": "KEY_OPTION",
+     "shadow": "sensing_keyoptions",
+     "options": [
+      {
+       "label": "空格",
+       "value": "space"
+      },
+      {
+       "label": "↑",
+       "value": "up arrow"
+      },
+      {
+       "label": "↓",
+       "value": "down arrow"
+      },
+      {
+       "label": "→",
+       "value": "right arrow"
+      },
+      {
+       "label": "←",
+       "value": "left arrow"
+      },
+      {
+       "label": "任意",
+       "value": "any"
+      },
+      {
+       "label": "a",
+       "value": "a"
+      },
+      {
+       "label": "b",
+       "value": "b"
+      },
+      {
+       "label": "c",
+       "value": "c"
+      },
+      {
+       "label": "d",
+       "value": "d"
+      },
+      {
+       "label": "e",
+       "value": "e"
+      },
+      {
+       "label": "f",
+       "value": "f"
+      },
+      {
+       "label": "g",
+       "value": "g"
+      },
+      {
+       "label": "h",
+       "value": "h"
+      },
+      {
+       "label": "i",
+       "value": "i"
+      },
+      {
+       "label": "j",
+       "value": "j"
+      },
+      {
+       "label": "k",
+       "value": "k"
+      },
+      {
+       "label": "l",
+       "value": "l"
+      },
+      {
+       "label": "m",
+       "value": "m"
+      },
+      {
+       "label": "n",
+       "value": "n"
+      },
+      {
+       "label": "o",
+       "value": "o"
+      },
+      {
+       "label": "p",
+       "value": "p"
+      },
+      {
+       "label": "q",
+       "value": "q"
+      },
+      {
+       "label": "r",
+       "value": "r"
+      },
+      {
+       "label": "s",
+       "value": "s"
+      },
+      {
+       "label": "t",
+       "value": "t"
+      },
+      {
+       "label": "u",
+       "value": "u"
+      },
+      {
+       "label": "v",
+       "value": "v"
+      },
+      {
+       "label": "w",
+       "value": "w"
+      },
+      {
+       "label": "x",
+       "value": "x"
+      },
+      {
+       "label": "y",
+       "value": "y"
+      },
+      {
+       "label": "z",
+       "value": "z"
+      },
+      {
+       "label": "0",
+       "value": "0"
+      },
+      {
+       "label": "1",
+       "value": "1"
+      },
+      {
+       "label": "2",
+       "value": "2"
+      },
+      {
+       "label": "3",
+       "value": "3"
+      },
+      {
+       "label": "4",
+       "value": "4"
+      },
+      {
+       "label": "5",
+       "value": "5"
+      },
+      {
+       "label": "6",
+       "value": "6"
+      },
+      {
+       "label": "7",
+       "value": "7"
+      },
+      {
+       "label": "8",
+       "value": "8"
+      },
+      {
+       "label": "9",
+       "value": "9"
+      }
+     ],
+     "fallback": ""
+    }
+   },
+   {
+    "lit": "是否按下",
+    "core": "是否按下",
+    "soft": false
+   },
+   {
+    "lit": "?",
+    "core": "?",
+    "soft": true
+   }
+  ]
+ },
+ {
+  "key": "sensing_mousedown",
+  "opcode": "sensing_mousedown",
+  "head": 2,
+  "literalLength": 4,
+  "softOptional": true,
+  "shape": "boolean",
+  "statements": [],
+  "category": "侦测",
+  "categoryKey": "sensing",
+  "colour": "#4CBFE6",
+  "parts": [
+   {
+    "lit": "按下鼠标",
+    "core": "按下鼠标",
+    "soft": false
+   },
+   {
+    "lit": "?",
+    "core": "?",
+    "soft": true
+   }
+  ]
+ },
+ {
+  "key": "sensing_mousex",
+  "opcode": "sensing_mousex",
+  "head": 1,
+  "literalLength": 6,
+  "softOptional": true,
+  "shape": "reporter",
+  "statements": [],
+  "category": "侦测",
+  "categoryKey": "sensing",
+  "colour": "#4CBFE6",
+  "parts": [
+   {
+    "lit": "鼠标的x坐标",
+    "core": "鼠标的x坐标",
+    "soft": false
+   }
+  ]
+ },
+ {
+  "key": "sensing_mousey",
+  "opcode": "sensing_mousey",
+  "head": 1,
+  "literalLength": 6,
+  "softOptional": true,
+  "shape": "reporter",
+  "statements": [],
+  "category": "侦测",
+  "categoryKey": "sensing",
+  "colour": "#4CBFE6",
+  "parts": [
+   {
+    "lit": "鼠标的y坐标",
+    "core": "鼠标的y坐标",
+    "soft": false
+   }
+  ]
+ },
+ {
+  "key": "sensing_setdragmode",
+  "opcode": "sensing_setdragmode",
+  "head": 2,
+  "literalLength": 7,
+  "softOptional": true,
+  "shape": "stack",
+  "statements": [],
+  "category": "侦测",
+  "categoryKey": "sensing",
+  "colour": "#4CBFE6",
+  "parts": [
+   {
+    "lit": "将拖动模式设为",
+    "core": "将拖动模式设为",
+    "soft": false
+   },
+   {
+    "slot": {
+     "kind": "menu",
+     "field": "DRAG_MODE",
+     "options": [
+      {
+       "label": "可拖动",
+       "value": "draggable"
+      },
+      {
+       "label": "不可拖动",
+       "value": "not draggable"
+      }
+     ],
+     "fallback": "draggable"
+    }
+   }
+  ]
+ },
+ {
+  "key": "sensing_loudness",
+  "opcode": "sensing_loudness",
+  "head": 1,
+  "literalLength": 2,
+  "softOptional": true,
+  "shape": "reporter",
+  "statements": [],
+  "category": "侦测",
+  "categoryKey": "sensing",
+  "colour": "#4CBFE6",
+  "parts": [
+   {
+    "lit": "响度",
+    "core": "响度",
+    "soft": false
+   }
+  ]
+ },
+ {
+  "key": "sensing_timer",
+  "opcode": "sensing_timer",
+  "head": 1,
+  "literalLength": 3,
+  "softOptional": true,
+  "shape": "reporter",
+  "statements": [],
+  "category": "侦测",
+  "categoryKey": "sensing",
+  "colour": "#4CBFE6",
+  "parts": [
+   {
+    "lit": "计时器",
+    "core": "计时器",
+    "soft": false
+   }
+  ]
+ },
+ {
+  "key": "sensing_resettimer",
+  "opcode": "sensing_resettimer",
+  "head": 1,
+  "literalLength": 5,
+  "softOptional": true,
+  "shape": "stack",
+  "statements": [],
+  "category": "侦测",
+  "categoryKey": "sensing",
+  "colour": "#4CBFE6",
+  "parts": [
+   {
+    "lit": "计时器归零",
+    "core": "计时器归零",
+    "soft": false
+   }
+  ]
+ },
+ {
+  "key": "sensing_of",
+  "opcode": "sensing_of",
+  "head": 3,
+  "literalLength": 1,
+  "softOptional": true,
+  "shape": "reporter",
+  "statements": [],
+  "category": "侦测",
+  "categoryKey": "sensing",
+  "colour": "#4CBFE6",
+  "parts": [
+   {
+    "slot": {
+     "kind": "menu",
+     "input": "OBJECT",
+     "field": "OBJECT",
+     "shadow": "sensing_of_object_menu",
+     "options": [
+      {
+       "label": "舞台",
+       "value": "_stage_"
+      }
+     ],
+     "fallback": ""
+    }
+   },
+   {
+    "lit": "的",
+    "core": "的",
+    "soft": false
+   },
+   {
+    "slot": {
+     "kind": "menu",
+     "field": "PROPERTY",
+     "options": [
+      {
+       "label": "背景编号",
+       "value": "backdrop #"
+      },
+      {
+       "label": "背景名称",
+       "value": "backdrop name"
+      },
+      {
+       "label": "音量",
+       "value": "volume"
+      }
+     ],
+     "fallback": "backdrop #"
+    }
+   }
+  ]
+ },
+ {
+  "key": "sensing_current",
+  "opcode": "sensing_current",
+  "head": 2,
+  "literalLength": 5,
+  "softOptional": true,
+  "shape": "reporter",
+  "statements": [],
+  "category": "侦测",
+  "categoryKey": "sensing",
+  "colour": "#4CBFE6",
+  "parts": [
+   {
+    "lit": "当前时间的",
+    "core": "当前时间的",
+    "soft": false
+   },
+   {
+    "slot": {
+     "kind": "menu",
+     "field": "CURRENTMENU",
+     "options": [
+      {
+       "label": "年",
+       "value": "YEAR"
+      },
+      {
+       "label": "月",
+       "value": "MONTH"
+      },
+      {
+       "label": "日",
+       "value": "DATE"
+      },
+      {
+       "label": "星期",
+       "value": "DAYOFWEEK"
+      },
+      {
+       "label": "时",
+       "value": "HOUR"
+      },
+      {
+       "label": "分",
+       "value": "MINUTE"
+      },
+      {
+       "label": "秒",
+       "value": "SECOND"
+      }
+     ],
+     "fallback": "YEAR"
+    }
+   }
+  ]
+ },
+ {
+  "key": "sensing_dayssince2000",
+  "opcode": "sensing_dayssince2000",
+  "head": 1,
+  "literalLength": 10,
+  "softOptional": true,
+  "shape": "reporter",
+  "statements": [],
+  "category": "侦测",
+  "categoryKey": "sensing",
+  "colour": "#4CBFE6",
+  "parts": [
+   {
+    "lit": "2000年至今的天数",
+    "core": "2000年至今的天数",
+    "soft": false
+   }
+  ]
+ },
+ {
+  "key": "sensing_username",
+  "opcode": "sensing_username",
+  "head": 1,
+  "literalLength": 3,
+  "softOptional": true,
+  "shape": "reporter",
+  "statements": [],
+  "category": "侦测",
+  "categoryKey": "sensing",
+  "colour": "#4CBFE6",
+  "parts": [
+   {
+    "lit": "用户名",
+    "core": "用户名",
+    "soft": false
+   }
+  ]
+ },
+ {
+  "key": "operator_add",
+  "opcode": "operator_add",
+  "head": 3,
+  "literalLength": 1,
+  "softOptional": false,
+  "shape": "reporter",
+  "statements": [],
+  "category": "运算",
+  "categoryKey": "operators",
+  "colour": "#40BF4A",
+  "parts": [
+   {
+    "slot": {
+     "kind": "number",
+     "input": "NUM1",
+     "field": "NUM",
+     "shadow": "math_number",
+     "fallback": ""
+    }
+   },
+   {
+    "lit": "+",
+    "core": "+",
+    "soft": true
+   },
+   {
+    "slot": {
+     "kind": "number",
+     "input": "NUM2",
+     "field": "NUM",
+     "shadow": "math_number",
+     "fallback": ""
+    }
+   }
+  ]
+ },
+ {
+  "key": "operator_subtract",
+  "opcode": "operator_subtract",
+  "head": 3,
+  "literalLength": 1,
+  "softOptional": false,
+  "shape": "reporter",
+  "statements": [],
+  "category": "运算",
+  "categoryKey": "operators",
+  "colour": "#40BF4A",
+  "parts": [
+   {
+    "slot": {
+     "kind": "number",
+     "input": "NUM1",
+     "field": "NUM",
+     "shadow": "math_number",
+     "fallback": ""
+    }
+   },
+   {
+    "lit": "-",
+    "core": "-",
+    "soft": true
+   },
+   {
+    "slot": {
+     "kind": "number",
+     "input": "NUM2",
+     "field": "NUM",
+     "shadow": "math_number",
+     "fallback": ""
+    }
+   }
+  ]
+ },
+ {
+  "key": "operator_multiply",
+  "opcode": "operator_multiply",
+  "head": 3,
+  "literalLength": 1,
+  "softOptional": false,
+  "shape": "reporter",
+  "statements": [],
+  "category": "运算",
+  "categoryKey": "operators",
+  "colour": "#40BF4A",
+  "parts": [
+   {
+    "slot": {
+     "kind": "number",
+     "input": "NUM1",
+     "field": "NUM",
+     "shadow": "math_number",
+     "fallback": ""
+    }
+   },
+   {
+    "lit": "*",
+    "core": "*",
+    "soft": true
+   },
+   {
+    "slot": {
+     "kind": "number",
+     "input": "NUM2",
+     "field": "NUM",
+     "shadow": "math_number",
+     "fallback": ""
+    }
+   }
+  ]
+ },
+ {
+  "key": "operator_divide",
+  "opcode": "operator_divide",
+  "head": 3,
+  "literalLength": 1,
+  "softOptional": false,
+  "shape": "reporter",
+  "statements": [],
+  "category": "运算",
+  "categoryKey": "operators",
+  "colour": "#40BF4A",
+  "parts": [
+   {
+    "slot": {
+     "kind": "number",
+     "input": "NUM1",
+     "field": "NUM",
+     "shadow": "math_number",
+     "fallback": ""
+    }
+   },
+   {
+    "lit": "/",
+    "core": "/",
+    "soft": true
+   },
+   {
+    "slot": {
+     "kind": "number",
+     "input": "NUM2",
+     "field": "NUM",
+     "shadow": "math_number",
+     "fallback": ""
+    }
+   }
+  ]
+ },
+ {
+  "key": "operator_random",
+  "opcode": "operator_random",
+  "head": 5,
+  "literalLength": 8,
+  "softOptional": true,
+  "shape": "reporter",
+  "statements": [],
+  "category": "运算",
+  "categoryKey": "operators",
+  "colour": "#40BF4A",
+  "parts": [
+   {
+    "lit": "在",
+    "core": "在",
+    "soft": false
+   },
+   {
+    "slot": {
+     "kind": "number",
+     "input": "FROM",
+     "field": "NUM",
+     "shadow": "math_number",
+     "fallback": "1"
+    }
+   },
+   {
+    "lit": "和",
+    "core": "和",
+    "soft": false
+   },
+   {
+    "slot": {
+     "kind": "number",
+     "input": "TO",
+     "field": "NUM",
+     "shadow": "math_number",
+     "fallback": "10"
+    }
+   },
+   {
+    "lit": "之间取随机数",
+    "core": "之间取随机数",
+    "soft": false
+   }
+  ]
+ },
+ {
+  "key": "operator_gt",
+  "opcode": "operator_gt",
+  "head": 3,
+  "literalLength": 1,
+  "softOptional": false,
+  "shape": "boolean",
+  "statements": [],
+  "category": "运算",
+  "categoryKey": "operators",
+  "colour": "#40BF4A",
+  "parts": [
+   {
+    "slot": {
+     "kind": "text",
+     "input": "OPERAND1",
+     "field": "TEXT",
+     "shadow": "text",
+     "fallback": ""
+    }
+   },
+   {
+    "lit": ">",
+    "core": ">",
+    "soft": true
+   },
+   {
+    "slot": {
+     "kind": "text",
+     "input": "OPERAND2",
+     "field": "TEXT",
+     "shadow": "text",
+     "fallback": "50"
+    }
+   }
+  ]
+ },
+ {
+  "key": "operator_lt",
+  "opcode": "operator_lt",
+  "head": 3,
+  "literalLength": 1,
+  "softOptional": false,
+  "shape": "boolean",
+  "statements": [],
+  "category": "运算",
+  "categoryKey": "operators",
+  "colour": "#40BF4A",
+  "parts": [
+   {
+    "slot": {
+     "kind": "text",
+     "input": "OPERAND1",
+     "field": "TEXT",
+     "shadow": "text",
+     "fallback": ""
+    }
+   },
+   {
+    "lit": "<",
+    "core": "<",
+    "soft": true
+   },
+   {
+    "slot": {
+     "kind": "text",
+     "input": "OPERAND2",
+     "field": "TEXT",
+     "shadow": "text",
+     "fallback": "50"
+    }
+   }
+  ]
+ },
+ {
+  "key": "operator_equals",
+  "opcode": "operator_equals",
+  "head": 3,
+  "literalLength": 1,
+  "softOptional": false,
+  "shape": "boolean",
+  "statements": [],
+  "category": "运算",
+  "categoryKey": "operators",
+  "colour": "#40BF4A",
+  "parts": [
+   {
+    "slot": {
+     "kind": "text",
+     "input": "OPERAND1",
+     "field": "TEXT",
+     "shadow": "text",
+     "fallback": ""
+    }
+   },
+   {
+    "lit": "=",
+    "core": "=",
+    "soft": true
+   },
+   {
+    "slot": {
+     "kind": "text",
+     "input": "OPERAND2",
+     "field": "TEXT",
+     "shadow": "text",
+     "fallback": "50"
+    }
+   }
+  ]
+ },
+ {
+  "key": "operator_and",
+  "opcode": "operator_and",
+  "head": 3,
+  "literalLength": 1,
+  "softOptional": true,
+  "shape": "boolean",
+  "statements": [],
+  "category": "运算",
+  "categoryKey": "operators",
+  "colour": "#40BF4A",
+  "parts": [
+   {
+    "slot": {
+     "kind": "boolean",
+     "input": "OPERAND1",
+     "fallback": ""
+    }
+   },
+   {
+    "lit": "与",
+    "core": "与",
+    "soft": false
+   },
+   {
+    "slot": {
+     "kind": "boolean",
+     "input": "OPERAND2",
+     "fallback": ""
+    }
+   }
+  ]
+ },
+ {
+  "key": "operator_or",
+  "opcode": "operator_or",
+  "head": 3,
+  "literalLength": 1,
+  "softOptional": true,
+  "shape": "boolean",
+  "statements": [],
+  "category": "运算",
+  "categoryKey": "operators",
+  "colour": "#40BF4A",
+  "parts": [
+   {
+    "slot": {
+     "kind": "boolean",
+     "input": "OPERAND1",
+     "fallback": ""
+    }
+   },
+   {
+    "lit": "或",
+    "core": "或",
+    "soft": false
+   },
+   {
+    "slot": {
+     "kind": "boolean",
+     "input": "OPERAND2",
+     "fallback": ""
+    }
+   }
+  ]
+ },
+ {
+  "key": "operator_not",
+  "opcode": "operator_not",
+  "head": 2,
+  "literalLength": 3,
+  "softOptional": true,
+  "shape": "boolean",
+  "statements": [],
+  "category": "运算",
+  "categoryKey": "operators",
+  "colour": "#40BF4A",
+  "parts": [
+   {
+    "slot": {
+     "kind": "boolean",
+     "input": "OPERAND",
+     "fallback": ""
+    }
+   },
+   {
+    "lit": "不成立",
+    "core": "不成立",
+    "soft": false
+   }
+  ]
+ },
+ {
+  "key": "operator_join",
+  "opcode": "operator_join",
+  "head": 4,
+  "literalLength": 3,
+  "softOptional": true,
+  "shape": "reporter",
+  "statements": [],
+  "category": "运算",
+  "categoryKey": "operators",
+  "colour": "#40BF4A",
+  "parts": [
+   {
+    "lit": "连接",
+    "core": "连接",
+    "soft": false
+   },
+   {
+    "slot": {
+     "kind": "text",
+     "input": "STRING1",
+     "field": "TEXT",
+     "shadow": "text",
+     "fallback": "苹果 "
+    }
+   },
+   {
+    "lit": "和",
+    "core": "和",
+    "soft": false
+   },
+   {
+    "slot": {
+     "kind": "text",
+     "input": "STRING2",
+     "field": "TEXT",
+     "shadow": "text",
+     "fallback": "香蕉"
+    }
+   }
+  ]
+ },
+ {
+  "key": "operator_letter_of",
+  "opcode": "operator_letter_of",
+  "head": 4,
+  "literalLength": 5,
+  "softOptional": true,
+  "shape": "reporter",
+  "statements": [],
+  "category": "运算",
+  "categoryKey": "operators",
+  "colour": "#40BF4A",
+  "parts": [
+   {
+    "slot": {
+     "kind": "text",
+     "input": "STRING",
+     "field": "TEXT",
+     "shadow": "text",
+     "fallback": "苹果"
+    }
+   },
+   {
+    "lit": "的第",
+    "core": "的第",
+    "soft": false
+   },
+   {
+    "slot": {
+     "kind": "number",
+     "input": "LETTER",
+     "field": "NUM",
+     "shadow": "math_whole_number",
+     "fallback": "1"
+    }
+   },
+   {
+    "lit": "个字符",
+    "core": "个字符",
+    "soft": false
+   }
+  ]
+ },
+ {
+  "key": "operator_length",
+  "opcode": "operator_length",
+  "head": 2,
+  "literalLength": 4,
+  "softOptional": true,
+  "shape": "reporter",
+  "statements": [],
+  "category": "运算",
+  "categoryKey": "operators",
+  "colour": "#40BF4A",
+  "parts": [
+   {
+    "slot": {
+     "kind": "text",
+     "input": "STRING",
+     "field": "TEXT",
+     "shadow": "text",
+     "fallback": "苹果"
+    }
+   },
+   {
+    "lit": "的字符数",
+    "core": "的字符数",
+    "soft": false
+   }
+  ]
+ },
+ {
+  "key": "operator_contains",
+  "opcode": "operator_contains",
+  "head": 4,
+  "literalLength": 2,
+  "softOptional": true,
+  "shape": "boolean",
+  "statements": [],
+  "category": "运算",
+  "categoryKey": "operators",
+  "colour": "#40BF4A",
+  "parts": [
+   {
+    "slot": {
+     "kind": "text",
+     "input": "STRING1",
+     "field": "TEXT",
+     "shadow": "text",
+     "fallback": "苹果"
+    }
+   },
+   {
+    "lit": "包含",
+    "core": "包含",
+    "soft": false
+   },
+   {
+    "slot": {
+     "kind": "text",
+     "input": "STRING2",
+     "field": "TEXT",
+     "shadow": "text",
+     "fallback": "果"
+    }
+   },
+   {
+    "lit": "?",
+    "core": "?",
+    "soft": true
+   }
+  ]
+ },
+ {
+  "key": "operator_mod",
+  "opcode": "operator_mod",
+  "head": 4,
+  "literalLength": 5,
+  "softOptional": true,
+  "shape": "reporter",
+  "statements": [],
+  "category": "运算",
+  "categoryKey": "operators",
+  "colour": "#40BF4A",
+  "parts": [
+   {
+    "slot": {
+     "kind": "number",
+     "input": "NUM1",
+     "field": "NUM",
+     "shadow": "math_number",
+     "fallback": ""
+    }
+   },
+   {
+    "lit": "除以",
+    "core": "除以",
+    "soft": false
+   },
+   {
+    "slot": {
+     "kind": "number",
+     "input": "NUM2",
+     "field": "NUM",
+     "shadow": "math_number",
+     "fallback": ""
+    }
+   },
+   {
+    "lit": "的余数",
+    "core": "的余数",
+    "soft": false
+   }
+  ]
+ },
+ {
+  "key": "operator_round",
+  "opcode": "operator_round",
+  "head": 2,
+  "literalLength": 4,
+  "softOptional": true,
+  "shape": "reporter",
+  "statements": [],
+  "category": "运算",
+  "categoryKey": "operators",
+  "colour": "#40BF4A",
+  "parts": [
+   {
+    "lit": "四舍五入",
+    "core": "四舍五入",
+    "soft": false
+   },
+   {
+    "slot": {
+     "kind": "number",
+     "input": "NUM",
+     "field": "NUM",
+     "shadow": "math_number",
+     "fallback": ""
+    }
+   }
+  ]
+ }
+]

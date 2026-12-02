@@ -1,0 +1,29 @@
+/* 工作区外壳：积木视图常驻，文件视图盖在上面。见 WorkspaceHost.tsx。 */
+
+.ws-host {
+    position: relative;
+    width: 100%;
+    height: 100%;
+}
+
+.ws-blocks {
+    width: 100%;
+    height: 100%;
+}
+
+/* 藏而不是 display:none：不能让工作区被量成 0×0。 */
+.ws-blocks.is-covered {
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.ws-file {
+    position: absolute;
+    inset: 0;
+    background: var(--g-panel);
+}
+
+/* 预览标签（跟随窗口里看着文件时）标题斜体，下一次单击会换掉它。 */
+.dock-tab.is-preview .dock-tab-title {
+    font-style: italic;
+}

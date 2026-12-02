@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="430" viewBox="0 0 920 430"
+     font-family="-apple-system, 'Segoe UI', 'Microsoft YaHei', sans-serif">
+  <rect width="920" height="430" fill="#f6f7f9"/>
+
+  <text x="30" y="34" font-size="15" font-weight="600" fill="#2b2f36">插件从哪儿来，能往编辑器里加什么</text>
+
+  <!-- 左：两种来源 -->
+  <text x="30" y="70" font-size="12" font-weight="600" fill="#6b7280">来源</text>
+
+  <rect x="30" y="82" width="212" height="104" rx="8" fill="#ffffff" stroke="#c7ccd4" stroke-width="1.2"/>
+  <text x="46" y="107" font-size="14" font-weight="600" fill="#2b2f36">内置插件</text>
+  <text x="46" y="130" font-size="12.5" fill="#4b5563">跟编辑器一起发版</text>
+  <text x="46" y="150" font-size="12.5" fill="#4b5563">设置 › 插件里一个开关</text>
+  <text x="46" y="170" font-size="12.5" fill="#4b5563">不填网址，不连网</text>
+
+  <rect x="30" y="200" width="212" height="104" rx="8" fill="#ffffff" stroke="#c7ccd4" stroke-width="1.2"/>
+  <text x="46" y="225" font-size="14" font-weight="600" fill="#2b2f36">外部插件</text>
+  <text x="46" y="248" font-size="12.5" fill="#4b5563">自己填一个网址装进来</text>
+  <text x="46" y="268" font-size="12.5" fill="#4b5563">下下来是一段脚本，</text>
+  <text x="46" y="288" font-size="12.5" fill="#4b5563">往 window 上挂一个对象</text>
+
+  <!-- 箭头 -> 契约 -->
+  <path d="M242 134 L262 134 L262 205 L296 205" fill="none" stroke="#9aa1ab" stroke-width="1.6"/>
+  <path d="M242 252 L262 252 L262 205" fill="none" stroke="#9aa1ab" stroke-width="1.6"/>
+  <path d="M296 205 l-8 -4.5 l0 9 z" fill="#9aa1ab"/>
+
+  <!-- 中：契约 -->
+  <text x="300" y="70" font-size="12" font-weight="600" fill="#6b7280">同一套契约</text>
+  <rect x="300" y="82" width="230" height="222" rx="8" fill="#ffffff" stroke="#7a8492" stroke-width="1.6"/>
+  <text x="316" y="110" font-size="13.5" font-weight="600" fill="#2b2f36">{ id, name, setup }</text>
+  <line x1="316" y1="124" x2="514" y2="124" stroke="#e2e5ea" stroke-width="1"/>
+  <text x="316" y="148" font-size="12.5" fill="#4b5563">装上时调 setup(ctx)</text>
+  <text x="316" y="170" font-size="12.5" fill="#4b5563">它返回的函数，</text>
+  <text x="316" y="190" font-size="12.5" fill="#4b5563">卸载时调一遍收干净</text>
+  <line x1="316" y1="206" x2="514" y2="206" stroke="#e2e5ea" stroke-width="1"/>
+  <text x="316" y="230" font-size="12" font-weight="600" fill="#6b7280">ctx 里给了</text>
+  <text x="316" y="252" font-size="12.5" fill="#4b5563">vm · 积木库 · 当前工作区</text>
+  <text x="316" y="274" font-size="12.5" fill="#4b5563">自己那份设置的读写</text>
+  <text x="316" y="294" font-size="12.5" fill="#4b5563">（存在浏览器里）</text>
+
+  <!-- 箭头 -> 注册 -->
+  <path d="M530 138 L566 138" fill="none" stroke="#9aa1ab" stroke-width="1.6"/>
+  <path d="M566 138 l-8 -4.5 l0 9 z" fill="#9aa1ab"/>
+  <path d="M530 205 L566 205" fill="none" stroke="#9aa1ab" stroke-width="1.6"/>
+  <path d="M566 205 l-8 -4.5 l0 9 z" fill="#9aa1ab"/>
+  <path d="M530 272 L566 272" fill="none" stroke="#9aa1ab" stroke-width="1.6"/>
+  <path d="M566 272 l-8 -4.5 l0 9 z" fill="#9aa1ab"/>
+
+  <!-- 右：能注册什么 -->
+  <text x="572" y="70" font-size="12" font-weight="600" fill="#6b7280">能往编辑器里加</text>
+
+  <rect x="572" y="112" width="318" height="52" rx="8" fill="#ffffff" stroke="#c7ccd4" stroke-width="1.2"/>
+  <text x="588" y="134" font-size="13.5" font-weight="600" fill="#2b2f36">顶栏入口</text>
+  <text x="588" y="153" font-size="12" fill="#4b5563">顶栏那排面板开关的最后，单独隔出来一段</text>
+
+  <rect x="572" y="179" width="318" height="52" rx="8" fill="#ffffff" stroke="#c7ccd4" stroke-width="1.2"/>
+  <text x="588" y="201" font-size="13.5" font-weight="600" fill="#2b2f36">设置项</text>
+  <text x="588" y="220" font-size="12" fill="#4b5563">按插件分组，列在设置 › 插件选项那一页</text>
+
+  <rect x="572" y="246" width="318" height="52" rx="8" fill="#ffffff" stroke="#c7ccd4" stroke-width="1.2"/>
+  <text x="588" y="268" font-size="13.5" font-weight="600" fill="#2b2f36">面板</text>
+  <text x="588" y="287" font-size="12" fill="#4b5563">跟内置面板一样能停靠、能浮起来、进布局</text>
+
+  <!-- 底注 -->
+  <line x1="30" y1="336" x2="890" y2="336" stroke="#dfe3e8" stroke-width="1"/>
+  <text x="30" y="362" font-size="12.5" fill="#4b5563">
+    顶栏入口和面板，这四个内置插件一个也没用上：它们改的是积木库和画布本身的行为。
+  </text>
+  <text x="30" y="386" font-size="12.5" fill="#4b5563">
+    设置项用了三个：「查找自制积木的定义」没有可调的，所以「插件选项」那页只列三组。
+  </text>
+  <text x="30" y="410" font-size="12.5" fill="#4b5563">
+    卸载一个插件时，它注册过的入口、设置项、面板一并收走，开着的面板也从布局里关掉。
+  </text>
+</svg>

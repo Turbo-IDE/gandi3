@@ -1,0 +1,59 @@
+.name-dialog.fd-dialog {
+    width: min(400px, 90vw);
+}
+
+.fd-icons {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 6px;
+    color: var(--g-text-dim);
+}
+
+.fd-icon {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    padding: 0;
+    color: inherit;
+    cursor: pointer;
+    background: var(--g-page);
+    border: 1px solid transparent;
+    border-radius: calc(8px * var(--g-radius));
+}
+
+.fd-icon:hover {
+    background: var(--g-hover);
+}
+
+.fd-icon.is-on {
+    border-color: var(--g-accent);
+}
+
+.fd-colours {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+}
+
+.fd-colour {
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    cursor: pointer;
+    border: 0;
+    border-radius: 50%;
+    outline-offset: 2px;
+}
+
+.fd-colour.is-on {
+    outline: 2px solid var(--g-text);
+}
+
+/* 「默认」：一个带斜线的空圈，说的是「不染色」。 */
+.fd-colour.is-none {
+    background:
+        linear-gradient(135deg, transparent 46%, var(--g-text-dim) 46% 54%, transparent 54%),
+        var(--g-page);
+    box-shadow: inset 0 0 0 1px var(--g-line-strong);
+}

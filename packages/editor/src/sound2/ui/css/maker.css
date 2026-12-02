@@ -1,0 +1,336 @@
+/*
+ * 乐器工坊。
+ *
+ * 一条铁律：**盒子只有内容那么大**。上一版那个界面最刺眼的问题不是配色也不是
+ * 间距，是顶上一张小卡片下面挂着九百像素的空白 —— 因为它是塞进一个为"编辑一
+ * 条声音"设计的全屏外壳里的。这里用固定宽度的对话框，高度由内容撑，从上到下
+ * 一条线走完：名字 → 波形 → 怎么弹 → 几个旋钮 → 试听键盘 → 两个按钮。
+ */
+
+.s2-mk-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--s2-4);
+    background: rgb(0 0 0 / 45%);
+    backdrop-filter: blur(calc(2px * var(--g-blur)));
+    animation: s2-fade var(--s2-fast) ease-out;
+}
+
+.s2-mk {
+    container-type: inline-size;
+    container-name: s2mk;
+    display: flex;
+    flex-direction: column;
+    /* 560 是"波形看得清 + 三档并排放得下"的下限，再宽就开始有空档。 */
+    width: min(560px, 100%);
+    max-height: 100%;
+    overflow: hidden;
+    border: var(--s2-border);
+    border-radius: var(--s2-r-lg);
+    background: var(--g-panel);
+    box-shadow: var(--s2-shadow-lg);
+    animation: s2-pop var(--s2-fast) ease-out;
+}
+
+.s2-mk-head {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: var(--s2-3);
+    padding: var(--s2-3) var(--s2-3) var(--s2-3) var(--s2-4);
+    border-bottom: var(--s2-border);
+}
+
+.s2-mk-title {
+    flex: 1 1 auto;
+    font-weight: 600;
+}
+
+/* ---- 空状态 ---- */
+
+/*
+ * 还没有音源时，这一块**就是整个对话框的身体**。
+ *
+ * 它只问一件事：声音从哪来。所以三个入口（拖、选文件、从列表选）排在一起，
+ * 周围什么都没有 —— 这一步没有别的事可做，摆别的只会让人以为漏看了什么。
+ */
+.s2-mk-drop {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: var(--s2-3);
+    align-items: center;
+    justify-content: center;
+    padding: var(--s2-6) var(--s2-4);
+    border: 2px dashed transparent;
+    color: var(--g-text-dim);
+    text-align: center;
+    transition: background var(--s2-fast), border-color var(--s2-fast);
+}
+
+.s2-mk-drop.is-over {
+    border-color: var(--g-accent);
+    background: var(--s2-accent-wash);
+}
+
+.s2-mk-drop-main {
+    color: var(--g-text);
+    font-size: var(--s2-fs-lg);
+}
+
+.s2-mk-drop-or {
+    font-size: var(--s2-fs-dim);
+    opacity: 0.7;
+}
+
+.s2-mk-drop-acts {
+    display: flex;
+    gap: var(--s2-2);
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.s2-mk-drop-tip {
+    max-width: 34ch;
+    font-size: var(--s2-fs-dim);
+    line-height: 1.6;
+}
+
+/* ---- 有音源之后 ---- */
+
+.s2-mk-body {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: var(--s2-3);
+    min-height: 0;
+    overflow-y: auto;
+    padding: var(--s2-4);
+}
+
+.s2-mk-name {
+    display: flex;
+    gap: var(--s2-2);
+    align-items: center;
+    font-size: var(--s2-fs-dim);
+    color: var(--g-text-dim);
+}
+
+.s2-mk-name > input {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: var(--s2-h-md);
+    padding: 0 var(--s2-2);
+    border: var(--s2-border);
+    border-radius: var(--s2-r-sm);
+    background: var(--s2-well);
+    color: var(--g-text);
+    font: inherit;
+    font-size: var(--s2-fs-base);
+}
+
+.s2-mk-name > input:focus-visible {
+    border-color: var(--g-accent);
+    outline: none;
+}
+
+/* 波形上能拖把手，所以指针要说得出来。 */
+.s2-mk-wave {
+    cursor: ew-resize;
+    touch-action: none;
+
+    --wave-ink: var(--g-accent);
+    --wave-dim: var(--s2-well);
+    --wave-mark: var(--g-warn, #e0af68);
+
+    flex: 0 0 auto;
+    width: 100%;
+    height: 96px;
+    border-radius: var(--s2-r-sm);
+    background: var(--s2-well);
+}
+
+/* 自动做了什么。一行小字，但它是这个界面上最该被读到的一行。 */
+.s2-mk-auto {
+    color: var(--g-text-dim);
+    font-size: var(--s2-fs-dim);
+    line-height: 1.5;
+}
+
+/* 「怎么操作」比「发生了什么」次一等，再淡一档，不跟上面那行抢。 */
+.s2-mk-auto.is-tip {
+    margin-top: calc(var(--s2-2) * -1);
+    opacity: 0.65;
+}
+
+.s2-mk-loop {
+    display: flex;
+    gap: var(--s2-2);
+    align-items: center;
+    color: var(--g-text-dim);
+    font-size: var(--s2-fs-dim);
+    cursor: pointer;
+}
+
+.s2-mk-loop > input {
+    accent-color: var(--g-accent);
+    cursor: pointer;
+}
+
+/* ---- 三档 ---- */
+
+/*
+ * 三张并排的卡片，不是一排单选钮。
+ *
+ * 每一档都带一句"什么时候用它"—— 用户想的是"我这段声音是个什么东西"，
+ * 不是"要不要按根音变调"。把那句话写出来，选择就不需要先学一遍名词。
+ */
+.s2-mk-modes {
+    display: grid;
+    flex: 0 0 auto;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--s2-2);
+}
+
+.s2-mk-mode {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s2-1);
+    padding: var(--s2-2) var(--s2-3);
+    border: var(--s2-border);
+    border-radius: var(--s2-r-sm);
+    background: var(--s2-well);
+    color: var(--g-text-dim);
+    text-align: left;
+    cursor: pointer;
+    transition: border-color var(--s2-fast), background var(--s2-fast), color var(--s2-fast);
+}
+
+.s2-mk-mode:hover {
+    background: var(--g-hover);
+    color: var(--g-text);
+}
+
+.s2-mk-mode.is-on {
+    border-color: var(--g-accent);
+    background: var(--s2-accent-wash);
+    color: var(--g-text);
+}
+
+.s2-mk-mode-name {
+    font-size: var(--s2-fs-base);
+    font-weight: 600;
+}
+
+.s2-mk-mode-hint {
+    font-size: var(--s2-fs-dim);
+    line-height: 1.45;
+    opacity: 0.85;
+}
+
+/* ---- 旋钮 ---- */
+
+.s2-mk-knobs {
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: column;
+    gap: var(--s2-2);
+}
+
+/*
+ * 每一行：标签 · 滑杆 · 读数。三段宽度固定，所以四行的滑杆左右**是对齐的** ——
+ * 上一版那种各按内容排的写法，四条滑杆起点各不相同，看着就是没排过。
+ */
+.s2-mk-knob {
+    display: grid;
+    grid-template-columns: 3em 1fr 5em;
+    gap: var(--s2-3);
+    align-items: center;
+    font-size: var(--s2-fs-dim);
+    color: var(--g-text-dim);
+}
+
+.s2-mk-knob > b {
+    color: var(--g-text);
+    font-variant-numeric: tabular-nums;
+    font-weight: 500;
+    text-align: right;
+}
+
+.s2-mk-knob > input[type='range'] {
+    width: 100%;
+    margin: 0;
+    accent-color: var(--g-accent);
+    cursor: pointer;
+}
+
+/* ---- 试听 ---- */
+
+.s2-mk-keys {
+    flex: 0 0 auto;
+    padding-top: var(--s2-1);
+}
+
+/* ---- 底栏 ---- */
+
+.s2-mk-foot {
+    display: flex;
+    flex: 0 0 auto;
+    gap: var(--s2-2);
+    align-items: center;
+    padding: var(--s2-3) var(--s2-4);
+    border-top: var(--s2-border);
+    background: var(--s2-well);
+}
+
+.s2-mk-foot-tip {
+    flex: 1 1 auto;
+    min-width: 0;
+    color: var(--g-text-dim);
+    font-size: var(--s2-fs-dim);
+    line-height: 1.4;
+}
+
+
+/* ======================================================================
+ * 窄屏（手机）
+ * ==================================================================== */
+
+@container s2mk (max-width: 440px) {
+    /*
+     * 三档竖着排。
+     *
+     * 并排时每档只剩一百来像素，那句"什么时候用它"会折成四五行，三张卡片高得
+     * 像三段文章 —— 而那句话正是这三个按钮好用的原因，不能删。竖排之后每档
+     * 一行标题一行说明，反而更短。
+     */
+    .s2-mk-modes {
+        grid-template-columns: 1fr;
+    }
+
+    .s2-mk-mode {
+        flex-direction: row;
+        gap: var(--s2-3);
+        align-items: baseline;
+    }
+
+    .s2-mk-mode-name {
+        flex: 0 0 2.5em;
+    }
+
+    /* 旋钮那一行：标签和读数各收一档，滑杆才留得住能拖的长度。 */
+    .s2-mk-knob {
+        grid-template-columns: 2.6em 1fr 4.2em;
+        gap: var(--s2-2);
+    }
+
+    /* 底栏那句说明在手机上没地方，按钮优先。 */
+    .s2-mk-foot-tip {
+        display: none;
+    }
+}

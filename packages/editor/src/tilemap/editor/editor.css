@@ -1,0 +1,1490 @@
+/*
+ * 地图页的外壳。骨架和造型画板是同一副：画布铺满，卡片浮在上面。
+ *
+ * 能用画板现成的类就用现成的（.p2-tools / .p2-tool / .p2-toggle / .p2-zoom / .p2-ctx /
+ * .p2-layers* / .p2-layer* / .p2-dock / .p2-group* / .p2-field / .p2-number / .p2-seg /
+ * .p2-select / .p2-icon / .p2-timeline / .p2-tl-* / .p2-drawer* / .p2-flash），卡片、开关、小签
+ * 在 paint2/ui/kit.css。这里只写地图页自己才有的东西。颜色只读 --g-* 和 --p2-*。
+ */
+
+.tme {
+    --tme-side-w: 272px;
+    --tme-dock-w: 248px;
+    --p2-edge: 12px;
+    --p2-layers-w: var(--tme-side-w);
+    --p2-dock-w: var(--tme-dock-w);
+    --p2-lane-l: calc(var(--tme-side-w) + var(--p2-edge) * 2);
+    --p2-lane-r: var(--p2-edge);
+    position: relative;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+    font-size: 12px;
+    color: var(--g-text);
+    background: var(--g-page);
+    outline: none;
+}
+
+.tme button {
+    font: inherit;
+}
+
+.tme.is-dock-on {
+    --p2-lane-r: calc(var(--tme-dock-w) + var(--p2-edge) * 2);
+}
+
+/* 左卡片收着：轨道和地图条贴到把手右边。 */
+.tme.is-side-off {
+    --p2-lane-l: 34px;
+}
+
+.tme[data-w='narrow'] {
+    --tme-side-w: 244px;
+}
+
+/* 窄的时候卡片是盖在画布上的，轨道不给它让位。 */
+.tme[data-w='narrow']:not(.is-side-off) {
+    --p2-lane-l: 34px;
+}
+
+.tme[data-w='narrow'].is-dock-on {
+    --p2-lane-r: var(--p2-edge);
+}
+
+/* 地图页的外框：编辑器在里面铺满，「新建地图」那一屏可以整个盖在上面。 */
+.tme-host {
+    position: relative;
+    height: 100%;
+    min-height: 0;
+}
+
+/* 画不了的时候冒的那一句：落在工具条正下方（工具条在两边卡片让出来的那一段的正中）。 */
+.tme > .tme-flash {
+    top: 112px;
+    left: calc((100% + var(--p2-lane-l) - var(--p2-lane-r)) / 2);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    pointer-events: auto;
+}
+
+.tme-flash .p2-text-button {
+    height: 22px;
+    padding: 0 9px;
+}
+
+/* ---- 画布：真舞台 + 预览层（MapView） ---------------------------------- */
+
+.tme > .tmx-view {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    background: var(--g-page);
+}
+
+.tme .tmx-stage.stage-stack {
+    position: absolute;
+    top: 0;
+    left: 0;
+    line-height: 0;
+}
+
+/* 监视器、扩展盖的层跟着画布一起搬过来了；这一页的镜头不是舞台的镜头，它们对不上，藏起来 */
+.tme .tmx-stage > :not(canvas.stage-canvas) {
+    display: none !important;
+}
+
+.tme .tmx-stage .stage-canvas {
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+}
+
+.tme .tmx-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+}
+
+.tme .tmx-lost {
+    position: absolute;
+    inset: 0;
+    z-index: 6;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    color: var(--g-text-dim);
+    text-align: center;
+    background: var(--g-opaque-page, var(--g-page));
+}
+
+.tme .tmx-running > div {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+.tme .tmx-running b {
+    color: var(--g-text);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.tme .tmx-running .p2-text-button {
+    margin-top: 4px;
+}
+
+/* ---- 顶上那条轨道：工具条、选项条、右上的撤销和缩放 --------------------- */
+
+/* 工具条和选项条各按各的宽度居中：选项条比工具条宽的时候（瓦片集设置里）别把工具条撑开。 */
+.tme .p2-toolbar {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.tme .p2-tool > svg {
+    stroke-width: 1.8;
+}
+
+/* 这一层画不了（规则层、锁着、只读）：画的工具压暗，吸管、选区和显示开关照常。 */
+.tme .p2-tool.is-off {
+    opacity: 0.32;
+}
+
+.tme .p2-tool.is-off:hover {
+    color: var(--g-text-dim);
+    background: none;
+}
+
+.tme .p2-ctx .p2-seg button {
+    padding: 0 9px;
+    font-size: 11.5px;
+}
+
+.tme-ctx-label {
+    padding: 0 4px;
+    font-size: 11.5px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* 选项条里一格一格的碰撞形状。 */
+.tme-shape {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    color: var(--g-text-dim);
+    background: var(--p2-well);
+    border: 0;
+    border-radius: calc(6px * var(--g-radius));
+    cursor: pointer;
+    transition: color calc(130ms * var(--g-motion)) ease, background calc(130ms * var(--g-motion)) ease;
+}
+
+.tme-shape:hover {
+    color: var(--g-text);
+    background: var(--p2-raise);
+}
+
+.tme-shape.is-on {
+    color: var(--g-text);
+    background: var(--p2-raise-hi);
+}
+
+.tme-shape svg {
+    width: 18px;
+    height: 18px;
+}
+
+.tme-shapes {
+    display: grid;
+    grid-template-columns: repeat(7, 26px);
+    gap: 4px;
+}
+
+/* ---- 左卡片：图层 + 拿什么画 ------------------------------------------- */
+
+/* 底下是真的舞台（亮的、彩的）：所有浮在上面的卡片和工具条都用实一点的那档毛玻璃。 */
+.tme .tme-side,
+.tme .tme-dock,
+.tme .p2-tools,
+.tme .p2-ctx,
+.tme .p2-zoom,
+.tme .tme-maps {
+    background: var(--p2-glass-strong);
+}
+
+.tme-side .p2-layers {
+    flex: 0 0 auto;
+}
+
+.tme-side .p2-layers-list {
+    flex: 0 1 auto;
+    max-height: 208px;
+}
+
+.tme-layers-add {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    color: var(--g-text-dim);
+    background: none;
+    border: 0;
+    border-radius: calc(6px * var(--g-radius));
+    cursor: pointer;
+}
+
+.tme-layers-add:hover:not(:disabled) {
+    color: var(--g-text);
+    background: var(--g-hover);
+}
+
+.tme-layers-add:disabled {
+    opacity: 0.3;
+    cursor: default;
+}
+
+/* 一行一层。眼睛常驻在左边：地图的层随手就要开关，和画板「指到才出现」不一样。 */
+.tme-layer {
+    gap: 6px;
+    height: 28px;
+    padding-left: 6px;
+}
+
+/* 行能拿键盘焦点（F2 改名、Delete 删除认焦点所在的那一行）：键盘走到时一道细框，和角色栏的行一样。 */
+.tme-layer:focus {
+    outline: none;
+}
+
+.tme-layer:focus-visible {
+    outline: 1px solid var(--g-accent);
+    outline-offset: -1px;
+}
+
+.tme-layer .tme-eye {
+    opacity: 0.7;
+    color: var(--g-text-dim);
+}
+
+.tme-layer .tme-eye:hover {
+    opacity: 1;
+}
+
+.tme-layer.is-hidden .p2-layer-name,
+.tme-layer.is-hidden .tme-kind-icon {
+    opacity: 0.4;
+}
+
+.tme-layer .tme-lock.is-locked {
+    opacity: 0.85;
+    color: var(--g-text);
+}
+
+/* 选中的那一层行尾一颗「设置」：点开右卡片。 */
+.tme-layer .tme-set {
+    opacity: 0.75;
+}
+
+.tme-layer .tme-set.is-on {
+    opacity: 1;
+    color: var(--g-text);
+}
+
+.tme-kind-icon {
+    display: flex;
+    flex: 0 0 auto;
+    justify-content: center;
+    width: 16px;
+    color: var(--g-text-dim);
+}
+
+.tme-layer.is-on .tme-kind-icon {
+    color: var(--g-text);
+}
+
+.tme-badge {
+    flex: 0 0 auto;
+    padding: 0 5px;
+    font-size: 10px;
+    line-height: 16px;
+    color: var(--g-text-dim);
+    background: var(--p2-well);
+    border-radius: calc(4px * var(--g-radius));
+}
+
+.tme-count {
+    flex: 0 0 auto;
+    font-size: 10.5px;
+    color: var(--g-text-dim);
+    font-variant-numeric: tabular-nums;
+}
+
+/* 别的角色：只是参照物，告诉你这一层在谁前面、谁后面。 */
+.tme-layer.is-sprite {
+    height: 22px;
+    padding-left: 34px;
+    font-size: 10.5px;
+    cursor: default;
+    opacity: 0.62;
+}
+
+.tme-layer.is-sprite:hover {
+    color: var(--g-text-dim);
+    background: none;
+}
+
+.tme-layer.is-more {
+    cursor: pointer;
+}
+
+.tme-layer.is-more:hover {
+    opacity: 1;
+}
+
+.tme-layers-rule {
+    height: 1px;
+    margin: 4px 12px;
+    background: var(--p2-hairline);
+}
+
+.tme-layers-list.is-readonly .p2-layer-btn {
+    pointer-events: none;
+}
+
+/* ---- 拿什么画 ----------------------------------------------------------- */
+
+.tme-pal {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+    border-top: 1px solid var(--p2-hairline);
+}
+
+.tme-tabs {
+    display: flex;
+    flex: 0 0 auto;
+    padding: 8px 8px 6px;
+}
+
+.tme-tabs .p2-seg {
+    flex: 1 1 auto;
+}
+
+.tme-tabs .p2-seg button {
+    flex: 1 1 0;
+    font-size: 11.5px;
+}
+
+.tme-pal-head {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 4px;
+    height: 30px;
+    padding: 0 6px 0 8px;
+}
+
+.tme-pal-head .p2-select {
+    flex: 1 1 auto;
+    height: 26px;
+    padding-left: 6px;
+    font-size: 11.5px;
+    font-weight: 600;
+    background: none;
+}
+
+.tme-pal-head .p2-select:hover {
+    background: var(--g-hover);
+    border-color: transparent;
+}
+
+/* 瓦片集的名字（一套时是字，多套时是下拉）：在它上面右键能删这一套。 */
+.tme-pal-pick {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    min-width: 0;
+}
+
+.tme-pal-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding-left: 6px;
+    overflow: hidden;
+    font-size: 11.5px;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.tme-pal-dim {
+    margin-left: 6px;
+    font-weight: 400;
+    color: var(--g-text-dim);
+}
+
+/* 瓦片集那张图（Palette.tsx 的 TileSheet）。 */
+.tme-sheet {
+    position: relative;
+    flex: 0 1 auto;
+    min-height: 0;
+    /* 卡片里面 270 宽，两边各 7：16 列的瓦片集正好一格 16 像素 */
+    margin: 2px 7px 8px;
+    overflow: auto;
+    scrollbar-width: none;
+    border-radius: var(--p2-r-sm);
+}
+
+.tme .tmx-sheet {
+    width: 100%;
+    line-height: 0;
+}
+
+.tme .tmx-sheet canvas {
+    /* 透明的地方垫一层棋盘格 */
+    background: repeating-conic-gradient(color-mix(in srgb, var(--g-text) 8%, transparent) 0 25%, transparent 0 50%) 0 0 / 16px 16px;
+    border-radius: calc(4px * var(--g-radius));
+    cursor: pointer;
+    touch-action: none;
+    image-rendering: pixelated;
+}
+
+/* 指着的那块瓦片叫什么。 */
+.tme-tip {
+    position: fixed;
+    z-index: 200;
+    padding: 2px 7px;
+    font-size: 11px;
+    color: var(--g-text);
+    white-space: nowrap;
+    background: var(--p2-glass-strong);
+    border: 1px solid var(--p2-hairline);
+    border-radius: calc(6px * var(--g-radius));
+    pointer-events: none;
+}
+
+/* 手上拿着的那一块：名字、一句摘要，点开是它的设置（右卡片）。 */
+.tme-hand {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 8px;
+    height: 40px;
+    margin: 0 8px 8px;
+    padding: 0 6px;
+    font-size: 12px;
+    color: var(--g-text);
+    text-align: left;
+    background: var(--p2-well);
+    border: 0;
+    border-radius: var(--p2-r-sm);
+    cursor: pointer;
+}
+
+.tme-hand:hover:not(:disabled),
+.tme-hand.is-on {
+    background: var(--p2-raise);
+}
+
+.tme-hand:disabled {
+    cursor: default;
+}
+
+.tme-hand canvas {
+    flex: 0 0 auto;
+    border-radius: calc(4px * var(--g-radius));
+    image-rendering: pixelated;
+}
+
+.tme-hand b {
+    flex: 0 1 auto;
+    overflow: hidden;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.tme-hand .tme-count {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.tme-hand > svg {
+    flex: 0 0 auto;
+    color: var(--g-text-dim);
+}
+
+/* 页签里的卡片格（卡片本身在 kit.css）。 */
+.tme-pal .p2-cards {
+    flex: 0 1 auto;
+    min-height: 0;
+    padding: 6px 0 12px;
+    overflow-y: auto;
+    scrollbar-width: none;
+}
+
+.tme-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 18px 16px;
+    font-size: 11.5px;
+    line-height: 1.7;
+    color: var(--g-text-dim);
+    text-align: center;
+}
+
+/* 染色：一排圆色块，第一格是「去掉」。 */
+.tme-swatches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 6px 10px 10px;
+}
+
+.tme-swatch {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    color: var(--g-text-dim);
+    border: 1px solid var(--p2-hairline);
+    border-radius: 50%;
+    cursor: pointer;
+}
+
+.tme-swatch.is-none {
+    background:
+        linear-gradient(135deg, transparent 46%, var(--g-danger) 46% 54%, transparent 54%),
+        var(--g-input);
+}
+
+.tme-swatch.is-on {
+    box-shadow: 0 0 0 2px var(--g-panel), 0 0 0 3.5px var(--g-text);
+}
+
+.tme-swatch.is-add {
+    background: none;
+    border-style: dashed;
+}
+
+.tme-swatch.is-add:hover:not(:disabled) {
+    color: var(--g-text);
+}
+
+.tme-swatch:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+/* 藏起来的共用拾色器触发钮：色块自己就是按钮，拾色器只借它的弹层。 */
+.tme-swatch-pick {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+}
+
+/* 标记的种类：一行一种，前面是它在地图上的颜色。 */
+.tme-kinds {
+    display: flex;
+    flex: 0 1 auto;
+    flex-direction: column;
+    gap: 2px;
+    min-height: 0;
+    padding: 4px 8px 8px;
+    overflow-y: auto;
+    scrollbar-width: none;
+}
+
+.tme-kind {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 8px;
+    height: 32px;
+    padding: 0 8px;
+    font-size: 12px;
+    color: var(--g-text-dim);
+    text-align: left;
+    background: none;
+    border: 0;
+    border-radius: var(--p2-r-sm);
+    cursor: pointer;
+}
+
+.tme-kind:hover {
+    color: var(--g-text);
+    background: var(--g-hover);
+}
+
+.tme-kind.is-on {
+    color: var(--g-text);
+    background: var(--p2-raise);
+}
+
+.tme-kind i {
+    flex: 0 0 auto;
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    transform: rotate(45deg);
+}
+
+.tme-kind i.is-area {
+    width: 12px;
+    height: 10px;
+    background: none !important;
+    border: 1.5px dashed;
+    border-radius: 3px;
+    transform: none;
+}
+
+.tme-kind b {
+    flex: 1 1 auto;
+    overflow: hidden;
+    font-weight: 500;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* 一行文字输入框，长相跟数值框（.p2-number）一样，只是不能横拖。 */
+.tme-text {
+    flex: 1 1 0;
+    min-width: 0;
+    height: 30px;
+    padding: 0 8px;
+    font: inherit;
+    font-size: 12px;
+    color: var(--g-text);
+    background: var(--g-input);
+    border: 1px solid transparent;
+    border-radius: var(--p2-r-sm);
+    outline: none;
+    transition: border-color calc(130ms * var(--g-motion)) ease, box-shadow calc(130ms * var(--g-motion)) ease;
+}
+
+.tme-text:hover {
+    border-color: var(--g-line);
+}
+
+.tme-text:focus {
+    background: var(--g-panel);
+    border-color: var(--g-accent);
+    box-shadow: 0 0 0 3px var(--p2-ring);
+}
+
+.tme-text::placeholder {
+    color: var(--g-text-dim);
+    opacity: 0.7;
+}
+
+.tme-text:disabled {
+    opacity: 0.45;
+}
+
+.tme-kinds .tme-text {
+    flex: 0 0 30px;
+    margin-top: 2px;
+}
+
+.tme-kinds .p2-tags {
+    padding: 8px 2px 0;
+}
+
+/* 规则：左边是「周围长什么样」，右边是「铺哪块」。 */
+.tme-rules {
+    display: flex;
+    flex: 0 1 auto;
+    flex-direction: column;
+    gap: 6px;
+    min-height: 0;
+    padding: 4px 8px 10px;
+    overflow-y: auto;
+    scrollbar-width: none;
+}
+
+.tme-rule {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+    gap: 6px 8px;
+    align-items: center;
+    padding: 8px;
+    background: var(--p2-well);
+    border-radius: var(--p2-r-sm);
+}
+
+.tme-rule-grid {
+    display: grid;
+    gap: 2px;
+}
+
+.tme-rule-cell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    overflow: hidden;
+    background: var(--g-input);
+    border: 0;
+    border-radius: 3px;
+    cursor: pointer;
+}
+
+.tme-rule-grid.is-5 .tme-rule-cell {
+    width: 13px;
+    height: 13px;
+}
+
+.tme-rule-cell.is-filled {
+    background: var(--g-text-dim);
+}
+
+.tme-rule-cell.is-empty {
+    background: none;
+    box-shadow: inset 0 0 0 1.5px var(--g-danger);
+}
+
+.tme-rule-cell.is-centre {
+    outline: 1.5px solid var(--g-accent);
+    outline-offset: -1.5px;
+}
+
+.tme-rule-cell.is-not {
+    opacity: 0.45;
+    box-shadow: inset 0 0 0 1.5px var(--g-danger);
+}
+
+.tme-rule-arrow {
+    color: var(--g-text-dim);
+}
+
+.tme-rule-out {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px;
+    align-items: center;
+    min-width: 0;
+}
+
+.tme-rule-tile {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    color: var(--g-text-dim);
+    background: var(--g-input);
+    border: 0;
+    border-radius: 3px;
+    cursor: pointer;
+}
+
+.tme-rule-tile canvas {
+    border-radius: 3px;
+    image-rendering: pixelated;
+}
+
+.tme-rule-tile.is-add {
+    background: none;
+    border: 1px dashed var(--p2-hairline);
+}
+
+.tme-rule-tile:disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+
+.tme-rule-side {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+}
+
+.tme-rule-side .p2-icon {
+    width: 20px;
+    height: 20px;
+}
+
+.tme-rule-opts {
+    display: flex;
+    grid-column: 1 / -1;
+    gap: 6px;
+    align-items: center;
+}
+
+.tme-rule-opts .p2-seg button {
+    min-width: 22px;
+    height: 22px;
+}
+
+.tme-rule-opts .p2-number {
+    flex: 0 0 64px;
+    height: 26px;
+}
+
+.tme-rule-opts .p2-icon.is-on {
+    color: var(--g-text);
+    background: var(--p2-raise-hi);
+}
+
+.tme-note {
+    padding: 4px 12px 8px;
+    font-size: 11.5px;
+    line-height: 1.6;
+    color: var(--g-text-dim);
+}
+
+/* ---- 右卡片：当前选中东西的设置 --------------------------------------- */
+
+.tme-dock .p2-what-kind {
+    font-weight: 400;
+    color: var(--g-text-dim);
+}
+
+.tme-dock .p2-what small {
+    margin-left: auto;
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--g-text-dim);
+}
+
+.tme-dock .p2-what-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.tme-dock .p2-group {
+    padding: 10px 14px 12px;
+}
+
+.tme-dock .p2-field {
+    gap: 8px;
+}
+
+.tme-dock .p2-field > .p2-seg {
+    flex: 1 1 auto;
+}
+
+.tme-dock .p2-field > .p2-seg button {
+    flex: 1 1 0;
+}
+
+.tme-dock .p2-field.is-top {
+    align-items: flex-start;
+}
+
+.tme-dock .p2-field.is-top > .p2-field-label {
+    padding-top: 6px;
+}
+
+.tme-tile-big {
+    display: block;
+    width: 72px;
+    height: 72px;
+    margin: 12px auto 4px;
+    background: repeating-conic-gradient(color-mix(in srgb, var(--g-text) 8%, transparent) 0% 25%, transparent 0% 50%) 0 0 / 12px 12px;
+    border-radius: var(--p2-r-sm);
+    image-rendering: pixelated;
+}
+
+/* 属性表：名字 → 值，一行一条。 */
+.tme-props {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 22px;
+    gap: 4px;
+    align-items: center;
+}
+
+.tme-props .tme-text {
+    height: 26px;
+    padding: 0 7px;
+    font-size: 11.5px;
+    border-radius: calc(6px * var(--g-radius));
+}
+
+.tme-props .tme-text.is-key {
+    color: var(--g-text-dim);
+}
+
+.tme-props .p2-icon {
+    width: 22px;
+    height: 22px;
+}
+
+.tme-foot {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+/* 格子的四种摆法：一格一个图标。 */
+.tme-orient {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+}
+
+.tme-orient button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 6px 0 5px;
+    font-size: 10.5px;
+    color: var(--g-text-dim);
+    background: var(--p2-well);
+    border: 0;
+    border-radius: var(--p2-r-sm);
+    cursor: pointer;
+}
+
+.tme-orient button:hover {
+    color: var(--g-text);
+    background: var(--p2-raise);
+}
+
+.tme-orient button.is-on {
+    color: var(--g-text);
+    background: var(--p2-raise-hi);
+}
+
+/* 大瓦片的「脚底」在哪一格。 */
+.tme-foot-grid {
+    display: grid;
+    gap: 2px;
+    justify-content: start;
+}
+
+.tme-foot-grid button {
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    background: var(--g-input);
+    border: 0;
+    border-radius: 3px;
+    cursor: pointer;
+}
+
+.tme-foot-grid button:hover {
+    background: var(--g-hover);
+}
+
+.tme-foot-grid button.is-on {
+    background: var(--g-accent);
+}
+
+/* 自己画的碰撞形状（PolyEditor）。 */
+.tme .tmx-poly {
+    cursor: crosshair;
+    background: repeating-conic-gradient(color-mix(in srgb, var(--g-text) 10%, transparent) 0% 25%, transparent 0% 50%) 0 0 / 16px 16px;
+    border-radius: calc(6px * var(--g-radius));
+    touch-action: none;
+}
+
+/* ---- 底部：这个角色的几张地图（对应画板的造型条） ---------------------- */
+
+.tme-maps .p2-tl-header b {
+    font-weight: 600;
+}
+
+.tme-readout {
+    margin-left: auto;
+    font-size: 11.5px;
+    color: var(--g-text-dim);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.tme-chev {
+    display: flex;
+    margin-left: 10px;
+    color: var(--g-text-dim);
+    transition: transform calc(200ms * var(--g-motion)) ease;
+}
+
+.tme-maps:not(.is-collapsed) .tme-chev {
+    transform: rotate(90deg);
+}
+
+.tme-maps-track {
+    display: flex;
+    gap: 8px;
+    padding: 2px 12px 12px;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.tme-map {
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: column;
+    gap: 4px;
+    width: 104px;
+    padding: 5px;
+    font-size: 11px;
+    color: var(--g-text-dim);
+    background: var(--p2-well);
+    border: 0;
+    border-radius: var(--p2-r-sm);
+    cursor: pointer;
+}
+
+.tme-map:hover {
+    color: var(--g-text);
+    background: var(--p2-raise);
+}
+
+.tme-map.is-on {
+    color: var(--g-text);
+    box-shadow: 0 0 0 1.5px var(--g-accent);
+}
+
+.tme-map canvas {
+    display: block;
+    width: 94px !important;
+    height: 70px !important;
+    background: var(--g-input);
+    border-radius: calc(4px * var(--g-radius));
+    image-rendering: pixelated;
+}
+
+.tme-map span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.tme-map .tme-text {
+    height: 20px;
+    padding: 0 4px;
+    font-size: 11px;
+}
+
+.tme[data-w='narrow'] .tme-readout {
+    display: none;
+}
+
+/* ---- 瓦片集设置：画布换成瓦片图，外框不动 ------------------------------ */
+
+.tme-setup-view {
+    position: absolute;
+    inset: 0;
+    padding: 118px 24px 24px calc(var(--tme-side-w) + 44px);
+    overflow: auto;
+    background: var(--g-panel-solid, var(--g-panel));
+}
+
+.tme-setup-view.is-panning,
+.tme-setup-view.is-panning canvas {
+    cursor: grab;
+}
+
+.tme.is-dock-on .tme-setup-view {
+    padding-right: calc(var(--tme-dock-w) + 36px);
+}
+
+/*
+ * 留白挪到瓦片图自己身上：图比视口宽时它溢出的是 .tmx-sheet（宽 100%），视口右边和下边的留白不算进
+ * 滚动范围，放大以后右边那一截永远挪不出右卡片。留白长在内容上，图的四边都能挪到卡片外面。
+ */
+.tme .tme-setup-view:has(> .tmx-sheet) {
+    padding: 0;
+}
+
+.tme .tme-setup-view > .tmx-sheet {
+    box-sizing: content-box;
+    width: max-content;
+    padding: 118px 24px 24px calc(var(--tme-side-w) + 44px);
+}
+
+.tme.is-dock-on .tme-setup-view > .tmx-sheet {
+    padding-right: calc(var(--tme-dock-w) + 36px);
+}
+
+.tme-setup-head {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 6px;
+    height: 42px;
+    padding: 0 8px 0 6px;
+    font-size: 12.5px;
+    font-weight: 600;
+    border-bottom: 1px solid var(--p2-hairline);
+}
+
+.tme-setup-head b {
+    flex: 1 1 auto;
+}
+
+.tme-setup-form {
+    flex: 0 0 auto;
+}
+
+.tme-setup-form .p2-group {
+    padding: 10px 14px 12px;
+    border-bottom: 0;
+}
+
+/* ---- 新建地图 / 切瓦片 -------------------------------------------------- */
+
+.tme-new {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    min-height: 0;
+    overflow: auto;
+    font-size: 12px;
+    color: var(--g-text);
+    background: var(--g-panel);
+}
+
+.tme-new.is-over {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    background: var(--g-panel-solid, var(--g-panel));
+}
+
+.tme-new-box {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    width: min(760px, calc(100% - 48px));
+    padding: 24px 0;
+}
+
+.tme-new-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.tme-new h3 {
+    flex: 1 1 auto;
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.tme-new-start {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 12px;
+}
+
+.tme-start {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+    padding: 12px;
+    color: var(--g-text);
+    text-align: left;
+    background: var(--p2-well);
+    border: 1px solid transparent;
+    border-radius: var(--p2-r);
+    cursor: pointer;
+    transition: background calc(130ms * var(--g-motion)) ease, border-color calc(130ms * var(--g-motion)) ease;
+}
+
+.tme-start:hover:not(:disabled) {
+    background: var(--p2-raise);
+    border-color: var(--p2-hairline);
+}
+
+.tme-start:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+.tme-start-art {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    color: var(--g-text-dim);
+    background: var(--g-input) center / cover no-repeat;
+    border-radius: var(--p2-r-sm);
+    image-rendering: pixelated;
+}
+
+.tme-start-art.is-blank {
+    background:
+        linear-gradient(var(--p2-hairline) 1px, transparent 1px) 0 0 / 100% 20%,
+        linear-gradient(90deg, var(--p2-hairline) 1px, transparent 1px) 0 0 / 11.11% 100%,
+        var(--g-input);
+}
+
+.tme-start b {
+    font-size: 13.5px;
+    font-weight: 600;
+}
+
+.tme-start small {
+    font-size: 11.5px;
+    color: var(--g-text-dim);
+}
+
+.tme-new-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--g-text-dim);
+    letter-spacing: 0.06em;
+}
+
+.tme-new-samples {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 12px;
+}
+
+.tme-new-samples .tme-start {
+    gap: 6px;
+    padding: 8px;
+}
+
+.tme-new-samples .tme-start b {
+    font-size: 12.5px;
+}
+
+.tme-new-opts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--g-text-dim);
+}
+
+.tme-new-opts .p2-seg button {
+    min-width: 34px;
+    font-size: 12px;
+}
+
+.tme-new-opts .p2-number {
+    flex: 0 0 64px;
+}
+
+.tme-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 190;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgb(0 0 0 / 46%);
+}
+
+.tme-slice {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 232px;
+    width: min(880px, calc(100vw - 48px));
+    max-height: calc(100vh - 48px);
+    overflow: hidden;
+    font-size: 12px;
+    color: var(--g-text);
+    background: var(--g-panel-solid, var(--g-panel));
+    border: 1px solid var(--p2-hairline);
+    border-radius: var(--p2-r-lg);
+    box-shadow: var(--p2-shadow);
+}
+
+.tme-slice-view {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 360px;
+    padding: 20px;
+    overflow: auto;
+    background: var(--g-bg-solid, var(--g-bg));
+}
+
+.tme-slice-view canvas {
+    max-width: 100%;
+    box-shadow: 0 0 0 1px var(--p2-hairline);
+    image-rendering: pixelated;
+}
+
+.tme-slice-side {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 18px 16px 16px;
+    border-left: 1px solid var(--p2-hairline);
+}
+
+.tme-slice-side h4 {
+    margin: 0 0 2px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.tme-slice-side .p2-field-label {
+    flex: 0 0 44px;
+}
+
+.tme-slice-sum {
+    font-size: 12px;
+    color: var(--g-text-dim);
+    font-variant-numeric: tabular-nums;
+}
+
+.tme-slice-sum b {
+    color: var(--g-text);
+}
+
+.tme-slice-foot {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: auto;
+}
+
+/* ---- 小弹层里的一列选项（图层的「＋」、瓦片集的「＋」、地图条的「＋」） ---- */
+
+.tme-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 168px;
+}
+
+.tme-menu button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 30px;
+    padding: 0 8px;
+    font-size: 12px;
+    color: var(--g-text);
+    text-align: left;
+    background: none;
+    border: 0;
+    border-radius: calc(6px * var(--g-radius));
+    cursor: pointer;
+}
+
+.tme-menu button:hover:not(:disabled) {
+    background: var(--g-hover);
+}
+
+.tme-menu button:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+.tme-menu button > svg {
+    flex: 0 0 auto;
+    color: var(--g-text-dim);
+}
+
+/* 地形：拼出来的样子（右卡片顶上），排法列表，框出来的几种候选。 */
+.tme-terrain-preview-box {
+    display: flex;
+    justify-content: center;
+    padding: 10px 12px 6px;
+}
+
+.tme-terrain-preview {
+    display: block;
+    border-radius: var(--p2-r-sm);
+    image-rendering: pixelated;
+}
+
+.tme-layout-list {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 4px;
+    margin: 2px 0 6px;
+}
+
+.tme-layout {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    background: var(--g-input);
+    border-radius: calc(5px * var(--g-radius));
+}
+
+.tme-layout:hover {
+    background: var(--g-hover);
+}
+
+.tme-layout.is-on {
+    box-shadow: inset 0 0 0 1.5px var(--g-accent);
+}
+
+.tme-layout-main {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px;
+    min-width: 0;
+    padding: 6px 8px;
+    color: var(--g-text);
+    font-size: 11.5px;
+    text-align: left;
+    background: none;
+    border: 0;
+    cursor: pointer;
+}
+
+.tme-layout-main:disabled {
+    cursor: default;
+    opacity: 0.55;
+}
+
+.tme-layout-name {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.tme-layout-size {
+    flex: 0 0 auto;
+    color: var(--g-text-dim);
+    font-size: 10.5px;
+    font-variant-numeric: tabular-nums;
+}
+
+.tme-terrain-candidates {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 6px;
+}
+
+.tme-chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}

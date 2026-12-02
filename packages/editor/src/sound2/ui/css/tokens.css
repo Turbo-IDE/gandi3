@@ -1,0 +1,914 @@
+/*
+ * sound2 的设计系统 —— 尺寸、表面、动效。数字全部来自 ../UI-SPEC.md，
+ * **改这里之前先改那份规范**，不要在这里即兴发挥。
+ *
+ * 第一版的教训：只定义了零件（按钮长什么样）没定义版式（一屏怎么分、多密），
+ * 结果十几个人各自整齐、拼起来杂乱。所以这一版把密度写死，版式在 layout.css。
+ *
+ * 方向是紧凑专业型：面板是**平的**，靠发丝线和标题分区，不靠卡片和阴影；
+ * 毛玻璃只留给真正浮在画布上的东西。
+ *
+ * 颜色一个字面量都没有 —— 全部从 theme.css 的 --g-* 派生。
+ */
+
+.s2 {
+    /* ---- 圆角。浮岛用大的那两档。 ---- */
+    --s2-r-xs: calc(4px * var(--g-radius));
+    --s2-r-sm: calc(6px * var(--g-radius));
+    --s2-r: calc(9px * var(--g-radius));
+    --s2-r-lg: calc(13px * var(--g-radius));
+
+    /* ---- 间距。浮岛之间用 12 以上，留白靠它。 ---- */
+    --s2-1: 2px;
+    --s2-2: 4px;
+    --s2-3: 8px;
+    --s2-4: 12px;
+    --s2-5: 20px;
+    --s2-6: 32px;
+
+    /* ---- 控件高度。一行控件只有这三种。 ---- */
+    --s2-h-sm: 24px;
+    --s2-h: 28px;
+    --s2-h-lg: 32px;
+
+    /* ---- 版式骨架 ---- */
+    --s2-toolbar: 40px;
+    /* 浮岛离画布边多远。 */
+    --s2-float: 12px;
+    --s2-lane: 200px;
+    --s2-rail: 296px;
+    /* 右栏收起时那条图标带。 */
+    --s2-rail-tab: 40px;
+    /* 卷帘左边那列钢琴键。 */
+    --s2-keys: 56px;
+
+    /* ---- 字号。一屏之内不许超过三种。 ---- */
+    --s2-fs: 12px;
+    --s2-fs-dim: 11px;
+    --s2-fs-readout: 16px;
+
+    /* ---- 表面 ---- */
+    --s2-panel: var(--g-panel);
+    /* 凹槽：画布的底，满铺在最下面。 */
+    --s2-well: color-mix(in srgb, var(--g-bg) 72%, var(--g-panel));
+    /* 抬起来一点点的：按钮、轨道头。 */
+    --s2-raised: color-mix(in srgb, var(--g-text) 5%, var(--g-panel));
+    /*
+     * 浮岛：浮在画布上的工具条和面板。
+     *
+     * **不透明，而且不带 backdrop-filter。** 原来是 88% 透明 + blur(20px)，五层
+     * 浮岛里有两层（左栏、右栏）接近满屏高，底下压着一块每帧重绘的画布 ——
+     * 画布一重绘就要重算整块模糊。那笔开销全在合成器上，**不出现在长任务里**，
+     * 所以 profiler 看着干干净净、人却觉得非常卡。
+     *
+     * 不透明之后模糊本来也看不见了，索性一起去掉。
+     */
+    --s2-glass: var(--g-panel);
+
+    /* ---- 线 ---- */
+    --s2-hairline: color-mix(in srgb, var(--g-line) 85%, transparent);
+    --s2-border: 1px solid var(--s2-hairline);
+
+    /* ---- 阴影。只有浮岛有。 ---- */
+    --s2-shadow: 0 10px 30px -14px rgb(0 0 0 / calc(60% * var(--g-shadow))), 0 1px 3px -1px rgb(0 0 0 / calc(28% * var(--g-shadow)));
+
+    /* ---- 强调 ---- */
+    --s2-ring: color-mix(in srgb, var(--g-accent) 60%, transparent);
+    --s2-wash: color-mix(in srgb, var(--g-accent) 16%, transparent);
+    --s2-danger-wash: color-mix(in srgb, var(--g-danger) 16%, transparent);
+
+    /*
+     * ---- 动效 ----
+     *
+     * 三档时长 + 三条曲线，**别再发明第四档**。
+     *
+     * `--s2-fast` 是"状态变了"（悬停、选中、开关），快到几乎察觉不到；
+     * `--s2-slow` 是"东西出现或消失"（菜单、面板、卡片）；
+     * `--s2-page` 是"换了一层"（列表 ↔ 编辑器），是三者里唯一允许被看见的。
+     *
+     * 曲线：`--s2-ease` 进出都用的标准曲线；`--s2-out` 给"进来"的东西
+     *（起步快、收尾慢，看着像被放下而不是被扔进来）；`--s2-spring` 只给
+     * 主按钮和播放键那种要有一点回弹的地方。
+     */
+    --s2-t-fast: calc(110ms * var(--g-motion));
+    --s2-t-slow: calc(200ms * var(--g-motion));
+    --s2-t-page: calc(260ms * var(--g-motion));
+    --s2-ease: cubic-bezier(0.4, 0, 0.2, 1);
+    --s2-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --s2-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+
+    --s2-fast: var(--s2-t-fast) var(--s2-ease);
+    --s2-slow: var(--s2-t-slow) var(--s2-ease);
+
+    /*
+     * ---- 兼容层：第一版的旧名字 ----
+     *
+     * 第二版把设计系统收紧了（平表面、少阴影、小圆角），删掉了下面这些。但还有
+     * 几个文件没轮到重做仍在引用它们，而**未定义的 var() 会让整条 CSS 属性被
+     * 丢掉** —— 那是静默失效，比报错难查得多。
+     *
+     * 所以在这里把旧名字映到新系统上，视觉上顺带被拉回新规范（旧的大阴影和
+     * 光晕会自动变克制）。**新代码不要用这些名字**，重做到哪个文件就把它那份
+     * 引用换掉，全换完这一段就可以删。
+     */
+    --s2-accent-wash: var(--s2-wash);
+    --s2-ring-soft: color-mix(in srgb, var(--g-accent) 22%, transparent);
+    --s2-glass-strong: color-mix(in srgb, var(--g-panel) 96%, transparent);
+    --s2-glow: 0 0 0 1px var(--s2-ring);
+    --s2-shadow-sm: 0 1px 2px rgb(0 0 0 / calc(16% * var(--g-shadow)));
+    --s2-shadow-lg: var(--s2-shadow);
+    --s2-r-xl: var(--s2-r-lg);
+
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+    color: var(--g-text);
+    background: var(--g-bg);
+    /* 时间、BPM、频率全是数字，等宽数字不跳动。 */
+    font-feature-settings: 'tnum' 1;
+    font-size: var(--s2-fs);
+    user-select: none;
+}
+
+/*
+ * 套在里面的 .s2 只要 token，不要布局。
+ *
+ * 每个组件的根都挂 `s2` 类（那是拿到 --s2-* 的唯一办法），但上面那一坨
+ * `height: 100%` 是给最外层写的。嵌套的也照单全收的话，走带条会声称自己有整个
+ * 面板那么高、把主体挤成零 —— 第一版就是这么炸的。
+ */
+.s2 .s2 {
+    height: auto;
+    min-height: 0;
+    flex: 1 1 auto;
+    background: none;
+}
+
+/*
+ * 表单控件一律继承字体。
+ *
+ * 浏览器给 button / select / input 的默认字号是 13.333px，一个漏网的控件就会
+ * 让一屏出现第四种字号（UI-SPEC 铁律 5 只允许三种）。`.s2-btn` 那几个类各自
+ * 写了 `font: inherit`，但总有不走那些类的地方（页签、原生下拉），
+ * 在根上兜一次比逐个补可靠。
+ */
+.s2 button,
+.s2 select,
+.s2 input,
+.s2 textarea {
+    font: inherit;
+}
+
+/* ======================================================================
+ * 按钮
+ * ==================================================================== */
+
+.s2-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--s2-2);
+    height: var(--s2-h);
+    padding: 0 var(--s2-3);
+    border: var(--s2-border);
+    border-radius: var(--s2-r-sm);
+    background: var(--s2-raised);
+    color: var(--g-text);
+    font: inherit;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background var(--s2-fast), border-color var(--s2-fast),
+        color var(--s2-fast), transform calc(70ms * var(--g-motion)) var(--s2-ease), opacity var(--s2-fast);
+}
+
+.s2-btn:hover:not(:disabled) {
+    background: var(--g-hover);
+    border-color: var(--g-line-strong);
+}
+
+/*
+ * 按下去缩一点点。
+ *
+ * 这是整套界面里最便宜也最值的一条动效：一个只变背景色的按钮，在按住的那
+ * 100 毫秒里没有任何"我按到了"的反馈，而按钮是这里被点得最多的东西。
+ * 0.96 是刻意的小 —— 再小就成了"陷进去"，在一条工具栏上会显得整排在抖。
+ */
+.s2-btn:active:not(:disabled) {
+    transform: scale(0.96);
+}
+
+/* 图标按钮本来就小，缩太多会看不清里面画的是什么。 */
+.s2-btn.is-icon:active:not(:disabled) {
+    transform: scale(0.9);
+}
+
+.s2-btn:disabled {
+    opacity: 0.38;
+    cursor: default;
+}
+
+/* 按下去保持的状态：工具选中、静音开着。 */
+.s2-btn.is-on {
+    background: var(--s2-wash);
+    border-color: var(--s2-ring);
+    color: var(--g-text);
+}
+
+.s2-btn.is-danger.is-on {
+    background: var(--s2-danger-wash);
+    border-color: color-mix(in srgb, var(--g-danger) 60%, transparent);
+}
+
+.s2-btn.is-icon {
+    width: var(--s2-h);
+    padding: 0;
+}
+
+.s2-btn.is-lg {
+    height: var(--s2-h-lg);
+    padding: 0 var(--s2-4);
+}
+
+.s2-btn.is-sm {
+    height: var(--s2-h-sm);
+    padding: 0 var(--s2-2);
+    border-radius: var(--s2-r-xs);
+    font-size: var(--s2-fs-dim);
+}
+
+.s2-btn.is-sm.is-icon {
+    width: var(--s2-h-sm);
+}
+
+/* 主按钮：一屏最多一个。 */
+.s2-btn.is-primary {
+    background: var(--g-accent);
+    border-color: transparent;
+    color: var(--g-on-accent);
+}
+
+.s2-btn.is-primary:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--g-accent) 86%, var(--g-text));
+    border-color: transparent;
+}
+
+/* 一排连在一起的按钮（工具组、形态切换）。 */
+.s2-group {
+    display: inline-flex;
+    padding: 1px;
+    gap: 1px;
+    border: var(--s2-border);
+    border-radius: var(--s2-r-sm);
+    background: var(--s2-well);
+}
+
+.s2-group > .s2-btn {
+    border-color: transparent;
+    background: transparent;
+}
+
+.s2-group > .s2-btn:hover:not(:disabled) {
+    background: var(--g-hover);
+    border-color: transparent;
+}
+
+.s2-group > .s2-btn.is-on {
+    background: var(--s2-raised);
+    border-color: var(--s2-hairline);
+}
+
+/* ======================================================================
+ * 分区：靠发丝线 + 标题，不靠卡片
+ * ==================================================================== */
+
+.s2-section {
+    display: flex;
+    align-items: center;
+    gap: var(--s2-2);
+    width: 100%;
+    height: var(--s2-h-sm);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--g-text-dim);
+    font: inherit;
+    font-size: var(--s2-fs-dim);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+}
+
+.s2-section:hover {
+    color: var(--g-text);
+}
+
+.s2-section .s2-caret {
+    transition: transform var(--s2-fast);
+}
+
+.s2-section.is-open .s2-caret {
+    transform: rotate(90deg);
+}
+
+.s2-section-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s2-3);
+    padding: var(--s2-2) 0 var(--s2-4);
+}
+
+/* 分区之间的线。最后一个不画。 */
+.s2-sec + .s2-sec {
+    border-top: var(--s2-border);
+    padding-top: var(--s2-3);
+}
+
+.s2-sec-right {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: var(--s2-1);
+}
+
+/* ======================================================================
+ * 一行控件
+ * ==================================================================== */
+
+.s2-row {
+    display: flex;
+    align-items: center;
+    gap: var(--s2-3);
+    min-height: var(--s2-h);
+}
+
+.s2-row > .s2-label {
+    flex: 0 0 auto;
+    min-width: 42px;
+    color: var(--g-text-dim);
+    font-size: var(--s2-fs-dim);
+}
+
+.s2-row > .s2-value {
+    flex: 0 0 auto;
+    min-width: 38px;
+    text-align: right;
+    color: var(--g-text-dim);
+    font-size: var(--s2-fs-dim);
+    font-variant-numeric: tabular-nums;
+}
+
+/*
+ * 控件旁边那句人话。
+ *
+ * 它不是 tooltip —— 合成器面板每个参数旁边都直接写着，这是这个产品和专业软件
+ * 最大的区别。**永远不许截断**（UI-SPEC 铁律 4），所以这里强制换行。
+ */
+.s2-hint {
+    color: var(--g-text-dim);
+    font-size: var(--s2-fs-dim);
+    line-height: 1.5;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+/* ======================================================================
+ * 滑块 · 下拉 · 输入
+ * ==================================================================== */
+
+.s2-slider {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: var(--s2-h);
+    appearance: none;
+    background: none;
+    cursor: pointer;
+}
+
+.s2-slider::-webkit-slider-runnable-track {
+    height: 3px;
+    border-radius: var(--s2-r-xs);
+    background: var(--s2-well);
+    box-shadow: inset 0 0 0 1px var(--s2-hairline);
+}
+
+.s2-slider::-webkit-slider-thumb {
+    appearance: none;
+    width: 11px;
+    height: 11px;
+    margin-top: -4px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--g-text);
+    transition: transform var(--s2-fast), background var(--s2-fast);
+}
+
+.s2-slider:hover::-webkit-slider-thumb {
+    transform: scale(1.15);
+}
+
+.s2-slider:active::-webkit-slider-thumb,
+.s2-slider:focus-visible::-webkit-slider-thumb {
+    background: var(--g-accent);
+}
+
+/*
+ * 竖着的滑块（混音台推子）。
+ *
+ * `writing-mode: vertical-lr` + `direction: rtl` 是现在的标准做法：Chrome 从
+ * 111 起认它，而老的 `-webkit-appearance: slider-vertical` 已经废弃。`rtl` 那半
+ * 句是必须的 —— 少了它，值大的一头在下面，推子就成了反的。
+ */
+.s2-slider.is-vertical {
+    writing-mode: vertical-lr;
+    direction: rtl;
+    flex: 1 1 auto;
+    width: var(--s2-h);
+    height: auto;
+    min-height: 0;
+}
+
+.s2-slider.is-vertical::-webkit-slider-runnable-track {
+    width: 3px;
+    height: auto;
+}
+
+.s2-slider.is-vertical::-webkit-slider-thumb {
+    /* 竖着之后 margin-top 的那一下偏移要换成横向的。 */
+    margin-top: 0;
+    margin-left: -4px;
+}
+
+.s2-slider:focus-visible {
+    outline: none;
+}
+
+.s2-select {
+    height: var(--s2-h);
+    min-width: 0;
+    padding: 0 var(--s2-2);
+    border: var(--s2-border);
+    border-radius: var(--s2-r-sm);
+    background: var(--s2-raised);
+    color: var(--g-text);
+    font: inherit;
+    cursor: pointer;
+    transition: background var(--s2-fast), border-color var(--s2-fast);
+}
+
+.s2-select:hover {
+    background: var(--g-hover);
+    border-color: var(--g-line-strong);
+}
+
+.s2-select:focus-visible {
+    outline: none;
+    border-color: var(--s2-ring);
+}
+
+.s2-select.is-sm {
+    height: var(--s2-h-sm);
+    font-size: var(--s2-fs-dim);
+}
+
+.s2-input {
+    height: var(--s2-h);
+    min-width: 0;
+    padding: 0 var(--s2-2);
+    border: var(--s2-border);
+    border-radius: var(--s2-r-sm);
+    background: var(--s2-well);
+    color: var(--g-text);
+    font: inherit;
+    font-variant-numeric: tabular-nums;
+    transition: border-color var(--s2-fast);
+}
+
+.s2-input:focus-visible {
+    outline: none;
+    border-color: var(--s2-ring);
+}
+
+/* 数字输入框不要那对上下箭头，占地方还难点。 */
+.s2-input::-webkit-outer-spin-button,
+.s2-input::-webkit-inner-spin-button {
+    appearance: none;
+    margin: 0;
+}
+
+/* ----------------------------------------------------------------------
+ * 开关
+ *
+ * 结构是 `<label>` 里一个透明的真 checkbox 加两个 span。真 input 留着是为了
+ * 键盘和读屏；它 `appearance: none` 之后不占位置，视觉全在 `.s2-toggle-track`
+ * 上。整个 label 可点，所以点文字也能切 —— 只有滑块能点是 26px 的靶子。
+ * -------------------------------------------------------------------- */
+
+.s2-toggle {
+    display: flex;
+    align-items: center;
+    gap: var(--s2-3);
+    min-width: 0;
+    cursor: pointer;
+    user-select: none;
+}
+
+.s2-toggle.is-disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+.s2-toggle > input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.s2-toggle-track {
+    position: relative;
+    flex: none;
+    width: 30px;
+    height: 18px;
+    border: var(--s2-border);
+    border-radius: 999px;
+    background: var(--s2-well);
+    transition: background var(--s2-fast), border-color var(--s2-fast);
+}
+
+/* 滑块本体。只动 transform，不动 left —— 后者每帧一次布局。 */
+.s2-toggle-track::after {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--g-text) 55%, transparent);
+    transition: transform var(--s2-t-fast) var(--s2-spring), background var(--s2-fast);
+}
+
+.s2-toggle > input:checked + .s2-toggle-track {
+    border-color: transparent;
+    background: var(--g-accent);
+}
+
+.s2-toggle > input:checked + .s2-toggle-track::after {
+    background: var(--g-panel);
+    transform: translateX(12px);
+}
+
+.s2-toggle > input:focus-visible + .s2-toggle-track {
+    outline: 2px solid var(--s2-ring);
+    outline-offset: 2px;
+}
+
+.s2-toggle-label {
+    min-width: 0;
+    /* 放不下就折行，不出省略号（UI-SPEC 铁律 3）。 */
+    overflow-wrap: anywhere;
+}
+
+/* ----------------------------------------------------------------------
+ * 自己传的音色库
+ * -------------------------------------------------------------------- */
+
+/*
+ * "添加音色库"是一个 `<label>` 包着透明的 `<input type="file">`，所以它得自己
+ * 长成按钮的样子（`.s2-btn` 那套样式是给 `<button>` 写的，这里借过来用）。
+ */
+.s2-sf-add {
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+}
+
+.s2-sf-add.is-disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+/*
+ * 文件输入铺满整个按钮而不是藏起来。
+ *
+ * `display: none` 的 input 在部分浏览器上点不开选择框，而"藏在视口外再用
+ * ref.click()"在 Safari 上会被判成非用户手势。铺在上面透明是最省事的做法：
+ * 点到的一直是它自己。
+ */
+/*
+ * 宽高写死 100% 而不是靠 `inset: 0` 拉开：`<input type="file">` 有固有宽度，
+ * 绝对定位下 `width: auto` 会用那个固有宽度而不是被 left/right 撑满，于是它
+ * 只盖住按钮左边一小条。实测（Playwright 报 "element is not visible"）：只写
+ * `inset: 0` 加 `font-size: 0` 时它算出来是 0×0，**整个按钮点不动**。
+ */
+.s2-sf-add > input[type='file'] {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.s2-sf-add.is-disabled > input[type='file'] {
+    pointer-events: none;
+}
+
+.s2-sf-banks {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s2-1);
+    margin-top: var(--s2-2);
+}
+
+.s2-sf-bank {
+    display: flex;
+    align-items: center;
+    gap: var(--s2-1);
+    min-width: 0;
+    padding: var(--s2-1);
+    border: 1px solid transparent;
+    border-radius: var(--s2-r-sm);
+    background: var(--s2-well);
+}
+
+.s2-sf-bank.is-on {
+    border-color: var(--s2-ring);
+    background: var(--s2-wash);
+}
+
+/* 名字那一块是选中它的按钮，占满剩下的宽度。 */
+.s2-sf-bank-pick {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+    padding: var(--s2-1) var(--s2-2);
+    border: none;
+    border-radius: var(--s2-r-xs);
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.s2-sf-bank-pick:hover {
+    background: var(--s2-raised);
+}
+
+.s2-sf-bank-pick:focus-visible {
+    outline: 2px solid var(--s2-ring);
+    outline-offset: -2px;
+}
+
+.s2-sf-bank-name {
+    overflow-wrap: anywhere;
+}
+
+.s2-sf-bank-meta {
+    color: var(--g-text-dim, color-mix(in srgb, var(--g-text) 55%, transparent));
+    font-size: var(--s2-fs-dim);
+    font-variant-numeric: tabular-nums;
+}
+
+/* ======================================================================
+ * 读数（走带条上的位置）
+ * ==================================================================== */
+
+.s2-readout {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--s2-2);
+    font-size: var(--s2-fs-readout);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.01em;
+    color: var(--g-text);
+}
+
+.s2-readout .s2-readout-dim {
+    color: var(--g-text-dim);
+}
+
+/* 单位。**前面必须有空格**，见 UI-SPEC 铁律 5。 */
+.s2-readout .s2-unit {
+    color: var(--g-text-dim);
+    font-size: var(--s2-fs-dim);
+    letter-spacing: 0;
+}
+
+/* ======================================================================
+ * 空状态。每个可见区域都必须有，见 UI-SPEC §6。
+ * ==================================================================== */
+
+.s2-empty {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    align-items: center;
+    /*
+     * 不要垂直居中在一千像素的空白正中 —— 居中之后再往上顶一截。
+     *
+     * 别用 `padding-top: 22%` 那种写法：**百分比内边距是按宽度算的**，
+     * 同一条规则在 200px 的左栏和满铺的主区上会差出好几百像素。
+     */
+    justify-content: center;
+    padding-bottom: 96px;
+    gap: var(--s2-4);
+    color: var(--g-text-dim);
+    text-align: center;
+}
+
+.s2-empty-icon {
+    opacity: 0.45;
+}
+
+.s2-empty-text {
+    max-width: 240px;
+    line-height: 1.6;
+}
+
+/* ======================================================================
+ * 杂项
+ * ==================================================================== */
+
+/* 工具栏里的分组竖线。 */
+.s2-sep {
+    flex: 0 0 auto;
+    width: 1px;
+    height: 16px;
+    margin: 0 var(--s2-2);
+    background: var(--s2-hairline);
+}
+
+/* 旋钮 */
+.s2-knob {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+    cursor: ns-resize;
+    touch-action: none;
+}
+
+.s2-knob.is-disabled {
+    opacity: 0.38;
+    cursor: default;
+}
+
+.s2-knob-track {
+    fill: none;
+    stroke: var(--s2-well);
+    stroke-width: 3.5;
+    stroke-linecap: round;
+}
+
+.s2-knob-fill {
+    fill: none;
+    stroke: var(--g-accent);
+    stroke-width: 3.5;
+    stroke-linecap: round;
+}
+
+.s2-knob-pin {
+    stroke: var(--g-text);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+}
+
+.s2-knob-label {
+    color: var(--g-text-dim);
+    font-size: var(--s2-fs-dim);
+    white-space: nowrap;
+}
+
+.s2-knob-value {
+    color: var(--g-text);
+    font-size: var(--s2-fs-dim);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+/* 滚动条 */
+.s2 *::-webkit-scrollbar {
+    width: 9px;
+    height: 9px;
+}
+
+.s2 *::-webkit-scrollbar-thumb {
+    border: 3px solid transparent;
+    border-radius: calc(5px * var(--g-radius));
+    background: color-mix(in srgb, var(--g-text-dim) 40%, transparent);
+    background-clip: content-box;
+}
+
+.s2 *::-webkit-scrollbar-thumb:hover {
+    background: color-mix(in srgb, var(--g-text-dim) 65%, transparent);
+    background-clip: content-box;
+}
+
+.s2 *::-webkit-scrollbar-corner,
+.s2 *::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+/* 画布：铺满，按 dpr 缩放由 JS 管。 */
+.s2-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+}
+
+/* ======================================================================
+ * 播放头
+ *
+ * 一根线（网格里）加一个小三角（标尺上），都是 DOM 元素，用 transform 挪，
+ * 各自一个合成层。以前画在覆盖画布上，每帧整面重画一块视口大小的画布，
+ * 软件光栅的机器上前台看着播就卡（见 ui/playhead.ts）。颜色由组件按调色板
+ * 写在 style 上，和画布里的一致。
+ * ==================================================================== */
+.s2-playhead {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 2px;
+    pointer-events: none;
+    will-change: transform;
+}
+
+.s2-playhead-mark {
+    position: absolute;
+    top: 2px;
+    left: -5px;
+    z-index: 1;
+    width: 0;
+    height: 0;
+    border-top: 8px solid currentColor;
+    border-right: 5px solid transparent;
+    border-left: 5px solid transparent;
+    pointer-events: none;
+    will-change: transform;
+}
+
+/*
+ * 横向滚动条（bits.tsx 的 HScroll）。
+ *
+ * 平时半透明，指针进了所在的视图就亮起来 —— 它要能一眼看出"现在在全曲的哪一段"，
+ * 所以不像编曲台那条纵向的一样完全藏起来。高度按能拖得住来定，不是装饰。
+ */
+.s2-hscroll {
+    position: relative;
+    z-index: 3;
+    flex: 0 0 auto;
+    height: 10px;
+    padding: 2px 0;
+    cursor: pointer;
+    opacity: 0.7;
+    transition: opacity var(--s2-fast);
+}
+
+/* 很浅的一道槽：不看滑块也知道这儿有条滚动条、总共有多长。 */
+.s2-hscroll::before {
+    position: absolute;
+    top: 4px;
+    right: 0;
+    left: 0;
+    height: 2px;
+    content: "";
+    background: var(--g-text-dim);
+    border-radius: 1px;
+    opacity: 0.18;
+}
+
+.s2-hscroll:hover,
+.s2-hscroll:active {
+    opacity: 1;
+}
+
+.s2-hscroll-thumb {
+    position: absolute;
+    top: 2px;
+    height: 6px;
+    background: var(--g-text-dim);
+    border-radius: calc(3px * var(--g-radius));
+    opacity: 0.85;
+    transition: background var(--s2-fast), opacity var(--s2-fast);
+}
+
+.s2-hscroll:hover .s2-hscroll-thumb,
+.s2-hscroll:active .s2-hscroll-thumb {
+    background: var(--g-accent);
+    opacity: 1;
+}
+
+/* 排在一行里的时候要自己撑开（卷帘那条和键盘列并排）。 */
+.s2-hscroll.s2-hscroll-grow {
+    flex: 1 1 auto;
+    min-width: 0;
+}

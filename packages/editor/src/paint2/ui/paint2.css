@@ -1,0 +1,4028 @@
+/*
+ * 新造型编辑器的外壳。
+ *
+ * 深浅两套都跟着编辑器的主题变量走；画布本身的颜色在 render.ts 里，因为那是
+ * 画到 canvas 上的，拿不到 CSS 变量。
+ */
+
+/* ======================================================================
+ * 设计系统 —— 圆角、间距、毛玻璃、动效,整个编辑器共用一套。
+ *
+ * 挂在 :root 而不是 .p2 上:下拉菜单、取色器这些是 portal 到 body 的,挂在
+ * .p2 上它们就在作用域外,取不到值只能回落到写死的兜底色 —— 那套兜底是深色的,
+ * 浅色主题下就成了深底配深字,菜单里的字直接看不见。这些值本来就是跟着主题走的
+ * 颜色,放 :root 才对。
+ * ==================================================================== */
+
+:root {
+    --p2-r-sm: calc(8px * var(--g-radius));
+    --p2-r: calc(12px * var(--g-radius));
+    --p2-r-lg: calc(16px * var(--g-radius));
+    --p2-pad: 12px;
+    --p2-gap: 12px;
+    /* 悬浮卡片:半透明 + 背后模糊,毛玻璃。底色用不透明的 --g-panel-solid 混透明，避免背景图主题里和面板透明度叠乘导致字看不清。 */
+    --p2-glass: color-mix(in srgb, var(--g-panel-solid, var(--g-panel)) 68%, transparent);
+    --p2-glass-strong: color-mix(in srgb, var(--g-panel-solid, var(--g-panel)) 86%, transparent);
+    --p2-ring: color-mix(in srgb, var(--g-accent) 60%, transparent);
+    --p2-shadow: 0 6px 24px -12px rgb(0 0 0 / calc(0.55 * var(--g-shadow))), 0 1.5px 4px -2px rgb(0 0 0 / calc(0.3 * var(--g-shadow)));
+    --p2-hairline: color-mix(in srgb, var(--g-line) 70%, transparent);
+    /*
+     * 像素模式那条竖栏有多宽。外面的浮层（造型条、顶部轨道）要按它让位，所以不
+     * 能只写在 .p2-rail 上 —— 造型条跟 .p2 是叔侄关系，读不到那里。
+     */
+    --p2-rail-w: 44px;
+    /*
+     * 像素 chrome 的节奏：控件一律 28 高、同一个圆角；组内 6px，组间一道发丝线
+     * 各让 10px。以前每颗控件自己写高度，于是一条上有 26 / 28 / 30 / 34 四种。
+     */
+    --p2-bar-h: 28px;
+    --p2-bar-r: calc(6px * var(--g-radius));
+    /*
+     * 中性的「按下 / 选中」表面。用 --g-text 兑出来而不是写死灰，深浅两套主题都
+     * 能自己站住：深色下是提亮，浅色下是压暗，两边都跟底有对比。
+     */
+    --p2-well: color-mix(in srgb, var(--g-text) 7%, transparent);
+    --p2-raise: color-mix(in srgb, var(--g-text) 13%, transparent);
+    --p2-raise-hi: color-mix(in srgb, var(--g-text) 19%, transparent);
+}
+
+.p2 {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+    color: var(--g-text);
+    /* 画布铺满做底,面板浮在上面。 */
+    background:
+        radial-gradient(120% 80% at 50% -10%,
+            color-mix(in srgb, var(--g-accent) 6%, transparent), transparent 60%),
+        var(--g-bg, var(--g-panel));
+    font-feature-settings: 'tnum' 1;
+}
+
+/* 画布满铺做底,面板/工具栏浮在上面(Figma 那套)。 */
+.p2-body {
+    position: relative;
+    display: flex;
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+/*
+ * 顶部横条:只在像素模式出现,装位图工具+笔刷控件。左边给造型列表让出位置。
+ *
+ * 抬一层 z-index,不然横条上任何弹出来的东西(「更多」、拾色器)都画在画布底
+ * 下:.p2-tools 带 backdrop-filter,那玩意会自成一个层叠上下文,里面写多大的
+ * z-index 都出不去,而底下的 .p2-body 是 position: relative,paint 在它后面。
+ */
+/*
+ * 横条铺满整条，一点内边距都不留。
+ *
+ * 以前左边让开 44 + 12 像素「给竖栏腾地方」—— 可竖栏在横条下面一层，根本不占
+ * 这条的宽；让出来的只是竖栏正上方一块谁也不用的空白，一眼就看得见。现在横条
+ * 是贴着面板上沿的一条平带（不是浮着的卡片），左缘和竖栏的左缘对齐。
+ */
+.p2-topbar {
+    position: relative;
+    z-index: 20;
+    flex: 0 0 auto;
+    padding: 0;
+}
+
+/* 画布 —— 满铺整块区域,不再是带边的小卡片。 */
+.p2-stage {
+    position: relative;
+    display: flex;
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    background: var(--g-panel);
+}
+
+.p2-canvas {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    /* 手势期间不要让浏览器插手滚动和缩放。 */
+    touch-action: none;
+}
+
+.p2-canvas > canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/*
+ * 顶部那条轨道 —— 工具栏和缩放/撤销组共用一条 flex 行,左右两端贴着造型列表和
+ * 属性栏的边(--p2-lane-*,在 paint/paint.css 里按面板宽度算)。
+ *
+ * 以前两个各自 absolute 定位,工具栏还带一个 -96px 的经验偏移;窗口一窄,缩放
+ * 组就整个盖在工具图标上 —— 那不是「挤」,是工具直接点不到了。放进同一条 flex
+ * 行里,浏览器自己保证它们不重叠:实在放不下就把缩放组换到第二行,而不是叠上去。
+ */
+.p2-lane {
+    position: absolute;
+    top: 14px;
+    left: var(--p2-lane-l, 120px);
+    right: var(--p2-lane-r, 312px);
+    z-index: 8;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: flex-end;
+    gap: var(--p2-gap);
+    /* 轨道铺得跟画布一样宽,不能替画布把指针事件吃掉。 */
+    pointer-events: none;
+    transition: left calc(200ms * var(--g-motion)) ease, right calc(200ms * var(--g-motion)) ease;
+}
+
+.p2-lane > * {
+    flex: 0 0 auto;
+    pointer-events: auto;
+}
+
+/*
+ * 轨道放不下一行时的紧凑档（CostumeEditor 的 useLaneTight）：按钮收窄、间距收紧，
+ * 工具栏和缩放组还挤得进同一行，缩放组不至于折下来压在画布上。
+ */
+.p2-lane.is-tight { gap: 8px; }
+.p2-lane.is-tight .p2-tools { gap: 0; padding: 4px; }
+.p2-lane.is-tight .p2-tool { width: 29px; height: 30px; }
+.p2-lane.is-tight .p2-tool > svg { width: 17px; height: 17px; }
+.p2-lane.is-tight .p2-sep { margin: 0 2px; }
+.p2-lane.is-tight .p2-zoom { gap: 0; padding: 4px; }
+.p2-lane.is-tight .p2-zoom button { min-width: 29px; height: 30px; padding: 0 4px; }
+.p2-lane.is-tight .p2-zoom button > svg { width: 17px; height: 17px; }
+.p2-lane.is-tight .p2-zoom .p2-zoom-pct { min-width: 44px; }
+
+/* 自动外边距把工具栏顶在「缩放组左边剩下的那块」正中,缩放组多宽都压不到它。 */
+.p2-toolbar {
+    margin-inline: auto;
+}
+
+/* 形状生成器的区域覆盖层：铺满画布，只有进入模式后才有内容。控件在上下文条里。 */
+.p2-builder {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+}
+.p2-builder-overlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: all; cursor: crosshair; }
+.p2-builder-overlay path { fill: #4c97ff14; stroke: #4c97ff; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.p2-builder-overlay path.is-hover { fill: #4c97ff55; }
+.p2-builder-overlay path.is-picked { fill: #4c97ff99; }
+
+/* 自由变换的预览画布和控制框的承载层；控件同样在上下文条里。 */
+.p2-free-transform {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    pointer-events: none;
+}
+
+.p2-free-overlay {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+}
+.p2-free-overlay polygon { fill: none; stroke: #4c97ff; stroke-width: 1.5; }
+.p2-free-overlay circle { fill: white; stroke: #4c97ff; stroke-width: 2; cursor: move; pointer-events: all; }
+
+/*
+ * 画布底部的状态条：隔离到了哪一层、测量读数。
+ *
+ * 只读、不挡画布（pointer-events: none，里面能点的才打开）。底边让开时间轴，
+ * 所以跟着 --p2-tl-h 走。
+ */
+.p2-status {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: calc(var(--p2-tl-h, 44px) + 14px);
+    z-index: 10;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    max-width: calc(100% - 32px);
+    pointer-events: none;
+    font-size: 12px;
+}
+.p2-status:empty { display: none; }
+.p2-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    max-width: 100%;
+    padding: 4px 10px;
+    color: var(--g-text);
+    background: var(--p2-glass);
+    -webkit-backdrop-filter: blur(calc(16px * var(--g-blur))) saturate(1.5);
+    backdrop-filter: blur(calc(16px * var(--g-blur))) saturate(1.5);
+    border: 1px solid var(--p2-hairline);
+    border-radius: 999px;
+    box-shadow: var(--p2-shadow);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    pointer-events: auto;
+}
+.p2-chip .is-dim { color: var(--g-text-dim); }
+.p2-chip .is-current { font-weight: 600; }
+.p2-isolation { padding-left: 4px; gap: 6px; }
+.p2-isolation > button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    color: inherit;
+    background: transparent;
+    border: 0;
+    border-radius: 50%;
+    cursor: pointer;
+}
+.p2-isolation > button:hover { background: var(--g-hover); }
+.p2-isolation > span + span::before { content: '›'; margin-right: 6px; color: var(--g-text-dim); }
+.p2-measure { gap: 12px; }
+.p2-measure span:empty { display: none; }
+
+.p2-nodebar {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    width: fit-content;
+    margin: 8px auto 0;
+    padding: 5px 8px;
+    background: var(--p2-glass);
+    -webkit-backdrop-filter: blur(calc(16px * var(--g-blur))) saturate(1.5);
+    backdrop-filter: blur(calc(16px * var(--g-blur))) saturate(1.5);
+    border: 1px solid var(--p2-hairline);
+    border-radius: var(--p2-r);
+    box-shadow: var(--p2-shadow);
+}
+
+.p2-nodebar .p2-text-button {
+    height: 26px;
+}
+
+/*
+ * 画笔的笔型：几选一。选中的那个跟主工具条上「手上拿的工具」一个样子（抬起来的中性
+ * 方块），没选中的不垫底 —— 一排都垫着底色，看不出哪个是选中的。
+ */
+.p2-brush-kinds {
+    display: flex;
+    gap: 2px;
+}
+
+/* 跟 .p2-icon-button 叠着用，它的底色写在后面，这里多带一个类名压过它。 */
+.p2-icon-button.p2-brush-kind {
+    background: transparent;
+}
+
+.p2-icon-button.p2-brush-kind:hover:not(:disabled) {
+    background: var(--g-hover);
+}
+
+.p2-icon-button.p2-brush-kind.is-on {
+    color: var(--g-text);
+    background: var(--p2-raise);
+}
+
+.p2-icon-button.p2-brush-kind.is-on:hover {
+    background: var(--p2-raise-hi);
+}
+
+/*
+ * 上下文条（ContextBar）：节点 / 对称 / 变换 / 形状生成器 / 测量共用一张卡片。
+ * 组与组之间一道细线；某个模式进行中（.p2-ctx-mode 有内容）时只留模式的控件。
+ */
+.p2-ctx { flex-wrap: wrap; justify-content: center; row-gap: 4px; }
+.p2-ctx-group, .p2-ctx-mode {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+.p2-ctx-group:empty, .p2-ctx-mode:empty { display: none; }
+.p2-ctx-group ~ .p2-ctx-group:not(:empty) {
+    padding-left: 6px;
+    border-left: 1px solid var(--p2-hairline);
+}
+.p2-ctx:has(.p2-ctx-mode:not(:empty)) > .p2-ctx-group { display: none; }
+.p2-ctx-mode { gap: 8px; padding: 0 2px; }
+.p2-ctx-title { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; }
+.p2-ctx-field {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding-left: 6px;
+    font-size: 11.5px;
+    color: var(--g-text-dim);
+}
+.p2-ctx-field input {
+    width: 56px;
+    height: 26px;
+    padding: 0 6px;
+    font: inherit;
+    color: var(--g-text);
+    background: var(--g-input);
+    border: 1px solid transparent;
+    border-radius: var(--p2-r-sm);
+}
+.p2-ctx-field input:focus { outline: none; border-color: var(--g-accent); }
+.p2-ctx-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 26px;
+    padding: 0 9px;
+    font: inherit;
+    font-size: 11.5px;
+    color: var(--g-text);
+    background: transparent;
+    border: 0;
+    border-radius: var(--p2-r-sm);
+    cursor: pointer;
+    white-space: nowrap;
+}
+.p2-ctx-button:hover:not(:disabled) { background: var(--g-hover); }
+.p2-ctx-button:disabled { opacity: 0.4; cursor: default; }
+.p2-ctx-button.is-on { color: var(--g-on-accent); background: var(--g-accent); }
+.p2-ctx-button.is-primary { color: var(--g-on-accent); background: var(--g-accent); }
+.p2-ctx-button.is-primary:hover:not(:disabled) { filter: brightness(1.1); background: var(--g-accent); }
+.p2-ctx-hint { font-size: 11px; color: var(--g-text-dim); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.p2-ctx-pop { display: flex; flex-direction: column; gap: 8px; padding: 2px; font-size: 12px; }
+.p2-ctx-pop .p2-ctx-field { padding-left: 0; justify-content: space-between; }
+.p2-ctx-presets { display: flex; gap: 6px; }
+
+/*
+ * 油漆桶选项条里的色标条：跟属性栏那条是同一个组件，这里没有一整行可占，给个定宽，
+ * 高度压到跟这一条的别的控件一样（26px）。
+ */
+.p2-bucket-stops {
+    display: flex;
+    flex: 0 0 auto;
+    width: 148px;
+}
+
+.p2-bucket-stops .p2-stops {
+    height: 26px;
+    margin: 0 7px;
+}
+
+/*
+ * 节点工具挑中一个点时的那组数：条上是 X / Y，两侧手柄的长度和角度在「手柄」弹层里，
+ * 前侧、后侧各一行，行名用暗色小字对齐成一列。数字框跟描边粗细那只一样压到 26px 高、
+ * 定宽，横拖改值照旧。
+ */
+.p2-node-fields { gap: 4px; }
+.p2-node-handles {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.p2-node-side {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+.p2-node-side-name {
+    width: 30px;
+    font-size: 11px;
+    color: var(--g-text-dim);
+    white-space: nowrap;
+}
+/* 弹层里不挤：长度、角度（带「°」，常是 -123.45 这么长）各给宽一点，数不被截断。 */
+.p2-node-handles .p2-node-num { width: 88px; }
+.p2-ctx-button.is-active { background: var(--g-hover); }
+.p2-node-num {
+    flex: 0 0 auto;
+    width: 70px;
+}
+/* 定宽的格子里不用「悬停时撑开」（那条规则写在后面，这里多带一层压过它）。 */
+.p2-node-num .p2-number,
+.p2-node-num .p2-number:hover,
+.p2-node-num .p2-number:focus-within {
+    min-width: 0;
+    height: 26px;
+    padding: 0 6px;
+}
+
+.p2-nodebar-hint {
+    padding: 0 4px 0 6px;
+    font-size: 11px;
+    color: var(--g-text-dim);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+/*
+ * 主工具条。
+ *
+ * 排在节点工具条之上：工具里的「更多」菜单往下弹，正好落在节点工具条那一排上。
+ * 两者是兄弟、节点条在后，不指定层级就盖在菜单上 —— 而菜单自己那个
+ * z-index: 30 是没用的：这条带 backdrop-filter，自成一个层叠上下文，里面写
+ * 多大都出不去。
+ */
+.p2-tools {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 5px;
+    background: var(--p2-glass);
+    -webkit-backdrop-filter: blur(calc(16px * var(--g-blur))) saturate(1.5);
+    backdrop-filter: blur(calc(16px * var(--g-blur))) saturate(1.5);
+    border: 1px solid var(--p2-hairline);
+    border-radius: calc(14px * var(--g-radius));
+    box-shadow: var(--p2-shadow);
+}
+
+.p2-tool {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    color: var(--g-text-dim);
+    background: none;
+    border: 0;
+    border-radius: calc(9px * var(--g-radius));
+    cursor: pointer;
+    transition: color calc(130ms * var(--g-motion)) ease, background calc(130ms * var(--g-motion)) ease, transform calc(130ms * var(--g-motion)) ease;
+}
+
+/* 图标一律 18：icons.tsx 那一套在这个尺寸下笔画是 1.5 像素，跟面板里别的图标一样粗。 */
+.p2-tool > svg {
+    flex: 0 0 auto;
+    width: 18px;
+    height: 18px;
+}
+
+.p2-tool:hover {
+    color: var(--g-text);
+    background: var(--g-hover);
+}
+
+.p2-tool:active {
+    transform: scale(0.94);
+}
+
+/*
+ * 选中的工具、开着的开关：满亮度的图标压在一块抬起来的中性方块上。
+ *
+ * 不刷强调色。以前是一整块渐变蓝，而选中的工具加上开着的舞台边界、捕捉，一条上常年
+ * 亮着三块蓝，分不清哪块是工具、哪块是开关，也盖过了唯一真该有颜色的那一块 ——
+ * 当前颜色。跟位图模式那条竖栏一个样子（见 .p2-rail）。
+ */
+.p2-tool.is-on {
+    color: var(--g-text);
+    background: var(--p2-raise);
+    box-shadow: none;
+}
+
+.p2-tool.is-on:hover {
+    background: var(--p2-raise-hi);
+}
+
+/*
+ * 画布的显示开关（舞台边界、标尺、捕捉）开着：图标满亮度，底下一个小圆点，不垫底块。
+ *
+ * 跟选中的工具分开 —— 那块灰底只属于「手上拿的是哪个工具」。开关要是也垫一块，
+ * 一条上常年有三块一样的底，又回到分不清谁是工具、谁是开关的老样子。也不用强调色：
+ * 工具条上唯一的颜色该是用户自己的颜色（当前颜色那个圆），位图模式那条的规矩一样
+ * （见 .p2-rail）。
+ */
+.p2-toggle {
+    position: relative;
+}
+
+.p2-toggle.is-on {
+    color: var(--g-text);
+    background: none;
+}
+
+.p2-toggle.is-on:hover {
+    background: var(--g-hover);
+}
+
+.p2-toggle.is-on::after {
+    position: absolute;
+    bottom: 2px;
+    left: 50%;
+    width: 3px;
+    height: 3px;
+    margin-left: -1.5px;
+    content: '';
+    background: currentColor;
+    border-radius: 50%;
+}
+
+.p2-sep {
+    flex: 0 0 auto;
+    width: 1px;
+    height: 18px;
+    margin: 0 4px;
+    background: var(--p2-hairline);
+}
+
+/* 缩放组跟工具条同高：两块并排贴着顶，上下沿要齐。 */
+.p2-zoom {
+    display: flex;
+    gap: 2px;
+    align-items: center;
+    padding: 5px;
+    font-size: 12px;
+    color: var(--g-text-dim);
+    font-variant-numeric: tabular-nums;
+    background: var(--p2-glass);
+    -webkit-backdrop-filter: blur(calc(14px * var(--g-blur))) saturate(1.4);
+    backdrop-filter: blur(calc(14px * var(--g-blur))) saturate(1.4);
+    border: 1px solid var(--p2-hairline);
+    border-radius: calc(14px * var(--g-radius));
+    box-shadow: var(--p2-shadow);
+}
+
+/* 像素模式里缩放组跟在工具后面,不用毛玻璃卡片。 */
+.p2-tools .p2-zoom {
+    margin-left: auto;
+    background: none;
+    border: 0;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+}
+
+.p2-zoom button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 34px;
+    height: 34px;
+    padding: 0 8px;
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    border-radius: calc(9px * var(--g-radius));
+    cursor: pointer;
+    transition: color calc(130ms * var(--g-motion)) ease, background calc(130ms * var(--g-motion)) ease;
+}
+
+.p2-zoom button:hover {
+    color: var(--g-text);
+    background: var(--g-hover);
+}
+
+.p2-zoom button > svg {
+    width: 18px;
+    height: 18px;
+}
+
+.p2-zoom button:disabled {
+    opacity: 0.3;
+    cursor: default;
+}
+
+/*
+ * 缩放读数那一格，宽度定死。
+ *
+ * 里面的数字从 2% 到 25600% 都有；而且相机摆好之前它是空的（见 CostumeEditor 的
+ * posed —— 那会儿的缩放值是默认视口的，说出来是假话）。不定宽的话，数字一填上去
+ * 旁边的加减号就往两边挪一下。
+ */
+.p2-zoom .p2-zoom-pct {
+    min-width: 52px;
+}
+
+.p2-zoom .p2-zoom-input {
+    width: 52px;
+    min-width: 0;
+    height: 26px;
+    padding: 0 4px;
+    text-align: center;
+    color: var(--g-text);
+    background: var(--g-bg-sunken, transparent);
+    border: 1px solid var(--g-border);
+    border-radius: calc(6px * var(--g-radius));
+    outline: none;
+}
+
+.p2-empty,
+.p2-problem {
+    padding: 20px;
+    font-size: 13px;
+    color: var(--g-text-dim);
+}
+
+.p2-problem {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    z-index: 5;
+    padding: 8px 12px;
+    color: var(--g-on-accent);
+    background: var(--g-danger);
+    border-radius: calc(7px * var(--g-radius));
+}
+
+/*
+ * 画布上方一闪而过的一句话。
+ *
+ * 给那些“做了事但屏幕上看不出来”的操作用。不拦指针：它只是个回执，
+ * 不该挡住下面的画布。
+ *
+ * 排在工具栏（.p2-lane，z-index 8）之上，并且落在它下面而不是同一行上：
+ * 两个都贴顶的话，提示正好盖住中间那几个工具。
+ */
+.p2-flash {
+    position: absolute;
+    top: 68px;
+    left: 50%;
+    z-index: 12;
+    /* 动画结束在同一个位置，否则放完会弹回去。 */
+    transform: translate(-50%, 0);
+    padding: 6px 14px;
+    font-size: 12px;
+    color: var(--g-text);
+    background: var(--p2-glass-strong);
+    -webkit-backdrop-filter: blur(calc(20px * var(--g-blur))) saturate(1.5);
+    backdrop-filter: blur(calc(20px * var(--g-blur))) saturate(1.5);
+    border: 1px solid var(--p2-hairline);
+    border-radius: 999px;
+    box-shadow: var(--p2-shadow);
+    pointer-events: none;
+    animation: p2-flash-in calc(160ms * var(--g-motion)) ease;
+}
+
+@keyframes p2-flash-in {
+    from {
+        opacity: 0;
+        transform: translate(-50%, -6px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translate(-50%, 0);
+    }
+}
+
+/* 还没做的工具：看得见，但点不动。 */
+.p2-tool.is-soon {
+    opacity: 0.3;
+    cursor: default;
+}
+
+.p2-tool.is-soon:hover {
+    color: var(--g-text-dim);
+    background: none;
+}
+
+/* ======================================================================
+ * 右边的 dock:属性(Design)在上,图层在下,中间可拖分隔。
+ *
+ * 属性区一行的节奏抄 Figma —— 28 高的控件、11px 的分组标题、控件之间 6px。图层
+ * 区默认给足高度,还能拖分隔条再放大,不再是挤在右下角的一小块。
+ * ==================================================================== */
+
+/*
+ * 属性 dock —— 半透明毛玻璃,浮在画布右侧,画布满铺到它底下。
+ *
+ * 排在顶部那条轨道（.p2-lane，z-index 8）之上。轨道虽然给它留了位置（right:
+ * --p2-lane-r），但面板收起时那个值会变小，轨道就铺过来了 —— 而面板 hover
+ * 又会滑回来，于是缩放条正好压在它头上。
+ */
+.p2-dock {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    bottom: 12px;
+    z-index: 10;
+    display: flex;
+    width: var(--p2-dock-w, 288px);
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    background: var(--p2-glass);
+    -webkit-backdrop-filter: blur(calc(22px * var(--g-blur))) saturate(1.6);
+    backdrop-filter: blur(calc(22px * var(--g-blur))) saturate(1.6);
+    border: 1px solid var(--p2-hairline);
+    border-radius: var(--p2-r-lg);
+    box-shadow: var(--p2-shadow);
+    overflow: hidden;
+}
+
+/* 滚动照旧,但把原生滚动条藏掉(Figma 那样,滚轮/拖拽滚,不占一条视觉)。 */
+.p2-dock-props {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    overscroll-behavior: contain;
+}
+
+/*
+ * 分区顺序是用户拖出来的，所以这里必须是 flex —— 每个 .p2-group 自带一个 order，
+ * 视觉顺序跟 DOM 顺序脱钩。order 没写的（对象类型标题）默认 0，永远在最前面。
+ */
+.p2-design {
+    display: flex;
+    flex-direction: column;
+}
+
+/* 「没选中东西」那段提示不参与排序，排在导出那一块后面。 */
+.p2-design > .p2-hint {
+    order: 400;
+}
+
+/*
+ * 图层卡片 —— 浮在画布左侧，上下铺满。
+ *
+ * 位置、收起、碰边展开都在 Drawer 里；这里只管长相。高度铺满而不是被
+ * 内容撑开：图层增减时卡片跟着一跳一跳很恼人，而且列表本来就该自己滑。
+ */
+.p2-layers-card {
+    display: flex;
+    flex-direction: column;
+    width: var(--p2-layers-w, 216px);
+    background: var(--p2-glass);
+    -webkit-backdrop-filter: blur(calc(16px * var(--g-blur))) saturate(1.5);
+    backdrop-filter: blur(calc(16px * var(--g-blur))) saturate(1.5);
+    border: 1px solid var(--p2-hairline);
+    border-radius: var(--p2-r-lg);
+    box-shadow: var(--p2-shadow);
+    overflow: hidden;
+}
+
+/* 把手要知道面板多宽才能贴到它边上；见 drawer.css。 */
+.p2-drawer.is-left {
+    --p2-drawer-w: var(--p2-layers-w, 216px);
+}
+
+
+
+/*
+ * 卡片收起了，腾出来的地方让顶部轨道和序列帧用上。
+ *
+ * 写在 .paint-panel 上而不是 .p2 上：序列帧跟 .p2 是叔侄关系（.paint-panel >
+ * .paint-stage > [.paint-editor-host > .p2, .p2-timeline]），而 CSS 变量只沿 DOM
+ * 往下传 —— 改在 .p2 上的话序列帧根本收不到，于是左边白白空着一块。
+ * 折叠状态在 CostumeEditor 里面，所以从外面用 :has() 往下看。
+ */
+.paint-panel:has(.p2.is-layers-off) {
+    --p2-lane-l: 30px;
+}
+
+/*
+ * 像素模式：造型条和顶部轨道都从竖栏右边起。
+ *
+ * 竖栏是贴着面板左缘一路铺到底的实体（不是浮层），而造型条浮在画布底部、左缘
+ * 按 --p2-lane-l 走。图层卡片收起时那个值只剩 30px，比竖栏还窄，造型条的左下
+ * 角就压进竖栏里，两边都被切掉一块。让位的必须是浮层：竖栏那一条是画布的边界
+ * 本身，挪不动。
+ */
+.paint-panel:has(.p2.is-layers-off):has(.p2-rail) {
+    --p2-lane-l: calc(var(--p2-rail-w) + var(--p2-edge));
+}
+
+.p2-dock-props::-webkit-scrollbar,
+.p2-layers-list::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+    display: none;
+}
+
+.p2-what {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    height: 42px;
+    padding: 0 16px;
+    font-size: 13px;
+    font-weight: 600;
+    border-bottom: 1px solid color-mix(in srgb, var(--g-line) 45%, transparent);
+}
+
+.p2-what-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    color: var(--g-accent);
+    background: color-mix(in srgb, var(--g-accent) 14%, transparent);
+    border-radius: var(--p2-r-sm);
+}
+
+/* 分组 ----------------------------------------------------------------- */
+
+.p2-group {
+    position: relative;
+    padding: 12px 16px 14px;
+    border-bottom: 1px solid color-mix(in srgb, var(--g-line) 45%, transparent);
+}
+
+/* 收起来之后只剩一条标题，底下那截留白就没意义了。 */
+.p2-group.is-collapsed {
+    padding-bottom: 11px;
+}
+
+.p2-group-head {
+    position: relative;
+    display: flex;
+    gap: 5px;
+    align-items: center;
+    height: 22px;
+    margin-bottom: 9px;
+}
+
+.p2-group.is-collapsed .p2-group-head {
+    margin-bottom: 0;
+}
+
+/*
+ * 拖动手柄。
+ *
+ * 塞在左边的内边距里、绝对定位：既不挤走标题，也不会让面板多出一列缩进。平时
+ * 透明，鼠标进了这一块才浮出来 —— 十几个分区各挂一个常亮的点阵会很吵。
+ */
+.p2-group-grip {
+    position: absolute;
+    top: 50%;
+    left: -13px;
+    /* 折叠按钮为了扩大点击区往左溢出了 6px，手柄得压在它上面才点得到。 */
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 13px;
+    height: 22px;
+    color: var(--g-text-dim);
+    border-radius: calc(4px * var(--g-radius));
+    opacity: 0;
+    cursor: grab;
+    transform: translateY(-50%);
+    transition: opacity calc(130ms * var(--g-motion)) ease, color calc(130ms * var(--g-motion)) ease;
+    touch-action: none;
+}
+
+.p2-group:hover .p2-group-grip {
+    opacity: 0.5;
+}
+
+.p2-group-grip:hover {
+    color: var(--g-text);
+    opacity: 1;
+}
+
+/* 被拖着的那块半透明跟手，浮在邻居上面。 */
+.p2-group.is-dragging {
+    z-index: 5;
+    opacity: 0.75;
+    cursor: grabbing;
+}
+
+.p2-group.is-dragging .p2-group-grip {
+    cursor: grabbing;
+    opacity: 1;
+}
+
+/* 落点指示线。 */
+.p2-group.is-drop-before::before,
+.p2-group.is-drop-after::after {
+    position: absolute;
+    right: 8px;
+    left: 8px;
+    height: 2px;
+    background: var(--g-accent);
+    border-radius: calc(2px * var(--g-radius));
+    content: '';
+}
+
+.p2-group.is-drop-before::before {
+    top: -1px;
+}
+
+.p2-group.is-drop-after::after {
+    bottom: -1px;
+}
+
+.p2-group-title {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--g-text-dim);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.p2-group-right {
+    display: flex;
+    gap: 2px;
+    align-items: center;
+    margin-left: auto;
+}
+
+.p2-group-body {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+/* 整个「小三角 + 标题」是一个大点击区,点哪儿都能折叠。 */
+.p2-group-toggle {
+    display: flex;
+    flex: 1 1 auto;
+    gap: 5px;
+    align-items: center;
+    min-width: 0;
+    margin: -4px -6px;
+    padding: 4px 6px;
+    color: inherit;
+    background: none;
+    border: 0;
+    border-radius: calc(7px * var(--g-radius));
+    cursor: pointer;
+    transition: background calc(120ms * var(--g-motion)) ease;
+}
+
+.p2-group-toggle:hover {
+    background: var(--g-hover);
+}
+
+.p2-caret {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 12px;
+    height: 12px;
+    padding: 0;
+    color: var(--g-text-dim);
+    background: none;
+    border: 0;
+    cursor: pointer;
+    transition: transform calc(130ms * var(--g-motion)) ease;
+}
+
+.p2-group-toggle.is-open .p2-caret,
+.p2-caret.is-open {
+    transform: rotate(90deg);
+}
+
+.p2-caret-space {
+    display: inline-block;
+    flex: 0 0 auto;
+    width: 14px;
+}
+
+/* 一行 ----------------------------------------------------------------- */
+
+.p2-field {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    min-height: 28px;
+}
+
+.p2-field-label {
+    flex: 0 0 52px;
+    font-size: 11px;
+    color: var(--g-text-dim);
+}
+
+/* 数字框 --------------------------------------------------------------- */
+
+/*
+ * 整框都能左右拖着改值,所以整框都给 ew-resize 手势提示。进了编辑(聚焦)才换成
+ * 文本光标,让人知道现在能打字了。
+ */
+.p2-number {
+    display: flex;
+    flex: 1 1 0;
+    gap: 3px;
+    align-items: center;
+    /*
+     * 窄面板里一行挤四五个控件时，没下限会被压到只剩一个箭头——数字看不见，
+     * 也点不进去。这里只给一个保底宽度，真要用哪个就 hover 它，见下面的
+     * “悬停时擑开”。
+     */
+    min-width: 44px;
+    height: 30px;
+    padding: 0 8px;
+    background: var(--g-input);
+    border: 1px solid transparent;
+    border-radius: var(--p2-r-sm);
+    cursor: ew-resize;
+    touch-action: none;
+    transition:
+        border-color calc(130ms * var(--g-motion)) ease, background calc(130ms * var(--g-motion)) ease, box-shadow calc(130ms * var(--g-motion)) ease,
+        min-width calc(140ms * var(--g-motion)) ease;
+}
+
+.p2-number:hover {
+    border-color: var(--g-line);
+}
+
+.p2-number.is-scrub {
+    border-color: var(--g-accent);
+    background: color-mix(in srgb, var(--g-accent) 12%, var(--g-input));
+}
+
+.p2-number:focus-within {
+    cursor: text;
+    background: var(--g-panel);
+    border-color: var(--g-accent);
+    box-shadow: 0 0 0 3px var(--p2-ring);
+}
+
+.p2-number.is-off {
+    opacity: 0.45;
+}
+
+.p2-number-label {
+    flex: 0 0 auto;
+    font-size: 10.5px;
+    color: var(--g-text-dim);
+    user-select: none;
+}
+
+.p2-number input {
+    flex: 1 1 0;
+    min-width: 0;
+    font: inherit;
+    font-size: 12px;
+    color: var(--g-text);
+    background: none;
+    border: 0;
+    outline: none;
+    cursor: inherit;
+    font-variant-numeric: tabular-nums;
+}
+
+.p2-number:focus-within input {
+    cursor: text;
+}
+
+.p2-number-suffix {
+    flex: 0 0 auto;
+    font-size: 10.5px;
+    color: var(--g-text-dim);
+}
+
+/* 颜色 ----------------------------------------------------------------- */
+
+.p2-colour {
+    display: flex;
+    flex: 1 1 0;
+    gap: 6px;
+    align-items: center;
+    min-width: 0;
+}
+
+/*
+ * 被挤窄了的控件，鼠标放上去时擑开。
+ *
+ * 右栏就那么宽，而阴影那一行要放下“扩展 + 色块 + 十六进制 + 百分比”，
+ * 挤到最后每个都不够用。与其想办法同时塞下所有人，不如需要时再要地方。
+ *
+ * 只抬 min-width，不动 flex-grow：抬前者只在“真的窄于这个宽度”时才生效，
+ * 本来就宽宽敞敞的那些一动不动；而 flex-grow 会把整行剩下的空间全抢过来，
+ * 不管内容需不需要，结果就是摆一大片空白。
+ *
+ * 地方是从旁边人手里要的，不是往面板外面长：擑开的同时，同一行里没被
+ * 盯上的那几个把保底宽度降到 28px（一个数字还看得见），腾出来的地方
+ * 刚好够。不降的话总宽超过容器，溢出去的那截就看不见了。
+ *
+ * :hover 和 :focus-within 都算：数字框能左右拖着改值，不一定会聚焦；
+ * 而用键盘 Tab 过去的时候也该看得见。
+ */
+.p2-row:hover .p2-number,
+.p2-row:focus-within .p2-number,
+.p2-row-line:hover .p2-number,
+.p2-row-line:focus-within .p2-number,
+.p2-field:hover .p2-number,
+.p2-field:focus-within .p2-number,
+.p2-colour:hover .p2-colour-hex,
+.p2-colour:focus-within .p2-colour-hex {
+    /* 内边距也收一收；标签和后缀不动，藏了认不出哪个是哪个。 */
+    min-width: 28px;
+    padding: 0 4px;
+}
+
+.p2-number:hover,
+.p2-number:focus-within,
+.p2-colour-hex:hover,
+.p2-colour-hex:focus {
+    min-width: 78px;
+    padding: 0 8px;
+}
+
+/*
+ * 色块下面垫一张棋盘格，半透明的颜色才看得出来是半透明的 —— 一个 30% 的黑
+ * 压在深色面板上，跟纯黑几乎一样。
+ */
+.p2-colour-chip {
+    position: relative;
+    flex: 0 0 auto;
+    width: 26px;
+    height: 26px;
+    overflow: hidden;
+    background-image:
+        linear-gradient(45deg, #8b8b8b 25%, transparent 25%),
+        linear-gradient(-45deg, #8b8b8b 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #8b8b8b 75%),
+        linear-gradient(-45deg, transparent 75%, #8b8b8b 75%);
+    background-position: 0 0, 0 3px, 3px -3px, -3px 0;
+    background-size: 6px 6px;
+    border: 1px solid var(--g-line);
+    border-radius: var(--p2-r-sm);
+    cursor: pointer;
+    transition: transform calc(130ms * var(--g-motion)) ease, box-shadow calc(130ms * var(--g-motion)) ease;
+}
+
+.p2-colour-chip:hover {
+    transform: scale(1.06);
+    box-shadow: 0 0 0 3px var(--p2-ring);
+}
+
+.p2-colour-chip {
+    padding: 0;
+}
+
+.p2-colour-chip-fill {
+    position: absolute;
+    inset: 0;
+}
+
+/* HSV 拾色器弹窗 ------------------------------------------------------- */
+.p2-cp {
+    position: fixed;
+    z-index: 220;
+    width: 232px;
+    padding: 12px;
+    background: var(--p2-glass-strong);
+    -webkit-backdrop-filter: blur(calc(20px * var(--g-blur))) saturate(1.5);
+    backdrop-filter: blur(calc(20px * var(--g-blur))) saturate(1.5);
+    border: 1px solid var(--p2-hairline);
+    border-radius: var(--p2-r, calc(12px * var(--g-radius)));
+    box-shadow: 0 16px 40px -12px rgb(0 0 0 / calc(0.55 * var(--g-shadow)));
+    animation: p2-pop calc(120ms * var(--g-motion)) ease;
+    user-select: none;
+}
+
+.p2-cp-sv {
+    position: relative;
+    width: 100%;
+    height: 150px;
+    border-radius: var(--p2-r-sm, calc(8px * var(--g-radius)));
+    cursor: crosshair;
+    touch-action: none;
+}
+
+.p2-cp-sv-dot {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    transform: translate(-50%, -50%);
+    border: 2px solid #fff;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px rgb(0 0 0 / calc(0.4 * var(--g-shadow)));
+    pointer-events: none;
+}
+
+.p2-cp-slider {
+    position: relative;
+    height: 12px;
+    margin-top: 12px;
+    border-radius: calc(6px * var(--g-radius));
+    cursor: pointer;
+    touch-action: none;
+}
+
+.p2-cp-hue {
+    background: linear-gradient(to right,
+        #f00 0%, #ff0 17%, #0f0 33%, #0ff 50%, #00f 67%, #f0f 83%, #f00 100%);
+}
+
+.p2-cp-alpha {
+    background:
+        linear-gradient(to right, transparent, var(--c)),
+        repeating-conic-gradient(#888 0% 25%, #ccc 0% 50%) 0 / 8px 8px;
+}
+
+.p2-cp-knob {
+    position: absolute;
+    top: 50%;
+    width: 14px;
+    height: 14px;
+    transform: translate(-50%, -50%);
+    background: #fff;
+    border: 1px solid rgba(0, 0, 0, 0.35);
+    border-radius: 50%;
+    box-shadow: 0 1px 3px rgb(0 0 0 / calc(0.4 * var(--g-shadow)));
+    pointer-events: none;
+}
+
+.p2-cp-foot {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    margin-top: 12px;
+}
+
+/* 调色板里的吸管：和下面那排控件一样高，图标居中。 */
+.p2-cp-dropper {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    color: var(--g-text-dim);
+    background: none;
+    border: 1px solid color-mix(in srgb, var(--g-line) 70%, transparent);
+    border-radius: calc(5px * var(--g-radius));
+    cursor: pointer;
+}
+
+.p2-cp-dropper:hover {
+    color: var(--g-text);
+    background: var(--g-hover);
+}
+
+.p2-cp-preview {
+    flex: 0 0 auto;
+    width: 26px;
+    height: 26px;
+    border-radius: var(--p2-r-sm, calc(8px * var(--g-radius)));
+    overflow: hidden;
+    background: repeating-conic-gradient(#888 0% 25%, #ccc 0% 50%) 0 / 8px 8px;
+}
+
+.p2-cp-preview span {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.p2-cp-hex {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 26px;
+    padding: 0 8px;
+    font: inherit;
+    font-size: 12px;
+    text-transform: uppercase;
+    color: var(--g-text);
+    background: var(--g-input);
+    border: 1px solid transparent;
+    border-radius: var(--p2-r-sm, calc(8px * var(--g-radius)));
+    outline: none;
+}
+
+.p2-cp-hex:focus {
+    border-color: var(--g-accent);
+}
+
+.p2-cp-a {
+    flex: 0 0 auto;
+    width: 46px;
+    height: 26px;
+    padding: 0 6px;
+    font: inherit;
+    font-size: 12px;
+    color: var(--g-text);
+    background: var(--g-input);
+    border: 1px solid transparent;
+    border-radius: var(--p2-r-sm, calc(8px * var(--g-radius)));
+    outline: none;
+}
+
+.p2-colour-hex {
+    flex: 1 1 0;
+    /* 保底宽度；悬停时才擑开，见下面那组规则。 */
+    min-width: 44px;
+    height: 30px;
+    padding: 0 8px;
+    font: inherit;
+    font-size: 12px;
+    letter-spacing: 0.02em;
+    color: var(--g-text);
+    text-transform: uppercase;
+    background: var(--g-input);
+    border: 1px solid transparent;
+    border-radius: var(--p2-r-sm);
+    outline: none;
+    font-variant-numeric: tabular-nums;
+    transition:
+        border-color calc(130ms * var(--g-motion)) ease, background calc(130ms * var(--g-motion)) ease, box-shadow calc(130ms * var(--g-motion)) ease,
+        min-width calc(140ms * var(--g-motion)) ease;
+}
+
+.p2-colour-hex:hover {
+    border-color: var(--g-line);
+}
+
+.p2-colour-hex:focus {
+    background: var(--g-panel);
+    border-color: var(--g-accent);
+    box-shadow: 0 0 0 3px var(--p2-ring);
+}
+
+/* 一排互斥按钮 ---------------------------------------------------------- */
+
+.p2-seg {
+    display: flex;
+    flex: 0 0 auto;
+    padding: 2px;
+    background: var(--g-input);
+    border-radius: var(--p2-r-sm);
+}
+
+.p2-seg button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 26px;
+    height: 26px;
+    padding: 0 6px;
+    font: inherit;
+    font-size: 11px;
+    color: var(--g-text-dim);
+    background: none;
+    border: 0;
+    border-radius: calc(6px * var(--g-radius));
+    cursor: pointer;
+    transition: color calc(130ms * var(--g-motion)) ease, background calc(130ms * var(--g-motion)) ease;
+}
+
+.p2-seg button:hover {
+    color: var(--g-text);
+    background: var(--g-hover);
+}
+
+.p2-seg button.is-on {
+    color: var(--g-text);
+    background: var(--g-panel);
+    box-shadow: 0 1px 3px rgb(0 0 0 / calc(25% * var(--g-shadow)));
+}
+
+/*
+ * 只放一个图标的小按钮（节点工具条那几个）。
+ *
+ * 跟 .p2-text-button 一样是独立按钮，但内容是画出来的而不是写出来的，所以不给
+ * 左右内边距、固定成方的，一排下来间距才匀。
+ */
+.p2-icon-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    color: var(--g-text-dim);
+    background: var(--g-input);
+    border: 1px solid transparent;
+    border-radius: var(--p2-r-sm, calc(8px * var(--g-radius)));
+    cursor: pointer;
+    transition: color calc(130ms * var(--g-motion)) ease, background calc(130ms * var(--g-motion)) ease;
+}
+
+.p2-icon-button:hover:not(:disabled) {
+    color: var(--g-text);
+    background: var(--g-hover);
+}
+
+.p2-icon-button:disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+
+/* 删除是不可逆的，让它自己长得不一样 —— 手停在上面时才变红，不是一直红着喊。 */
+.p2-icon-button.is-danger:hover:not(:disabled) {
+    color: var(--g-on-accent);
+    background: var(--g-danger, #d9534f);
+}
+
+.p2-select {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex: 1 1 0;
+    min-width: 0;
+    height: 30px;
+    padding: 0 8px 0 9px;
+    font: inherit;
+    font-size: 12px;
+    color: var(--g-text);
+    background: var(--g-input);
+    border: 1px solid transparent;
+    border-radius: var(--p2-r-sm);
+    cursor: pointer;
+    transition: border-color calc(130ms * var(--g-motion)) ease, box-shadow calc(130ms * var(--g-motion)) ease;
+}
+
+.p2-select:hover {
+    border-color: var(--g-line);
+}
+
+.p2-select.is-open {
+    border-color: var(--g-accent);
+    box-shadow: 0 0 0 3px var(--p2-ring);
+}
+
+.p2-select-value {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-align: left;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.p2-select-chev {
+    flex: 0 0 auto;
+    color: var(--g-text-dim);
+    transition: transform calc(160ms * var(--g-motion)) ease;
+}
+
+.p2-select.is-open .p2-select-chev {
+    transform: rotate(180deg);
+}
+
+/* 自己画的下拉菜单(portal 到 body,fixed 定位)。 */
+.p2-select-menu {
+    position: fixed;
+    /* 菜单滚到头别把底下的面板也带着滚 —— 面板一滚菜单就关。 */
+    overscroll-behavior: contain;
+    z-index: 200;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    padding: 5px;
+    overflow-y: auto;
+    scrollbar-width: none;
+    color: var(--g-text);
+    background: var(--p2-glass-strong);
+    -webkit-backdrop-filter: blur(calc(20px * var(--g-blur))) saturate(1.5);
+    backdrop-filter: blur(calc(20px * var(--g-blur))) saturate(1.5);
+    border: 1px solid var(--p2-hairline);
+    border-radius: var(--p2-r, calc(12px * var(--g-radius)));
+    box-shadow: 0 16px 40px -12px rgb(0 0 0 / calc(0.55 * var(--g-shadow)));
+    animation: p2-pop calc(120ms * var(--g-motion)) ease;
+}
+
+.p2-select-menu::-webkit-scrollbar {
+    width: 0;
+    display: none;
+}
+
+.p2-select-opt {
+    display: flex;
+    align-items: center;
+    flex: 0 0 auto;
+    height: 30px;
+    padding: 0 10px;
+    font: inherit;
+    font-size: 12px;
+    color: var(--g-text);
+    text-align: left;
+    background: none;
+    border: 0;
+    border-radius: var(--p2-r-sm, calc(8px * var(--g-radius)));
+    cursor: pointer;
+    transition: background calc(110ms * var(--g-motion)) ease;
+}
+
+.p2-select-opt:hover {
+    background: var(--g-hover);
+}
+
+.p2-select-opt.is-on {
+    color: var(--g-on-accent);
+    background: var(--g-accent, #4c97ff);
+}
+
+.p2-icon {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    color: var(--g-text-dim);
+    background: none;
+    border: 0;
+    border-radius: var(--p2-r-sm);
+    cursor: pointer;
+    transition: color calc(130ms * var(--g-motion)) ease, background calc(130ms * var(--g-motion)) ease, transform calc(130ms * var(--g-motion)) ease;
+}
+
+.p2-icon:hover:not(:disabled) {
+    color: var(--g-text);
+    background: var(--g-hover);
+}
+
+.p2-icon:active:not(:disabled) {
+    transform: scale(0.9);
+}
+
+.p2-icon.is-on {
+    color: var(--g-accent);
+    background: color-mix(in srgb, var(--g-accent) 16%, transparent);
+}
+
+.p2-icon:disabled {
+    opacity: 0.3;
+    cursor: default;
+}
+
+.p2-text-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 28px;
+    padding: 0 11px;
+    font: inherit;
+    font-size: 11.5px;
+    color: var(--g-text);
+    background: var(--g-input);
+    border: 1px solid transparent;
+    border-radius: var(--p2-r-sm);
+    cursor: pointer;
+    transition: color calc(130ms * var(--g-motion)) ease, background calc(130ms * var(--g-motion)) ease, border-color calc(130ms * var(--g-motion)) ease;
+}
+
+.p2-text-button:hover {
+    color: var(--g-text);
+    background: var(--g-hover);
+    border-color: var(--g-line);
+}
+
+.p2-text-button.is-on {
+    color: var(--g-on-accent);
+    background: var(--g-accent);
+    border-color: var(--g-accent);
+}
+
+.p2-text-button:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+.p2-aligns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    align-items: center;
+}
+
+.p2-gap {
+    width: 6px;
+}
+
+/* 填充/描边/效果的一行 -------------------------------------------------- */
+
+.p2-row {
+    display: flex;
+    gap: 7px;
+    align-items: center;
+    min-width: 0;
+    padding: 3px 5px;
+    margin: 0 -5px;
+    border-radius: var(--p2-r-sm);
+    transition: background calc(130ms * var(--g-motion)) ease;
+}
+
+.p2-row:hover {
+    background: color-mix(in srgb, var(--g-text) 4%, transparent);
+}
+
+.p2-row.is-off {
+    opacity: 0.5;
+}
+
+.p2-row-tall {
+    flex-direction: column;
+    gap: 5px;
+    align-items: stretch;
+}
+
+.p2-row-line {
+    display: flex;
+    gap: 7px;
+    align-items: center;
+    /*
+     * 撑开的地方只能从旁边人手里要。min-width: 0 让这一行本身也能被压，
+     * 不然它会拿内容宽当下限，把整行顶出面板。不用 overflow: hidden，
+     * 那会把聚焦时的外发光一并剪掉。
+     */
+    min-width: 0;
+}
+
+.p2-row-indent {
+    padding-left: 6px;
+}
+
+/*
+ * 一行放几组分段按钮（描边的端点 / 虚线 / 拐角）：放不下就折行，而不是被属性栏的边
+ * 裁掉 —— 窄一点的面板里最后那组「拐角」只剩半颗，看不出还有按钮。
+ */
+.p2-row-wrap {
+    flex-wrap: wrap;
+    row-gap: 6px;
+}
+
+.p2-row-name {
+    flex: 1 1 auto;
+    font-size: 11.5px;
+}
+
+/* 眼睛+减号默认淡出,指到这行才显 —— 关掉的那层留着(要看出它关了)。 */
+.p2-row-actions {
+    display: inline-flex;
+    gap: 1px;
+    align-items: center;
+    opacity: 0;
+    transition: opacity calc(130ms * var(--g-motion)) ease;
+}
+
+.p2-row:hover .p2-row-actions,
+.p2-row.is-off .p2-row-actions,
+.p2-row-line:hover .p2-row-actions {
+    opacity: 1;
+}
+
+.p2-gradient {
+    flex: 1 1 0;
+    height: 26px;
+    border: 1px solid var(--g-line);
+    border-radius: var(--p2-r-sm);
+    cursor: pointer;
+    transition: box-shadow calc(130ms * var(--g-motion)) ease;
+}
+
+.p2-gradient:hover {
+    box-shadow: 0 0 0 3px var(--p2-ring);
+}
+
+/*
+ * 填充类型那一排图标（纯色 / 线性 / 径向 / 角度 / 菱形 / 图片）。
+ *
+ * 和分段控件长得一样是有意的：它做的就是分段控件的事，只是格子多了四个，
+ * 挤不下文字所以每格画一个能一眼看出结果的小图。
+ */
+.p2-kinds {
+    display: flex;
+    flex: 1 1 auto;
+    gap: 1px;
+    padding: 2px;
+    background: var(--g-input);
+    border-radius: var(--p2-r-sm);
+}
+
+.p2-kind {
+    display: flex;
+    flex: 1 1 0;
+    align-items: center;
+    justify-content: center;
+    height: 24px;
+    padding: 0;
+    color: var(--g-text-dim);
+    background: none;
+    border: 0;
+    border-radius: calc(var(--p2-r-sm) - 1px);
+    cursor: pointer;
+    transition: background calc(130ms * var(--g-motion)) ease,
+        color calc(130ms * var(--g-motion)) ease;
+}
+
+.p2-kind:hover {
+    color: var(--g-text);
+    background: var(--g-hover);
+}
+
+.p2-kind.is-on {
+    color: var(--g-accent);
+    background: var(--g-panel);
+    box-shadow: 0 1px 3px rgb(0 0 0 / calc(25% * var(--g-shadow)));
+}
+
+/*
+ * 色标条。
+ *
+ * 色标是绝对定位在条上的按钮，所以外面这层要留出它们一半的宽度当边距 ——
+ * 不留的话 0% 和 100% 那两颗有一半在面板外面，抓不住。
+ */
+.p2-stops {
+    position: relative;
+    flex: 1 1 0;
+    min-width: 0;
+    height: 30px;
+    margin: 2px 7px 8px;
+}
+
+.p2-stops-bar {
+    position: absolute;
+    inset: 0 0 8px;
+    border: 1px solid var(--g-line);
+    border-radius: var(--p2-r-sm);
+    box-shadow: inset 0 0 0 1px rgb(0 0 0 / calc(12% * var(--g-shadow)));
+    cursor: copy;
+}
+
+.p2-stop {
+    position: absolute;
+    bottom: 0;
+    width: 12px;
+    height: 20px;
+    padding: 0;
+    background: none;
+    border: 0;
+    cursor: grab;
+    transform: translateX(-50%);
+    touch-action: none;
+}
+
+.p2-stop-chip {
+    position: absolute;
+    inset: 4px 0 0;
+    border: 1.5px solid var(--g-panel);
+    border-radius: 3px;
+    box-shadow: 0 0 0 1px rgb(0 0 0 / calc(35% * var(--g-shadow)));
+}
+
+.p2-stop.is-on .p2-stop-chip {
+    border-color: var(--g-accent);
+    box-shadow: 0 0 0 1px var(--g-accent), 0 0 0 4px var(--p2-ring);
+}
+
+/* 拖出去就是扔掉，先把它画淡，别等松手才告诉人。 */
+.p2-stop.is-dropping {
+    opacity: 0.35;
+}
+
+/* 画布上的渐变控制器正盯着哪一层填充。淡淡一层就够，这不是选中态。 */
+.p2-row.is-active {
+    background: color-mix(in srgb, var(--g-accent) 12%, transparent);
+}
+
+/* 加效果的小菜单 —— 悬停展开，不值得为它开一个弹窗。 */
+.p2-add-menu {
+    position: relative;
+}
+
+/*
+ * 开合和位置都由 React 管（见 AddMenu），portal 到 body 上。
+ *
+ * 悬停展开的话，鼠标一穿过跟按钮之间那道缝菜单就没了，里面的东西根本
+ * 点不到；而留在右栏里的话，那是个滚动区，靠下的菜单会被裁掉一截。
+ */
+.p2-add-list {
+    position: fixed;
+    z-index: 200;
+    display: flex;
+    flex-direction: column;
+    min-width: 120px;
+    padding: 5px;
+    overflow-y: auto;
+    scrollbar-width: none;
+    background: var(--p2-glass-strong);
+    -webkit-backdrop-filter: blur(calc(18px * var(--g-blur))) saturate(1.5);
+    backdrop-filter: blur(calc(18px * var(--g-blur))) saturate(1.5);
+    border: 1px solid var(--p2-hairline);
+    border-radius: var(--p2-r, calc(12px * var(--g-radius)));
+    box-shadow: var(--p2-shadow, 0 8px 24px rgb(0 0 0 / calc(35% * var(--g-shadow))));
+    animation: p2-pop calc(120ms * var(--g-motion)) ease;
+}
+
+.p2-add-list::-webkit-scrollbar {
+    width: 0;
+    display: none;
+}
+
+.p2-add-list button {
+    /* 菜单能滚，选项就不能被压扁。 */
+    flex: 0 0 auto;
+    padding: 7px 9px;
+    font: inherit;
+    font-size: 12px;
+    color: var(--g-text);
+    text-align: left;
+    background: none;
+    border: 0;
+    border-radius: var(--p2-r-sm, calc(8px * var(--g-radius)));
+    cursor: pointer;
+    transition: background calc(120ms * var(--g-motion)) ease;
+}
+
+/* 色板 */
+.p2-swatches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    padding: 2px 0;
+}
+
+.p2-swatch {
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: 1px solid var(--g-line, rgba(128, 128, 128, 0.4));
+    border-radius: calc(7px * var(--g-radius));
+    cursor: pointer;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.15);
+    transition: transform calc(130ms * var(--g-motion)) ease, box-shadow calc(130ms * var(--g-motion)) ease;
+}
+
+.p2-swatch:hover {
+    transform: scale(1.14);
+    box-shadow:
+        inset 0 0 0 1px rgba(255, 255, 255, 0.15),
+        0 0 0 3px var(--p2-ring, rgba(76, 151, 255, 0.5));
+}
+
+.p2-swatch-add {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    line-height: 1;
+    color: var(--g-text-dim, #889);
+    background: var(--g-elev, rgba(128, 128, 128, 0.12));
+    box-shadow: none;
+}
+
+/* 组件库 ----------------------------------------------------------------
+ *
+ * 坐在图层卡片上半截。高度由 React 写在 style 上（拖分隔条改），这里不定。
+ */
+.p2-comps {
+    position: relative;
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: column;
+    /* 跟图层列表同理：宽度写死，滑动过程里不被挤变形。 */
+    width: calc(var(--p2-layers-w, 216px) - 2px);
+    border-bottom: 1px solid var(--p2-hairline);
+}
+
+/*
+ * 分隔条。
+ *
+ * 它本人只有一条线那么细，但拿得住鼠标的区域得比那宽 —— 所以自己高 7px，
+ * 向下出头，跟图层列表第一行叠一点。
+ */
+.p2-comps-grip {
+    position: absolute;
+    right: 0;
+    bottom: -4px;
+    left: 0;
+    z-index: 2;
+    height: 7px;
+    cursor: ns-resize;
+}
+
+.p2-comps-grip::after {
+    position: absolute;
+    top: 3px;
+    left: 50%;
+    width: 28px;
+    height: 2px;
+    content: '';
+    background: var(--g-text-dim);
+    border-radius: calc(1px * var(--g-radius));
+    opacity: 0;
+    transform: translateX(-50%);
+    transition: opacity calc(130ms * var(--g-motion)) ease;
+}
+
+.p2-comps-grip:hover::after {
+    opacity: 0.55;
+}
+
+.p2-comps-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex: 0 0 auto;
+    height: 34px;
+    padding: 0 8px 0 14px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--g-text-dim);
+    letter-spacing: 0.04em;
+}
+
+.p2-comps-add {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    color: var(--g-text-dim);
+    background: transparent;
+    border: 0;
+    border-radius: var(--p2-r-sm, calc(8px * var(--g-radius)));
+    cursor: pointer;
+}
+
+.p2-comps-add:hover {
+    color: var(--g-text);
+    background: var(--g-hover);
+}
+
+.p2-comps-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    padding: 0 10px 10px;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+.p2-comps-grid::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+    display: none;
+}
+
+.p2-comp {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    width: 100%;
+    padding: 5px 3px 4px;
+    font: inherit;
+    color: var(--g-text);
+    background: var(--g-input);
+    border: 1px solid var(--g-line, rgba(128, 128, 128, 0.25));
+    border-radius: var(--p2-r-sm, calc(8px * var(--g-radius)));
+    cursor: grab;
+    transition: border-color calc(130ms * var(--g-motion)) ease, background calc(130ms * var(--g-motion)) ease;
+}
+
+.p2-comp:hover {
+    border-color: var(--g-accent);
+    background: var(--g-hover);
+}
+
+.p2-comp:active {
+    cursor: grabbing;
+}
+
+.p2-comp-thumb {
+    width: 44px;
+    height: 44px;
+}
+
+.p2-comp-name {
+    max-width: 100%;
+    overflow: hidden;
+    font-size: 10px;
+    line-height: 1.2;
+    color: var(--g-text-dim);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* 右键小菜单。portal 到 body，所以是 fixed；位置由 JS 夹回视口。 */
+.p2-comp-dialog-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 300;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgb(0 0 0 / 35%);
+}
+
+.p2-comp-dialog {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 280px;
+    padding: 16px;
+    color: var(--g-text);
+    background: var(--g-panel);
+    border: 1px solid var(--g-line, rgba(128, 128, 128, 0.25));
+    border-radius: var(--p2-r-sm, calc(8px * var(--g-radius)));
+    box-shadow: var(--p2-shadow);
+}
+
+.p2-comp-dialog h2 {
+    margin: 0;
+    font-size: 14px;
+}
+
+.p2-comp-dialog input {
+    padding: 7px 8px;
+    color: var(--g-text);
+    background: var(--g-input);
+    border: 1px solid var(--g-line, rgba(128, 128, 128, 0.25));
+    border-radius: calc(5px * var(--g-radius));
+}
+
+.p2-comp-dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.p2-comp-dialog-actions button {
+    padding: 5px 10px;
+    color: var(--g-text);
+    background: var(--g-input);
+    border: 1px solid var(--g-line, rgba(128, 128, 128, 0.25));
+    border-radius: calc(5px * var(--g-radius));
+}
+
+.p2-comp-menu {
+    position: fixed;
+    z-index: 300;
+    display: flex;
+    flex-direction: column;
+    min-width: 104px;
+    padding: 3px;
+    background: var(--g-panel);
+    border: 1px solid var(--g-line, rgba(128, 128, 128, 0.25));
+    border-radius: var(--p2-r-sm, calc(8px * var(--g-radius)));
+    box-shadow: var(--p2-shadow);
+}
+
+.p2-comp-menu-name {
+    padding: 5px 8px 4px;
+    overflow: hidden;
+    font-size: 10.5px;
+    color: var(--g-text-dim);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.p2-comp-menu button {
+    padding: 5px 8px;
+    font: inherit;
+    font-size: 11px;
+    color: var(--g-text);
+    text-align: left;
+    background: transparent;
+    border: 0;
+    border-radius: calc(5px * var(--g-radius));
+    cursor: pointer;
+}
+
+.p2-comp-menu button:hover {
+    background: var(--g-hover);
+}
+
+.p2-comp-menu button.is-danger:hover {
+    color: var(--g-on-accent);
+    background: var(--g-danger, #d9534f);
+}
+
+.p2-add-list button:hover {
+    background: var(--g-hover);
+}
+
+.p2-hint {
+    padding: 12px;
+    font-size: 11.5px;
+    line-height: 1.75;
+    color: var(--g-text-dim);
+}
+
+.p2-hint-tight {
+    padding: 2px 12px 4px;
+}
+
+/* 图层 ----------------------------------------------------------------- */
+
+.p2-layers {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.p2-layers-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex: 0 0 auto;
+    /* 跟列表同理：宽度写死，滑动过程里不被挤变形。 */
+    width: calc(var(--p2-layers-w, 216px) - 2px);
+    height: 34px;
+    padding: 0 8px 0 14px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--g-text-dim);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.p2-layers-title {
+    flex: 0 0 auto;
+}
+
+
+
+
+
+/* 层序按钮：逐层的一组、到底的一组，中间拿竖线隔开。 */
+.p2-layers-order {
+    display: flex;
+    align-items: center;
+    gap: 1px;
+    flex: 0 0 auto;
+}
+
+.p2-order-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    color: var(--g-text-dim);
+    background: none;
+    border: 0;
+    border-radius: calc(5px * var(--g-radius));
+    cursor: pointer;
+    transition: color calc(120ms * var(--g-motion)) ease, background calc(120ms * var(--g-motion)) ease, opacity calc(120ms * var(--g-motion)) ease;
+}
+
+.p2-order-btn:hover:not(:disabled) {
+    color: var(--g-text);
+    background: var(--g-hover);
+}
+
+.p2-order-btn:disabled {
+    opacity: 0.3;
+    cursor: default;
+}
+
+.p2-order-sep {
+    flex: 0 0 auto;
+    width: 1px;
+    height: 13px;
+    margin: 0 4px;
+    background: var(--g-line, rgba(128, 128, 128, 0.35));
+}
+
+.p2-layers-list {
+    flex: 1 1 auto;
+    min-height: 0;
+    /*
+     * 宽度写死，不跟着卡片走。收起的那两百毫秒里卡片已经窄下去了而列表还在，
+     * 不固定的话里面会被挤成一团；写死了就是被整齐地裁掉。
+     */
+    width: calc(var(--p2-layers-w, 216px) - 2px);
+    padding-bottom: 6px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.p2-layer {
+    display: flex;
+    gap: 5px;
+    align-items: center;
+    height: 26px;
+    padding-right: 6px;
+    font-size: 11.5px;
+    color: var(--g-text-dim);
+    cursor: pointer;
+    user-select: none;
+    /* 自动滚到选中行时别贴着列表边缘。 */
+    scroll-margin: 6px 0;
+}
+
+.p2-layer:hover {
+    color: var(--g-text);
+    background: var(--g-hover);
+}
+
+/* 列表自动滚过来的时候，光靠淡淡的底色不够显眼，左边再加一道竖条。 */
+.p2-layer.is-on {
+    color: var(--g-text);
+    background: color-mix(in srgb, var(--g-accent) 22%, transparent);
+    box-shadow: inset 2px 0 0 var(--g-accent, #4c97ff);
+}
+
+.p2-layer.is-on .p2-layer-name {
+    font-weight: 600;
+}
+
+/*
+ * 拖着一层悬在这一行上：落下去会到哪。上沿一道线是放到它前面，下沿一道线是放到它
+ * 后面，整行描边是放进这个组。拖到列表底下的空白处，列表最后一道线：放到最后面。
+ */
+.p2-layer.is-drop-above {
+    box-shadow: inset 0 2px 0 var(--g-accent, #4c97ff);
+}
+
+.p2-layer.is-drop-below {
+    box-shadow: inset 0 -2px 0 var(--g-accent, #4c97ff);
+}
+
+.p2-layer.is-drop-into {
+    background: color-mix(in srgb, var(--g-accent, #4c97ff) 16%, transparent);
+    box-shadow: inset 0 0 0 1.5px var(--g-accent, #4c97ff);
+}
+
+.p2-layers-list.is-drop-end {
+    box-shadow: inset 0 -2px 0 var(--g-accent, #4c97ff);
+}
+
+.p2-layers-list.is-dragging,
+.p2-layers-list.is-dragging .p2-layer,
+.p2-layers-list.is-dragging .p2-layer * {
+    cursor: grabbing;
+}
+
+/* 拖着的那一行淡下去：手里拿着的是它。 */
+.p2-layer.is-lifted {
+    opacity: 0.5;
+}
+
+.p2-layer.is-hidden .p2-layer-name,
+.p2-layer.is-hidden .p2-layer-icon {
+    opacity: 0.45;
+}
+
+.p2-layer-icon {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+}
+
+.p2-layer-thumb {
+    width: 22px;
+    height: 22px;
+    border-radius: calc(4px * var(--g-radius));
+    border: 1px solid var(--g-line, rgba(128, 128, 128, 0.3));
+    background:
+        repeating-conic-gradient(rgba(128, 128, 128, 0.12) 0% 25%, transparent 0% 50%)
+        50% / 8px 8px;
+}
+
+.p2-layer-name {
+    flex: 1 1 auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.p2-layer-rename {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 20px;
+    padding: 0 4px;
+    font: inherit;
+    font-size: 11.5px;
+    color: var(--g-text);
+    background: var(--g-panel);
+    border: 1px solid var(--g-accent);
+    border-radius: calc(4px * var(--g-radius));
+    outline: none;
+}
+
+/* 眼睛和锁默认藏起来,指到那一行才出现 —— 每行都摆着两个图标太吵了。 */
+.p2-layer-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: 22px;
+    height: 22px;
+    color: var(--g-text-dim);
+    background: none;
+    border: 0;
+    border-radius: calc(6px * var(--g-radius));
+    opacity: 0;
+    cursor: pointer;
+    transition: opacity calc(120ms * var(--g-motion)) ease, color calc(120ms * var(--g-motion)) ease, background calc(120ms * var(--g-motion)) ease;
+}
+
+.p2-layer:hover .p2-layer-btn,
+.p2-layer-btn.is-active {
+    opacity: 0.75;
+}
+
+.p2-layer-btn:hover {
+    opacity: 1;
+    color: var(--g-text);
+    background: var(--g-hover);
+}
+
+.p2-layer-btn.is-active {
+    color: var(--g-accent);
+}
+
+/* 改字的输入框 --------------------------------------------------------- */
+
+/*
+ * 它要装作是画布上的那段文字：没有边框、没有底色、没有滚动条，只有一个光标。
+ * 外面那圈虚线是唯一的提示 —— 不然打字的人不知道自己在编辑状态里。
+ */
+.p2-text-input {
+    position: absolute;
+    z-index: 4;
+    min-width: 12px;
+    padding: 0;
+    overflow: hidden;
+    white-space: pre;
+    background: none;
+    border: 0;
+    outline: 1px dashed var(--g-accent);
+    outline-offset: 2px;
+    resize: none;
+    transform-origin: 0 0;
+}
+
+/* 字是透明的（画布那份才是字），选区只画一块底色。 */
+.p2-text-input::selection {
+    color: transparent;
+    background: color-mix(in srgb, var(--g-accent) 35%, transparent);
+}
+
+/* 像素模式的工具条 ------------------------------------------------------ */
+
+/*
+ * 一条平带，不是浮着的卡片。
+ *
+ * 原来这条是「毛玻璃卡片 + 边框 + 投影 + 一层强调色底」：蓝底把每一颗控件都染
+ * 了一遍，卡片的圆角和投影又让它跟底下的画布脱开，整块读起来是一堆浮件而不是
+ * 一条工具条。改成 Aseprite / Photoshop 那种灰条：面板色打底、底下一道发丝线，
+ * 左右铺满。模式提示交给左边那条竖栏 —— 工具图标本来就是另一套。
+ */
+.p2-tools-bitmap {
+    background: var(--g-panel);
+    border: 0;
+    border-bottom: 1px solid var(--p2-hairline);
+    border-radius: 0;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+}
+
+.p2-mode-hint {
+    flex: 0 0 auto;
+    font-size: 11px;
+    color: var(--g-text-dim);
+    white-space: nowrap;
+}
+
+.p2-brush {
+    display: flex;
+    flex: 0 0 auto;
+    gap: 8px;
+    align-items: center;
+}
+
+/*
+ * 色值框在属性面板里是撑满一行的,到了工具条上就不该再抢地方 —— 六位十六进制
+ * 撑死八个字符宽,多出来的每一像素都是从「完成」那边抠的。
+ */
+.p2-tools-bitmap .p2-colour {
+    flex: 0 0 auto;
+}
+
+.p2-tools-bitmap .p2-colour-hex {
+    flex: 0 0 auto;
+    width: 78px;
+}
+
+.p2-brush-nums {
+    display: flex;
+    flex: 0 0 auto;
+    gap: 6px;
+    align-items: center;
+    width: 176px;
+}
+
+.p2-brush-swatches {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    /* 色板整体按一个控件高占位，免得它比邻居矮一截、上下都空。 */
+    height: var(--p2-bar-h, 28px);
+}
+
+/* 画布配置弹出面板 */
+.p2-canvascfg {
+    position: relative;
+}
+
+.p2-canvascfg-panel {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    z-index: 40;
+    width: 232px;
+    padding: 12px;
+    background: var(--p2-glass-strong);
+    -webkit-backdrop-filter: blur(calc(20px * var(--g-blur))) saturate(1.5);
+    backdrop-filter: blur(calc(20px * var(--g-blur))) saturate(1.5);
+    border: 1px solid var(--p2-hairline);
+    border-radius: var(--p2-r, calc(12px * var(--g-radius)));
+    box-shadow: 0 16px 40px -12px rgb(0 0 0 / calc(0.55 * var(--g-shadow)));
+    animation: p2-pop calc(120ms * var(--g-motion)) ease;
+}
+
+.p2-canvascfg-head {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--g-text-dim);
+}
+
+.p2-canvascfg-cur {
+    color: var(--g-text);
+    font-variant-numeric: tabular-nums;
+}
+
+/* 预设档：一行小格子，装不下换行。中性配色，和位图工具条一套。 */
+.p2-canvascfg-presets {
+    /* 七个档正好一行：等分而不是各自伸缩，`256` 才不会换行后被拉满整条。 */
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+    margin-top: 6px;
+}
+
+.p2-canvascfg-preset {
+    height: 24px;
+    padding: 0 2px;
+    overflow: hidden;
+    font: inherit;
+    font-size: 11px;
+    color: var(--g-text-dim);
+    background: var(--p2-well, color-mix(in srgb, var(--g-text) 7%, transparent));
+    border: 0;
+    border-radius: var(--p2-bar-r, calc(6px * var(--g-radius)));
+    cursor: pointer;
+    font-variant-numeric: tabular-nums;
+    transition: background calc(120ms * var(--g-motion)) ease, color calc(120ms * var(--g-motion)) ease;
+}
+
+.p2-canvascfg-preset:hover:not(:disabled) {
+    color: var(--g-text);
+    background: var(--p2-raise, color-mix(in srgb, var(--g-text) 13%, transparent));
+}
+
+.p2-canvascfg-preset.is-on {
+    color: var(--g-text);
+    background: var(--p2-raise-hi, color-mix(in srgb, var(--g-text) 19%, transparent));
+}
+
+.p2-canvascfg-preset:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+.p2-canvascfg-apply {
+    flex: 0 0 auto;
+    height: 28px;
+    padding: 0 10px;
+    font: inherit;
+    font-size: 11px;
+    color: var(--g-text);
+    background: var(--p2-raise, color-mix(in srgb, var(--g-text) 13%, transparent));
+    border: 0;
+    border-radius: var(--p2-bar-r, calc(6px * var(--g-radius)));
+    cursor: pointer;
+    transition: background calc(120ms * var(--g-motion)) ease;
+}
+
+.p2-canvascfg-apply:hover:not(:disabled) {
+    background: var(--p2-raise-hi, color-mix(in srgb, var(--g-text) 19%, transparent));
+}
+
+.p2-canvascfg-apply:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+.p2-brush-swatches .p2-swatch {
+    width: 18px;
+    height: 18px;
+    border-radius: calc(5px * var(--g-radius));
+}
+
+/*
+ * 「完成」永远靠右、永远不换行、永远不许被压。
+ *
+ * 它是这条工具条上唯一的出口,条子挤的时候第一个该保的就是它 —— 之前它是被
+ * flex 压成三行、上下裁掉一半的那个。
+ *
+ * 长相是一颗中性按钮加一圈发丝边，不是实心蓝：这条上只有它带边框，靠「唯一一
+ * 个描了边的」认出来就够了，不必再喊一嗓子。
+ */
+.p2-done {
+    flex: 0 0 auto;
+    height: var(--p2-bar-h);
+    padding: 0 12px;
+    margin-left: auto;
+    white-space: nowrap;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--g-text);
+    background: var(--p2-well);
+    border: 1px solid var(--p2-hairline);
+    border-radius: var(--p2-bar-r);
+    box-shadow: none;
+    cursor: pointer;
+    transition: background calc(130ms * var(--g-motion)) ease, border-color calc(130ms * var(--g-motion)) ease;
+}
+
+.p2-done:hover {
+    background: var(--p2-raise);
+    border-color: var(--g-line-strong);
+}
+
+.p2-done:active {
+    background: var(--p2-raise-hi);
+}
+
+/* 位图工具条装不下时的「更多」弹层 -------------------------------------- */
+
+.p2-more {
+    position: relative;
+    flex: 0 0 auto;
+}
+
+.p2-more-panel {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    z-index: 40;
+    width: 252px;
+    padding: 10px;
+    background: var(--p2-glass-strong);
+    -webkit-backdrop-filter: blur(calc(20px * var(--g-blur))) saturate(1.5);
+    backdrop-filter: blur(calc(20px * var(--g-blur))) saturate(1.5);
+    border: 1px solid var(--p2-hairline);
+    border-radius: var(--p2-r, calc(12px * var(--g-radius)));
+    box-shadow: 0 16px 40px -12px rgb(0 0 0 / calc(0.55 * var(--g-shadow)));
+    animation: p2-pop calc(120ms * var(--g-motion)) ease;
+}
+
+.p2-more-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-top: 8px;
+}
+
+.p2-more-row:first-child {
+    margin-top: 0;
+}
+
+.p2-more-label {
+    flex: 0 0 30px;
+    font-size: 11px;
+    color: var(--g-text-dim);
+}
+
+/* 弹层里横向不再紧张,色板可以铺开换行,数字框可以占满一行。 */
+.p2-more-panel .p2-brush-swatches {
+    flex-wrap: wrap;
+}
+
+.p2-more-panel .p2-brush-nums {
+    flex: 1 1 auto;
+    width: auto;
+}
+
+.p2-more-hint {
+    font-size: 11px;
+    color: var(--g-text-dim);
+}
+
+/*
+ * 最窄的一档:图标按钮再收一点,色值输入框让位给色块本身。
+ *
+ * 到这一步条上只剩「模式 + 工具 + 颜色 + 更多 + 完成」,再窄就只能动外层布局了。
+ */
+.p2-tools-bitmap.is-tight {
+    gap: 4px;
+    padding: 6px 8px;
+}
+
+.p2-tools-bitmap.is-tight .p2-colour-hex {
+    display: none;
+}
+
+.p2-tools-bitmap.is-tight .p2-sep {
+    margin: 0 2px;
+}
+
+.p2-tools-bitmap.is-tight .p2-done {
+    padding: 0 10px;
+}
+
+/* 工具分组的下拉 -------------------------------------------------------- */
+
+.p2-group-tool {
+    position: relative;
+    display: flex;
+}
+
+/*
+ * 右下角那个小三角。
+ *
+ * 它本身是一颗按钮（点它展开这一组，见 Tools.tsx），所以有一块 14px 的透明热
+ * 区 —— 三角形只有四像素，照着画的那一小块根本点不中。热区压在工具按钮的右下
+ * 角上：那个角落本来就是三角形占着的地方，人往那里点就是冲着它去的。
+ */
+.p2-group-tool.has-more .p2-tool-more {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    /*
+     * 压在弹窗上面。
+     *
+     * 弹窗那道「桥」（见下面的 ::before）是从弹窗顶上往回伸 10px 的，本来只盖住
+     * 那 6px 空隙，但弹窗出场时整个往上飘 4px，那一瞬间桥就正好盖在小三角上 ——
+     * 悬停先把弹窗开出来、再去点小三角，这一下会被桥吃掉。让小三角站在上面，
+     * 动画飘到哪都点得中。
+     */
+    z-index: 31;
+    width: 14px;
+    height: 14px;
+    padding: 0;
+    background: none;
+    border: 0;
+    /*
+     * 四个角都圆，右下那个跟按钮同一档 —— 亮起来是按钮右下角里嵌着的一枚小圆
+     * 角方块，不是脸上贴的一块方补丁，也不会从按钮的圆角边上探出去。
+     */
+    border-radius: 6px 6px var(--p2-r-sm) 6px;
+    cursor: pointer;
+}
+
+/*
+ * 三角形画成边框拼的直角三角，不放字符：这个尺寸下任何字体都糊，边框永远清晰。
+ */
+.p2-group-tool.has-more .p2-tool-more-mark {
+    position: absolute;
+    right: 4px;
+    bottom: 4px;
+    width: 0;
+    height: 0;
+    border-top: 3.5px solid transparent;
+    border-right: 3.5px solid color-mix(in srgb, var(--g-text-dim) 70%, transparent);
+    transition: border-right-color calc(130ms * var(--g-motion)) ease;
+}
+
+/*
+ * 让它看得出能点，但只做到「看得出」。
+ *
+ * 鼠标进这一组就把三角形提亮 —— 一组里有别的工具这件事，在人已经走到这颗按钮
+ * 上时说一次就够了；真按到三角形上再给一小块底色，确认点中的是它不是工具按钮。
+ * 不画边框、不加背景块：这是一颗 36px 按钮角上的记号，做成小按钮就抢戏了。
+ */
+.p2-group-tool.has-more:hover .p2-tool-more-mark,
+.p2-group-tool.has-more .p2-tool-more:focus-visible .p2-tool-more-mark {
+    border-right-color: var(--g-text);
+    border-right-width: 5px;
+    border-top-width: 5px;
+}
+
+.p2-group-tool.has-more .p2-tool-more:hover {
+    background: var(--g-hover);
+}
+
+/*
+ * 指针落在小三角上时，工具按钮照样是「悬停」的样子。
+ *
+ * 小三角是盖在按钮右下角上的另一颗按钮，不这么写的话，鼠标从按钮中间挪到角上，
+ * 按钮的底色会突然掉 —— 看着像鼠标已经离开了，其实还在它身上。
+ */
+.p2-group-tool.has-more:has(.p2-tool-more:hover) .p2-tool {
+    color: var(--g-text);
+    background: var(--g-hover);
+}
+
+.p2-group-tool.has-more:has(.p2-tool-more:hover) .p2-tool.is-on {
+    color: var(--g-text);
+    background: var(--p2-raise-hi);
+}
+
+/* Tab 走到这里得看得出来，用的是设置里那些控件同一圈光晕。 */
+.p2-group-tool.has-more .p2-tool-more:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--g-accent) 55%, transparent);
+}
+
+/* 选中的那颗图标是满亮度的，角上的三角跟着亮一档，不然像是灰掉的记号。 */
+.p2-group-tool.has-more .p2-tool.is-on ~ .p2-tool-more .p2-tool-more-mark {
+    border-right-color: color-mix(in srgb, var(--g-text) 60%, transparent);
+}
+
+.p2-group-tool.has-more .p2-tool.is-on ~ .p2-tool-more:hover {
+    background: var(--p2-raise-hi);
+}
+
+.p2-tool-menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    z-index: 30;
+    display: none;
+    flex-direction: column;
+    min-width: 156px;
+    padding: 5px;
+    background: var(--p2-glass-strong);
+    -webkit-backdrop-filter: blur(calc(18px * var(--g-blur))) saturate(1.5);
+    backdrop-filter: blur(calc(18px * var(--g-blur))) saturate(1.5);
+    border: 1px solid var(--p2-hairline);
+    border-radius: var(--p2-r);
+    box-shadow: var(--p2-shadow);
+}
+
+/*
+ * 补上按钮和弹窗之间那道空隙。
+ *
+ * 弹窗离按钮有几像素间距,鼠标从按钮往弹窗挪的时候会先经过这段空白 —— 空白上什么
+ * 都没 hover,弹窗(靠 :hover 显示)就先关了,人还没碰到它。加一条透明的「桥」把空
+ * 隙盖上(伪元素算这个弹窗的一部分,hover 不断),慢慢挪也不会关。
+ */
+.p2-tool-menu::before {
+    content: '';
+    position: absolute;
+    top: -10px;
+    left: 0;
+    right: 0;
+    height: 10px;
+}
+
+/* 悬停时给一小段过渡,别硬闪。 */
+.p2-tool-menu {
+    transform-origin: top left;
+    animation: p2-pop calc(120ms * var(--g-motion)) ease;
+}
+
+@keyframes p2-pop {
+    from {
+        opacity: 0;
+        transform: translateY(-4px) scale(0.97);
+    }
+}
+
+/* 点小三角钉住了就展开 —— 这一条跟设置无关，点开的菜单任何时候都摆着。 */
+.p2-group-tool.has-more.is-open .p2-tool-menu {
+    display: flex;
+}
+
+/*
+ * 悬停也展开。
+ *
+ * 工具按钮上「点一下」已经有含义了 —— 选中露在外面的那个工具 —— 所以换工具这条
+ * 路走旁边那颗小三角：点它展开并钉住。悬停展开是它的快捷版，想换一个往下滑一点
+ * 就行，不用先瞄准四个像素。
+ *
+ * 这一条归设置里的「靠近自动展开」管（见 ui/uiFlags.ts）。关掉之后鼠标停在工具
+ * 上不再弹菜单，点小三角那条路照旧。
+ */
+html:not([data-hover-expand="off"]) .p2-group-tool.has-more:hover .p2-tool-menu {
+    display: flex;
+}
+
+.p2-tool-menu button {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    padding: 5px 8px;
+    font: inherit;
+    font-size: 12px;
+    color: var(--g-text);
+    text-align: left;
+    background: none;
+    border: 0;
+    border-radius: calc(6px * var(--g-radius));
+    cursor: pointer;
+}
+
+/* 键盘走到哪一项，就当鼠标停在那一项上 —— 上下键要看得出自己在哪。 */
+.p2-tool-menu button:hover,
+.p2-tool-menu button:focus-visible {
+    background: var(--g-hover);
+}
+
+/* 菜单里「现在用的是这一个」：跟工具条上选中的那颗同一种中性底，不整行刷蓝。 */
+.p2-tool-menu button.is-on {
+    color: var(--g-text);
+    background: var(--p2-raise);
+}
+
+.p2-tool-menu-icon {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    color: var(--g-text-dim);
+}
+
+.p2-tool-menu-icon svg {
+    width: 16px;
+    height: 16px;
+}
+
+.p2-tool-menu button:hover .p2-tool-menu-icon,
+.p2-tool-menu button.is-on .p2-tool-menu-icon {
+    color: var(--g-text);
+}
+
+.p2-tool-menu-name {
+    flex: 1 1 auto;
+}
+
+.p2-tool-menu-key {
+    flex: 0 0 auto;
+    font-size: 11px;
+    color: var(--g-text-dim);
+}
+
+.p2-tool-menu button.is-on .p2-tool-menu-key {
+    color: var(--g-text-dim);
+}
+
+.p2-sides {
+    width: 46px;
+    height: 24px;
+    padding: 0 4px;
+    font: inherit;
+    font-size: 12px;
+    color: var(--g-text);
+    text-align: center;
+    background: var(--g-input);
+    border: 1px solid transparent;
+    border-radius: calc(6px * var(--g-radius));
+    outline: none;
+}
+
+.p2-sides:focus {
+    border-color: var(--g-accent);
+}
+
+/* 右键菜单 -------------------------------------------------------------- */
+
+/*
+ * 画板不再自己画菜单卡片：ui/ContextMenu.tsx 那一张全编辑器共用，样子在
+ * ui/context-menu.css。这里留着标题，免得有人回来再写一套 .p2-context。
+ */
+
+/*
+ * 标尺。
+ *
+ * 让位而不是盖住：开了标尺，画布整块往里缩 18 像素（.p2-stage 的 padding），
+ * 标尺占住让出来的那一圈。盖在画布上会挡掉边缘的图形，而在无限画布上人恰恰经常
+ * 把东西拖到边上去。
+ *
+ * 因为 .p2-lane 这些浮层是相对 padding box 定位的（不会跟着 padding 往下走），
+ * 开标尺时要单独把那条轨道推下去，否则工具栏会压在横标尺上。
+ */
+.p2-stage.has-rulers {
+    padding: var(--p2-ruler, 18px) 0 0 var(--p2-ruler, 18px);
+}
+
+.p2-stage.has-rulers .p2-lane {
+    top: calc(14px + var(--p2-ruler, 18px));
+}
+
+.p2-rulers {
+    position: absolute;
+    inset: 0;
+    z-index: 6;
+    /* 标尺是读数用的，不该把画布的指针事件吃掉。 */
+    pointer-events: none;
+}
+
+.p2-ruler {
+    position: absolute;
+    display: block;
+    background: var(--p2-glass-strong, var(--g-panel));
+    color: var(--g-text-dim);
+    /* 刻度和标签的颜色从这里读回 JS 去画；见 Rulers.tsx 的 look。 */
+    --p2-ruler-faint: color-mix(in srgb, var(--g-text-dim) 55%, transparent);
+    --p2-ruler-mark: #ff3ea5;
+    --p2-ruler-band: color-mix(in srgb, var(--g-accent, #2d8cff) 30%, transparent);
+}
+
+.p2-ruler-h {
+    top: 0;
+    left: var(--p2-ruler, 18px);
+    /*
+     * 宽度写死成算式，不用 left+right 撑。
+     *
+     * canvas 是替换元素：同时给 left 和 right 而 width 是 auto 时，浏览器用的是它的
+     * 固有宽度（那个 width 属性，是设备像素），于是标尺会比该有的宽一倍。
+     */
+    width: calc(100% - var(--p2-ruler, 18px));
+    height: var(--p2-ruler, 18px);
+    border-bottom: 1px solid var(--p2-hairline, var(--g-line));
+}
+
+.p2-ruler-v {
+    top: var(--p2-ruler, 18px);
+    left: 0;
+    width: var(--p2-ruler, 18px);
+    height: calc(100% - var(--p2-ruler, 18px));
+    border-right: 1px solid var(--p2-hairline, var(--g-line));
+}
+
+.p2-ruler-corner {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: var(--p2-ruler, 18px);
+    height: var(--p2-ruler, 18px);
+    background: var(--p2-glass-strong, var(--g-panel));
+    border-right: 1px solid var(--p2-hairline, var(--g-line));
+    border-bottom: 1px solid var(--p2-hairline, var(--g-line));
+}
+
+/*
+ * 画布的滚动条（Scrollbars.tsx）。
+ *
+ * 覆盖在画布上、贴着可用区域的下沿和右沿：横条在图层卡片和属性栏之间、造型条
+ * 上面；竖条在属性栏左边那道缝里。平时是一根细线，指针靠近或者按住时变粗 ——
+ * 常显但不抢画面。整条只有 12px 高（宽）接指针，画布别处照常画。
+ */
+.p2-scroll {
+    position: absolute;
+    z-index: 7;
+    touch-action: none;
+}
+
+.p2-scroll.is-idle {
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.p2-scroll-x {
+    left: var(--p2-lane-l, 120px);
+    right: var(--p2-lane-r, 312px);
+    bottom: calc(var(--p2-tl-h, 44px) + 2px);
+    height: 12px;
+}
+
+.p2-scroll-y {
+    top: 14px;
+    right: calc(var(--p2-lane-r, 312px) - var(--p2-edge, 12px) + 1px);
+    bottom: calc(var(--p2-tl-h, 44px) + 16px);
+    width: 12px;
+}
+
+.p2-stage.has-rulers .p2-scroll-y {
+    top: calc(14px + var(--p2-ruler, 18px));
+}
+
+.p2-scroll-thumb {
+    position: absolute;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--g-text) 26%, transparent);
+    transition:
+        background calc(120ms * var(--g-motion, 1)) ease,
+        height calc(120ms * var(--g-motion, 1)) ease,
+        width calc(120ms * var(--g-motion, 1)) ease;
+}
+
+.p2-scroll-x .p2-scroll-thumb {
+    bottom: 3px;
+    height: 4px;
+}
+
+.p2-scroll-y .p2-scroll-thumb {
+    right: 3px;
+    width: 4px;
+}
+
+.p2-scroll:hover .p2-scroll-thumb,
+.p2-scroll.is-held .p2-scroll-thumb {
+    background: color-mix(in srgb, var(--g-text) 45%, transparent);
+}
+
+.p2-scroll-x:hover .p2-scroll-thumb,
+.p2-scroll-x.is-held .p2-scroll-thumb {
+    height: 8px;
+}
+
+.p2-scroll-y:hover .p2-scroll-thumb,
+.p2-scroll-y.is-held .p2-scroll-thumb {
+    width: 8px;
+}
+
+/*
+ * 确认框的底栏：「不再提示」在左，取消/确定在右。
+ *
+ * 借的是 ui/name-dialog.css 的骨架，那份的底栏是一律靠右的，这里只把两头拆开。
+ */
+.p2-confirm-foot {
+    align-items: center;
+    justify-content: space-between;
+}
+
+.p2-confirm-buttons {
+    display: flex;
+    gap: 10px;
+}
+
+.p2-confirm-remember {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    font-size: 12px;
+    color: var(--g-text-dim);
+    cursor: pointer;
+    user-select: none;
+}
+
+/* name-dialog.css 把框里的 input 一律当文本框打扮，勾选框得躲开那一套。 */
+.p2-confirm-remember input[type="checkbox"] {
+    width: 14px;
+    height: 14px;
+    padding: 0;
+    accent-color: var(--g-accent);
+    cursor: pointer;
+}
+
+/*
+ * 字体下拉顶上的筛选框。
+ *
+ * 两百多个字体（读了本机字体之后就是这个量）靠翻是找不到的。粘在菜单顶上不跟着滚，
+ * 手一直在上面。
+ */
+.p2-select-find {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    flex: 0 0 auto;
+    margin-bottom: 2px;
+    padding: 5px 8px;
+    font: inherit;
+    font-size: 12px;
+    color: var(--g-text);
+    background: var(--g-input);
+    border: 1px solid transparent;
+    border-radius: var(--p2-r-sm, calc(8px * var(--g-radius)));
+    outline: none;
+}
+
+.p2-select-find:focus-visible {
+    border-color: var(--g-accent);
+}
+
+/* 位图工具条：一行 ------------------------------------------------------- */
+
+/*
+ * 只有一行：工具名 + 这个工具的选项 —— 留白 —— 颜色、色板、画布开关、「完成」。
+ *
+ * 工具搬去了左边的竖栏（BitmapRail），这条不再需要第二行。两行的版本里，选项
+ * 行和工具行争同一条宽度，窄下来两行一起往下掉，「完成」被挤成半截。
+ */
+.p2-tools-bitmap {
+    align-items: center;
+    gap: 6px;
+    /* 两端 10，上下 6 —— 控件 28 高，整条正好 40。 */
+    padding: 6px 10px;
+}
+
+.p2-bmp-row {
+    display: flex;
+    flex: 1 1 auto;
+    min-width: 0;
+    align-items: center;
+    /* 组内 6；组之间靠 .p2-sep 自己的 margin 再各撑 4，合起来两边各 10。 */
+    gap: 6px;
+    min-height: var(--p2-bar-h);
+}
+
+/*
+ * 条上每一颗控件同高、同圆角。
+ *
+ * 之前是 26 / 28 / 30 / 34 四种高度混在一行里，上下居中对齐之后每颗的上下沿都
+ * 错开一点，扫过去就是一排大小不一的盒子 —— 「粗糙」多半是从这儿来的。
+ */
+.p2-tools-bitmap .p2-scrub,
+.p2-tools-bitmap .p2-seg,
+.p2-tools-bitmap .p2-btoggle,
+.p2-tools-bitmap .p2-bmp-actions button,
+.p2-tools-bitmap .p2-tool,
+.p2-tools-bitmap .p2-done,
+.p2-tools-bitmap .p2-cpair-chips {
+    height: var(--p2-bar-h);
+    border-radius: var(--p2-bar-r);
+}
+
+.p2-tools-bitmap .p2-tool {
+    width: var(--p2-bar-h);
+}
+
+/* 组之间：一道发丝线，两边各留 10（6 的 gap + 这里的 4）。 */
+.p2-tools-bitmap .p2-sep {
+    height: 18px;
+    margin: 0 4px;
+}
+
+/*
+ * 当前工具的名字 —— 小、暗、不抢眼。
+ *
+ * 它是选项的锚：工具按钮不在这条上了，光看「大小 / 硬度 / 压感」并不知道是谁的
+ * 选项，尤其是刚用键盘切过工具的时候。
+ */
+.p2-bmp-tool {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    height: var(--p2-bar-h);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--g-text-dim);
+    white-space: nowrap;
+}
+
+/*
+ * 选项这一组。
+ *
+ * 实在挤不下时横着滚（滚动条不画，跟属性栏一个做法）—— 右边那几样（色板、画布
+ * 开关）已经按档收进「更多」了，再挤只能动选项本身，而选项被裁掉就等于没有。
+ */
+.p2-bmp-options {
+    display: flex;
+    flex: 0 1 auto;
+    min-width: 0;
+    align-items: center;
+    gap: 6px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.p2-bmp-options::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+    display: none;
+}
+
+/* 选项和右边那一堆之间的留白，一条弹性的空档。 */
+.p2-bmp-spacer {
+    flex: 1 1 12px;
+    min-width: 8px;
+}
+
+.p2-bmp-options .p2-number {
+    flex: 0 0 auto;
+    width: 92px;
+}
+
+.p2-bmp-options .p2-seg button {
+    height: calc(var(--p2-bar-h) - 4px);
+    padding: 0 9px;
+}
+
+/*
+ * 分段开关也走中性：槽是压下去的一层，选中那颗是抬起来的一层。
+ *
+ * 通用的 .p2-seg 用 --g-input 当槽、--g-panel 当选中片，而这条的底本身就是
+ * --g-panel —— 选中片反而比槽还暗，看着像没选中。
+ */
+.p2-tools-bitmap .p2-seg {
+    padding: 2px;
+    background: var(--p2-well);
+}
+
+.p2-tools-bitmap .p2-seg button.is-on {
+    color: var(--g-text);
+    background: var(--p2-raise);
+    box-shadow: none;
+}
+
+.p2-bmp-hint {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    font-size: 11px;
+    color: var(--g-text-dim);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.p2-bmp-actions {
+    display: flex;
+    flex: 0 0 auto;
+    gap: 6px;
+}
+
+.p2-bmp-actions button,
+.p2-btoggle {
+    flex: 0 0 auto;
+    height: var(--p2-bar-h);
+    padding: 0 10px;
+    font: inherit;
+    font-size: 11px;
+    color: var(--g-text-dim);
+    background: var(--p2-well);
+    border: 0;
+    border-radius: var(--p2-bar-r);
+    cursor: pointer;
+    transition: color calc(130ms * var(--g-motion)) ease, background calc(130ms * var(--g-motion)) ease;
+}
+
+.p2-bmp-actions button:hover,
+.p2-btoggle:hover {
+    color: var(--g-text);
+    background: var(--p2-raise);
+}
+
+.p2-bmp-actions button:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+/*
+ * 开着的开关：亮字压在抬起来的一层中性表面上；关着的是暗字、没有底。
+ *
+ * 开 / 关的差别只走对比度和实心度，不走色相 —— 原来开着是强调色，一条上「压感」
+ * 喊得跟「完成编辑」一样响，而且五六颗开关一起亮的时候整条都是蓝的。
+ */
+.p2-btoggle {
+    background: none;
+}
+
+.p2-btoggle.is-on {
+    color: var(--g-text);
+    background: var(--p2-raise);
+}
+
+.p2-btoggle.is-on:hover {
+    background: var(--p2-raise-hi);
+}
+
+/* 数值胶囊 ---------------------------------------------------------------
+ *
+ * 标签、进度、数字揉在一颗胶囊里，整颗都能横着拖（见 Scrub.tsx）。原来这里是
+ * 一根原生 range 滑杆加一个离得老远的数字框：浏览器默认的滑杆又胖又不是这套设
+ * 计里的东西，是整条上最丑的一件。
+ */
+.p2-scrub {
+    position: relative;
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 4px;
+    width: 106px;
+    height: var(--p2-bar-h);
+    padding: 0 8px;
+    overflow: hidden;
+    background: var(--p2-well);
+    border: 1px solid transparent;
+    border-radius: var(--p2-bar-r);
+    cursor: ew-resize;
+    /* 触摸屏上拖它就是调值，别让浏览器同时滚页面。 */
+    touch-action: none;
+    user-select: none;
+    transition: border-color calc(130ms * var(--g-motion)) ease, background calc(130ms * var(--g-motion)) ease;
+}
+
+.p2-scrub:hover {
+    background: var(--p2-raise);
+}
+
+.p2-scrub.is-scrub,
+.p2-scrub.is-typing {
+    border-color: var(--g-line-strong);
+}
+
+/*
+ * 量程里的位置：比槽再亮一档的同一种灰，是背景不是控件，别盖住字。
+ *
+ * 原来这条是强调色，五六颗胶囊并排就是五六段蓝 —— 它说的只是「现在在量程的
+ * 哪儿」，一个刻度而已，不值这么响。
+ */
+.p2-scrub-fill {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    background: color-mix(in srgb, var(--g-text) 10%, transparent);
+    pointer-events: none;
+    transition: width calc(90ms * var(--g-motion)) linear;
+}
+
+.p2-scrub-label {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    font-size: 11px;
+    color: var(--g-text-dim);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+/*
+ * 数字靠右、等宽、留够位置。
+ *
+ * 不给最小宽度的话「8%」和「100%」宽度不一样，拖着调的时候左边的标签会跟着一
+ * 抖一抖 —— 一行里四颗胶囊同时抖，整条都在动。
+ */
+.p2-scrub-value {
+    position: relative;
+    flex: 0 0 auto;
+    min-width: 34px;
+    font-size: 11px;
+    color: var(--g-text);
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    /* 点这半边是打字，光标先说清楚。 */
+    cursor: text;
+}
+
+.p2-scrub-input {
+    position: relative;
+    flex: 0 0 52px;
+    width: 52px;
+    padding: 0;
+    font: inherit;
+    font-size: 11px;
+    color: var(--g-text);
+    text-align: right;
+    background: none;
+    border: 0;
+    outline: none;
+    font-variant-numeric: tabular-nums;
+}
+
+/* 前景 / 背景一对颜色。 */
+.p2-cpair {
+    position: relative;
+    display: flex;
+    flex: 0 0 auto;
+    gap: 4px;
+    align-items: center;
+}
+
+/* 跟条上别的控件同高（--p2-bar-h），两块色片在里面对角叠。 */
+.p2-cpair-chips {
+    position: relative;
+    width: var(--p2-bar-h, 28px);
+    height: var(--p2-bar-h, 28px);
+}
+
+/*
+ * 两块色片跟矢量工具条上的当前颜色同一个样子：圆，外面一圈底色空隙加一道细环
+ * （见 .p2-current-chip）。前景在左上压着背景，那圈空隙正好把两块分开。
+ */
+.p2-cpair-front,
+.p2-cpair-back {
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    overflow: hidden;
+    background:
+        repeating-conic-gradient(rgb(128 128 128 / 45%) 0% 25%, rgb(200 200 200 / 45%) 0% 50%)
+        50% / 8px 8px;
+    border: 0;
+    border-radius: 50%;
+    box-shadow:
+        0 0 0 2px var(--g-panel),
+        0 0 0 3px color-mix(in srgb, var(--g-text) 26%, transparent);
+    cursor: pointer;
+    transition: box-shadow calc(130ms * var(--g-motion)) ease;
+}
+
+.p2-cpair-front:hover,
+.p2-cpair-back:hover {
+    z-index: 2;
+    box-shadow:
+        0 0 0 2px var(--g-panel),
+        0 0 0 3px color-mix(in srgb, var(--g-text) 55%, transparent);
+}
+
+.p2-cpair-front span,
+.p2-cpair-back span {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1px rgb(0 0 0 / 18%);
+}
+
+.p2-cpair-front {
+    top: 1px;
+    left: 1px;
+    z-index: 1;
+}
+
+.p2-cpair-back {
+    right: 1px;
+    bottom: 1px;
+}
+
+/* 两颗小键叠起来正好一个控件高（13 + 2 + 13 = 28），不把这一格顶出节奏。 */
+.p2-cpair-keys {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    height: var(--p2-bar-h, 28px);
+}
+
+.p2-cpair-keys button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 13px;
+    padding: 0;
+    color: var(--g-text-dim);
+    background: none;
+    border: 0;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.p2-cpair-keys button:hover {
+    color: var(--g-text);
+    background: var(--g-hover);
+}
+
+/* 指针处的笔尖圈。 */
+.p2-brush-cursor {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 5;
+    pointer-events: none;
+    transition: opacity calc(120ms * var(--g-motion)) ease;
+}
+
+.p2-brush-ring {
+    position: absolute;
+    top: 0;
+    left: 0;
+    border: 1px solid rgba(255, 255, 255, 0.95);
+    border-radius: 50%;
+    /* 黑白两圈：压在深底浅底上都看得见。 */
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.75), inset 0 0 0 1px rgba(0, 0, 0, 0.75);
+}
+
+.p2-brush-ring.is-square {
+    border-radius: 0;
+}
+
+.p2-brush-readout {
+    position: absolute;
+    top: -10px;
+    padding: 2px 6px;
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    color: var(--g-text);
+    white-space: nowrap;
+    /* 中性，跟位图 chrome 的其余部分一套；它只是个读数，不是要人看的按钮。 */
+    background: var(--g-panel);
+    border: 1px solid var(--p2-hairline);
+    border-radius: calc(5px * var(--g-radius));
+    animation: p2-readout calc(900ms * var(--g-motion)) ease forwards;
+}
+
+@keyframes p2-readout {
+    0%, 70% { opacity: 1; }
+    100% { opacity: 0; }
+}
+
+/*
+ * 工具条上的当前颜色（Tools.tsx 的 CurrentColour）。
+ *
+ * 一个圆，不是方块：工具按钮全是方的，颜色做成圆的，一眼分得出「这是颜色，不是又
+ * 一个工具」。以前是方格子里再套一块方色片，看着像一颗没画图标的按钮。
+ *
+ * 圆外先留一圈工具条底色的空隙，再描一道细环：深色放上去不会融进工具条，浅色也不
+ * 会像个洞。底下垫棋盘格，半透明的颜色看得出来。悬停细环提亮，拾色器开着时细环换成
+ * 强调色 —— 它这时候是「正在改的那个」。
+ */
+.p2-current:hover {
+    background: none;
+}
+
+.p2-current-chip {
+    position: relative;
+    width: 22px;
+    height: 22px;
+    overflow: hidden;
+    background:
+        repeating-conic-gradient(rgb(128 128 128 / 45%) 0% 25%, rgb(200 200 200 / 45%) 0% 50%)
+        50% / 8px 8px;
+    border-radius: 50%;
+    box-shadow:
+        0 0 0 2px var(--g-panel),
+        0 0 0 3px color-mix(in srgb, var(--g-text) 26%, transparent);
+    transition:
+        box-shadow calc(130ms * var(--g-motion)) ease,
+        transform calc(130ms * var(--g-motion)) ease;
+}
+
+.p2-current-chip span {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1px rgb(0 0 0 / 18%);
+}
+
+.p2-current:hover .p2-current-chip {
+    transform: scale(1.06);
+    box-shadow:
+        0 0 0 2px var(--g-panel),
+        0 0 0 3px color-mix(in srgb, var(--g-text) 55%, transparent);
+}
+
+.p2-current.is-open .p2-current-chip {
+    box-shadow:
+        0 0 0 2px var(--g-panel),
+        0 0 0 3.5px var(--g-accent);
+}
+
+/*
+ * 取色的放大镜（PickLoupe.tsx）。
+ *
+ * 圆心压在指针上，那里的系统光标是藏起来的。一圈粗环涂的是正中那一格的颜色，
+ * 环外再描一道白、一道淡黑，放在什么底色上都看得出边界。
+ */
+.p2-loupe {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 6;
+    display: none;
+    pointer-events: none;
+}
+
+.p2-loupe.is-on {
+    display: block;
+}
+
+.p2-loupe canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: block;
+    width: 105px;
+    height: 105px;
+    background:
+        linear-gradient(45deg, #9a9a9a 25%, transparent 25%, transparent 75%, #9a9a9a 75%),
+        linear-gradient(45deg, #9a9a9a 25%, transparent 25%, transparent 75%, #9a9a9a 75%) #d6d6d6;
+    background-position: 0 0, 7px 7px;
+    background-size: 14px 14px;
+    background-clip: padding-box;
+    border: 7px solid var(--p2-loupe-colour, transparent);
+    border-radius: 50%;
+    box-shadow:
+        0 0 0 2px #fff,
+        0 0 0 3px rgb(0 0 0 / 35%),
+        0 6px 18px rgb(0 0 0 / 40%);
+    box-sizing: content-box;
+    transform: translate(-50%, -50%);
+}
+
+/* 像素模式里指到透明处：没有颜色可取，环就只留白边。 */
+.p2-loupe.is-clear canvas {
+    border-color: rgb(255 255 255 / 70%);
+}
+
+.p2-loupe-chip {
+    position: absolute;
+    top: 72px;
+    left: 0;
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    padding: 3px 8px;
+    font-family: var(--g-font-mono, ui-monospace, Consolas, monospace);
+    font-size: 11px;
+    color: #fff;
+    white-space: nowrap;
+    background: rgb(0 0 0 / 72%);
+    border-radius: 6px;
+    box-shadow: 0 2px 8px rgb(0 0 0 / 45%);
+    transform: translateX(-50%);
+}
+
+.p2-loupe-chip i {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 45%);
+}
+
+/* 最窄一档：胶囊收窄，条上只剩工具名 + 选项 + 颜色 + 更多 + 完成。 */
+.p2-tools-bitmap.is-tight .p2-bmp-row {
+    gap: 4px;
+}
+
+.p2-tools-bitmap.is-tight .p2-bmp-options {
+    gap: 4px;
+}
+
+.p2-tools-bitmap.is-tight .p2-bmp-options .p2-number {
+    width: 84px;
+}
+
+.p2-tools-bitmap.is-tight .p2-scrub {
+    width: 88px;
+    padding: 0 6px;
+}
+
+/* 位图模式的工具竖栏 ----------------------------------------------------- */
+
+/*
+ * 贴着画布左边站一竖条，不是浮在画布上的卡片：工具是点得最频繁的东西，给它一块
+ * 自己的地盘，画布从它右边开始，谁也不压谁。
+ *
+ * 底色就是面板色，不刷强调色 —— 画图软件的工具栏都是灰的，一整条染了色之后，
+ * 选中的那颗工具反而要靠更蓝才认得出来，整块越叠越花。
+ */
+.p2-rail {
+    position: relative;
+    z-index: 11;
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    width: var(--p2-rail-w);
+    padding: 8px 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    background: var(--g-panel);
+    border-right: 1px solid var(--p2-hairline);
+    /* 矮面板里滚，但滚动条只留一条细的，不要占掉 15 像素。 */
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--g-text-dim) 40%, transparent) transparent;
+}
+
+.p2-rail::-webkit-scrollbar {
+    width: 4px;
+}
+
+.p2-rail::-webkit-scrollbar-thumb {
+    background: color-mix(in srgb, var(--g-text-dim) 40%, transparent);
+    border-radius: 2px;
+}
+
+/*
+ * 按钮不许被压扁。
+ *
+ * 竖着排的 flex 默认会把装不下的子项压矮，于是矮面板里十三颗按钮各缩几像素、
+ * 图标挤成一团，还检测不到溢出。写死不缩，溢出才成立，收成 32 那一档和滚动条
+ * 才有机会接手。
+ */
+.p2-rail .p2-tool {
+    flex: 0 0 auto;
+    border-radius: var(--p2-bar-r);
+}
+
+/* 分组之间：一道细线加一段空档，比挤一根竖线清楚。 */
+.p2-rail-gap {
+    flex: 0 0 auto;
+    width: 22px;
+    height: 1px;
+    margin: 5px 0;
+    background: var(--p2-hairline);
+}
+
+/* 面板矮到装不下十三颗时按钮收一号；再矮就滚。见 BitmapRail 的 useCompact。 */
+.p2-rail.is-compact .p2-tool {
+    width: 32px;
+    height: 32px;
+}
+
+.p2-rail.is-compact .p2-rail-gap {
+    margin: 3px 0;
+}
+
+/*
+ * 选中的工具：满格亮度的图标压在一块抬起来的中性方块上；没选中的是暗图标、没有
+ * 底。差别走对比度和实心度，不走色相。
+ *
+ * 竖栏里永远有一颗是选中的，用强调色的话画布边上就一直挂着一块彩色 —— 十三颗
+ * 工具本来就是十三个形状，认哪颗亮着不需要颜色帮忙。这一条现在写在 .p2-tool.is-on
+ * 上，矢量工具条、位图顶栏的开关也是这个样子。
+ */
+
+.p2-rail .p2-tool:disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+
+.p2-rail .p2-tool:disabled:hover {
+    background: none;
+}
+
+/*
+ * 小浮层（Popover.tsx）：替换颜色、批量缩放 / 平移要填的那一两个数。
+ *
+ * 跟补间设置那块同一种毛玻璃卡片，只是窄一些 —— 这几件都只有两三行。
+ */
+.p2-pop {
+    position: fixed;
+    z-index: 190;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: max-content;
+    min-width: 200px;
+    max-width: min(300px, calc(100vw - 16px));
+    padding: 10px 12px 12px;
+    background: var(--p2-glass-strong, var(--g-panel));
+    -webkit-backdrop-filter: blur(calc(18px * var(--g-blur))) saturate(1.5);
+    backdrop-filter: blur(calc(18px * var(--g-blur))) saturate(1.5);
+    border: 1px solid var(--p2-hairline, var(--g-line));
+    border-radius: calc(14px * var(--g-radius));
+    box-shadow: 0 16px 40px -14px rgb(0 0 0 / calc(0.55 * var(--g-shadow)));
+}
+
+.p2-pop-head {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--g-text);
+}
+
+.p2-pop-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+/* 数字框平时是 flex: 1 撑满一行（属性栏里要的），浮层里定宽，不然一个框横跨整块。 */
+.p2-pop-row .p2-number {
+    flex: 0 0 auto;
+    width: 92px;
+    height: 26px;
+}
+
+.p2-pop-foot {
+    display: flex;
+    justify-content: flex-end;
+}
+
+/* 替换颜色：A → B 一行，下面一排这几张里用到的颜色，点哪个就从哪个换。 */
+.p2-rc-pair {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.p2-rc-arrow {
+    flex: 0 0 auto;
+    color: var(--g-text-dim);
+}
+
+.p2-rc-used {
+    display: grid;
+    grid-template-columns: repeat(8, 22px);
+    gap: 5px;
+    min-height: 22px;
+}
+
+.p2-rc-wait {
+    grid-column: 1 / -1;
+    font-size: 11px;
+    color: var(--g-text-dim);
+}
+
+.p2-rc-chip {
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: 1px solid var(--g-line-strong);
+    border-radius: calc(6px * var(--g-radius));
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 8%);
+    cursor: pointer;
+    transition: transform calc(120ms * var(--g-motion)) ease;
+}
+
+.p2-rc-chip:hover {
+    transform: scale(1.1);
+}
+
+.p2-rc-chip.is-on {
+    border-color: var(--g-accent);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--g-accent) 45%, transparent);
+}
+
+.p2-rc-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--g-text);
+}
+
+.p2-rc-row .p2-number {
+    flex: 0 0 auto;
+    width: 86px;
+    height: 26px;
+}
+
+.p2-rc-foot {
+    display: flex;
+    justify-content: flex-end;
+}
+
+/* 面板本身只是接键盘的容器（tabIndex=-1），点一下不该被圈起来；里面真正的按钮照旧有焦点提示。 */
+.rig-panel:focus,
+.p2.rig:focus {
+    outline: none;
+}
+
+/*
+ * 有范围的数（NumberField 的 track）：框底一道细线，亮的那一段是「现在在范围里的哪儿」。
+ * 只是个读数，不抢指针：整框照旧左右拖着改。
+ */
+.p2-number.has-track {
+    position: relative;
+}
+
+.p2-number.has-track::after {
+    position: absolute;
+    right: 7px;
+    bottom: 3px;
+    left: 7px;
+    height: 2px;
+    content: '';
+    background: linear-gradient(90deg, color-mix(in srgb, var(--g-text) 55%, transparent) var(--p2-track, 0%), var(--p2-raise) 0);
+    border-radius: 1px;
+    pointer-events: none;
+}
+
+.p2-number.has-track:focus-within::after {
+    background: linear-gradient(90deg, var(--g-accent) var(--p2-track, 0%), var(--p2-raise) 0);
+}
+
+/*
+ * 滑杆（bits.tsx 的 Slider / SliderField）：跟数字框同一行，滑杆在左、数字框收窄在右。
+ *
+ * 跟工具条一个口径，不用强调色：细轨道、滑过的那段是同一种灰再亮几档、把手是中性的圆。
+ * 一栏里五六根并排时，彩色的进度会比用户的颜色还响。
+ */
+.p2-field.has-slider .p2-number,
+.p2-field.has-slider:hover .p2-number,
+.p2-field.has-slider:focus-within .p2-number,
+.p2-field.has-slider .p2-number:hover,
+.p2-field.has-slider .p2-number:focus-within {
+    flex: 0 0 60px;
+    min-width: 60px;
+    padding: 0 7px;
+}
+
+.p2-slider {
+    position: relative;
+    flex: 1 1 0;
+    min-width: 40px;
+    height: 30px;
+    cursor: pointer;
+    outline: none;
+    touch-action: none;
+    user-select: none;
+}
+
+.p2-slider-rail {
+    position: absolute;
+    top: 50%;
+    right: 6px;
+    left: 6px;
+    height: 3px;
+    margin-top: -1.5px;
+    --p2-slider-on: color-mix(in srgb, var(--g-text) 46%, transparent);
+    background: linear-gradient(90deg,
+        var(--p2-raise) var(--p2-slider-lo, 0%), var(--p2-slider-on) var(--p2-slider-lo, 0%),
+        var(--p2-slider-on) var(--p2-slider-hi, 0%), var(--p2-raise) var(--p2-slider-hi, 0%));
+    border-radius: 2px;
+    pointer-events: none;
+}
+
+.p2-slider-knob {
+    position: absolute;
+    top: 50%;
+    left: calc(6px + ((100% - 12px) * var(--p2-slider-at, 0)));
+    width: 12px;
+    height: 12px;
+    background: color-mix(in srgb, var(--g-text) 82%, var(--g-panel));
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--g-panel) 70%, transparent),
+        0 1px 2px rgb(0 0 0 / calc(0.25 * var(--g-shadow, 1)));
+    transform: translate(-50%, -50%);
+    transition: transform calc(110ms * var(--g-motion)) ease;
+    pointer-events: none;
+}
+
+.p2-slider:hover .p2-slider-knob,
+.p2-slider.is-drag .p2-slider-knob {
+    transform: translate(-50%, -50%) scale(1.12);
+}
+
+.p2-slider:focus-visible .p2-slider-knob {
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--g-panel) 70%, transparent), 0 0 0 3px var(--p2-ring);
+}
+
+.p2-slider.is-off {
+    cursor: default;
+    opacity: 0.45;
+}
+
+/*
+ * 右栏里输入框和按钮要分得开。
+ *
+ * 以前两者都用 --g-input 当底：一个「应用」按钮紧挨着数字框，只靠形状区分，深色下尤其
+ * 像一个更小的输入框；而输入框本身比面板亮出一大截，整栏一片灰块。现在输入框收成淡淡的
+ * 一层凹底（--p2-well，跟面板对比小），按钮改成描边、不填底 —— 填底的是输入，描边的是动作。
+ * 用文字色兑出来的中性色，深浅主题都成立。
+ */
+.p2-dock .p2-number,
+.p2-dock .p2-colour-hex,
+.p2-dock .p2-select,
+.p2-dock .p2-cp-hex,
+.p2-dock .p2-cp-a {
+    background: var(--p2-well);
+}
+
+.p2-dock .p2-number:focus-within,
+.p2-dock .p2-colour-hex:focus {
+    background: var(--g-panel);
+}
+
+.p2-dock .p2-number.is-scrub {
+    background: color-mix(in srgb, var(--g-accent) 12%, var(--g-panel));
+}
+
+.p2-dock .p2-text-button {
+    background: none;
+    border-color: var(--g-line);
+}
+
+.p2-dock .p2-text-button:hover {
+    background: var(--p2-well);
+}
+
+.p2-dock .p2-text-button.is-on {
+    background: var(--g-accent);
+    border-color: var(--g-accent);
+}
+
+.p2-dock .p2-seg {
+    background: none;
+    box-shadow: inset 0 0 0 1px var(--g-line);
+}
+
+.p2-dock .p2-seg button.is-on {
+    background: var(--p2-raise);
+    box-shadow: none;
+}
+
+/*
+ * 图形和钢笔选项条里的填充、描边、粗细。标签是小字，窄档时收掉（色块自己有提示）；
+ * 粗细框定宽，不然在 fit-content 的条里会被压成一条缝。
+ */
+.p2-style-label {
+    font-size: 11px;
+    color: var(--g-text-dim);
+    white-space: nowrap;
+}
+
+.p2-style-width {
+    flex: 0 0 auto;
+    width: 74px;
+}
+
+.p2-style-width .p2-number {
+    min-width: 0;
+    height: 26px;
+}
+
+.paint-panel.is-w-sm .p2-style-label,
+.paint-panel.is-w-xs .p2-style-label {
+    display: none;
+}

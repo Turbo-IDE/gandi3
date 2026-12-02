@@ -1,0 +1,36 @@
+// TW Snapshot
+// Input SHA-256: d293b52c4330db5d33eddb66742496017b5c96baacc41654961cfa97d08668d8
+
+// Sprite1 script
+(function factoryXYZ(thread) { const target = thread.target; const runtime = target.runtime; const stage = runtime.getTargetForStage();
+const b0 = runtime.getOpcodeFunction("looks_say");
+const b1 = globalState.blockUtility;
+const b2 = numericSlot(stage.variables["`jEk@4|i[#Fk?(8x)AV.-my variable"]);
+const $fn = function* genXYZ () {
+let a0, a1;
+a0 = {"MESSAGE":"plan 1",}, b1.init(thread, "e", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+b2.v = 0;
+for (var a2 = (+(thread.procedures["Zblock name"]()) || 0); a2 >= 0.5; a2--) {
+b2.v = ((b2.v || 0) + 1);
+yield;
+}
+if ((b2.v === 40)) {
+a0 = {"MESSAGE":"pass",}, b1.init(thread, "n", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+a0 = {"MESSAGE":"end",}, b1.init(thread, "l", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+retire(); return;
+};
+$fn.rebind = t => { thread = t; };
+return $fn; })
+
+// Sprite1 Zblock name
+(function factoryXYZ(thread) { const target = thread.target; const runtime = target.runtime; const stage = runtime.getTargetForStage();
+const $fn = function funXYZ_block_name () {
+return 40;
+return "";
+};
+$fn.rebind = t => { thread = t; };
+return $fn; })

@@ -1,0 +1,123 @@
+/*
+ * 一张主题的小样（themes/Preview.tsx）：顶栏、侧栏、工作区里四块积木、舞台。
+ * 全用那套主题自己的颜色（--c-* 由组件写在行内）。
+ */
+
+.tp-preview {
+    display: flex;
+    flex-direction: column;
+    /* 按钮不会把子元素撑满，得自己说。 */
+    width: 100%;
+    height: 88px;
+    overflow: hidden;
+    background: var(--c-bg);
+    border-radius: calc(8px * var(--g-radius));
+    box-shadow: inset 0 0 0 1px rgb(127 127 127 / 18%);
+}
+
+.tp-preview.is-small {
+    height: 60px;
+}
+
+.tp-preview-bar {
+    display: flex;
+    flex: 0 0 auto;
+    gap: 3px;
+    align-items: center;
+    height: 12px;
+    padding: 0 5px;
+    background: var(--c-head);
+}
+
+.tp-preview.is-small .tp-preview-bar {
+    height: 9px;
+}
+
+.tp-preview-bar i {
+    width: 10px;
+    height: 3px;
+    background: var(--c-dim);
+    border-radius: 2px;
+    opacity: 0.7;
+}
+
+.tp-preview-bar b {
+    width: 5px;
+    height: 5px;
+    margin-left: auto;
+    background: var(--c-accent);
+    border-radius: 50%;
+}
+
+.tp-preview-body {
+    display: flex;
+    flex: 1 1 auto;
+    gap: 3px;
+    min-height: 0;
+    padding: 3px;
+}
+
+.tp-preview-side {
+    display: flex;
+    flex: 0 0 18px;
+    flex-direction: column;
+    gap: 3px;
+    padding: 3px;
+    background: var(--c-panel);
+    border-radius: 3px;
+}
+
+.tp-preview.is-small .tp-preview-side {
+    flex-basis: 13px;
+}
+
+.tp-preview-side i {
+    height: 3px;
+    background: var(--c-line);
+    border-radius: 2px;
+}
+
+.tp-preview-ws {
+    position: relative;
+    flex: 1 1 auto;
+    background: var(--c-ws);
+    border-radius: 3px;
+}
+
+.tp-preview-block {
+    position: absolute;
+    left: 8px;
+    height: 7px;
+    border-radius: var(--c-r);
+}
+
+.tp-preview.is-small .tp-preview-block {
+    left: 6px;
+    height: 5px;
+}
+
+.tp-preview-block.is-e { top: 8px; width: 34px; background: var(--c-e); border-radius: 6px 6px var(--c-r) var(--c-r); box-shadow: inset 0 0 0 1px var(--c-es, transparent); }
+.tp-preview-block.is-m { top: 17px; width: 42px; background: var(--c-m); box-shadow: inset 0 0 0 1px var(--c-ms, transparent); }
+.tp-preview-block.is-l { top: 26px; width: 30px; background: var(--c-l); box-shadow: inset 0 0 0 1px var(--c-ls, transparent); }
+.tp-preview-block.is-k { top: 35px; width: 38px; background: var(--c-k); box-shadow: inset 0 0 0 1px var(--c-ks, transparent); }
+
+.tp-preview.is-small .tp-preview-block.is-e { top: 6px; width: 26px; }
+.tp-preview.is-small .tp-preview-block.is-m { top: 13px; width: 32px; }
+.tp-preview.is-small .tp-preview-block.is-l { top: 20px; width: 22px; }
+.tp-preview.is-small .tp-preview-block.is-k { top: 27px; width: 28px; }
+
+.tp-preview-stage {
+    display: flex;
+    flex: 0 0 32%;
+    flex-direction: column;
+    padding: 3px;
+    background: var(--c-panel);
+    border-radius: 3px;
+}
+
+.tp-preview-stage i {
+    flex: 0 0 auto;
+    height: 55%;
+    background: #f3f4f6;
+    border-radius: 2px;
+}

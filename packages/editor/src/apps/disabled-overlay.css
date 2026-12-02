@@ -1,0 +1,45 @@
+/* 「功能未完成」毛玻璃罩：底下正常界面 + 上面黑色模糊层。 */
+.disabled-wrap {
+    position: relative;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+}
+
+/* 底下的正常界面：照常显示，但不可交互、不可选。 */
+.disabled-under {
+    height: 100%;
+    pointer-events: none;
+    user-select: none;
+}
+
+/* 上面的毛玻璃罩：黑色半透明 + 背景模糊，居中禁止图标 + 文案。 */
+.disabled-veil {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 24px;
+    text-align: center;
+    color: #fff;
+    background: rgba(10, 12, 16, 0.55);
+    backdrop-filter: blur(calc(6px * var(--g-blur)));
+    -webkit-backdrop-filter: blur(calc(6px * var(--g-blur)));
+}
+
+.disabled-veil svg {
+    color: rgba(255, 255, 255, 0.9);
+}
+
+.disabled-veil p {
+    margin: 0;
+    max-width: 300px;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.92);
+}

@@ -1,0 +1,65 @@
+// TW Snapshot
+// Input SHA-256: f8c5c7c3ba1afbd140646e67d9987964cdcdf0cb30b53a0f6276b11f460e7d25
+
+// Sprite1 script
+(function factoryXYZ(thread) { const target = thread.target; const runtime = target.runtime; const stage = runtime.getTargetForStage();
+const b0 = numericSlot(stage.variables["JbF5exWEi*m?-UEmkASS"]);
+const b1 = numericSlot(stage.variables["[G/@.KGc-4y[(GZ(bt7o"]);
+const b2 = runtime.getOpcodeFunction("looks_say");
+const b3 = globalState.blockUtility;
+const b4 = runtime.getOpcodeFunction("sound_seteffectto");
+const $fn = function* genXYZ () {
+let a0, a1;
+while (true) {
+if (compareEqual(b0.v, b1.v)) {
+} else {
+a0 = {"MESSAGE":"pass",}, b3.init(thread, "89/dl$1dp$~nj81:jj@H", null), a1 = b2(a0, b3);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+b1.v = b0.v;
+a0 = {"EFFECT":"pitch","VALUE":b0.v,}, b3.init(thread, "*=8r,g4Pzvxo?aSMcpfX", null), a1 = b4(a0, b3);
+if (thread.status !== 0 || isPromise(a1)) yield* executeInCompatibilityLayerSlow(a1, a0, b4, "*=8r,g4Pzvxo?aSMcpfX", thread, false, true);
+if (hasResumedFromPromise) {hasResumedFromPromise = false;continue;}
+}
+yield;
+}
+retire(); return;
+};
+$fn.rebind = t => { thread = t; };
+return $fn; })
+
+// Sprite1 script
+(function factoryXYZ(thread) { const target = thread.target; const runtime = target.runtime; const stage = runtime.getTargetForStage();
+const b0 = numericSlot(stage.variables["[G/@.KGc-4y[(GZ(bt7o"]);
+const b1 = runtime.getOpcodeFunction("looks_say");
+const b2 = globalState.blockUtility;
+const b3 = numericSlot(stage.variables["JbF5exWEi*m?-UEmkASS"]);
+const $fn = function* genXYZ () {
+let a0, a1;
+b0.v = 0;
+a0 = {"MESSAGE":"plan 15",}, b2.init(thread, "0/2-)Gp^^=haQ1OMD.xb", null), a1 = b1(a0, b2);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+for (var a2 = 15; a2 >= 0.5; a2--) {
+if ((b3.v === 200)) {
+b3.v = 50;
+} else {
+b3.v = 200;
+}
+thread.timer = timer();
+var a3 = Math.max(0, 1000 * 0);
+runtime.requestRedraw();
+thread.stack[0] = "RXvoF,tN]8G?o}KEIuIa";
+yield;
+while (thread.timer.timeElapsed() < a3) {
+yield;
+}
+thread.timer = null;
+yield;
+}
+a0 = {"MESSAGE":"end",}, b2.init(thread, "--nBRXyJfqS0MM9`#S3}", null), a1 = b1(a0, b2);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+runtime.stopAll();
+retire(); return;
+retire(); return;
+};
+$fn.rebind = t => { thread = t; };
+return $fn; })

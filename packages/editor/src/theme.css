@@ -1,0 +1,871 @@
+/*
+ * Every colour in the editor, stated twice: once per theme.
+ *
+ * Nothing outside this file names a colour.  That includes the block editor:
+ * Blockly paints its own SVG and has no idea CSS variables exist, so the
+ * --g-blocks-* values below are read out at injection time and handed to it as
+ * a colour override.  A hard-coded colour anywhere else is a bug -- it is the
+ * one thing that cannot follow a theme switch.
+ *
+ * Dark is the default.  The engine editors this borrows from are dark for the
+ * same reason: the stage is the bright thing on screen and the chrome should
+ * not compete with it.
+ */
+:root,
+:root[data-theme='dark'] {
+    /*
+     * 告诉浏览器这一页是深色的。
+     *
+     * 凡是没被我们接管的原生零件 —— 回落到系统画的滚动条、下拉的弹出层、
+     * 表单控件、页面还没上样式时的底色 —— 都按这个来。不写的话它们一律按浅色画，
+     * 于是深色面板上会冒出一条浅灰的滚动条。
+     */
+    color-scheme: dark;
+
+    /*
+     * Gandi 2.0's own palette (src/css/global.css), which its designer drew.
+     *
+     * The names on the left are ours; the numbers on the right are 2.0's, and
+     * the mapping is by role rather than by eye: 700 is what everything sits
+     * on, 500 a page, 400 a panel, 300 a header, 200 a line, 150 a hover,
+     * 100 a stronger line.  Nothing here is invented.
+     */
+    --g-bg: #16191f;          /* 2.0: --theme-color-700 */
+    --g-page: #191e25;        /* 500 */
+    --g-panel: #242731;       /* 400 */
+    --g-panel-head: #2e3644;  /* 300 */
+    --g-line: #3e495b;        /* 200 */
+    --g-line-strong: #566276; /* 100 */
+    --g-hover: #3f4654;       /* 150 */
+    /* What a field sits on: a search box, a dropdown, a card to choose. */
+    --g-input: #39414f;
+    --g-btn: #2e3644;         /* 300 */
+    --g-text: #ffffff;        /* --theme-text-primary */
+    --g-text-dim: #9ca3af;    /* --theme-color-g400 */
+    --g-accent: #2d8cff;      /* --theme-brand-color */
+    --g-danger: #fa594c;      /* --theme-error-color */
+    /* Text and icons sitting *on* the accent or the danger colour: a primary
+       button's label, a selected chip.  White in both themes, because those
+       two colours are the same in both -- but it still belongs here, or the
+       one place that needs it ends up with a hard-coded #fff. */
+    --g-on-accent: #ffffff;
+    /* Behind a costume or backdrop, which is usually transparent and usually
+       drawn in dark ink, so this stays light in both themes. */
+    --g-thumb: #f3f4f6;
+
+    /*
+     * Eight hues to tell one track from another in the sound editor.
+     *
+     * Categorical, not a scale: they are picked to be told apart, not to be
+     * ordered.  They live here rather than in sound2 for the reason at the top
+     * of this file -- a colour named anywhere else cannot follow a theme
+     * switch, and these are painted onto a canvas, where that would show up as
+     * a piano roll still wearing the dark theme's colours on a white page.
+     */
+    --g-track-1: #4c8dff;
+    --g-track-2: #46d6a8;
+    --g-track-3: #ffb454;
+    --g-track-4: #ff6f91;
+    --g-track-5: #a78bfa;
+    --g-track-6: #58d6ef;
+    --g-track-7: #b6e05a;
+    --g-track-8: #ff8f5a;
+
+    /* Handed to Blockly.  Must be #RRGGBB: they end up in SVG attributes, and
+       some are inlined into data-uri images, where rgba() does not survive. */
+    --g-blocks-workspace: #191e25;
+    --g-blocks-grid: #262b35;
+    --g-blocks-flyout: #16191f;
+    --g-blocks-toolbox: #2e3644;
+    --g-blocks-toolbox-text: #d1d5db;
+    --g-blocks-toolbox-selected: #2e3644;
+    --g-blocks-scrollbar: #3e495b;
+    /* Text inside a block's input ovals, which are white in both themes --
+       so this is dark in both themes.  It is not the block's own label: those
+       are painted white by scratch-blocks and are not ours to set. */
+    --g-blocks-field-text: #575e75;
+    --g-blocks-field: #ffffff;
+    --g-blocks-insertion: #ffffff;
+    --g-blocks-report-bg: #22262f;
+    --g-blocks-report-border: #3a4150;
+
+    /* 危险色上的文字：删除键的标签。 */
+    --g-on-danger: #ffffff;
+    /* 警告：没保存、超了限制、待处理。 */
+    --g-warn: #ffb454;
+    /*
+     * 抬起来的表面：卡片、开关的底、菜单里高亮的一行。按文字色的百分比调，
+     * 深浅两套都对，自定义主题里换掉文字色也跟着走。
+     */
+    --g-surface-2: color-mix(in srgb, var(--g-text) 6%, transparent);
+    --g-surface-3: color-mix(in srgb, var(--g-text) 12%, transparent);
+    --g-border: color-mix(in srgb, var(--g-text) 12%, transparent);
+    --g-elev: color-mix(in srgb, var(--g-text) 8%, transparent);
+
+    /* 舞台上的监视器：2.0 的深色卡片，两套主题里都一样，主题可以另配。 */
+    --g-monitor-bg: #3b414d;
+    --g-monitor-head: #2e3644;
+    --g-monitor-line: #1d2634;
+    --g-monitor-text: #ffffff;
+
+    /*
+     * 形状、阴影、毛玻璃、动效：四个倍数。整个界面的圆角、阴影浓度、模糊半径、
+     * 过渡时长都乘以它们（各个 css 里写的是 calc(8px * var(--g-radius)) 这种）。
+     * 1 是设计稿的原样，主题可以在 0 到 2 之间调。
+     */
+    --g-radius: 1;
+    --g-shadow: 1;
+    --g-blur: 1;
+    --g-motion: 1;
+
+    /* 字体：界面、等宽、积木。 */
+    --g-font: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+    --g-font-mono: ui-monospace, 'SFMono-Regular', Consolas, 'Courier New', monospace;
+    --g-blocks-font: 'Helvetica Neue', Helvetica, sans-serif;
+
+    /*
+     * 背景图。没有就是 none，其余的值由主题引擎（src/themes/apply.ts）写进来。
+     * 铺了图之后几块大表面按 --g-surface-alpha 透出去，html 底下露出的是
+     * --g-bg-solid，那是不透明版的 --g-bg。
+     */
+    --g-bg-image: none;
+    --g-bg-size: cover;
+    --g-bg-repeat: no-repeat;
+    --g-bg-opacity: 1;
+    --g-bg-blur: 0px;
+    --g-bg-dim: 0;
+    --g-surface-alpha: 1;
+    --g-bg-solid: #16191f;
+    --g-panel-solid: #242731;
+    --g-float-alpha: 1;
+    --g-float-blur: 0px;
+}
+
+/*
+ * gandi-blocks 读的 Gandi 2 变量名（--theme-*）由主题引擎写在根元素行内，见 themes/blocksContract.ts。
+ */
+:root {
+    /*
+     * gandi-blocks 自己 CSS 里的钩子（core/css.js 用 var(--blockly-…, 回退)）。
+     * 都是别名，所以主题引擎只改 --g-* 就行；数字键盘跟着强调色走。
+     */
+    --blockly-workspace: var(--g-blocks-workspace);
+    --blockly-flyout: var(--g-blocks-flyout);
+    --blockly-toolbox: var(--g-blocks-toolbox);
+    --blockly-toolbox-text: var(--g-blocks-toolbox-text);
+    --blockly-scrollbar-hover: var(--g-blocks-scrollbar);
+    --blockly-text: var(--g-blocks-field-text);
+    --blockly-font: var(--g-blocks-font);
+    /* 积木上的字号，主题引擎按积木形状里的 fontSize 写；12pt 是 Scratch 原样。 */
+    --blockly-font-size: 12pt;
+    --blockly-numpad-bg: var(--g-accent);
+    --blockly-numpad-text: var(--g-on-accent);
+    --blockly-numpad-border: color-mix(in srgb, var(--g-accent) 80%, #000);
+    --blockly-numpad-active: color-mix(in srgb, var(--g-accent) 80%, #000);
+
+    /*
+     * 积木类别色。积木本体的颜色由 Blockly.Colours 管（主题引擎注入），这里是
+     * 界面上模仿积木的地方用的：新建变量 / 自定义积木对话框、监视器、文件夹色。
+     * 一个类别三档：本色、次色（输入槽）、深色（描边）。
+     */
+    --g-cat-motion: #4c97ff;   --g-cat-motion-2: #4280d7;   --g-cat-motion-3: #3373cc;
+    --g-cat-looks: #9966ff;    --g-cat-looks-2: #855cd6;    --g-cat-looks-3: #774dcb;
+    --g-cat-sounds: #cf63cf;   --g-cat-sounds-2: #c94fc9;   --g-cat-sounds-3: #bd42bd;
+    --g-cat-control: #ffab19;  --g-cat-control-2: #ec9c13;  --g-cat-control-3: #cf8b17;
+    --g-cat-event: #ffbf00;    --g-cat-event-2: #e6ac00;    --g-cat-event-3: #cc9900;
+    --g-cat-sensing: #5cb1d6;  --g-cat-sensing-2: #47a8d1;  --g-cat-sensing-3: #2e8eb8;
+    --g-cat-interpolation: #12b0c9; --g-cat-interpolation-2: #0f9db4; --g-cat-interpolation-3: #0d8a9e;
+    --g-cat-interpolation-grad: #1c78b5;
+    --g-cat-pen: #0fbd8c;      --g-cat-pen-2: #0da57a;      --g-cat-pen-3: #0b8e69;
+    --g-cat-operators: #59c059; --g-cat-operators-2: #46b946; --g-cat-operators-3: #389438;
+    --g-cat-data: #ff8c1a;     --g-cat-data-2: #ff8000;     --g-cat-data-3: #db6e00;
+    --g-cat-data_lists: #ff661a; --g-cat-data_lists-2: #ff5500; --g-cat-data_lists-3: #e64d00;
+    --g-cat-more: #ff6680;     --g-cat-more-2: #ff4d6a;     --g-cat-more-3: #ff3355;
+    --g-cat-extension: #0fbd8c; --g-cat-extension-2: #0da57a; --g-cat-extension-3: #0b8e69;
+}
+
+:root[data-theme='light'] {
+    color-scheme: light;
+
+    /* 2.0's light palette, mapped the same way. */
+    --g-bg: #d7dde4;          /* 700 */
+    --g-page: #e3e5e8;        /* 500 */
+    --g-panel: #ffffff;       /* 400 */
+    --g-panel-head: #f7f7f7;  /* 300 */
+    --g-line: #e8eaed;        /* 200 */
+    --g-line-strong: #d2d4d7; /* 100 */
+    --g-hover: #e8eaeb;       /* 150 */
+    --g-input: #f1f3f5;
+    --g-btn: #f7f7f7;         /* 300 */
+    --g-text: #262b33;        /* --theme-text-primary */
+    --g-text-dim: #828997;    /* --theme-color-g400 */
+    --g-accent: #2d8cff;      /* the brand colour is the same in both */
+    --g-danger: #fa594c;
+    --g-thumb: #f3f4f6;
+
+    /* The same eight, taken deeper: on a white panel the dark theme's are
+       too pale to read a thin note against. */
+    --g-track-1: #2d6fe0;
+    --g-track-2: #10916d;
+    --g-track-3: #b8730b;
+    --g-track-4: #d4436b;
+    --g-track-5: #7c4dd6;
+    --g-track-6: #0f8fae;
+    --g-track-7: #5d8b12;
+    --g-track-8: #cf6224;
+
+    --g-blocks-workspace: #e3e5e8;
+    --g-blocks-grid: #d7dde4;
+    --g-blocks-flyout: #f5f6fa;
+    --g-blocks-toolbox: #f7f7f7;
+    --g-blocks-toolbox-text: #262b33;
+    --g-blocks-toolbox-selected: #e8eaed;
+    --g-blocks-scrollbar: #d2d4d7;
+    --g-blocks-field-text: #575e75;
+    --g-blocks-field: #ffffff;
+    --g-blocks-insertion: #000000;
+    --g-blocks-report-bg: #ffffff;
+    --g-blocks-report-border: #d2d4d7;
+
+    --g-warn: #b8730b;
+    /* 浅底上黑影要淡一半，不然像块脏。 */
+    --g-shadow: 0.55;
+    --g-bg-solid: #d7dde4;
+    --g-panel-solid: #ffffff;
+}
+
+* { box-sizing: border-box; }
+
+/*
+ * No native scrollbars anywhere.  They are drawn by the platform, in the
+ * platform's colours, and on Windows they are a wide grey slab that has
+ * nothing to do with the rest of this.  Everything that scrolls gets a thin
+ * one in the theme's colours instead.
+ */
+/* Chrome ignores ::-webkit-scrollbar entirely once either standard property
+   is set, and its `thin` is wider than what we draw -- so the standard ones
+   are for the engines that have nothing else. */
+@supports not selector(::-webkit-scrollbar) {
+    * {
+        scrollbar-width: thin;
+        scrollbar-color: var(--g-line-strong) transparent;
+    }
+}
+
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--g-line-strong);
+    border-radius: calc(4px * var(--g-radius));
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--g-text-dim);
+}
+
+/* Arrow buttons are the ugliest part of the native one. */
+::-webkit-scrollbar-button {
+    display: none;
+}
+
+html, body, #root {
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    /*
+     * 触屏上不要有「双击放大」，也不要整页缩放。
+     *
+     * 双击放大：浏览器为了等第二下点击，会把每一次单击延后约 300 毫秒才派发 ——
+     * 整个界面按下去像是慢半拍。
+     *
+     * 整页缩放：编辑器本来就不该整页缩放，要缩放的是工作区和画布，它们各自处理。
+     * 留着的话两根手指一落下就可能被浏览器接管，后面的 touchmove 压根不发给页面，
+     * 工作区的捏合缩放就时灵时不灵。
+     *
+     * pan-x pan-y 把两个方向的滚动留着（面板里有三十来处靠原生滚动），只收回缩放。
+     * 真正要自己处理手势的地方（画布、分隔条）各自写 touch-action: none。
+     */
+    touch-action: pan-x pan-y;
+}
+
+body {
+    font-family: var(--g-font);
+    color: var(--g-text);
+    background: var(--g-bg);
+    /* 刘海屏：配合 index.html 的 viewport-fit=cover。 */
+    padding: env(safe-area-inset-top) env(safe-area-inset-right)
+        env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+/*
+ * 长按不要弹系统的「复制 / 分享 / 全选」条。
+ *
+ * 这两个属性都**不继承**，只写在 body 上，长按具体那个元素时照样弹 —— 手机上
+ * 就是自定义菜单和系统菜单叠在一起。所以要对所有元素写。
+ *
+ * 选词是系统菜单的触发条件，所以连 user-select 一起关：这是个编辑器，界面文字
+ * 本来就不该能选中。真正要选文字的地方（输入框、代码编辑器、注释）在下面放回去。
+ */
+* {
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body {
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+/* 这些地方要能选、能长按取词，是它们本来的用途。 */
+input,
+textarea,
+[contenteditable='true'],
+.monaco-editor,
+.xterm,
+.g3-selectable {
+    user-select: text;
+    -webkit-user-select: text;
+    -webkit-touch-callout: default;
+}
+
+/* 表单控件跟界面字体走：浏览器默认是 Arial，嵌进社区站时又被它的全局规则换成 PingFang。 */
+button,
+input,
+textarea,
+select { font-family: inherit; }
+
+/*
+ * 积木上的文字输入框是积木的一部分，不跟界面主题走。
+ *
+ * 深色下顶上那句 color-scheme: dark 会让原生 <input> / <textarea> 的默认底色变黑，
+ * 而 gandi-blocks 的 .blocklyHtmlInput 只写了字色没写底色，于是编辑参数时白字黑底。
+ * 这里把它钉回浅色。多行面板 .blocklyFieldPanel 自己写了白底，不用管。
+ */
+.blocklyWidgetDiv .blocklyHtmlInput {
+    color-scheme: light;
+    background: #fff;
+}
+
+/*
+ * 积木上的下拉菜单（含「下拉可搜索」顶上的搜索框）和积木上的字同一套：主题的积木字体、
+ * 积木字重 500。库里默认菜单项是 700 的粗体，搜索框更是没写字体，落回界面字体
+ * （Segoe UI）且是浏览器默认的 13.33px，一眼看去和积木、和编辑器都不是一回事。
+ */
+html .blocklyDropDownDiv .goog-menuitem {
+    font-family: var(--g-blocks-font);
+    font-weight: 500;
+}
+
+/*
+ * 积木配色（主题的 blockPalette，themes/blockPalette.ts）下积木上的那几张图标。
+ *
+ * 下拉箭头、转向、重复执行的箭头是白色的 SVG，高对比度是浅底黑字，白箭头就看不见了，
+ * 压成黑色（Scratch 的高对比度也是换成黑色图标）。深色配色的输入框是深底，输入框里那枚
+ * 灰色箭头反成浅色。绿旗和扩展自带的图标有自己的颜色，不动。
+ */
+:root[data-block-palette='contrast'] image:is([*|href*='dropdown-arrow.svg'], [*|href*='rotate-left.svg'],
+    [*|href*='rotate-right.svg'], [*|href*='repeat.svg']) {
+    filter: brightness(0);
+}
+
+:root[data-block-palette='dark'] image[*|href*='dropdown-arrow-dark.svg'] {
+    filter: invert(1);
+}
+
+html .blocklyDropDownDiv .blocklyDropdownInput {
+    font-family: var(--g-blocks-font);
+    font-size: 13px;
+    font-weight: 500;
+}
+
+/* Shell ------------------------------------------------------------------ */
+
+.app-shell {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+/*
+ * 顶栏，三段式。
+ *
+ * 左边品牌加菜单加作品名，中间是窗口开关条，右边全局动作和状态。整条 46 高
+ * —— 34 太挤，按钮小得像误触；再高又吃编辑区。
+ *
+ * 三栏网格，两边等宽：中间那条对着整个窗口的正中，而不是左右两区之间剩下的空当
+ * 的正中 —— 左区（菜单、作品名、场景）比右区宽，用 flex 撑的话整条会往左偏。
+ * 两边的内容比半边还宽时，那一栏按内容撑开，中间那条让开，不会叠在一起。
+ */
+.app-bar {
+    display: grid;
+    grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
+    align-items: center;
+    gap: 10px;
+    flex: 0 0 auto;
+    height: 46px;
+    padding: 0 12px;
+    background: var(--g-panel-head);
+    border-bottom: 1px solid var(--g-line);
+}
+
+.app-bar-left {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    justify-self: start;
+}
+
+.app-bar-right {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    justify-self: end;
+}
+
+
+/* 品牌：圆标 + 字标 + 青色版本号。 */
+.app-brand {
+    display: flex;
+    gap: 7px;
+    align-items: center;
+    padding: 0;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    color: inherit;
+    letter-spacing: 0.2px;
+    user-select: none;
+    background: transparent;
+    border: 0;
+    border-radius: calc(8px * var(--g-radius));
+    cursor: pointer;
+    transition: opacity calc(120ms * var(--g-motion)) ease;
+}
+.app-brand:hover {
+    opacity: 0.85;
+}
+.app-brand:focus-visible {
+    outline: 2px solid var(--g-accent);
+    outline-offset: 2px;
+}
+
+/* 字标跟文字色走 —— 深色纯白，浅色近黑，自定义主题按它的文字色；图形颜色定死。 */
+.app-brand-logo {
+    display: block;
+    /* 辉光要越出圆底一点 */
+    overflow: visible;
+    color: var(--g-text);
+}
+
+.app-brand-ver {
+    display: block;
+    margin-left: -2px;
+    color: #12E8E0;
+}
+
+/* 浅色底上原色太淡，压深一档。 */
+:root[data-theme='light'] .app-brand-ver {
+    color: #00a9b3;
+}
+
+/* 右区那几个纯图标动作：主题、设置。 */
+.app-icon-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    color: var(--g-text-dim);
+    background: none;
+    border: 0;
+    border-radius: calc(8px * var(--g-radius));
+    cursor: pointer;
+    transition: color calc(120ms * var(--g-motion)) ease, background calc(120ms * var(--g-motion)) ease;
+}
+
+/* 顶栏右边这一排：图标一律 Lucide、18px，下拉的再跟一个箭头。 */
+.app-icon-btn svg {
+    width: 18px;
+    height: 18px;
+}
+
+.app-icon-btn:hover {
+    color: var(--g-text);
+    background: var(--g-hover);
+}
+
+.app-body {
+    position: relative;
+    display: flex;
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+/*
+ * dock 占掉导航栏之外的全部。
+ *
+ * .dock-root 自己是 absolute inset:0 的，所以它需要一个尺寸正确的定位祖先 ——
+ * 直接放在 .app-body 里的话，它会连导航栏那一条一起盖掉。
+ */
+.app-stack {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+}
+
+.app-dock {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+}
+
+.app-action {
+    padding: 3px 10px;
+    font-size: 11px;
+    color: var(--g-text-dim);
+    background: var(--g-btn);
+    border: 1px solid var(--g-line);
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.app-action.is-on {
+    color: var(--g-text);
+    background: color-mix(in srgb, var(--g-accent) 26%, transparent);
+    border-color: var(--g-accent);
+}
+
+.app-action:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+.app-action:hover:not(:disabled) {
+    color: var(--g-text);
+    background: var(--g-hover);
+    border-color: var(--g-accent);
+}
+
+/* 背景图与主题切换 ------------------------------------------------------- */
+
+/*
+ * 背景图铺在整个编辑器底下。
+ *
+ * html 的底是不透明的 --g-bg-solid；图画在 body::before 上（z-index -1，压在 html
+ * 的底之上、所有内容之下）；主题引擎把几块大表面（--g-bg / --g-page / --g-panel /
+ * --g-panel-head / 工作区 / 积木栏）改成带 --g-surface-alpha 的半透明色，图就从
+ * 面板之间透出来。模糊和压暗做在这一层上，不碰内容。
+ */
+html {
+    background: var(--g-bg-solid);
+}
+
+:root[data-bg='app'] body {
+    background: transparent;
+}
+
+/*
+ * 中间那几层容器不再上底色。
+ *
+ * dock 的根、分组、浮窗各自都铺一层面板色，最里面的面板再铺一层：80% 叠三次剩下
+ * 不到 1%，图就什么都看不见了。只让最里面那层透，中间的全透明。
+ */
+:root[data-bg='app'] .dock-root,
+:root[data-bg='app'] .dock-group,
+:root[data-bg='app'] .blocks-host,
+:root[data-bg='app'] .blocks-canvas {
+    background: transparent;
+}
+
+/*
+ * 浮层不跟着「面板透明度」走。
+ *
+ * 背景图的「面板透明度」是给停靠的主面板透图用的，主题引擎因此把 --g-panel 这几个大
+ * 表面令牌整体改成了半透明。右键菜单、弹出面板、对话框、下拉、提示这类浮层压在别的
+ * 内容上，透出去的是底下的字而不是图，调高了就看不清（反馈 #450）。
+ *
+ * 这些浮层的根上把表面令牌换回主题引擎同时写出来的不透明版（--g-opaque-*），里面
+ * 所有读 --g-panel / --theme-color-* 的子元素就都跟着实了；--theme-color-* 是在根上
+ * 解析好的，得在这里重新指一遍。新加的浮层只要把类名补进这个列表。
+ */
+:root[data-bg] :is(
+    .context-menu,
+    .anchor-pop,
+    .action-menu,
+    .app-stats-pop,
+    .file-menu-list,
+    .settings-select-menu,
+    .theme-menu-pop,
+    .layout-menu,
+    .dock-pillmenu,
+    .dock-lock-hint,
+    .collab-popover,
+    .collab-dd-menu,
+    .collab-peer-menu,
+    .gc-pop,
+    .gc-card,
+    .gc-menu,
+    .gc-mention-list,
+    .name-dialog,
+    .vd,
+    .settings,
+    .export-dialog,
+    .pb-drawer,
+    .cp,
+    .p2-cp,
+    .p2-pop,
+    .p2-select-menu,
+    .p2-add-list,
+    .p2-comp-menu,
+    .p2-more-panel,
+    .p2-tool-menu,
+    .p2-canvascfg-panel,
+    .s2-arr-menu,
+    .s2-trk-menu,
+    .tp-menu,
+    .fe-pop,
+    .sx-dial,
+    .tour-card,
+    .cm-palette-tip,
+    .rig-tip,
+    .fx-tip,
+    .tme-tip,
+    .blocklyDropDownDiv,
+    .blocklyWidgetDiv
+) {
+    --g-bg: var(--g-opaque-bg);
+    --g-page: var(--g-opaque-page);
+    --g-panel: var(--g-opaque-panel);
+    --g-panel-head: var(--g-opaque-panel-head);
+    --g-blocks-workspace: var(--g-opaque-blocks-workspace);
+    --g-blocks-toolbox: var(--g-opaque-blocks-toolbox);
+    --g-blocks-flyout: var(--g-opaque-blocks-flyout);
+    --theme-color-700: var(--g-opaque-bg);
+    --theme-color-600: var(--g-opaque-bg);
+    --theme-color-550: var(--g-opaque-page);
+    --theme-color-500: var(--g-opaque-page);
+    --theme-color-400: var(--g-opaque-panel);
+    --theme-color-300: var(--g-opaque-panel-head);
+}
+
+/*
+ * 浮窗例外：它压在别的面板上，透出去看到的是底下的面板而不是图，只会乱。
+ * 给它一层不透明的面板色垫底，里面的面板照样按透明度铺，看起来就是实的。
+ */
+:root[data-bg='app'] .dock-float {
+    background: var(--g-panel-solid);
+}
+
+/*
+ * 浮窗透明（主题「外观 › 浮窗透明」低于 1 时挂 data-float='glass'）。
+ *
+ * 浮窗自己铺一层带透明度的面板色，后面的内容按「毛玻璃」那一档模糊；面板的根、
+ * 中间的分组、积木宿主都不再铺底 —— 底由浮窗铺，铺两遍就实了；调试面板那种根上
+ * 本来就不铺底的，也正好由浮窗兜住，不会整个透掉。里面的大表面颜色换成带透明度的
+ * 一份（--g-float-*），表头、卡片、列表照旧，只是跟着透。
+ */
+:root[data-float='glass'] .dock-float {
+    --g-bg: var(--g-float-bg);
+    --g-page: var(--g-float-page);
+    --g-panel: var(--g-float-panel);
+    --g-panel-head: var(--g-float-panel-head);
+    --g-blocks-workspace: var(--g-float-blocks-workspace);
+    --g-blocks-toolbox: var(--g-float-blocks-toolbox);
+    --g-blocks-flyout: var(--g-float-blocks-flyout);
+    background: var(--g-float-panel);
+    -webkit-backdrop-filter: blur(calc(var(--g-float-blur) * var(--g-blur)));
+    backdrop-filter: blur(calc(var(--g-float-blur) * var(--g-blur)));
+}
+
+/*
+ * 舞台全屏：把这扇浮窗从「毛玻璃」里摘出来。
+ *
+ * 舞台住在一扇浮窗里，全屏是它自己 `position: fixed` 铺满窗口。毛玻璃给浮窗加了
+ * backdrop-filter，而**带 backdrop-filter 的祖先会替 fixed 定位造一个新的包含块**
+ * —— 于是「铺满窗口」变成「铺满这扇小窗」，全屏看上去就是坏的。
+ *
+ * 底色也要还回来：上面那条把浮窗里每块面板的底都抹成了透明（底由浮窗铺），全屏时
+ * 浮窗的底正好不在画面里，于是编辑器顶栏从全屏层里透了出来。
+ *
+ * 顺带把这扇浮窗抬到全屏那一层：它自己 isolate 着，里面的 z-index 出不去，别的
+ * 浮窗（z 比它大的那些）会压在全屏舞台上面。
+ */
+:root[data-stage-full] .dock-float:has(.stage-panel.is-fullscreen) {
+    z-index: 400 !important;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+}
+
+:root[data-stage-full] .dock-float .dock-float-body > .stage-panel.is-fullscreen {
+    background: var(--g-bg-solid, var(--g-bg));
+}
+
+:root[data-float='glass'] .dock-float .dock-float-body.is-maximised {
+    --g-bg: var(--g-opaque-bg, var(--g-bg-solid));
+    --g-page: var(--g-opaque-page, var(--g-bg-solid));
+    --g-panel: var(--g-opaque-panel, var(--g-panel-solid));
+    --g-panel-head: var(--g-opaque-panel-head, var(--g-panel-solid));
+    background: var(--g-panel-solid, var(--g-panel));
+}
+
+:root[data-float='glass'] .dock-float .dock-group,
+:root[data-float='glass'] .dock-float .dock-float-body > *,
+:root[data-float='glass'] .dock-float .blocks-host,
+:root[data-float='glass'] .dock-float .blocks-canvas {
+    background: transparent;
+}
+
+/*
+ * 对话框、弹出菜单也跟着浮窗一起透。
+ *
+ * 上面那段只认 .dock-float，而对话框和菜单都是 portal 到 body 的，不在停靠树里，
+ * 于是一直铺着不透明的 --g-panel —— 同一个主题下浮窗是毛玻璃、「积木栏设置」这种
+ * 对话框却是实色。这里把同一套 --g-float-* 接到它们身上。
+ *
+ * 只换令牌、不写死颜色：每块浮层自己的 background 写的就是 --g-panel /
+ * --g-panel-head / --g-page，令牌在这一层被换成带透明度的那份，它们自己就透了，
+ * 里面的表头、卡片、列表照旧跟着走。开关仍然是主题里的「外观 › 浮窗透明」——
+ * 调回 1 根上就没有 data-float，整段不生效，自然回到实色。
+ */
+:root[data-float='glass'] .tbs,
+:root[data-float='glass'] .gs,
+:root[data-float='glass'] .picker,
+:root[data-float='glass'] .lib-pop,
+:root[data-float='glass'] .record,
+:root[data-float='glass'] .name-dialog,
+:root[data-float='glass'] .monitor-range,
+:root[data-float='glass'] .file-picker,
+:root[data-float='glass'] .vd,
+:root[data-float='glass'] .cbd,
+:root[data-float='glass'] .qa-card,
+:root[data-float='glass'] .context-menu,
+:root[data-float='glass'] .file-menu-list,
+:root[data-float='glass'] .layout-menu,
+:root[data-float='glass'] .tp-menu,
+:root[data-float='glass'] .gf-create-menu,
+:root[data-float='glass'] .pb-drawer,
+:root[data-float='glass'] .settings-select-menu,
+:root[data-float='glass'] .settings::before {
+    --g-bg: var(--g-float-bg);
+    --g-page: var(--g-float-page);
+    --g-panel: var(--g-float-panel);
+    --g-panel-head: var(--g-float-panel-head);
+    /*
+     * 2.0 那套别名是在 :root 上就把 var() 代换掉的，上面改 --g-panel-head 追不到它，
+     * 所以读别名的那几块（右键菜单、文件选择器）在这里再换一次。
+     */
+    --theme-color-400: var(--g-float-panel);
+    --theme-color-300: var(--g-float-panel-head);
+    -webkit-backdrop-filter: blur(calc(var(--g-float-blur) * var(--g-blur))) saturate(1.2);
+    backdrop-filter: blur(calc(var(--g-float-blur) * var(--g-blur))) saturate(1.2);
+}
+
+/*
+ * 设置对话框的玻璃铺在自己的 ::before 上，不铺在自己身上。
+ *
+ * backdrop-filter 会让元素变成 fixed 子元素的包含块：设置里那些下拉单
+ * （.settings-select-menu）是按 getBoundingClientRect 摆的 fixed 浮层，直接给
+ * .settings 加 backdrop-filter，单子会整个偏到对话框左上角去，还会被 overflow
+ * 裁掉。铺在铺满的 ::before 上就没这回事 —— 它是垫在内容底下的一层，不管子元素。
+ */
+:root[data-float='glass'] .settings {
+    --g-bg: var(--g-float-bg);
+    --g-page: var(--g-float-page);
+    --g-panel: var(--g-float-panel);
+    --g-panel-head: var(--g-float-panel-head);
+    --theme-color-400: var(--g-float-panel);
+    --theme-color-300: var(--g-float-panel-head);
+
+    background: transparent;
+    /* 让下面那层 z-index: -1 停在对话框自己身上，别漏到遮罩底下去。 */
+    isolation: isolate;
+}
+
+:root[data-float='glass'] .settings::before {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--g-float-panel);
+    pointer-events: none;
+    content: '';
+}
+
+:root[data-bg='app'] body::before {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: var(--g-bg-image) center / var(--g-bg-size) var(--g-bg-repeat);
+    filter: blur(var(--g-bg-blur)) brightness(calc(1 - var(--g-bg-dim)));
+    opacity: var(--g-bg-opacity);
+    /* 模糊会把边缘晕开露底，往外多铺一点。 */
+    transform: scale(1.04);
+    pointer-events: none;
+    content: '';
+}
+
+/* 只铺在积木工作区里：画在 Blockly 容器的 ::before 上，工作区底色透出去。 */
+:root[data-bg='workspace'] .injectionDiv {
+    position: relative;
+}
+
+:root[data-bg='workspace'] .injectionDiv::before {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background: var(--g-bg-image) center / var(--g-bg-size) var(--g-bg-repeat);
+    filter: blur(var(--g-bg-blur)) brightness(calc(1 - var(--g-bg-dim)));
+    opacity: var(--g-bg-opacity);
+    pointer-events: none;
+    content: '';
+}
+
+/*
+ * 跟随镜头（themes/bgFollow.ts）：平铺，起点和大小跟着这个工作区的画布走。
+ * 变量写在各自的 injectionDiv 上；还没算出来时（图没加载完）退回上面那条静态的画法。
+ */
+:root[data-bg='workspace'] .injectionDiv[data-bg-follow]::before {
+    background-repeat: repeat;
+    background-position: var(--g-bg-x, 0) var(--g-bg-y, 0);
+    background-size:
+        calc(var(--g-bg-w) * var(--g-bg-k, 1))
+        calc(var(--g-bg-h) * var(--g-bg-k, 1));
+}
+
+/*
+ * 换主题时整个外壳交叉淡入淡出。
+ *
+ * 主题引擎在整套切换的前后给根元素挂 300ms 的 .theme-switching，这段时间里所有
+ * 颜色属性都有过渡。积木工作区除外：几千个 SVG 元素同时起过渡会卡一下，它们直接
+ * 换色。只在整套切换时挂，编辑器里拖滑块不挂，不然拖起来跟手慢半拍。
+ */
+:root.theme-switching *:not(.injectionDiv, .injectionDiv *, canvas),
+:root.theme-switching *:not(.injectionDiv, .injectionDiv *, canvas)::before,
+:root.theme-switching *:not(.injectionDiv, .injectionDiv *, canvas)::after {
+    transition:
+        background-color calc(280ms * var(--g-motion)) ease,
+        color calc(280ms * var(--g-motion)) ease,
+        border-color calc(280ms * var(--g-motion)) ease,
+        fill calc(280ms * var(--g-motion)) ease,
+        stroke calc(280ms * var(--g-motion)) ease,
+        box-shadow calc(280ms * var(--g-motion)) ease !important;
+}
+
+
+/* 菜单里拖动排序（ui/useGrabSort.ts）：整个过程是抓手，不是系统的拖放图标。 */
+html.is-grab-sorting,
+html.is-grab-sorting * {
+    cursor: grabbing !important;
+    user-select: none !important;
+}

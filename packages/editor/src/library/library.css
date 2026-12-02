@@ -1,0 +1,2046 @@
+/*
+ * 资源面板。
+ *
+ * 工具条 / 左树 / 网格 / 右详情，尺寸照 assets-design 的稿子（ASSETS-DESIGN §3.2），
+ * 颜色一律走 theme.css 的令牌 —— 稿子里的 #2e3644 之类在这里都是 var(--g-*)，亮色
+ * 主题才跟得上。
+ *
+ * 网格永远按文件夹分段：每个文件夹（含空的、含子文件夹）一段，未归类和文件 / 片段各一段。
+ * 段能折叠、能当落点、能整段拖到别的段上；层级用左外边距表达，缩进值由 JS 写在 style 上。
+ *
+ * 响应式全靠容器查询（面板根 container-type: size）：
+ * - 宽 > 900：三栏全开；
+ * - 600 < 宽 ≤ 900：详情不显示（选中后从瓦片「更多 → 详情」或双击开弹层），chips 横滚；
+ * - 宽 ≤ 600：左树折成工具条左端的下拉，工具条两行；
+ * - 高 ≤ 260：树折下拉，工具条单行只留搜索 / 导入 /「更多」。
+ * 所有弹层都 createPortal 到 body：container-type 会把 position: fixed 关进容器。
+ *
+ * 动效只碰 transform / opacity 和它们的独立属性：抬起走 translate、退场走 scale、
+ * 进场走 transform、FLIP 走 translate（WAAPI composite: add）—— 各过渡各的，互不打断，
+ * 也不触发布局。瓦片本身**不加** content-visibility：它的 paint containment 会把悬停
+ * 阴影和探出的按钮裁掉；千级条目靠分批挂载（LibraryGrid）。
+ */
+
+.lib {
+    container-type: size;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    font-size: 12px;
+    color: var(--g-text);
+    background: var(--g-panel);
+    outline: none;
+}
+
+/* 拖着一段积木悬在面板上：整块亮一圈，说明松手就把它存进来。 */
+.lib.is-snippet-drop {
+    outline: 2px dashed var(--g-accent);
+    outline-offset: -2px;
+}
+
+.lib-pop {
+    outline: none;
+}
+
+/* --- 工具条 ---------------------------------------------------------------- */
+
+.lib-bar {
+    display: flex;
+    flex: none;
+    gap: 8px;
+    align-items: center;
+    height: 40px;
+    padding: 0 8px;
+    border-bottom: 1px solid var(--g-line);
+}
+
+/* 宽模式下两段都是「透明」的，孩子直接排在工具条里，靠 order 定顺序。 */
+.lib-bar-a,
+.lib-bar-b {
+    display: contents;
+}
+
+.lib-bar-spacer {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+/* a 段的空白只在两行模式里用（把导入推到右端）。 */
+.lib-bar-a > .lib-bar-spacer {
+    display: none;
+    order: 6;
+}
+
+.lib-folder-dd { order: 0; }
+.lib-search { order: 1; }
+.lib-chips { order: 2; }
+.lib-sep { order: 3; }
+.lib-chip-unused { order: 4; }
+.lib-bar-b > .lib-bar-spacer { order: 5; }
+.lib-views { order: 6; }
+.lib-import { order: 7; }
+.lib-more-btn { order: 8; }
+
+.lib-search {
+    display: flex;
+    flex: none;
+    gap: 6px;
+    align-items: center;
+    width: 200px;
+    height: 28px;
+    padding: 0 10px;
+    color: var(--g-text-dim);
+    background: var(--g-input);
+    border: 1px solid transparent;
+    border-radius: calc(8px * var(--g-radius));
+    transition: border-color calc(120ms * var(--g-motion)) ease;
+}
+
+.lib-search:focus-within {
+    border-color: var(--g-accent);
+}
+
+.lib-search svg {
+    flex: none;
+    width: 14px;
+    height: 14px;
+}
+
+.lib-search input {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 0;
+    font: inherit;
+    font-size: 12px;
+    color: var(--g-text);
+    background: none;
+    border: 0;
+    outline: none;
+}
+
+.lib-search input::placeholder {
+    color: var(--g-text-dim);
+}
+
+/* 搜索框右端的清空叉，有字才出现。 */
+.lib-search-clear {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 16px;
+    height: 16px;
+    padding: 0;
+    font: inherit;
+    font-size: 12px;
+    color: var(--g-text-dim);
+    background: none;
+    border: 0;
+    border-radius: 50%;
+    cursor: pointer;
+}
+
+.lib-search-clear:hover {
+    color: var(--g-text);
+    background: var(--g-hover);
+}
+
+.lib-chips {
+    display: flex;
+    flex: 0 1 auto;
+    gap: 4px;
+    min-width: 0;
+    /* 放不下就横滚，滚动条不画；竖着的滚轮也推得动，见 ui/sidewaysWheel.ts。 */
+    overflow-x: auto;
+    scrollbar-width: none;
+    /*
+     * 滚动条不画，就得换个办法说「那边还有」：放不下时两头淡出，滚到哪头哪头不淡。
+     * 淡出宽度跟着横滚的进度走（滚动驱动的动画）；放得下时时间线不生效，两头都是 0。
+     */
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--lib-fade-l), #000 calc(100% - var(--lib-fade-r)), transparent);
+    mask-image: linear-gradient(to right, transparent, #000 var(--lib-fade-l), #000 calc(100% - var(--lib-fade-r)), transparent);
+    animation: lib-chips-edges linear both;
+    animation-timeline: scroll(self inline);
+}
+
+.lib-chips::-webkit-scrollbar {
+    display: none;
+}
+
+@property --lib-fade-l {
+    syntax: '<length>';
+    inherits: false;
+    initial-value: 0px;
+}
+
+@property --lib-fade-r {
+    syntax: '<length>';
+    inherits: false;
+    initial-value: 0px;
+}
+
+@keyframes lib-chips-edges {
+    0% {
+        --lib-fade-l: 0px;
+        --lib-fade-r: 20px;
+    }
+
+    8%,
+    92% {
+        --lib-fade-l: 20px;
+        --lib-fade-r: 20px;
+    }
+
+    100% {
+        --lib-fade-l: 20px;
+        --lib-fade-r: 0px;
+    }
+}
+
+.lib-chip {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    height: 24px;
+    padding: 0 10px;
+    font: inherit;
+    font-size: 11.5px;
+    line-height: 1;
+    color: var(--g-text-dim);
+    white-space: nowrap;
+    cursor: pointer;
+    background: none;
+    border: 1px solid var(--g-line-strong);
+    border-radius: 100px;
+    transition: color calc(120ms * var(--g-motion)) ease, background calc(120ms * var(--g-motion)) ease, border-color calc(120ms * var(--g-motion)) ease;
+}
+
+.lib-chip:hover {
+    color: var(--g-text);
+    background: var(--g-hover);
+}
+
+.lib-chip.is-on {
+    color: var(--g-text);
+    background: var(--g-panel-head);
+    border-color: color-mix(in srgb, var(--g-accent) 55%, var(--g-line-strong));
+}
+
+.lib-sep {
+    flex: none;
+    width: 1px;
+    height: 18px;
+    background: var(--g-line);
+}
+
+.lib-views {
+    display: flex;
+    flex: none;
+    gap: 2px;
+}
+
+.lib-tool {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    color: var(--g-text-dim);
+    cursor: pointer;
+    background: none;
+    border: 0;
+    border-radius: calc(8px * var(--g-radius));
+    transition: color calc(120ms * var(--g-motion)) ease, background calc(120ms * var(--g-motion)) ease;
+}
+
+.lib-tool:hover {
+    color: var(--g-text);
+    background: var(--g-hover);
+}
+
+.lib-tool.is-on {
+    color: var(--g-text);
+    background: var(--g-hover);
+}
+
+.lib-tool svg {
+    width: 16px;
+    height: 16px;
+}
+
+/* 「导入 ▾」分裂按钮：左边直接选本地文件，右边的箭头开菜单。 */
+.lib-import {
+    display: inline-flex;
+    flex: none;
+    height: 28px;
+    overflow: hidden;
+    color: var(--g-on-accent);
+    background: var(--g-accent);
+    border-radius: calc(8px * var(--g-radius));
+    transition: filter calc(120ms * var(--g-motion)) ease;
+}
+
+.lib-import:hover {
+    filter: brightness(1.06);
+}
+
+.lib-import button {
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+    height: 100%;
+    padding: 0 12px;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    color: inherit;
+    white-space: nowrap;
+    cursor: pointer;
+    background: none;
+    border: 0;
+}
+
+.lib-import button:hover {
+    background: color-mix(in srgb, var(--g-on-accent) 12%, transparent);
+}
+
+.lib-import .lib-import-caret {
+    padding: 0 7px;
+    border-left: 1px solid color-mix(in srgb, var(--g-on-accent) 28%, transparent);
+}
+
+.lib-import svg {
+    width: 14px;
+    height: 14px;
+}
+
+.lib-import .lib-import-caret svg {
+    width: 10px;
+    height: 10px;
+}
+
+/* 紧凑模式里代替左树的下拉：当前文件夹名 + 计数。默认不显示。 */
+.lib-folder-dd {
+    display: none;
+    flex: none;
+    gap: 6px;
+    align-items: center;
+    max-width: 160px;
+    height: 28px;
+    padding: 0 10px;
+    font: inherit;
+    font-size: 12px;
+    color: var(--g-text);
+    cursor: pointer;
+    background: var(--g-input);
+    border: 0;
+    border-radius: calc(8px * var(--g-radius));
+}
+
+.lib-folder-dd:hover {
+    background: var(--g-hover);
+}
+
+.lib-folder-dd svg {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    color: var(--g-text-dim);
+}
+
+.lib-folder-dd-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.lib-folder-dd-n {
+    flex: none;
+    font-size: 11px;
+    color: var(--g-text-dim);
+}
+
+/* 矮条模式里把 chips / 视图收进去的「更多」。默认不显示。 */
+.lib-more-btn {
+    display: none;
+}
+
+/* --- 主体 ------------------------------------------------------------------ */
+
+.lib-body {
+    display: flex;
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+/* --- 左树 ------------------------------------------------------------------ */
+
+.lib-tree {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    gap: 2px;
+    width: 176px;
+    padding: 8px 6px;
+    overflow: auto;
+    border-right: 1px solid var(--g-line);
+}
+
+.lib-row {
+    position: relative;
+    display: flex;
+    flex: none;
+    gap: 6px;
+    align-items: center;
+    height: 26px;
+    padding: 0 8px;
+    font: inherit;
+    font-size: 12px;
+    color: var(--g-text);
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    background: none;
+    border: 0;
+    border-radius: calc(6px * var(--g-radius));
+    transition: background calc(120ms * var(--g-motion)) ease, color calc(120ms * var(--g-motion)) ease, box-shadow calc(120ms * var(--g-motion)) ease;
+}
+
+.lib-row:hover {
+    background: var(--g-hover);
+}
+
+.lib-row.is-on {
+    background: color-mix(in srgb, var(--g-accent) 14%, transparent);
+    box-shadow: inset 3px 0 0 var(--g-accent);
+}
+
+.lib-row.is-dim {
+    color: var(--g-text-dim);
+}
+
+.lib-row.is-dim.is-on {
+    color: var(--g-text);
+}
+
+/* 拖着条目经过：一圈强调色。 */
+.lib-row.is-dragging {
+    opacity: 0.5;
+}
+
+.lib-row.is-drop {
+    background: color-mix(in srgb, var(--g-accent) 18%, transparent);
+    box-shadow: inset 0 0 0 1px var(--g-accent);
+}
+
+.lib-row-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.lib-row-n {
+    flex: none;
+    margin-left: auto;
+    font-size: 11px;
+    color: var(--g-text-dim);
+}
+
+/* 折叠箭头 12px；没有子文件夹的留同样的宽度，名字才对齐。 */
+.lib-arrow {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 12px;
+    height: 12px;
+    padding: 0;
+    color: var(--g-text-dim);
+    cursor: pointer;
+    background: none;
+    border: 0;
+}
+
+.lib-arrow svg {
+    width: 12px;
+    height: 12px;
+    transition: rotate calc(120ms * var(--g-motion)) ease;
+}
+
+.lib-arrow.is-open svg {
+    rotate: 90deg;
+}
+
+.lib-arrow-blank {
+    flex: none;
+    width: 12px;
+}
+
+.lib-row-icon {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    color: var(--g-text-dim);
+}
+
+.lib-row.is-on .lib-row-icon {
+    color: var(--g-accent);
+}
+
+/* 树里的就地改名。 */
+.lib-row-rename {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 20px;
+    padding: 0 6px;
+    font: inherit;
+    font-size: 12px;
+    color: var(--g-text);
+    background: var(--g-input);
+    border: 1px solid var(--g-accent);
+    border-radius: calc(4px * var(--g-radius));
+    outline: none;
+}
+
+.lib-tree-spacer {
+    flex: 1 1 auto;
+}
+
+.lib-row.lib-row-new {
+    font-size: 11px;
+    color: var(--g-text-dim);
+}
+
+.lib-row.lib-row-new:hover {
+    color: var(--g-text);
+}
+
+/* --- 网格 ------------------------------------------------------------------ */
+
+.lib-main {
+    position: relative;
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+    padding: 10px 12px;
+    overflow: auto;
+    overscroll-behavior: contain;
+    background: var(--g-page);
+}
+
+/* 桌面文件拖进来：整块空白画一圈虚线。 */
+.lib-main.is-drop::after {
+    position: absolute;
+    inset: 6px;
+    z-index: 3;
+    pointer-events: none;
+    content: '';
+    background: color-mix(in srgb, var(--g-accent) 8%, transparent);
+    border: 2px dashed var(--g-accent);
+    border-radius: calc(10px * var(--g-radius));
+}
+
+/* 段标题：折叠箭头 + 粗体文件夹名 · N 项，右端是这一段的操作。 */
+.lib-sec {
+    display: flex;
+    flex: none;
+    gap: 8px;
+    align-items: center;
+    font-size: 11px;
+    color: var(--g-text-dim);
+    white-space: nowrap;
+}
+
+.lib-sec b {
+    overflow: hidden;
+    font-weight: 600;
+    color: var(--g-text);
+    text-overflow: ellipsis;
+}
+
+.lib-sort {
+    display: inline-flex;
+    gap: 4px;
+    align-items: center;
+    height: 20px;
+    padding: 0 6px;
+    margin-left: auto;
+    font: inherit;
+    font-size: 11px;
+    color: var(--g-text-dim);
+    cursor: pointer;
+    background: none;
+    border: 0;
+    border-radius: calc(6px * var(--g-radius));
+}
+
+.lib-sort:hover {
+    color: var(--g-text);
+    background: var(--g-hover);
+}
+
+.lib-sort svg {
+    width: 10px;
+    height: 10px;
+}
+
+/* --- 分段 --------------------------------------------------------------------
+ *
+ * 每个文件夹一段：段头 + 它的网格，空文件夹给一个虚线空槽当落点。层级用左外边距表达，
+ * 具体数值由 JS 按段的深度写在 style 上（LibraryGrid 的 INDENT_PX）—— 深度是数据，
+ * 选择器数不出来。
+ *
+ * 落点高亮是「淡色底 + 虚线边」。边框平时就在，只是透明：亮起来时不能让整段挪一像素，
+ * 那会让指针底下的段一跳一跳。
+ * ------------------------------------------------------------------------------ */
+
+.lib-sec-wrap {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    gap: 8px;
+    padding: 2px 6px 6px;
+    border: 1px dashed transparent;
+    border-radius: calc(10px * var(--g-radius));
+}
+
+.lib-sec-wrap.is-current {
+    background: color-mix(in srgb, var(--g-accent) 5%, transparent);
+}
+
+.lib-sec-wrap.is-current > .lib-sec b {
+    color: var(--g-accent);
+}
+
+.lib-sec-wrap.is-drop {
+    background: color-mix(in srgb, var(--g-accent) 10%, transparent);
+    border-color: var(--g-accent);
+}
+
+/* 正被拖走的那一段：留个影子说明它在动。 */
+.lib-sec-wrap.is-dragging {
+    opacity: 0.5;
+}
+
+.lib-sec.is-head {
+    height: 24px;
+    padding: 0 4px;
+    cursor: pointer;
+    border-radius: calc(6px * var(--g-radius));
+}
+
+.lib-sec.is-head:hover {
+    background: var(--g-hover);
+}
+
+/* 照瓦片上那个「更多」的办法：平时 display:none，不是透明 —— 看不见的按钮不该点得到。 */
+.lib-sec-acts {
+    display: none;
+    flex: none;
+    gap: 2px;
+    margin-left: auto;
+}
+
+.lib-sec-wrap:hover .lib-sec-acts,
+.lib-sec-wrap:focus-within .lib-sec-acts {
+    display: flex;
+}
+
+.lib-sec-act {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    color: var(--g-text-dim);
+    cursor: pointer;
+    background: none;
+    border: 0;
+    border-radius: calc(5px * var(--g-radius));
+}
+
+.lib-sec-act:hover {
+    color: var(--g-text);
+    background: var(--g-btn);
+}
+
+.lib-sec-act svg {
+    width: 12px;
+    height: 12px;
+}
+
+/* 段头里的就地改名。 */
+.lib-sec-rename {
+    flex: 0 1 160px;
+    min-width: 0;
+    height: 20px;
+    padding: 0 6px;
+    font: inherit;
+    font-size: 12px;
+    color: var(--g-text);
+    background: var(--g-input);
+    border: 1px solid var(--g-accent);
+    border-radius: calc(4px * var(--g-radius));
+    outline: none;
+}
+
+/* 空文件夹：一句轻提示，同时也是这一段的落点长什么样。 */
+.lib-sec-slot {
+    display: grid;
+    place-items: center;
+    height: 44px;
+    font-size: 11px;
+    color: var(--g-text-dim);
+    border: 1px dashed var(--g-line);
+    border-radius: calc(8px * var(--g-radius));
+}
+
+.lib-sec-wrap.is-drop .lib-sec-slot {
+    color: var(--g-accent);
+    border-color: var(--g-accent);
+}
+
+/*
+ * 顶行：全部资源 · N 项 + 全部展开 / 折叠 + 排序。粘住 —— 文件夹一多，这两个入口
+ * 不该只在滚到最顶上时才够得着。负的 top 把 .lib-main 那 10px 内边距一起盖掉。
+ */
+.lib-sec.lib-sec-top {
+    position: sticky;
+    top: -10px;
+    z-index: 2;
+    padding: 6px 0;
+    background: var(--g-panel);
+}
+
+/* 顶行也是落点：拖一个子文件夹上来就是「移回根」。 */
+.lib-sec.lib-sec-top.is-drop {
+    background: color-mix(in srgb, var(--g-accent) 14%, var(--g-panel));
+    border-radius: calc(6px * var(--g-radius));
+    box-shadow: inset 0 0 0 1px var(--g-accent);
+}
+
+.lib-sec.lib-sec-top.is-drop b {
+    color: var(--g-accent);
+}
+
+/* 瓦片定宽 104，列数由容器自己算：floor((宽 + 10) / 114)，至少一列。 */
+.lib-grid {
+    display: grid;
+    flex: none;
+    grid-template-columns: repeat(auto-fill, 104px);
+    gap: 10px;
+    align-content: start;
+    justify-content: start;
+}
+
+/* listbox 只是给辅助技术分组用；本身不占盒子。 */
+.lib-list {
+    display: contents;
+}
+
+/* --- 瓦片 ------------------------------------------------------------------ */
+
+.lib-tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    box-sizing: border-box;
+    width: 104px;
+    padding: 5px;
+    font: inherit;
+    color: var(--g-text);
+    text-align: left;
+    cursor: pointer;
+    user-select: none;
+    background: var(--g-panel-head);
+    border: 1.5px solid var(--g-line-strong);
+    border-radius: calc(10px * var(--g-radius));
+    outline: none;
+    /*
+     * 抬起用 translate、退场用 scale、进场和 FLIP 各走自己的通道 —— 几个独立属性
+     * 各过渡各的，互不打断。
+     */
+    transition:
+        border-color calc(120ms * var(--g-motion)) ease,
+        background calc(120ms * var(--g-motion)) ease,
+        box-shadow calc(120ms * var(--g-motion)) ease,
+        translate calc(120ms * var(--g-motion)) cubic-bezier(0.2, 0, 0, 1),
+        opacity calc(180ms * var(--g-motion)) ease,
+        scale calc(180ms * var(--g-motion)) ease;
+}
+
+.lib-tile:hover {
+    background: var(--g-hover);
+    border-color: color-mix(in srgb, var(--g-accent) 55%, var(--g-line-strong));
+    box-shadow: 0 6px 16px rgb(0 0 0 / calc(22% * var(--g-shadow)));
+    translate: 0 -2px;
+}
+
+/* 选中：描边 + 淡底。多选时每一张都长这样，单选和多选看着是一件事。 */
+.lib-tile.is-selected {
+    background: color-mix(in srgb, var(--g-accent) 12%, var(--g-panel-head));
+    border-color: var(--g-accent);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--g-accent) 28%, transparent);
+}
+
+.lib-tile.is-selected:hover {
+    background: color-mix(in srgb, var(--g-accent) 18%, var(--g-panel-head));
+    box-shadow:
+        0 0 0 2px color-mix(in srgb, var(--g-accent) 28%, transparent),
+        0 6px 16px rgb(0 0 0 / calc(22% * var(--g-shadow)));
+}
+
+.lib-tile.is-dragging {
+    opacity: 0.4;
+}
+
+.lib-tile.is-leaving {
+    pointer-events: none;
+    opacity: 0;
+    scale: 0.9;
+}
+
+/* 进场：scale .92 → 1 + fade，160ms；前 14 张错开（延迟由内联样式给）。 */
+.lib-tile-in {
+    animation: lib-tile-in calc(160ms * var(--g-motion)) cubic-bezier(0.2, 0, 0, 1) both;
+}
+
+@keyframes lib-tile-in {
+    from {
+        opacity: 0;
+        transform: scale(0.92);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+/* 缩略图 4:3，圆角 6，浅底（造型多半透明、深墨，两套主题都用浅底）。 */
+.lib-thumb {
+    position: relative;
+    display: grid;
+    flex: none;
+    place-items: center;
+    box-sizing: border-box;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    color: var(--g-text-dim);
+    background: var(--g-thumb);
+    border-radius: calc(6px * var(--g-radius));
+    transition: opacity calc(120ms * var(--g-motion)) ease;
+}
+
+/* 亮色主题下浅底和白面板几乎同色，描一圈。 */
+:root[data-theme='light'] .lib-thumb {
+    box-shadow: inset 0 0 0 1px var(--g-line);
+}
+
+/* 声音、文件、片段画在深底上：波形、字形和积木都是彩色 / 浅色的。 */
+.lib-thumb.is-sound,
+.lib-thumb.is-file,
+.lib-thumb.is-script {
+    background: var(--g-page);
+}
+
+/*
+ * 粒子：不管深浅主题都是深底。叠加混合的火、光在浅底上几乎看不见，和粒子编辑器
+ * 「深」背景同一个颜色。
+ */
+.lib-thumb.is-particle,
+.lib-preview.is-particle {
+    color: #c9ced8;
+    background: #15181f;
+}
+
+.lib-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    pointer-events: none;
+}
+
+/* 未使用：只压暗缩略图和角标，名字仍是正文色，读得清。 */
+.lib-tile.is-unused .lib-thumb {
+    opacity: 0.55;
+}
+
+/* 波形：一列一根圆头竖线，强调色。 */
+.lib-wave {
+    width: 100%;
+    height: 100%;
+    color: var(--g-accent);
+}
+
+.lib-wave path {
+    stroke: currentcolor;
+    stroke-width: 1;
+    stroke-linecap: round;
+    fill: none;
+}
+
+.lib-tile.is-playing .lib-wave {
+    color: color-mix(in srgb, var(--g-accent) 70%, var(--g-text));
+}
+
+/* 声音 / 文件 / 缺失 的图标位。 */
+.lib-glyph {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    color: var(--g-text-dim);
+}
+
+.lib-glyph svg {
+    width: 28px;
+    height: 28px;
+}
+
+.lib-tile.is-playing .lib-glyph {
+    color: var(--g-accent);
+}
+
+/* 文件类：一个文档形状里写扩展名。 */
+.lib-file-glyph {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 48px;
+    font-family: var(--g-font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--g-text-dim);
+    background: var(--g-panel-head);
+    border: 1.5px solid var(--g-line-strong);
+    border-radius: calc(5px * var(--g-radius));
+}
+
+/* 缺失 / 未下载：淡一点的字形加一行小字，在缩略图里。 */
+.lib-thumb-note {
+    position: absolute;
+    right: 0;
+    bottom: 4px;
+    left: 0;
+    font-size: 10px;
+    color: var(--g-text-dim);
+    text-align: center;
+}
+
+.lib-text {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+
+.lib-name {
+    padding: 0 2px;
+    overflow: hidden;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 15px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.lib-sub {
+    padding: 0 2px;
+    overflow: hidden;
+    font-size: 10px;
+    line-height: 13px;
+    color: var(--g-text-dim);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* 就地改名：和名字行一样高，别让瓦片跳。 */
+.lib-rename {
+    box-sizing: border-box;
+    width: 100%;
+    height: 15px;
+    padding: 0 2px;
+    margin: 0;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 15px;
+    color: var(--g-text);
+    background: var(--g-input);
+    border: 0;
+    border-radius: calc(3px * var(--g-radius));
+    outline: 1px solid var(--g-accent);
+}
+
+/*
+ * 引用角标：缩略图右上角 4/4。它是瓦片的直接孩子而不是缩略图的 —— 列表视图里要
+ * 挪到行尾，藏在 overflow: hidden 的缩略图里就出不来了。
+ */
+.lib-uses {
+    position: absolute;
+    top: 9px;
+    right: 9px;
+    z-index: 1;
+    box-sizing: border-box;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 5px;
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 16px;
+    color: var(--g-on-accent);
+    text-align: center;
+    pointer-events: none;
+    background: var(--g-accent);
+    border-radius: 100px;
+    box-shadow: 0 1px 4px rgb(0 0 0 / calc(30% * var(--g-shadow)));
+    transition: background calc(120ms * var(--g-motion)) ease;
+}
+
+.lib-uses.is-zero {
+    background: var(--g-line-strong);
+}
+
+/* 亮色主题的 --g-line-strong 是浅灰，白字压上去读不出「0」：换深字。 */
+:root[data-theme='light'] .lib-uses.is-zero {
+    color: var(--g-text);
+}
+
+/*
+ * 「更多」：22px 圆钮，放缩略图内右下。
+ * 瓦片 104 宽含 1.5 边和 5 内边距，缩略图 91 宽、4:3 高 68.25，顶在 5：
+ * 5 + 68.25 − 4 − 22 ≈ 47（absolute 相对的是 padding box）。
+ * 只在悬停或选中且面板有焦点时才 display —— 装饰元素不用时不参与布局和绘制。
+ */
+.lib-more {
+    position: absolute;
+    top: 47px;
+    right: 9px;
+    z-index: 2;
+    display: none;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    color: var(--g-text);
+    cursor: pointer;
+    background: var(--g-panel-head);
+    border: 1px solid var(--g-line-strong);
+    border-radius: 50%;
+    box-shadow: 0 1px 4px rgb(0 0 0 / calc(30% * var(--g-shadow)));
+}
+
+.lib-more svg {
+    width: 12px;
+    height: 12px;
+}
+
+.lib-more:hover {
+    color: var(--g-on-accent);
+    background: var(--g-accent);
+    border-color: var(--g-accent);
+}
+
+.lib-tile:hover .lib-more,
+.lib-tile:focus-within .lib-more,
+.lib:focus-within .lib-tile.is-selected .lib-more {
+    display: grid;
+}
+
+/* --- 列表视图：同一副瓦片压成 34 高的一行 ---------------------------------------- */
+
+.lib-grid.is-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.lib-grid.is-list .lib-tile {
+    flex-direction: row;
+    gap: 10px;
+    align-items: center;
+    width: auto;
+    height: 34px;
+    padding: 0 8px;
+    border-width: 1px;
+    border-radius: calc(6px * var(--g-radius));
+}
+
+.lib-grid.is-list .lib-tile:hover {
+    translate: none;
+    box-shadow: none;
+}
+
+.lib-grid.is-list .lib-thumb {
+    width: 26px;
+    height: 26px;
+    aspect-ratio: auto;
+    border-radius: calc(4px * var(--g-radius));
+}
+
+.lib-grid.is-list .lib-glyph {
+    width: 20px;
+    height: 20px;
+}
+
+.lib-grid.is-list .lib-glyph svg {
+    width: 16px;
+    height: 16px;
+}
+
+.lib-grid.is-list .lib-file-glyph {
+    width: 18px;
+    height: 22px;
+    font-size: 6px;
+    border-width: 1px;
+    border-radius: calc(3px * var(--g-radius));
+}
+
+.lib-grid.is-list .lib-thumb-note {
+    display: none;
+}
+
+.lib-grid.is-list .lib-text {
+    flex: 1 1 auto;
+    gap: 1px;
+}
+
+.lib-grid.is-list .lib-uses {
+    position: static;
+    flex: none;
+    margin-left: auto;
+}
+
+.lib-grid.is-list .lib-more {
+    top: 50%;
+    right: 6px;
+    translate: 0 -50%;
+}
+
+/* 列表里角标要给「更多」让位。 */
+.lib-grid.is-list .lib-tile:hover .lib-uses,
+.lib:focus-within .lib-grid.is-list .lib-tile.is-selected .lib-uses {
+    margin-right: 26px;
+}
+
+/* --- 空态 ------------------------------------------------------------------ */
+
+.lib-empty {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 10px;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    font-size: 12.5px;
+    color: var(--g-text-dim);
+    text-align: center;
+}
+
+.lib-empty-note {
+    font-size: 11.5px;
+    line-height: 17px;
+}
+
+/* --- 右详情 ------------------------------------------------------------------ */
+
+.lib-side {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    gap: 12px;
+    width: 236px;
+    padding: 12px;
+    overflow: auto;
+    border-left: 1px solid var(--g-line);
+}
+
+/*
+ * 「换了条目整块淡入一下」不在这儿了。
+ *
+ * CSS 动画只在元素重挂时重放，于是它把「详情列被拆了重建」这种意外放大成一场闪烁
+ * （浮窗里宽度在断点上抖一下就够）。改由 LibraryDetails 用 WAAPI 在条目真的换了时
+ * 放一次，跟渲染次数无关。`lib-fade-in` 留着，大预览还在用。
+ */
+@keyframes lib-fade-in {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+.lib-preview {
+    position: relative;
+    display: grid;
+    flex: none;
+    place-items: center;
+    box-sizing: border-box;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    color: var(--g-text-dim);
+    background: var(--g-thumb);
+    border-radius: calc(8px * var(--g-radius));
+}
+
+:root[data-theme='light'] .lib-preview {
+    box-shadow: inset 0 0 0 1px var(--g-line);
+}
+
+.lib-preview.is-sound,
+.lib-preview.is-file {
+    background: var(--g-page);
+}
+
+.lib-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.lib-preview .lib-glyph {
+    width: 56px;
+    height: 56px;
+}
+
+.lib-preview .lib-glyph svg {
+    width: 48px;
+    height: 48px;
+}
+
+.lib-preview .lib-file-glyph {
+    width: 64px;
+    height: 78px;
+    font-size: 14px;
+}
+
+/* 预览角上的试听键（声音）。 */
+.lib-preview-play {
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    color: var(--g-on-accent);
+    cursor: pointer;
+    background: var(--g-accent);
+    border: 0;
+    border-radius: 50%;
+    box-shadow: 0 1px 4px rgb(0 0 0 / calc(30% * var(--g-shadow)));
+    transition: filter calc(120ms * var(--g-motion)) ease;
+}
+
+.lib-preview-play:hover {
+    filter: brightness(1.1);
+}
+
+.lib-preview-play svg {
+    width: 12px;
+    height: 12px;
+}
+
+.lib-side-name {
+    box-sizing: border-box;
+    width: 100%;
+    height: 30px;
+    padding: 0 10px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--g-text);
+    background: var(--g-input);
+    border: 1px solid transparent;
+    border-radius: calc(8px * var(--g-radius));
+    outline: none;
+    transition: border-color calc(120ms * var(--g-motion)) ease;
+}
+
+.lib-side-name:hover {
+    border-color: var(--g-line-strong);
+}
+
+.lib-side-name:focus {
+    border-color: var(--g-accent);
+}
+
+.lib-kvs {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+}
+
+.lib-kv {
+    display: flex;
+    gap: 8px;
+    justify-content: space-between;
+    font-size: 11.5px;
+    line-height: 18px;
+}
+
+.lib-kv span:first-child {
+    flex: none;
+    color: var(--g-text-dim);
+}
+
+.lib-kv span:last-child {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.lib-uses-block {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    gap: 2px;
+    border-radius: calc(8px * var(--g-radius));
+    transition: box-shadow calc(200ms * var(--g-motion)) ease;
+}
+
+/* 「查看引用」：整块闪一下强调色描边。 */
+.lib-uses-block.is-flash {
+    animation: lib-flash calc(700ms * var(--g-motion)) ease;
+}
+
+@keyframes lib-flash {
+    0%,
+    100% {
+        box-shadow: none;
+    }
+
+    30% {
+        box-shadow: 0 0 0 2px var(--g-accent);
+    }
+}
+
+.lib-uses-head {
+    padding: 0 0 4px;
+    font-size: 11px;
+    color: var(--g-text-dim);
+}
+
+/* --- 多选时的详情：「已选 N 项」+ 一小段清单 + 批量动作 ---------------------------- */
+
+.lib-multi-head {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 11px;
+    color: var(--g-text-dim);
+}
+
+.lib-multi-head b {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--g-text);
+}
+
+.lib-multi-list {
+    display: flex;
+    flex: 0 1 auto;
+    flex-direction: column;
+    gap: 2px;
+    min-height: 0;
+    overflow: auto;
+}
+
+.lib-multi-row {
+    display: flex;
+    flex: none;
+    gap: 8px;
+    align-items: center;
+    height: 26px;
+    padding: 0 4px;
+    border-radius: calc(6px * var(--g-radius));
+}
+
+.lib-multi-more {
+    padding: 2px 4px;
+    font-size: 11px;
+    color: var(--g-text-dim);
+}
+
+/* 18px 的小方块里塞不下「JSON」，照列表视图那份缩一缩。 */
+.lib-multi-row .lib-file-glyph {
+    width: 14px;
+    height: 17px;
+    font-size: 5px;
+    border-width: 1px;
+    border-radius: calc(2px * var(--g-radius));
+}
+
+.lib-uses-head b {
+    font-weight: 600;
+    color: var(--g-text);
+}
+
+.lib-use {
+    display: flex;
+    flex: none;
+    gap: 8px;
+    align-items: center;
+    height: 30px;
+    padding: 0 8px;
+    font: inherit;
+    font-size: 11.5px;
+    color: var(--g-text);
+    text-align: left;
+    white-space: nowrap;
+    cursor: pointer;
+    background: none;
+    border: 0;
+    border-radius: calc(6px * var(--g-radius));
+    transition: background calc(120ms * var(--g-motion)) ease;
+}
+
+.lib-use:hover {
+    background: var(--g-hover);
+}
+
+.lib-use-thumb {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    overflow: hidden;
+    color: var(--g-text-dim);
+    background: var(--g-thumb);
+    border-radius: calc(4px * var(--g-radius));
+}
+
+.lib-use-thumb.is-sound {
+    background: var(--g-page);
+}
+
+.lib-use-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.lib-use-thumb svg {
+    width: 11px;
+    height: 11px;
+}
+
+.lib-use-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.lib-use-where {
+    flex: none;
+    margin-left: auto;
+    font-size: 10.5px;
+    color: var(--g-text-dim);
+}
+
+.lib-actions {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: auto;
+}
+
+.lib-btn-row {
+    display: flex;
+    gap: 6px;
+}
+
+.lib-btn-row > .lib-btn {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.lib-btn {
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+    justify-content: center;
+    height: 28px;
+    padding: 0 12px;
+    font: inherit;
+    font-size: 12px;
+    color: var(--g-text);
+    white-space: nowrap;
+    cursor: pointer;
+    background: var(--g-btn);
+    border: 1px solid var(--g-line-strong);
+    border-radius: calc(8px * var(--g-radius));
+    transition: background calc(120ms * var(--g-motion)) ease, border-color calc(120ms * var(--g-motion)) ease, color calc(120ms * var(--g-motion)) ease, filter calc(120ms * var(--g-motion)) ease;
+}
+
+.lib-btn:hover:not(:disabled) {
+    background: var(--g-hover);
+    border-color: color-mix(in srgb, var(--g-accent) 55%, var(--g-line-strong));
+}
+
+.lib-btn:disabled {
+    cursor: default;
+    opacity: 0.45;
+}
+
+.lib-btn.is-primary {
+    color: var(--g-on-accent);
+    background: var(--g-accent);
+    border-color: var(--g-accent);
+}
+
+.lib-btn.is-primary:hover:not(:disabled) {
+    background: var(--g-accent);
+    border-color: var(--g-accent);
+    filter: brightness(1.08);
+}
+
+/*
+ * 删除跟上面几个按钮一副骨架，只是描边和字是危险色。
+ *
+ * 原来是「无底无框的红字」，在这排实心按钮中间看着像浮在外面的一段文字，
+ * 也说不清它是不是按钮。
+ */
+.lib-btn.is-danger {
+    color: var(--g-danger);
+    background: color-mix(in srgb, var(--g-danger) 10%, var(--g-btn));
+    border-color: color-mix(in srgb, var(--g-danger) 45%, transparent);
+}
+
+.lib-btn.is-danger:hover:not(:disabled) {
+    color: var(--g-on-accent);
+    background: var(--g-danger);
+    border-color: var(--g-danger);
+}
+
+.lib-btn span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* --- 紧凑模式的详情弹层、大预览、拖动浮影（都 portal 到 body） -------------------- */
+
+.lib-pop-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgb(0 0 0 / 45%);
+    animation: lib-fade-in calc(120ms * var(--g-motion)) ease both;
+}
+
+.lib-pop {
+    display: flex;
+    flex-direction: column;
+    width: min(300px, 92vw);
+    max-height: min(560px, 90vh);
+    overflow: hidden;
+    font-size: 12px;
+    color: var(--g-text);
+    background: var(--g-panel);
+    border: 1px solid var(--g-line-strong);
+    border-radius: calc(12px * var(--g-radius));
+    box-shadow: 0 20px 50px rgb(0 0 0 / calc(45% * var(--g-shadow)));
+    animation: lib-pop-in calc(160ms * var(--g-motion)) cubic-bezier(0.2, 0, 0, 1) both;
+}
+
+@keyframes lib-pop-in {
+    from {
+        opacity: 0;
+        transform: scale(0.94);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+.lib-pop .lib-side {
+    flex: 1 1 auto;
+    width: auto;
+    min-height: 0;
+    border-left: 0;
+}
+
+.lib-lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    align-items: center;
+    justify-content: center;
+    padding: 32px;
+    cursor: zoom-out;
+    background: rgb(0 0 0 / 70%);
+    animation: lib-fade-in calc(120ms * var(--g-motion)) ease both;
+}
+
+.lib-lightbox img {
+    max-width: min(90vw, 900px);
+    max-height: 80vh;
+    background: var(--g-thumb);
+    border-radius: calc(10px * var(--g-radius));
+    box-shadow: 0 20px 50px rgb(0 0 0 / calc(45% * var(--g-shadow)));
+    animation: lib-pop-in calc(160ms * var(--g-motion)) cubic-bezier(0.2, 0, 0, 1) both;
+}
+
+.lib-lightbox-name {
+    font-size: 13px;
+    color: var(--g-on-accent);
+}
+
+/* 拖动浮影：84 宽、斜 3 度（独立属性 rotate，浏览器不吃就不转，无伤）。 */
+.lib-ghost {
+    position: fixed;
+    top: -1000px;
+    left: -1000px;
+    z-index: 300;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    box-sizing: border-box;
+    width: 84px;
+    padding: 4px;
+    font-size: 11px;
+    color: var(--g-text);
+    pointer-events: none;
+    background: color-mix(in srgb, var(--g-panel-head) 92%, transparent);
+    border: 1.5px solid var(--g-accent);
+    border-radius: calc(8px * var(--g-radius));
+    box-shadow: 0 8px 20px rgb(0 0 0 / calc(40% * var(--g-shadow)));
+    rotate: -3deg;
+}
+
+.lib-ghost-thumb {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    font-size: 18px;
+    color: var(--g-text-dim);
+    background: var(--g-thumb);
+    border-radius: calc(4px * var(--g-radius));
+}
+
+.lib-ghost.is-sound .lib-ghost-thumb,
+.lib-ghost.is-file .lib-ghost-thumb,
+.lib-ghost.is-script .lib-ghost-thumb {
+    background: var(--g-page);
+}
+
+.lib-ghost-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.lib-ghost-name {
+    padding: 0 2px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* 拖一整批：一摞卡片，上面写着有几项。 */
+.lib-ghost.is-many {
+    align-items: center;
+    box-shadow:
+        4px 4px 0 -1px var(--g-panel-head),
+        4px 4px 0 var(--g-accent),
+        0 8px 20px rgb(0 0 0 / calc(40% * var(--g-shadow)));
+}
+
+.lib-ghost-count {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--g-on-accent);
+    background: var(--g-accent);
+    border-radius: calc(4px * var(--g-radius));
+}
+
+/* --- 非空文件夹怎么删：两个明确的出口 -------------------------------------------- */
+
+.lib-choice {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.lib-choice-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    padding: 4px 2px;
+    color: var(--g-text);
+    cursor: pointer;
+}
+
+.lib-choice-row input {
+    margin: 0;
+    accent-color: var(--g-accent);
+}
+
+/* 危险的那条自己说清楚：颜色只在选中它时才亮起来，平时不喊。 */
+.lib-choice-row.is-danger:has(input:checked) {
+    color: var(--g-danger);
+}
+
+/* --- 响应式 ------------------------------------------------------------------ */
+
+/*
+ * 600 < 宽 < 890：详情不显示，chips 横滚（overflow 已经在 .lib-chips 上）。
+ *
+ * 890 而不是 900：JS 那边（DETAILS_INLINE_IN / _OUT）宽到 900 才把详情挂上、窄到 890
+ * 以下才卸掉，那 10px 是防抖用的迟滞带。这条查询对齐的是**退出**那一头 —— 对齐进入
+ * 那一头的话，891 到 899 之间详情虽然挂着却被 CSS 藏了，菜单里的「详情」也就跟着没了。
+ */
+@container (width < 890px) {
+    .lib-side {
+        display: none;
+    }
+}
+
+/* 宽 ≤ 600：树折成下拉，工具条两行。 */
+@container (width <= 600px) {
+    .lib-tree {
+        display: none;
+    }
+
+    .lib-folder-dd {
+        display: inline-flex;
+    }
+
+    .lib-bar {
+        flex-wrap: wrap;
+        height: auto;
+        padding: 6px 8px;
+        row-gap: 6px;
+    }
+
+    .lib-bar-a > .lib-bar-spacer {
+        display: block;
+    }
+
+    /*
+     * 285 宽的角色组：下拉、搜索、导入要挤在第一行。flex 换行看的是 basis 不是收缩后的
+     * 宽度，所以下拉和搜索的 basis 都要小（80 + 60 + 导入 93 + 间距 < 269），有余量再
+     * 长回去：下拉最多长到自己的内容宽，名字放不下就省略。
+     */
+    .lib-folder-dd {
+        flex: 1 1 64px;
+        min-width: 0;
+        max-width: max-content;
+    }
+
+    .lib-search {
+        flex: 1 1 40px;
+        width: auto;
+        min-width: 40px;
+    }
+
+    /* 第一行的余量给下拉和搜索，别让空白撑着。 */
+    .lib-bar-a > .lib-bar-spacer {
+        flex: 0 0 0;
+    }
+
+    /* 第二行：chips 横滚 + 未使用 + 视图。order 排在 a 段全部之后才会换到下一行。 */
+    .lib-bar-b {
+        display: flex;
+        flex: 1 0 100%;
+        gap: 8px;
+        align-items: center;
+        min-width: 0;
+        order: 20;
+    }
+
+    .lib-chips {
+        flex: 0 1 auto;
+    }
+
+    .lib-main {
+        padding: 8px 10px;
+    }
+
+    .lib-sec.lib-sec-top {
+        top: -8px;
+    }
+}
+
+/* 高 ≤ 260：树折下拉，工具条单行只留搜索 / 导入 /「更多」。 */
+@container (height <= 260px) {
+    .lib-tree,
+    .lib-side,
+    .lib-bar-b {
+        display: none;
+    }
+
+    .lib-folder-dd {
+        display: inline-flex;
+    }
+
+    .lib-more-btn {
+        display: grid;
+    }
+
+    .lib-bar {
+        flex-wrap: nowrap;
+        height: 40px;
+        padding: 0 8px;
+    }
+
+    .lib-bar-a > .lib-bar-spacer {
+        display: block;
+    }
+
+    .lib-search {
+        flex: 1 1 100px;
+        width: auto;
+        min-width: 80px;
+    }
+
+    .lib-main {
+        padding: 6px 10px;
+    }
+
+    .lib-sec.lib-sec-top {
+        top: -6px;
+    }
+}
+
+/* --- 从资源库选一项的弹框（PickDialog） -------------------------------------------
+ *
+ * 网格整个借的是资源面板那份（`.lib-main` / `.lib-tile` 全都现成），所以这儿只有
+ * 一个壳：头、脚、和两条「这里用不上」的收纳。背景层复用 `.lib-pop-backdrop`。
+ * ------------------------------------------------------------------------------ */
+
+.lib-pick {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    width: min(720px, 92vw);
+    height: min(560px, 84vh);
+    overflow: hidden;
+    font-size: 12px;
+    color: var(--g-text);
+    background: var(--g-panel);
+    border: 1px solid var(--g-line-strong);
+    border-radius: calc(12px * var(--g-radius));
+    box-shadow: 0 20px 50px rgb(0 0 0 / calc(45% * var(--g-shadow)));
+    outline: none;
+    animation: lib-pop-in calc(160ms * var(--g-motion)) cubic-bezier(0.2, 0, 0, 1) both;
+}
+
+.lib-pick-head {
+    display: flex;
+    flex: none;
+    gap: 10px;
+    align-items: center;
+    height: 44px;
+    padding: 0 10px 0 14px;
+    border-bottom: 1px solid var(--g-line);
+}
+
+.lib-pick-title {
+    flex: none;
+    font-size: 13.5px;
+    font-weight: 600;
+}
+
+/*
+ * 搜索框在这儿是弹性的：标题和关闭按钮定宽，剩下都给它。
+ * `order` 要归零 —— 它在资源面板的工具条里排第 1 位，照搬过来会被甩到关闭按钮后面。
+ */
+.lib-pick-head .lib-search {
+    flex: 1 1 auto;
+    order: 0;
+    width: auto;
+    max-width: 280px;
+    min-width: 90px;
+    margin-left: auto;
+}
+
+.lib-pick-close {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    color: var(--g-text-dim);
+    cursor: pointer;
+    background: none;
+    border: 0;
+    border-radius: calc(7px * var(--g-radius));
+}
+
+.lib-pick-close:hover {
+    color: var(--g-text);
+    background: var(--g-hover);
+}
+
+.lib-pick-close svg {
+    width: 12px;
+    height: 12px;
+}
+
+/* 网格自己会滚，给它一个能压下去的高度就行。 */
+.lib-pick > .lib-main {
+    min-height: 0;
+}
+
+/*
+ * 弹框只做「挑一个」：排序和瓦片上的「更多」是资源面板的活，这儿收起来。
+ *
+ * 「更多」那条选择器要写够长。把它显出来的是 `.lib-tile:hover .lib-more`，
+ * 三个类的分量，`.lib-pick .lib-more` 只有两个，压不住 —— 鼠标一扫过瓦片就冒出
+ * 一个点了没反应的按钮（它在弹框里接的是空实现）。
+ */
+.lib-pick .lib-sort,
+.lib-pick .lib-grid .lib-tile .lib-more {
+    display: none;
+}
+
+.lib-pick-foot {
+    display: flex;
+    flex: none;
+    gap: 10px;
+    align-items: center;
+    height: 52px;
+    padding: 0 14px;
+    border-top: 1px solid var(--g-line);
+}
+
+.lib-pick-btn {
+    display: inline-flex;
+    flex: none;
+    gap: 6px;
+    align-items: center;
+    height: 30px;
+    padding: 0 14px;
+    font: inherit;
+    font-size: 12.5px;
+    color: var(--g-text-dim);
+    cursor: pointer;
+    background: none;
+    border: 1px solid var(--g-line-strong);
+    border-radius: calc(8px * var(--g-radius));
+}
+
+.lib-pick-btn:hover {
+    color: var(--g-text);
+    background: var(--g-hover);
+}
+
+.lib-pick-btn svg {
+    width: 13px;
+    height: 13px;
+}
+
+/* 「取消」起，右边这一组靠右。 */
+.lib-pick-btn.is-end {
+    margin-left: auto;
+}
+
+.lib-pick-hint {
+    min-width: 0;
+    overflow: hidden;
+    font-size: 12px;
+    color: var(--g-text-faint, var(--g-text-dim));
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.lib-pick-btn.is-primary {
+    color: var(--g-on-accent);
+    background: var(--g-accent);
+    border-color: var(--g-accent);
+}
+
+.lib-pick-btn.is-primary:not(:disabled):hover {
+    filter: brightness(1.1);
+}
+
+.lib-pick-btn:disabled {
+    cursor: default;
+    opacity: 0.45;
+}
+
+/* 粒子卡片：悬停时缩略图上出现「编辑」，点一下进粒子编辑器（双击也行，但很多人想不到） */
+.lib-thumb.is-particle {
+    position: relative;
+}
+
+.lib-edit {
+    position: absolute;
+    bottom: 6px;
+    left: 50%;
+    height: 22px;
+    padding: 0 10px;
+    font: inherit;
+    font-size: 11px;
+    color: var(--g-on-accent);
+    background: var(--g-accent);
+    border: 0;
+    border-radius: 99px;
+    cursor: pointer;
+    opacity: 0;
+    transform: translateX(-50%);
+    transition: opacity calc(120ms * var(--g-motion, 1)) ease;
+}
+
+.lib-tile:hover .lib-edit,
+.lib-edit:focus-visible {
+    opacity: 1;
+}
+
+/* 粒子分组标题上的「新建粒子效果」 */
+.lib-sec-new {
+    display: inline-flex;
+    gap: 4px;
+    align-items: center;
+    height: 22px;
+    margin-left: 8px;
+    padding: 0 8px;
+    font: inherit;
+    font-size: 11px;
+    color: var(--g-text-dim);
+    background: none;
+    border: 1px dashed var(--g-line);
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.lib-sec-new svg {
+    width: 12px;
+    height: 12px;
+}
+
+.lib-sec-new:hover {
+    color: var(--g-text);
+    border-color: var(--g-accent);
+}

@@ -1,0 +1,189 @@
+/* 在文件中搜索：沿用 Ctrl+P 的卡片（file-picker.css），只补输入栏、开关和分组结果。 */
+
+.fsr.file-picker {
+    width: min(720px, 92vw);
+    max-height: 70vh;
+}
+
+.fsr-bar {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    padding-right: 12px;
+}
+
+.fsr-input {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.fsr .file-picker-input {
+    margin-bottom: 8px;
+}
+
+/* 三个开关：和输入框同高的小方块，开着是主色。 */
+.fsr-opt {
+    flex: 0 0 auto;
+    width: 30px;
+    height: 34px;
+    margin-bottom: 8px;
+    padding: 0;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--g-text-dim);
+    cursor: pointer;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: calc(6px * var(--g-radius));
+}
+
+.fsr-opt:hover {
+    color: var(--g-text);
+    background: var(--g-hover);
+}
+
+.fsr-opt.is-on {
+    color: var(--g-accent);
+    background: color-mix(in srgb, var(--g-accent) 16%, transparent);
+    border-color: color-mix(in srgb, var(--g-accent) 45%, transparent);
+}
+
+.fsr-status {
+    display: flex;
+    gap: 12px;
+    min-height: 18px;
+    padding: 0 16px 6px;
+    font-size: 11.5px;
+    color: var(--g-text-dim);
+}
+
+.fsr-status.is-error {
+    color: var(--g-danger);
+}
+
+.fsr-skip {
+    margin-left: auto;
+}
+
+.fsr-list {
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+.fsr-file,
+.fsr-hit {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    width: 100%;
+    font: inherit;
+    font-size: 13px;
+    color: var(--g-text);
+    text-align: left;
+    cursor: pointer;
+    background: none;
+    border: 0;
+    border-radius: calc(6px * var(--g-radius));
+}
+
+/* 文件那一行当分组标题：吸在列表顶上，命中行缩进在它下面。 */
+.fsr-file {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: 5px 10px;
+    background: var(--g-panel);
+}
+
+.fsr-hit {
+    padding: 2px 10px 2px 38px;
+    font-family: Consolas, 'SFMono-Regular', Menlo, monospace;
+    font-size: 12px;
+}
+
+.fsr-file:hover,
+.fsr-hit:hover {
+    background: var(--g-hover);
+}
+
+.fsr-file.is-current,
+.fsr-hit.is-current {
+    background: color-mix(in srgb, var(--g-accent) 18%, var(--g-panel));
+    box-shadow: inset 2px 0 0 var(--g-accent);
+}
+
+.fsr-twisty {
+    flex: 0 0 auto;
+    width: 10px;
+    color: var(--g-text-dim);
+    text-align: center;
+}
+
+.fsr-name {
+    flex: 0 0 auto;
+    font-weight: 600;
+}
+
+.fsr-where {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    font-size: 11px;
+    color: var(--g-text-dim);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.fsr-count {
+    flex: 0 0 auto;
+    min-width: 18px;
+    padding: 0 6px;
+    font-size: 11px;
+    color: var(--g-text-dim);
+    text-align: center;
+    background: var(--g-hover);
+    border-radius: 9px;
+}
+
+.fsr-line {
+    flex: 0 0 auto;
+    min-width: 28px;
+    color: var(--g-text-dim);
+    text-align: right;
+}
+
+.fsr-preview {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: pre;
+}
+
+.fsr-mark {
+    color: inherit;
+    background: color-mix(in srgb, var(--g-accent) 40%, transparent);
+    border-radius: 2px;
+}
+
+/* 底部的键帽提示：只在有地方看的时候才占一行，窄了不换行。 */
+.fsr-foot {
+    display: flex;
+    flex: 0 0 auto;
+    gap: 14px;
+    align-items: center;
+    padding: 7px 16px;
+    font-size: 11px;
+    color: var(--g-text-dim);
+    border-top: 1px solid var(--g-line);
+}
+
+.fsr-foot span {
+    display: inline-flex;
+    gap: 3px;
+    align-items: center;
+}
+
+.fsr-foot kbd:last-of-type {
+    margin-right: 4px;
+}

@@ -1,0 +1,53 @@
+{
+  "name": "@gandi3/vm",
+  "private": true,
+  "version": "0.0.0",
+  "description": "运行时：线程、调度、编译器、积木实现、场景、瓦片地图、动画、输入。fork 自 scratch-vm（经 TurboWarp、Gandi-IDE）。",
+  "license": "MPL-2.0",
+  "main": "./src/index.js",
+  "browser": "./src/index.js",
+  "scripts": {
+    "test": "tap test/unit test/integration",
+    "test:unit": "tap test/unit",
+    "test:integration": "tap test/integration"
+  },
+  "dependencies": {
+    "@turbowarp/json": "0.1.2",
+    "@turbowarp/jszip": "3.12.0",
+    "@turbowarp/nanolog": "0.2.0",
+    "@vernier/godirect": "1.5.0",
+    "acorn": "8.18.0",
+    "ajv": "6.15.0",
+    "atob": "2.1.2",
+    "btoa": "1.2.1",
+    "buffer": "5.7.1",
+    "canvas-toBlob": "1.0.0",
+    "decode-html": "2.0.0",
+    "diff-match-patch": "1.0.4",
+    "events": "3.3.0",
+    "format-message": "6.2.1",
+    "htmlparser2": "3.10.0",
+    "immutable": "3.8.2",
+    "jszip": "3.10.1",
+    "minilog": "3.1.0",
+    "pify": "3.0.0",
+    "scratch-audio": "0.1.0-prerelease.20231221012053",
+    "scratch-sb1-converter": "0.2.7",
+    "scratch-storage": "2.3.284",
+    "scratch-translate-extension-languages": "0.0.20191118205314",
+    "text-encoding": "0.7.0",
+    "uuid": "8.3.2"
+  },
+  "peerDependencies": {
+    "@turbowarp/scratch-svg-renderer": "^1.1.0"
+  },
+  "devDependencies": {
+    "@turbowarp/scratch-svg-renderer": "1.1.0",
+    "adm-zip": "0.4.11",
+    "callsite": "1.0.0",
+    "js-md5": "0.7.3",
+    "pngjs": "3.3.3",
+    "tap": "16.2.0",
+    "tiny-worker": "2.3.0"
+  }
+}

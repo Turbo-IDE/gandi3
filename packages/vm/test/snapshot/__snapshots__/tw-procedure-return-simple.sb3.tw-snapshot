@@ -1,0 +1,219 @@
+// TW Snapshot
+// Input SHA-256: cd516553f3cbf4a41ae9a8bc1f5d06a3392d365226bccdfa294578314f18facb
+
+// Sprite1 script
+(function factoryXYZ(thread) { const target = thread.target; const runtime = target.runtime; const stage = runtime.getTargetForStage();
+const b0 = runtime.getOpcodeFunction("looks_say");
+const b1 = globalState.blockUtility;
+const b2 = stage.variables["`jEk@4|i[#Fk?(8x)AV.-my variable"];
+const $fn = function funXYZ () {
+let a0, a1;
+a0 = {"MESSAGE":"plan 8",}, b1.init(thread, "x", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+if (strEqualsCI(("" + (thread.procedures["Zsimplest"]())), "it works!")) {
+a0 = {"MESSAGE":"pass simplest",}, b1.init(thread, ":", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (strEqualsCI(("" + (thread.procedures["Znesting 1"]())), "42-54")) {
+a0 = {"MESSAGE":"pass nesting1",}, b1.init(thread, "=", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (((+(thread.procedures["Wwarp fib %s#[[0,\"12\"]]"](12)) || 0) === 144)) {
+a0 = {"MESSAGE":"pass fib 12",}, b1.init(thread, "@", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (((+(thread.procedures["Wfactorial %s"](12)) || 0) === 479001600)) {
+a0 = {"MESSAGE":"pass factorial 12",}, b1.init(thread, "]", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+b2.value = (thread.procedures["Zno shadowing 1 %s %s#[[0,\"f\"],[1,\"g\"]]"]("f","g"));
+if (compareEqual(b2.value, "")) {
+a0 = {"MESSAGE":"pass default return value",}, b1.init(thread, "|", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+a0 = {"MESSAGE":"end",}, b1.init(thread, "`", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+retire(); return;
+};
+$fn.rebind = t => { thread = t; };
+return $fn; })
+
+// Sprite1 Zsimplest
+(function factoryXYZ(thread) { const target = thread.target; const runtime = target.runtime; const stage = runtime.getTargetForStage();
+const $fn = function funXYZ_simplest () {
+return "It works!";
+return "";
+};
+$fn.rebind = t => { thread = t; };
+return $fn; })
+
+// Sprite1 Znesting 1
+(function factoryXYZ(thread) { const target = thread.target; const runtime = target.runtime; const stage = runtime.getTargetForStage();
+const $fn = function funXYZ_nesting_1 () {
+inl0: {
+"discard nesting 2";
+break inl0;
+}
+return (("" + (thread.procedures["Znesting 3 %s %s#[[0,\"6\"],[1,\"7\"]]"](6,7))) + ("" + (thread.procedures["Znesting 3 %s %s#[[0,\"-1\"],[1,\"54\"]]"](-1,54))));
+return "";
+};
+$fn.rebind = t => { thread = t; };
+return $fn; })
+
+// Sprite1 Wwarp fib %s
+(function factoryXYZ(thread) { const target = thread.target; const runtime = target.runtime; const stage = runtime.getTargetForStage();
+const $fn = function funXYZ_warp_fib_ (p0) {
+return (thread.procedures["Wfib %s"](p0));
+return "";
+};
+$fn.rebind = t => { thread = t; };
+return $fn; })
+
+// Sprite1 Wfactorial %s
+(function factoryXYZ(thread) { const target = thread.target; const runtime = target.runtime; const stage = runtime.getTargetForStage();
+const $fn = function funXYZ_factorial_ (p0) {
+if (compareGreaterThan(p0, 1)) {
+return ((+p0 || 0) * (+(thread.procedures["Wfactorial %s"](((+p0 || 0) - 1))) || 0));
+}
+return 1;
+return "";
+};
+$fn.rebind = t => { thread = t; };
+return $fn; })
+
+// Sprite1 Zno shadowing 1 %s %s
+(function factoryXYZ(thread) { const target = thread.target; const runtime = target.runtime; const stage = runtime.getTargetForStage();
+const b0 = runtime.getOpcodeFunction("looks_say");
+const b1 = globalState.blockUtility;
+const b2 = stage.variables["`jEk@4|i[#Fk?(8x)AV.-my variable"];
+const $fn = function funXYZ_no_shadowing_1__ (p0,p1) {
+let a0, a1;
+if ((strEqualsCI(("" + p0), "f") && strEqualsCI(("" + p1), "g"))) {
+a0 = {"MESSAGE":"pass shadow check 1",}, b1.init(thread, "aq", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+b2.value = (thread.procedures["Zno shadowing 2 %s %s#[[0,\"1\"],[1,\"2\"]]"](1,2));
+if ((strEqualsCI(("" + p0), "f") && strEqualsCI(("" + p1), "g"))) {
+a0 = {"MESSAGE":"pass shadow check 2",}, b1.init(thread, "au", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+b2.value = (thread.procedures["Zno shadowing 2 %s %s#[[0,\"3\"],[1,\"4\"]]"](3,4));
+if ((strEqualsCI(("" + p0), "f") && strEqualsCI(("" + p1), "g"))) {
+a0 = {"MESSAGE":"pass shadow check 3",}, b1.init(thread, "ax", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+return "";
+};
+$fn.rebind = t => { thread = t; };
+return $fn; })
+
+// Sprite1 Znesting 2
+(function factoryXYZ(thread) { const target = thread.target; const runtime = target.runtime; const stage = runtime.getTargetForStage();
+const $fn = function funXYZ_nesting_2 () {
+return "discard nesting 2";
+return "";
+};
+$fn.rebind = t => { thread = t; };
+return $fn; })
+
+// Sprite1 Znesting 3 %s %s
+(function factoryXYZ(thread) { const target = thread.target; const runtime = target.runtime; const stage = runtime.getTargetForStage();
+const $fn = function funXYZ_nesting_3__ (p0,p1) {
+return ((+p0 || 0) * (+p1 || 0));
+return "";
+};
+$fn.rebind = t => { thread = t; };
+return $fn; })
+
+// Sprite1 Wfib %s
+(function factoryXYZ(thread) { const target = thread.target; const runtime = target.runtime; const stage = runtime.getTargetForStage();
+const $fn = function funXYZ_fib_ (p0) {
+if (compareLessThan(p0, 2)) {
+return p0;
+} else {
+return ((+(thread.procedures["Wfib %s"](((+p0 || 0) - 1))) || 0) + (+(thread.procedures["Wfib %s"](((+p0 || 0) - 2))) || 0));
+}
+return "";
+};
+$fn.rebind = t => { thread = t; };
+return $fn; })
+
+// Sprite1 Zno shadowing 2 %s %s
+(function factoryXYZ(thread) { const target = thread.target; const runtime = target.runtime; const stage = runtime.getTargetForStage();
+const $fn = function funXYZ_no_shadowing_2__ (p0,p1) {
+return "discard shadow 2";
+return "";
+};
+$fn.rebind = t => { thread = t; };
+return $fn; })
+
+// Sprite1 Wwarp fib %s
+(function factoryXYZ(thread) { const target = thread.target; const runtime = target.runtime; const stage = runtime.getTargetForStage();
+const $fn = function funXYZ_warp_fib_ (p0) {
+return (thread.procedures["Wfib %s"](12));
+return "";
+};
+$fn.rebind = t => { thread = t; };
+return $fn; })
+
+// Sprite1 Zno shadowing 1 %s %s
+(function factoryXYZ(thread) { const target = thread.target; const runtime = target.runtime; const stage = runtime.getTargetForStage();
+const b0 = runtime.getOpcodeFunction("looks_say");
+const b1 = globalState.blockUtility;
+const b2 = stage.variables["`jEk@4|i[#Fk?(8x)AV.-my variable"];
+const $fn = function funXYZ_no_shadowing_1__ (p0,p1) {
+let a0, a1;
+if ((true && true)) {
+a0 = {"MESSAGE":"pass shadow check 1",}, b1.init(thread, "aq", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+b2.value = (thread.procedures["Zno shadowing 2 %s %s#[[0,\"1\"],[1,\"2\"]]"](1,2));
+if ((true && true)) {
+a0 = {"MESSAGE":"pass shadow check 2",}, b1.init(thread, "au", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+b2.value = (thread.procedures["Zno shadowing 2 %s %s#[[0,\"3\"],[1,\"4\"]]"](3,4));
+if ((true && true)) {
+a0 = {"MESSAGE":"pass shadow check 3",}, b1.init(thread, "ax", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+return "";
+};
+$fn.rebind = t => { thread = t; };
+return $fn; })
+
+// Sprite1 Znesting 3 %s %s
+(function factoryXYZ(thread) { const target = thread.target; const runtime = target.runtime; const stage = runtime.getTargetForStage();
+const $fn = function funXYZ_nesting_3__ (p0,p1) {
+return 42;
+return "";
+};
+$fn.rebind = t => { thread = t; };
+return $fn; })
+
+// Sprite1 Znesting 3 %s %s
+(function factoryXYZ(thread) { const target = thread.target; const runtime = target.runtime; const stage = runtime.getTargetForStage();
+const $fn = function funXYZ_nesting_3__ (p0,p1) {
+return -54;
+return "";
+};
+$fn.rebind = t => { thread = t; };
+return $fn; })
+
+// Sprite1 Zno shadowing 2 %s %s
+(function factoryXYZ(thread) { const target = thread.target; const runtime = target.runtime; const stage = runtime.getTargetForStage();
+const $fn = function funXYZ_no_shadowing_2__ (p0,p1) {
+return "discard shadow 2";
+return "";
+};
+$fn.rebind = t => { thread = t; };
+return $fn; })
+
+// Sprite1 Zno shadowing 2 %s %s
+(function factoryXYZ(thread) { const target = thread.target; const runtime = target.runtime; const stage = runtime.getTargetForStage();
+const $fn = function funXYZ_no_shadowing_2__ (p0,p1) {
+return "discard shadow 2";
+return "";
+};
+$fn.rebind = t => { thread = t; };
+return $fn; })

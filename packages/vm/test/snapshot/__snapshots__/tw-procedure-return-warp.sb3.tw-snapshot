@@ -1,0 +1,178 @@
+// TW Snapshot
+// Input SHA-256: e652f448fbf09a37afacb03afa9f3448cce43aef06439b58b44aeec73edb0438
+
+// Sprite1 script
+(function factoryXYZ(thread) { const target = thread.target; const runtime = target.runtime; const stage = runtime.getTargetForStage();
+const b0 = numericSlot(stage.variables["Go=PJS7BFXYo_qi2S:kQ"]);
+const $fn = function* genXYZ () {
+b0.v = 0;
+while (true) {
+b0.v = ((b0.v || 0) + 1);
+thread.timer = timer();
+var a0 = Math.max(0, 1000 * -1);
+runtime.requestRedraw();
+thread.stack[0] = "%";
+yield;
+while (thread.timer.timeElapsed() < a0) {
+yield;
+}
+thread.timer = null;
+yield;
+}
+retire(); return;
+};
+$fn.rebind = t => { thread = t; };
+return $fn; })
+
+// Sprite1 script
+(function factoryXYZ(thread) { const target = thread.target; const runtime = target.runtime; const stage = runtime.getTargetForStage();
+const b0 = runtime.getOpcodeFunction("looks_say");
+const b1 = globalState.blockUtility;
+const $fn = function* genXYZ () {
+let a0, a1;
+a0 = {"MESSAGE":"plan 3",}, b1.init(thread, "k", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+yield* thread.procedures["Znon warp"]();
+runtime.stopForTarget(target, thread);
+a0 = {"MESSAGE":"end",}, b1.init(thread, "N", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+retire(); return;
+};
+$fn.rebind = t => { thread = t; };
+return $fn; })
+
+// Sprite1 Znon warp
+(function factoryXYZ(thread) { const target = thread.target; const runtime = target.runtime; const stage = runtime.getTargetForStage();
+const b0 = numericSlot(stage.variables["Go=PJS7BFXYo_qi2S:kQ"]);
+const b1 = runtime.getOpcodeFunction("looks_say");
+const b2 = globalState.blockUtility;
+const $fn = function* genXYZ_non_warp () {
+let a2, a3;
+b0.v = 0;
+for (var a0 = 5; a0 >= 0.5; a0--) {
+thread.timer = timer();
+var a1 = Math.max(0, 1000 * 0);
+runtime.requestRedraw();
+thread.stack[0] = "P";
+yield;
+while (thread.timer.timeElapsed() < a1) {
+yield;
+}
+thread.timer = null;
+yield;
+}
+if ((b0.v === 5)) {
+a2 = {"MESSAGE":"pass non warp 1",}, b2.init(thread, "R", null), a3 = b1(a2, b2);
+if (thread.status !== 0 || isPromise(a3)) compatSyncViolation(a3, thread, "looks_say");
+}
+if (strEqualsCI(("" + (yield* thread.procedures["Wverify runs warp %s"]((yield* thread.procedures["Zverify runs non warp %s"]((yield* thread.procedures["Wverify runs warp %s#[[0,\"abc\"]]"]("abc"))))))), "warp: non warp: warp: abc")) {
+a2 = {"MESSAGE":"pass non warp and warp mix",}, b2.init(thread, "S", null), a3 = b1(a2, b2);
+if (thread.status !== 0 || isPromise(a3)) compatSyncViolation(a3, thread, "looks_say");
+}
+b0.v = 0;
+for (var a4 = 5; a4 >= 0.5; a4--) {
+thread.timer = timer();
+var a5 = Math.max(0, 1000 * 0);
+runtime.requestRedraw();
+thread.stack[0] = "U";
+yield;
+while (thread.timer.timeElapsed() < a5) {
+yield;
+}
+thread.timer = null;
+yield;
+}
+if ((b0.v === 5)) {
+a2 = {"MESSAGE":"pass non warp 2",}, b2.init(thread, "W", null), a3 = b1(a2, b2);
+if (thread.status !== 0 || isPromise(a3)) compatSyncViolation(a3, thread, "looks_say");
+}
+return "";
+};
+$fn.rebind = t => { thread = t; };
+return $fn; })
+
+// Sprite1 Wverify runs warp %s
+(function factoryXYZ(thread) { const target = thread.target; const runtime = target.runtime; const stage = runtime.getTargetForStage();
+const b0 = numericSlot(stage.variables["Go=PJS7BFXYo_qi2S:kQ"]);
+const b1 = runtime.getOpcodeFunction("looks_say");
+const b2 = globalState.blockUtility;
+const $fn = function* genXYZ_verify_runs_warp_ (p0) {
+let a2, a3;
+b0.v = 0;
+for (var a0 = 5; a0 >= 0.5; a0--) {
+thread.timer = timer();
+var a1 = Math.max(0, 1000 * 0);
+runtime.requestRedraw();
+thread.stack[0] = "Y";
+while (thread.timer.timeElapsed() < a1) {
+if (isStuck()) yield;
+}
+thread.timer = null;
+}
+if (!(b0.v === 0)) {
+a2 = {"MESSAGE":"fail did not run warp",}, b2.init(thread, "Z", null), a3 = b1(a2, b2);
+if (thread.status !== 0 || isPromise(a3)) compatSyncViolation(a3, thread, "looks_say");
+}
+return ("warp: " + ("" + p0));
+return "";
+};
+$fn.rebind = t => { thread = t; };
+return $fn; })
+
+// Sprite1 Zverify runs non warp %s
+(function factoryXYZ(thread) { const target = thread.target; const runtime = target.runtime; const stage = runtime.getTargetForStage();
+const b0 = numericSlot(stage.variables["Go=PJS7BFXYo_qi2S:kQ"]);
+const b1 = runtime.getOpcodeFunction("looks_say");
+const b2 = globalState.blockUtility;
+const $fn = function* genXYZ_verify_runs_non_warp (p0) {
+let a2, a3;
+b0.v = 0;
+for (var a0 = 5; a0 >= 0.5; a0--) {
+thread.timer = timer();
+var a1 = Math.max(0, 1000 * 0);
+runtime.requestRedraw();
+thread.stack[0] = "J";
+yield;
+while (thread.timer.timeElapsed() < a1) {
+yield;
+}
+thread.timer = null;
+yield;
+}
+if ((b0.v === 0)) {
+a2 = {"MESSAGE":"fail ran warp",}, b2.init(thread, "L", null), a3 = b1(a2, b2);
+if (thread.status !== 0 || isPromise(a3)) compatSyncViolation(a3, thread, "looks_say");
+}
+return ("non warp: " + ("" + p0));
+return "";
+};
+$fn.rebind = t => { thread = t; };
+return $fn; })
+
+// Sprite1 Wverify runs warp %s
+(function factoryXYZ(thread) { const target = thread.target; const runtime = target.runtime; const stage = runtime.getTargetForStage();
+const b0 = numericSlot(stage.variables["Go=PJS7BFXYo_qi2S:kQ"]);
+const b1 = runtime.getOpcodeFunction("looks_say");
+const b2 = globalState.blockUtility;
+const $fn = function* genXYZ_verify_runs_warp_ (p0) {
+let a2, a3;
+b0.v = 0;
+for (var a0 = 5; a0 >= 0.5; a0--) {
+thread.timer = timer();
+var a1 = Math.max(0, 1000 * 0);
+runtime.requestRedraw();
+thread.stack[0] = "Y";
+while (thread.timer.timeElapsed() < a1) {
+if (isStuck()) yield;
+}
+thread.timer = null;
+}
+if (!(b0.v === 0)) {
+a2 = {"MESSAGE":"fail did not run warp",}, b2.init(thread, "Z", null), a3 = b1(a2, b2);
+if (thread.status !== 0 || isPromise(a3)) compatSyncViolation(a3, thread, "looks_say");
+}
+return ("warp: " + "abc");
+return "";
+};
+$fn.rebind = t => { thread = t; };
+return $fn; })

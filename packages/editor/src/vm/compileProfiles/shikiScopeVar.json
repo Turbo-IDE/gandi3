@@ -1,0 +1,17 @@
+{
+    "id": "shikiScopeVar",
+    "blocks": {
+        "change": {
+            "sync": true
+        },
+        "create": {
+            "sync": true
+        },
+        "get": {
+            "sync": true
+        },
+        "set": {
+            "sync": true
+        }
+    }
+}

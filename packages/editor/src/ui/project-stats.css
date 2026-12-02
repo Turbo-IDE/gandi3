@@ -1,0 +1,99 @@
+/*
+ * 停在作品名上展开的那张统计浮层（ui/ProjectStats.tsx）。
+ *
+ * 数字用等宽数位：一边拖积木一边看着它涨，数字不该左右跳。
+ */
+
+.app-stats {
+    position: relative;
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+}
+
+.app-stats-num {
+    font-variant-numeric: tabular-nums;
+}
+
+/* 单位比数字再淡一档：扫一眼先看见数，回头才去认那是什么。 */
+.app-stats-pop .app-stats-unit {
+    opacity: 0.62;
+}
+
+/*
+ * 浮层从作品名正下方长出来。
+ *
+ * z-index 跟「文件」菜单同一档：顶栏和 .app-body 都不是层叠上下文，两边在同一个层
+ * 里比大小 —— 低于扩展库（60）和浮窗（100~200）就会被盖成只露顶栏里的一条边。
+ */
+.app-stats-pop {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    z-index: 240;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    /* 角色名可以长到没边，浮层不能跟着长：超出的名字打省略号，数字那一列不动。 */
+    min-width: 168px;
+    max-width: 260px;
+    padding: 9px 11px 8px;
+    margin-top: 6px;
+    font-size: 11.5px;
+    color: var(--g-text);
+    background: var(--g-panel);
+    border: 1px solid var(--g-line-strong);
+    border-radius: calc(8px * var(--g-radius));
+    box-shadow: 0 10px 30px rgb(0 0 0 / calc(40% * var(--g-shadow)));
+    animation: app-stats-in calc(120ms * var(--g-motion)) cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/*
+ * 浮层贴着作品名的下沿，中间那 6px 空档自己补上，否则鼠标穿过去时会先离开再进入。
+ * 伪元素铺在负 margin 的位置上，看不见，只负责接住指针。
+ */
+.app-stats-pop::before {
+    position: absolute;
+    top: -7px;
+    right: 0;
+    left: 0;
+    height: 7px;
+    content: '';
+}
+
+@keyframes app-stats-in {
+    from { opacity: 0; transform: translateY(-3px); }
+    to { opacity: 1; transform: none; }
+}
+
+.app-stats-row {
+    display: flex;
+    gap: 4px;
+    align-items: baseline;
+}
+
+/* 名字占掉中间，数字自然贴右 —— 两行的数字对齐，一眼比得出哪个大。 */
+.app-stats-key {
+    /* min-width: 0 是 flex 项目能被压缩的前提，少了它 overflow 根本轮不到出场。 */
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--g-text-dim);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.app-stats-pop .app-stats-num {
+    font-size: 12.5px;
+    font-weight: 600;
+}
+
+/* 角色数和素材体积和上面不是一件事：一条发丝线隔开，字再淡一档。 */
+.app-stats-foot {
+    padding-top: 6px;
+    margin-top: 2px;
+    font-size: 11px;
+    color: var(--g-text-dim);
+    white-space: nowrap;
+    border-top: 1px solid var(--g-line);
+}

@@ -1,0 +1,180 @@
+/* 文件的只读预览：图片、音频、视频、信息卡。盖在编辑区上，颜色一律读 --g-* 令牌。 */
+
+.fm {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    color: var(--g-text);
+    /* 和编辑区同一个底，从代码切到图片深度不跳；用不透明的，背景图再透也不露出下面的编辑器 */
+    background: var(--gf-code, var(--g-bg-solid));
+}
+
+/* 图片：舞台自己滚（100% 时比窗口大），工具条浮在右上角。 */
+.fm.is-image {
+    display: block;
+}
+
+.fm-stage {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    padding: 16px;
+    overflow: auto;
+}
+
+/* margin: auto 在 flex 里是「放得下就居中、放不下就从左上角起滚」，justify-content: center 做不到后半句。 */
+.fm-image {
+    flex: 0 0 auto;
+    margin: auto;
+    /* 棋盘格只衬在图片后面：透明的部分看得出来，不透明的看不见它。 */
+    background:
+        repeating-conic-gradient(rgb(128 128 128 / 22%) 0% 25%, transparent 0% 50%) 0 0 / 16px 16px;
+    border-radius: calc(2px * var(--g-radius));
+    box-shadow: 0 0 0 1px var(--g-line);
+}
+
+/* 适应窗口 / 100%：一个紧凑的分段控件，选中的那一段抬起来。 */
+.fm-tools {
+    position: absolute;
+    top: 10px;
+    right: 14px;
+    z-index: 1;
+    display: flex;
+    gap: 2px;
+    padding: 2px;
+    background: var(--g-panel);
+    border: 1px solid var(--g-line);
+    border-radius: calc(8px * var(--g-radius));
+    box-shadow: 0 2px 8px rgb(0 0 0 / calc(18% * var(--g-shadow)));
+}
+
+.fm-btn {
+    height: 22px;
+    padding: 0 10px;
+    font: inherit;
+    font-size: 11.5px;
+    color: var(--g-text-dim);
+    cursor: pointer;
+    background: transparent;
+    border: 0;
+    border-radius: calc(6px * var(--g-radius));
+    transition: color calc(120ms * var(--g-motion)) ease, background calc(120ms * var(--g-motion)) ease;
+}
+
+.fm-btn:hover {
+    color: var(--g-text);
+    background: var(--g-hover);
+}
+
+.fm-tools .fm-btn.is-on {
+    color: var(--g-text);
+    background: var(--g-hover);
+    box-shadow: inset 0 0 0 1px var(--g-line-strong);
+}
+
+.fm-card .fm-btn {
+    height: 28px;
+    padding: 0 14px;
+    border: 1px solid var(--g-line);
+}
+
+.fm-btn.is-primary {
+    color: var(--g-on-accent);
+    background: var(--g-accent);
+    border-color: transparent;
+}
+
+.fm-btn.is-primary:hover {
+    color: var(--g-on-accent);
+    background: var(--g-accent);
+    filter: brightness(1.1);
+}
+
+/* 音频 / 视频 ------------------------------------------------------------- */
+
+.fm-player {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    align-items: center;
+    width: min(420px, 86%);
+}
+
+.fm-player audio {
+    width: 100%;
+}
+
+.fm-video {
+    max-width: 100%;
+    max-height: 100%;
+    background: #000;
+}
+
+/* 信息卡 ------------------------------------------------------------------ */
+
+.fm-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    align-items: center;
+    width: min(360px, 86%);
+    padding: 22px 24px 20px;
+    background: var(--g-panel);
+    border: 1px solid var(--g-line);
+    border-radius: calc(12px * var(--g-radius));
+    box-shadow: 0 6px 20px rgb(0 0 0 / calc(16% * var(--g-shadow)));
+}
+
+.fm-card-icon .fi {
+    transform: scale(1.9);
+}
+
+.fm-card-icon {
+    display: inline-flex;
+    padding: 8px 0 4px;
+}
+
+.fm-card-name {
+    max-width: 100%;
+    overflow: hidden;
+    font-size: 14px;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.fm-card-info {
+    display: grid;
+    grid-template-columns: 40px 1fr;
+    gap: 6px 12px;
+    width: 100%;
+    padding: 12px 0;
+    margin: 0;
+    font-size: 12px;
+    border-top: 1px solid var(--g-line);
+    border-bottom: 1px solid var(--g-line);
+}
+
+.fm-card-info dt {
+    color: var(--g-text-dim);
+}
+
+.fm-card-info dd {
+    min-width: 0;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.fm-card-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.fm-card-note {
+    font-size: 11.5px;
+    color: var(--g-text-dim);
+}

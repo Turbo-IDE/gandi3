@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <title>Gandi Blocks Perf Bench</title>
+    <script src="../blockly_uncompressed_vertical.js"></script>
+    <script src="../msg/messages.js"></script>
+    <script src="../msg/scratch_msgs.js"></script>
+    <script src="../blocks_vertical/vertical_extensions.js"></script>
+    <script src="../blocks_common/math.js"></script>
+    <script src="../blocks_common/matrix.js"></script>
+    <script src="../blocks_common/note.js"></script>
+    <script src="../blocks_common/text.js"></script>
+    <script src="../blocks_common/colour.js"></script>
+    <script src="../blocks_vertical/control.js"></script>
+    <script src="../blocks_vertical/event.js"></script>
+    <script src="../blocks_vertical/motion.js"></script>
+    <script src="../blocks_vertical/looks.js"></script>
+    <script src="../blocks_vertical/procedures.js"></script>
+    <script src="../blocks_vertical/operators.js"></script>
+    <script src="../blocks_vertical/sound.js"></script>
+    <script src="../blocks_vertical/sensing.js"></script>
+    <script src="../blocks_vertical/data.js"></script>
+    <script src="../blocks_vertical/extensions.js"></script>
+    <script src="../blocks_vertical/default_toolbox.js"></script>
+    <script src="./sb3_import.js"></script>
+    <style>
+      html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; }
+      #blocklyDiv { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+      #panel {
+        position: absolute; z-index: 99; right: 8px; top: 8px; width: 270px;
+        background: rgba(12, 17, 26, 0.92); color: #dbe6f5; border-radius: 6px;
+        font: 12px/1.5 -apple-system, "Segoe UI", system-ui, sans-serif;
+        padding: 10px 12px; box-shadow: 0 2px 12px #0006;
+      }
+      #panel h3 { margin: 0 0 8px; font-size: 12px; font-weight: 600; color: #8fb8ff; }
+      #panel label { display: block; margin: 3px 0; cursor: pointer; }
+      #panel input[type=number] { width: 70px; }
+      #panel button {
+        font: inherit; margin: 3px 4px 3px 0; padding: 3px 9px; cursor: pointer;
+        background: #24324d; color: #dbe6f5; border: 1px solid #3d5075;
+        border-radius: 4px;
+      }
+      #panel button:hover { background: #33456b; }
+      #panel button:disabled { opacity: .5; cursor: default; }
+      #fps { font: 20px/1.1 monospace; color: #7dff9b; }
+      #fps.warn { color: #ffd166; }
+      #fps.bad { color: #ff6b6b; }
+      #stats, #results { font: 11px/1.45 monospace; white-space: pre-wrap; margin-top: 6px; }
+      #stats { color: #9fb3d0; }
+      #results { color: #dbe6f5; max-height: 200px; overflow-y: auto; }
+      #panel hr { border: 0; border-top: 1px solid #2b3a56; margin: 9px 0; }
+      /* Collapsed, the page is just the editor with a small fps readout, so
+         the workspace can be judged by feel rather than by benchmark. */
+      #collapse {
+        position: absolute; right: 6px; top: 6px; margin: 0; padding: 1px 7px;
+        line-height: 1.3;
+      }
+      #panel.mini { width: auto; padding: 6px 42px 6px 10px; }
+      #panel.mini > *:not(#fpsLine):not(#collapse) { display: none; }
+      #panel.mini #fps { font-size: 15px; }
+      #fpsLine { white-space: nowrap; }
+    </style>
+  </head>
+  <body>
+    <div id="blocklyDiv"></div>
+
+    <div id="panel">
+      <button id="collapse" title="收起面板, 只留编辑器">–</button>
+      <h3>Gandi Blocks 性能压测</h3>
+      <div id="fpsLine"><span id="fps">--</span> fps</div>
+      <div id="stats">未加载</div>
+      <hr>
+      <div>
+        积木数
+        <input type="number" id="count" value="8000" min="10" max="40000" step="500">
+        <button id="loadBtn">加载</button>
+      </div>
+      <div style="margin-top:6px">
+        <input type="file" id="sb3File" accept=".sb3" style="width:190px">
+        <div style="color:#8fa3c2;font-size:11px">
+          导入 .sb3 用真实项目测（只读 project.json，不加载素材）
+        </div>
+        <select id="targetSel" style="width:242px;margin-top:4px;display:none">
+        </select>
+      </div>
+      <hr>
+      <label><input type="checkbox" id="cullChk" checked> 屏幕外脚本裁剪</label>
+      <div style="color:#8fa3c2;font-size:11px;margin-top:4px">
+        取消勾选 = 全部保留在 DOM 里
+      </div>
+      <label style="margin-top:6px"><input type="checkbox" id="lineChk">
+        插入预览只画白线</label>
+      <div style="color:#8fa3c2;font-size:11px;margin-top:4px">
+        拖进积木堆时不把预览积木接进树里，下方积木不会被推开
+      </div>
+      <hr>
+      <button id="benchBtn">跑一遍基准</button>
+      <button id="recBtn">录制 6 秒</button>
+      <button id="clearBtn">清空</button>
+      <div style="color:#8fa3c2;font-size:11px;margin-top:2px">
+        点录制后立刻用鼠标拖积木/缩放，结束会打印每帧耗时和热点
+      </div>
+      <div id="results"></div>
+    </div>
+
+    <script>
+'use strict';
+
+var workspace = null;
+var bench = window.bench = {};
+
+/**
+ * Leaf statements, each with the block count it contributes (shadow inputs
+ * included).  A spread of real Scratch blocks rather than one type repeated,
+ * so field and shadow-block costs are represented.
+ */
+var LEAVES = [
+  {cost: 2, xml: function(i) {
+    return '<block type="motion_movesteps"><value name="STEPS">' +
+        '<shadow type="math_number"><field name="NUM">' + (i % 90 + 10) +
+        '</field></shadow></value></block>';
+  }},
+  {cost: 2, xml: function(i) {
+    return '<block type="motion_turnright"><value name="DEGREES">' +
+        '<shadow type="math_number"><field name="NUM">' + (i % 90 + 5) +
+        '</field></shadow></value></block>';
+  }},
+  {cost: 2, xml: function(i) {
+    return '<block type="control_wait"><value name="DURATION">' +
+        '<shadow type="math_number"><field name="NUM">' + (i % 9 + 1) +
+        '</field></shadow></value></block>';
+  }},
+  {cost: 3, xml: function(i) {
+    return '<block type="motion_gotoxy">' +
+        '<value name="X"><shadow type="math_number"><field name="NUM">' +
+        (i % 200 - 100) + '</field></shadow></value>' +
+        '<value name="Y"><shadow type="math_number"><field name="NUM">' +
+        (i % 150 - 75) + '</field></shadow></value></block>';
+  }},
+  {cost: 3, xml: function(i) {
+    return '<block type="looks_sayforsecs">' +
+        '<value name="MESSAGE"><shadow type="text">' +
+        '<field name="TEXT">Hello ' + (i % 50) + '</field></shadow></value>' +
+        '<value name="SECS"><shadow type="math_number">' +
+        '<field name="NUM">2</field></shadow></value></block>';
+  }},
+  {cost: 1, xml: function() {
+    return '<block type="motion_ifonedgebounce"></block>';
+  }}
+];
+
+/** Serialise sibling statements into a <next>-linked chain. */
+function chainXml(nodes) {
+  if (!nodes.length) return '';
+  var head = nodes[0];
+  var rest = chainXml(nodes.slice(1));
+  var open = head.body.slice(0, head.body.length - '</block>'.length);
+  return open + (rest ? '<next>' + rest + '</next>' : '') + '</block>';
+}
+
+/** Build a statement chain of about `budget` blocks, nesting C-blocks. */
+function buildChain(budget, depth, maxDepth, seed) {
+  var nodes = [];
+  var used = 0;
+  var i = seed;
+  while (used < budget) {
+    i++;
+    var remaining = budget - used;
+    if (depth < maxDepth && remaining > 10 && i % 5 === 0) {
+      var inner = buildChain(Math.max(4, Math.floor(remaining / 3)),
+          depth + 1, maxDepth, i * 7);
+      nodes.push({body: '<block type="control_repeat">' +
+          '<value name="TIMES"><shadow type="math_number">' +
+          '<field name="NUM">10</field></shadow></value>' +
+          '<statement name="SUBSTACK">' + chainXml(inner.nodes) +
+          '</statement></block>'});
+      used += 2 + inner.used;
+    } else {
+      var leaf = LEAVES[i % LEAVES.length];
+      if (leaf.cost > remaining) leaf = LEAVES[LEAVES.length - 1];
+      nodes.push({body: leaf.xml(i)});
+      used += leaf.cost;
+    }
+  }
+  return {nodes: nodes, used: used};
+}
+
+/** One script: a hat block plus roughly `target` blocks beneath it. */
+function scriptXml(target) {
+  var chain = buildChain(Math.max(1, target - 1), 0, 2, target);
+  var body = chainXml(chain.nodes);
+  return {
+    xml: '<block type="event_whenflagclicked">' +
+        (body ? '<next>' + body + '</next>' : '') + '</block>',
+    count: chain.used + 1
+  };
+}
+
+/** Build a workspace XML with approximately `total` blocks. */
+bench.buildXml = function(total, perScript, opt_cols) {
+  perScript = perScript || 60;
+  // A 60-block script renders about 1464 units tall, so 900 had every row
+  // overlapping the one below it.  Blocks buried under another script are a
+  // real case, but they should not be the default the benchmark measures.
+  var COL_W = 460, ROW_H = 1600;
+  var scripts = Math.max(1, Math.ceil(total / perScript));
+  // Lay the scripts out in a roughly square block rather than a fixed six
+  // columns.  Six columns is 2760 units wide, which at any sensible zoom is
+  // narrower than the viewport: panning sideways ran off the end of the
+  // project within a few frames and started measuring empty canvas.  Squaring
+  // it up means there is project to pan into in every direction.
+  var cols = opt_cols || Math.max(1, Math.round(Math.sqrt(scripts * ROW_H / COL_W)));
+  var parts = ['<xml xmlns="http://www.w3.org/1999/xhtml">'];
+  var made = 0, col = 0, row = 0;
+  while (made < total) {
+    var s = scriptXml(Math.min(perScript, total - made));
+    made += s.count;
+    parts.push(s.xml.replace('<block type="event_whenflagclicked">',
+        '<block type="event_whenflagclicked" x="' + (40 + col * COL_W) +
+        '" y="' + (40 + row * ROW_H) + '">'));
+    col++;
+    if (col >= cols) { col = 0; row++; }
+  }
+  parts.push('</xml>');
+  return {xml: parts.join(''), count: made, cols: cols,
+    rows: Math.ceil(scripts / cols)};
+};
+
+/**
+ * Build one single script of `total` blocks.  Viewport culling works on whole
+ * top-level stacks, so a project that is one very long script is the case it
+ * cannot help with at all.
+ */
+bench.loadOneStack = function(total) {
+  var s = scriptXml(total);
+  var xml = '<xml xmlns="http://www.w3.org/1999/xhtml">' +
+      s.xml.replace('<block type="event_whenflagclicked">',
+          '<block type="event_whenflagclicked" x="40" y="40">') + '</xml>';
+  var dom = Blockly.Xml.textToDom(xml);
+  var t0 = performance.now();
+  Blockly.Xml.domToWorkspace(dom, workspace);
+  var t1 = performance.now();
+  return {
+    requested: total,
+    actual: workspace.getAllBlocks().length,
+    topBlocks: workspace.getTopBlocks(false).length,
+    loadMs: t1 - t0,
+    domDepth: (function() {
+      var d = 0, el = workspace.getCanvas().querySelector('path');
+      while (el && el !== workspace.getCanvas()) { d++; el = el.parentNode; }
+      return d;
+    })()
+  };
+};
+
+bench.inject = function() {
+  workspace = Blockly.inject('blocklyDiv', {
+    comments: true, frames: true, disable: false, collapse: false,
+    media: '../media/', readOnly: false, scrollbars: true,
+    toolbox: document.getElementById('toolbox-categories') || null,
+    toolboxPosition: 'start', sounds: false,
+    zoom: {controls: true, wheel: true, startScale: 0.675,
+           maxScale: 4, minScale: 0.25, scaleSpeed: 1.1},
+    colours: {fieldShadow: 'rgba(255,255,255,0.3)', dragShadowOpacity: 0.6}
+  });
+  window.workspace = workspace;
+  return true;
+};
+
+bench.load = function(total) {
+  var built = bench.buildXml(total);
+  var dom = Blockly.Xml.textToDom(built.xml);
+  var t0 = performance.now();
+  Blockly.Xml.domToWorkspace(dom, workspace);
+  var t1 = performance.now();
+  return {
+    requested: total,
+    actual: workspace.getAllBlocks().length,
+    topBlocks: workspace.getTopBlocks(false).length,
+    loadMs: t1 - t0
+  };
+};
+
+bench.getMetrics = function(iters) {
+  iters = iters || 30;
+  workspace.getMetrics();
+  var t0 = performance.now();
+  for (var i = 0; i < iters; i++) workspace.getMetrics();
+  var t1 = performance.now();
+  return {iters: iters, totalMs: t1 - t0, perCallMs: (t1 - t0) / iters};
+};
+
+bench.boundingBox = function(iters) {
+  iters = iters || 30;
+  workspace.getBlocksBoundingBox();
+  var t0 = performance.now();
+  for (var i = 0; i < iters; i++) workspace.getBlocksBoundingBox();
+  var t1 = performance.now();
+  return {iters: iters, totalMs: t1 - t0, perCallMs: (t1 - t0) / iters};
+};
+
+// ---------------------------------------------------------------------------
+// Frame-timing driven interaction benchmarks.
+// ---------------------------------------------------------------------------
+
+function fire(type, x, y, target) {
+  (target || document).dispatchEvent(new MouseEvent(type, {
+    bubbles: true, cancelable: true, view: window,
+    clientX: x, clientY: y, button: 0, buttons: type === 'mouseup' ? 0 : 1}));
+}
+
+function runFrames(frames, step) {
+  var times = [], jsTimes = [];
+  var last = performance.now();
+  var i = 0;
+  return new Promise(function(resolve) {
+    function tick() {
+      var now = performance.now();
+      times.push(now - last);
+      last = now;
+      if (i >= frames) {
+        times.shift(); jsTimes.shift();
+        times.sort(function(a, b) { return a - b; });
+        jsTimes.sort(function(a, b) { return a - b; });
+        var sum = times.reduce(function(a, b) { return a + b; }, 0);
+        var jsSum = jsTimes.reduce(function(a, b) { return a + b; }, 0);
+        resolve({
+          frames: times.length,
+          avgMs: sum / times.length,
+          medianMs: times[Math.floor(times.length / 2)],
+          p95Ms: times[Math.floor(times.length * 0.95)],
+          maxMs: times[times.length - 1],
+          fps: 1000 / (sum / times.length),
+          jsAvgMs: jsSum / jsTimes.length,
+          jsP95Ms: jsTimes[Math.floor(jsTimes.length * 0.95)]
+        });
+        return;
+      }
+      var t0 = performance.now();
+      step(i);
+      jsTimes.push(performance.now() - t0);
+      i++;
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  });
+}
+
+/**
+ * Pan the workspace.
+ *
+ * This drives the same code a background drag does -- put the canvas on the
+ * drag surface, scroll once per frame, take it off -- rather than synthesising
+ * mouse events.  Synthetic events start the gesture but the scroll never
+ * lands, so the benchmark measured an idle frame instead of a pan.
+ */
+bench.pan = function(frames, opt_speed) {
+  frames = frames || 90;
+  // Travel per frame.  Dragging hard covers far more ground than the 12px the
+  // first version used, and speed is the whole point: the cost is rasterising
+  // newly exposed area, so a slow pan measures almost nothing.
+  var speed = opt_speed || 60;
+  var before = {x: workspace.scrollX, y: workspace.scrollY};
+  var far = 0;
+  workspace.startDragMetrics = workspace.getMetrics();
+  workspace.setupDragSurface();
+  return runFrames(frames, function(i) {
+    // Sweep back and forth around where it started rather than heading off in
+    // one direction: a monotonic pan runs out of project and ends up measuring
+    // empty canvas.
+    var phase = i * speed / 240;
+    var dx = Math.sin(phase) * 240 * 2;
+    var dy = Math.sin(phase * 0.6) * 240;
+    far = Math.max(far, Math.abs(dx) + Math.abs(dy));
+    workspace.scroll(before.x + dx, before.y + dy);
+  }).then(function(res) {
+    workspace.resetDragSurface();
+    if (workspace.intersectionObserver) {
+      workspace.intersectionObserver.checkForIntersections();
+    }
+    res.movedBy = Math.round(far);
+    if (!res.movedBy) {
+      res.warning = 'the workspace did not move; this number is meaningless';
+    }
+    return res;
+  });
+};
+
+bench.dragBlock = function(frames, blockIndex) {
+  frames = frames || 90;
+  var block = workspace.getTopBlocks(true)[blockIndex || 0];
+  var target = block.getNextBlock() || block;
+  var path = target.svgPath_;
+  var r = path.getBoundingClientRect();
+  var startX = Math.round(r.left + r.width / 2);
+  var startY = Math.round(r.top + r.height / 2);
+  var from = target.getRelativeToSurfaceXY();
+  var moved = 0;
+  fire('mousedown', startX, startY, path);
+  return runFrames(frames, function(i) {
+    fire('mousemove', startX + 40 + Math.sin(i / 6) * 120,
+        startY + Math.cos(i / 9) * 90);
+    // Sample while the drag is live: mouseup returns the block to the start.
+    var at = target.getRelativeToSurfaceXY();
+    moved = Math.max(moved, Math.abs(at.x - from.x) + Math.abs(at.y - from.y));
+  }).then(function(res) {
+    fire('mouseup', startX, startY);
+    res.draggedType = target.type;
+    res.movedBy = Math.round(moved);
+    if (!res.movedBy) {
+      res.warning = 'the block did not move; this number is meaningless';
+    }
+    return res;
+  });
+};
+
+/**
+ * Drag a whole script by its hat block, so the entire stack rides the drag
+ * surface.  This is what a user does when rearranging scripts.
+ */
+bench.dragStack = function(frames, blockIndex) {
+  frames = frames || 90;
+  var block = workspace.getTopBlocks(true)[blockIndex || 0];
+  var path = block.svgPath_;
+  var r = path.getBoundingClientRect();
+  var startX = Math.round(r.left + r.width / 2);
+  var startY = Math.round(r.top + r.height / 2);
+  var from = block.getRelativeToSurfaceXY();
+  var moved = 0;
+  fire('mousedown', startX, startY, path);
+  return runFrames(frames, function(i) {
+    fire('mousemove', startX + 60 + Math.sin(i / 6) * 140,
+        startY + 40 + Math.cos(i / 9) * 100);
+    var at = block.getRelativeToSurfaceXY();
+    moved = Math.max(moved, Math.abs(at.x - from.x) + Math.abs(at.y - from.y));
+  }).then(function(res) {
+    fire('mouseup', startX, startY);
+    res.stackSize = block.getDescendants().length;
+    res.movedBy = Math.round(moved);
+    if (!res.movedBy) {
+      res.warning = 'the stack did not move; this number is meaningless';
+    }
+    return res;
+  });
+};
+
+/**
+ * Drag a block up and down inside its own script, so every move re-searches
+ * the connection database and re-renders the insertion marker.
+ */
+bench.dragWithinStack = function(frames) {
+  frames = frames || 90;
+  var stack = workspace.getTopBlocks(true)[0];
+  var block = stack.getNextBlock();
+  for (var i = 0; i < 6 && block && block.getNextBlock(); i++) {
+    block = block.getNextBlock();
+  }
+  if (!block) return Promise.resolve({skipped: 'stack too short'});
+  var path = block.svgPath_;
+  var r = path.getBoundingClientRect();
+  var startX = Math.round(r.left + r.width / 2);
+  var startY = Math.round(r.top + r.height / 2);
+  var from = block.getRelativeToSurfaceXY();
+  var moved = 0;
+  fire('mousedown', startX, startY, path);
+  return runFrames(frames, function(i) {
+    // Stay close to the stack so a connection candidate is always in range.
+    fire('mousemove', startX + 8 + Math.sin(i / 7) * 12,
+        startY + Math.sin(i / 5) * 160);
+    var at = block.getRelativeToSurfaceXY();
+    moved = Math.max(moved, Math.abs(at.x - from.x) + Math.abs(at.y - from.y));
+  }).then(function(res) {
+    fire('mouseup', startX, startY);
+    res.draggedType = block.type;
+    res.movedBy = Math.round(moved);
+    if (!res.movedBy) {
+      res.warning = 'the block did not move; this number is meaningless';
+    }
+    return res;
+  });
+};
+
+/**
+ * Drag a block while delivering `rate` mousemove events per frame, the way a
+ * 125Hz or 1000Hz mouse does on a 60Hz display.  Blockly handles each move
+ * synchronously, so this is the difference between a benchmark and a hand.
+ */
+bench.dragAtRate = function(frames, rate) {
+  frames = frames || 90;
+  rate = rate || 4;
+  var stack = workspace.getTopBlocks(true)[0];
+  var block = stack.getNextBlock();
+  for (var i = 0; i < 4 && block && block.getNextBlock(); i++) {
+    block = block.getNextBlock();
+  }
+  if (!block) return Promise.resolve({skipped: 'stack too short'});
+  var path = block.svgPath_;
+  var r = path.getBoundingClientRect();
+  var startX = Math.round(r.left + r.width / 2);
+  var startY = Math.round(r.top + r.height / 2);
+  fire('mousedown', startX, startY, path);
+  var t = 0;
+  return runFrames(frames, function() {
+    for (var k = 0; k < rate; k++) {
+      t++;
+      fire('mousemove', startX + 8 + Math.sin(t / 25) * 14,
+          startY + Math.sin(t / 18) * 170);
+    }
+  }).then(function(res) {
+    fire('mouseup', startX, startY);
+    res.movesPerFrame = rate;
+    return res;
+  });
+};
+
+/**
+ * Scroll with the wheel / trackpad.  This path does not use the workspace drag
+ * surface, so it is not the same as dragging the background.
+ */
+bench.wheelScroll = function(frames, perFrame) {
+  frames = frames || 90;
+  perFrame = perFrame || 1;
+  // Aim at whatever is under the cursor, the way a real wheel event arrives.
+  // Dispatching on the canvas looked fast by not scrolling: a wheel gesture
+  // parks the canvas on the drag surface, out of the tree the handler is bound
+  // to, so the events stopped arriving after the first few.  The parent svg is
+  // no better -- the handler is on a <g> inside it, and events do not travel
+  // downwards.
+  var r = workspace.getParentSvg().getBoundingClientRect();
+  var cx = Math.round(r.left + r.width / 2);
+  var cy = Math.round(r.top + r.height / 2);
+  var target = document.elementFromPoint(cx, cy) || workspace.svgGroup_;
+  var before = {x: workspace.scrollX, y: workspace.scrollY};
+  var i = 0;
+  return runFrames(frames, function() {
+    for (var k = 0; k < perFrame; k++) {
+      i++;
+      target.dispatchEvent(new WheelEvent('wheel', {
+        bubbles: true, cancelable: true, view: window,
+        clientX: cx, clientY: cy,
+        deltaX: Math.sin(i / 12) * 14, deltaY: 10, deltaMode: 0
+      }));
+    }
+  }).then(function(res) {
+    res.eventsPerFrame = perFrame;
+    res.movedBy = Math.round(Math.abs(workspace.scrollX - before.x) +
+        Math.abs(workspace.scrollY - before.y));
+    if (!res.movedBy) {
+      res.warning = 'the workspace did not move; this number is meaningless';
+    }
+    return res;
+  });
+};
+
+/** Zoom with ctrl+wheel, the way a trackpad pinch arrives. */
+bench.wheelZoom = function(frames, perFrame) {
+  frames = frames || 60;
+  perFrame = perFrame || 1;
+  // See wheelScroll for why this is not the canvas or the parent svg.
+  var r = workspace.getParentSvg().getBoundingClientRect();
+  var cx = Math.round(r.left + r.width / 2);
+  var cy = Math.round(r.top + r.height / 2);
+  var target = document.elementFromPoint(cx, cy) || workspace.svgGroup_;
+  var half = Math.floor(frames / 2);
+  var startScale = workspace.scale;
+  var peakScale = workspace.scale;
+  var f = 0;
+  return runFrames(frames, function() {
+    f++;
+    for (var k = 0; k < perFrame; k++) {
+      target.dispatchEvent(new WheelEvent('wheel', {
+        bubbles: true, cancelable: true, view: window, ctrlKey: true,
+        clientX: cx, clientY: cy, deltaX: 0,
+        deltaY: f < half ? 25 : -25, deltaMode: 0
+      }));
+    }
+    peakScale = Math.max(peakScale, workspace.scale);
+  }).then(function(res) {
+    res.eventsPerFrame = perFrame;
+    res.scaledBy = +(peakScale / startScale).toFixed(3);
+    if (Math.abs(res.scaledBy - 1) < 0.01) {
+      res.warning = 'the workspace did not zoom; this number is meaningless';
+    }
+    return res;
+  });
+};
+
+/**
+ * Drag a loose block over the middle of a long script, so the insertion marker
+ * keeps re-evaluating where it would land.  This is the case a user hits when
+ * dropping a block into a long stack, and it is a different cost from moving
+ * the dragged block around empty canvas.
+ */
+bench.dragIntoStack = function(frames) {
+  frames = frames || 90;
+  var tops = workspace.getTopBlocks(true);
+  // The longest stack is the target; a separate one-block script is the thing
+  // being dragged.
+  var longest = null, longestLen = 0;
+  for (var i = 0; i < tops.length; i++) {
+    var n = tops[i].getDescendants().length;
+    if (n > longestLen) { longestLen = n; longest = tops[i]; }
+  }
+  if (!longest) return Promise.resolve({skipped: 'no stacks'});
+
+  var loose = workspace.newBlock('motion_ifonedgebounce');
+  loose.initSvg();
+  loose.render();
+  // Park it to the left of the stack's top, in workspace units.
+  var anchor = longest.getRelativeToSurfaceXY();
+  var gap = 400;
+  loose.moveBy(anchor.x - gap, anchor.y + 60);
+
+  var r = loose.svgPath_.getBoundingClientRect();
+  var startX = Math.round(r.left + r.width / 2);
+  var startY = Math.round(r.top + r.height / 2);
+  // The mouse moves in screen pixels, the block in workspace units, so the
+  // sweep has to be scaled or the block never reaches the stack.
+  var scale = workspace.scale;
+  var from = loose.getRelativeToSurfaceXY();
+  var moved = 0;
+  var markerFrames = 0;
+  fire('mousedown', startX, startY, loose.svgPath_);
+  return runFrames(frames, function(i) {
+    // Sweep down the stack's left edge, staying inside the snap radius.
+    fire('mousemove', startX + gap * scale + Math.sin(i / 9) * 10,
+        startY + i * 6 * scale);
+    var at = loose.getRelativeToSurfaceXY();
+    moved = Math.max(moved, Math.abs(at.x - from.x) + Math.abs(at.y - from.y));
+    if (Blockly.insertionMarker_ ||
+        (workspace.currentGesture_ && workspace.currentGesture_.blockDragger_ &&
+         workspace.currentGesture_.blockDragger_.draggedConnectionManager_ &&
+         workspace.currentGesture_.blockDragger_.draggedConnectionManager_
+             .insertionMarker_)) {
+      markerFrames++;
+    }
+  }).then(function(res) {
+    fire('mouseup', startX + gap * scale, startY + frames * 6 * scale);
+    res.stackSize = longestLen;
+    res.movedBy = Math.round(moved);
+    res.framesWithMarker = markerFrames;
+    if (!res.movedBy) {
+      res.warning = 'the block did not move; this number is meaningless';
+    }
+    return res;
+  });
+};
+
+bench.zoom = function(frames) {
+  frames = frames || 40;
+  var half = Math.floor(frames / 2);
+  var i = 0;
+  return runFrames(frames, function() {
+    workspace.zoomCenter(i < half ? -1 : 1);
+    i++;
+  });
+};
+
+bench.editField = function(iters) {
+  iters = iters || 30;
+  var blocks = workspace.getAllBlocks();
+  var field = null;
+  for (var i = 0; i < blocks.length; i++) {
+    if (blocks[i].type === 'math_number' && blocks[i].getField('NUM')) {
+      field = blocks[i].getField('NUM');
+      break;
+    }
+  }
+  if (!field) return {skipped: 'no math_number'};
+  var t0 = performance.now();
+  for (var j = 0; j < iters; j++) field.setText(String(100 + j));
+  var t1 = performance.now();
+  return {iters: iters, totalMs: t1 - t0, perEditMs: (t1 - t0) / iters};
+};
+
+bench.createStack = function(size) {
+  size = size || 30;
+  var built = scriptXml(size);
+  var dom = Blockly.Xml.textToDom('<xml>' + built.xml + '</xml>');
+  var t0 = performance.now();
+  var block = Blockly.Xml.domToBlock(dom.firstElementChild, workspace);
+  var t1 = performance.now();
+  block.dispose(false, false);
+  return {size: built.count, createMs: t1 - t0};
+};
+
+bench.deleteStack = function() {
+  var stack = workspace.getTopBlocks(true)[0];
+  var size = stack.getDescendants().length;
+  var t0 = performance.now();
+  stack.dispose(false, false);
+  var t1 = performance.now();
+  return {stackSize: size, deleteMs: t1 - t0};
+};
+
+bench.domStats = function() {
+  var canvas = workspace.getCanvas();
+  return {
+    total: canvas.querySelectorAll('*').length,
+    paths: canvas.querySelectorAll('path').length,
+    texts: canvas.querySelectorAll('text').length,
+    groups: canvas.querySelectorAll('g').length
+  };
+};
+
+/**
+ * Put the view back to a known scale and scroll position.  Each measurement
+ * leaves the workspace somewhere different, and how much content is on screen
+ * dominates every number here, so benchmarks must reset between runs.
+ */
+bench.resetView = function() {
+  workspace.setScale(0.675);
+  workspace.scrollX = -40;
+  workspace.scrollY = -40;
+  workspace.translate(-40, -40);
+  return new Promise(function(resolve) {
+    setTimeout(function() { resolve(bench.domStats()); }, 400);
+  });
+};
+
+/**
+ * Force every stack back into the document with its labels restored, so two
+ * points in time can be compared without the viewport state differing.
+ */
+bench.restoreAll = function() {
+  var tops = workspace.getTopBlocks(false);
+  for (var i = 0; i < tops.length; i++) {
+    if (tops[i].setIntersects) tops[i].setIntersects(true);
+    if (tops[i].setTailCull) tops[i].setTailCull(-Infinity, Infinity);
+    if (tops[i].setLabelsHidden) tops[i].setLabelsHidden(false);
+  }
+  return {
+    tops: tops.length,
+    texts: workspace.getCanvas().querySelectorAll('text').length,
+    paths: workspace.getCanvas().querySelectorAll('path').length
+  };
+};
+
+/** How many top-level stacks the viewport logic currently considers hidden. */
+bench.hiddenStacks = function() {
+  var n = 0;
+  var tops = workspace.getTopBlocks(false);
+  for (var i = 0; i < tops.length; i++) {
+    if (tops[i].intersects_ === false) n++;
+  }
+  return n;
+};
+
+// ---------------------------------------------------------------------------
+// Recorder.  Measures frames while a human drives the editor, and attributes
+// JavaScript time to the Blockly functions that matter during a drag or zoom,
+// so a slow gesture on real hardware can be diagnosed without guessing.
+// ---------------------------------------------------------------------------
+
+var profile = {active: false, marks: {}, frames: []};
+
+/** Set while a benchmark runs, so the panel stops polling and competing. */
+var benchmarkRunning = false;
+
+/**
+ * Wrap fn so its time lands in profile.marks[label].  Times are inclusive:
+ * gesture.handleMove contains blockDragger.dragBlock contains the connection
+ * search, so read the list as a nesting rather than a partition.
+ */
+function instrument(obj, name, label) {
+  if (!obj || typeof obj[name] !== 'function' || obj[name].__wrapped) return;
+  var original = obj[name];
+  var wrapped = function() {
+    if (!profile.active) return original.apply(this, arguments);
+    var t0 = performance.now();
+    try {
+      return original.apply(this, arguments);
+    } finally {
+      var m = profile.marks[label] || (profile.marks[label] = {ms: 0, n: 0});
+      m.ms += performance.now() - t0;
+      m.n++;
+    }
+  };
+  wrapped.__wrapped = true;
+  obj[name] = wrapped;
+}
+
+function installInstrumentation() {
+  if (typeof Blockly === 'undefined') return;
+  instrument(Blockly.Gesture && Blockly.Gesture.prototype, 'handleMove',
+      'gesture.handleMove');
+  instrument(Blockly.BlockDragger && Blockly.BlockDragger.prototype, 'dragBlock',
+      'blockDragger.dragBlock');
+  instrument(Blockly.InsertionMarkerManager &&
+      Blockly.InsertionMarkerManager.prototype, 'update',
+      'insertionMarker.update');
+  instrument(Blockly.InsertionMarkerManager &&
+      Blockly.InsertionMarkerManager.prototype, 'getCandidate_',
+      'connection search');
+  instrument(Blockly.BlockSvg && Blockly.BlockSvg.prototype, 'render',
+      'block.render');
+  instrument(Blockly.IntersectionObserver &&
+      Blockly.IntersectionObserver.prototype, 'checkForIntersections',
+      'viewport check');
+  instrument(Blockly.WorkspaceSvg && Blockly.WorkspaceSvg.prototype, 'zoom',
+      'workspace.zoom');
+  instrument(Blockly.WorkspaceSvg && Blockly.WorkspaceSvg.prototype,
+      'getMetrics', 'getMetrics');
+}
+
+/**
+ * Record for `seconds` while the user interacts, then report.
+ * @param {number} seconds How long to record.
+ * @return {!Promise<!Object>} Frame statistics and JS attribution.
+ */
+bench.record = function(seconds) {
+  seconds = seconds || 6;
+  installInstrumentation();
+  profile.marks = {};
+  profile.frames = [];
+  profile.active = true;
+  var last = performance.now();
+  var deadline = last + seconds * 1000;
+  return new Promise(function(resolve) {
+    function tick(now) {
+      profile.frames.push(now - last);
+      last = now;
+      if (now >= deadline) {
+        profile.active = false;
+        var f = profile.frames.slice(1).sort(function(a, b) { return a - b; });
+        var sum = f.reduce(function(a, b) { return a + b; }, 0);
+        var marks = [];
+        for (var k in profile.marks) {
+          marks.push({what: k, msPerFrame: profile.marks[k].ms / f.length,
+                      calls: profile.marks[k].n});
+        }
+        marks.sort(function(a, b) { return b.msPerFrame - a.msPerFrame; });
+        resolve({
+          seconds: seconds,
+          frames: f.length,
+          avgMs: sum / f.length,
+          medianMs: f[Math.floor(f.length / 2)],
+          p95Ms: f[Math.floor(f.length * 0.95)],
+          maxMs: f[f.length - 1],
+          fps: 1000 / (sum / f.length),
+          slowFrames: f.filter(function(x) { return x > 20; }).length,
+          js: marks,
+          blocks: workspace ? workspace.getAllBlocks().length : 0,
+          scale: workspace ? +workspace.scale.toFixed(3) : 0,
+          dpr: window.devicePixelRatio,
+          viewport: window.innerWidth + 'x' + window.innerHeight,
+          domNodes: workspace ? bench.domStats().total : 0
+        });
+        return;
+      }
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  });
+};
+
+/**
+ * Move the view so the top-left of the blocks is in the corner of the
+ * viewport.
+ */
+bench.scrollToBlocks = function() {
+  var box = workspace.getBlocksBoundingBox();
+  if (!box.width && !box.height) {
+    return;
+  }
+  var metrics = workspace.getMetrics();
+  workspace.scrollX = 20 - box.x * workspace.scale;
+  workspace.scrollY = 20 - box.y * workspace.scale;
+  workspace.translate(workspace.scrollX + metrics.absoluteLeft,
+      workspace.scrollY + metrics.absoluteTop);
+  if (workspace.intersectionObserver) {
+    workspace.intersectionObserver.checkForIntersections();
+  }
+};
+
+/** Names and block counts of the targets in the last imported project. */
+bench.listTargets = function() {
+  var project = bench.lastProject;
+  if (!project) return [];
+  return (project.targets || []).map(function(t, i) {
+    return {index: i, name: t.name,
+            blocks: Object.keys(t.blocks || {}).length};
+  });
+};
+
+/**
+ * Load a .sb3 into the workspace, so performance can be measured against a
+ * real project instead of a synthetic one.
+ * @param {!ArrayBuffer} buffer The file's contents.
+ * @param {number=} opt_targetIndex Which target to load, -1 (default) for all.
+ * @return {!Promise<!Object>} Load timing and conversion statistics.
+ */
+bench.importSb3 = function(buffer, opt_targetIndex) {
+  var targetIndex = opt_targetIndex === undefined ? -1 : opt_targetIndex;
+  var loaded = buffer ? Sb3Import.readProject(buffer) :
+      Promise.resolve(bench.lastProject);
+  return loaded.then(function(project) {
+    bench.lastProject = project;
+    var converted = Sb3Import.projectToXml(project, targetIndex);
+    var dom = Blockly.Xml.textToDom(converted.xml);
+    workspace.clear();
+    // Every createVariable refreshes the toolbox, rebuilding the whole
+    // flyout.  Blockly has a switch for exactly this; re-enabling it triggers
+    // one clean rebuild, where stubbing the method left the flyout half built.
+    workspace.setToolboxRefreshEnabled(false);
+    var t0 = performance.now();
+    try {
+      Blockly.Xml.domToWorkspace(dom, workspace);
+    } finally {
+      workspace.setToolboxRefreshEnabled(true);
+    }
+    var t1 = performance.now();
+    var counts = converted.stats.unknownOpcodes;
+    var unknown = Object.keys(counts)
+        .sort(function(a, b) { return counts[b] - counts[a]; })
+        .slice(0, 8)
+        .map(function(op) { return op + ' x' + counts[op]; });
+    // Scripts sit wherever the project put them, which is rarely near the
+    // origin, so move the view onto them instead of showing empty canvas.
+    bench.scrollToBlocks();
+    return {
+      loadMs: t1 - t0,
+      blocks: workspace.getAllBlocks().length,
+      topBlocks: workspace.getTopBlocks(false).length,
+      targets: converted.stats.targets,
+      convertedBlocks: converted.stats.converted,
+      skippedByOpcode: converted.stats.skippedByOpcode,
+      unknownOpcodes: unknown
+    };
+  });
+};
+
+bench.ready = true;
+
+// ---------------------------------------------------------------------------
+// Interactive control panel.
+// ---------------------------------------------------------------------------
+
+var $ = function(id) { return document.getElementById(id); };
+var HEADLESS = location.search.indexOf('headless') != -1;
+if (HEADLESS) $('panel').style.display = 'none';
+
+// Collapsing the panel leaves a plain editor with an fps readout, for judging
+// how the workspace feels rather than running benchmarks against it.
+// ?editor starts collapsed.
+(function panelToggle() {
+  var panel = $('panel');
+  var button = $('collapse');
+  function setMini(mini) {
+    panel.className = mini ? 'mini' : '';
+    button.textContent = mini ? '≡' : '–';
+    button.title = mini ? '展开压测面板' : '收起面板, 只留编辑器';
+  }
+  setMini(location.search.indexOf('editor') != -1);
+  button.addEventListener('click', function() {
+    setMini(panel.className != 'mini');
+  });
+})();
+
+// Give a visitor a usable editor straight away, rather than a blank page that
+// only comes alive after pressing a button.  Headless drivers inject
+// themselves, so they opt out.
+if (!HEADLESS) {
+  bench.inject();
+  setTimeout(function() { refreshStats(); }, 200);
+}
+
+(function fpsMeter() {
+  if (HEADLESS) return;
+  var frames = 0, last = performance.now(), el = $('fps');
+  function tick(now) {
+    frames++;
+    if (now - last >= 500) {
+      var fps = Math.round(frames * 1000 / (now - last));
+      el.textContent = fps;
+      el.className = fps >= 50 ? '' : (fps >= 25 ? 'warn' : 'bad');
+      frames = 0; last = now;
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+})();
+
+function refreshStats() {
+  if (!workspace) return;
+  var dom = bench.domStats();
+  $('stats').textContent =
+      workspace.getAllBlocks().length + ' 积木 / ' +
+      workspace.getTopBlocks(false).length + ' 脚本\n' +
+      dom.total + ' 个 DOM 节点在渲染（' + dom.texts + ' 个文字）\n' +
+      '缩放 ' + workspace.scale.toFixed(2) + 'x  屏幕外 ' +
+      bench.hiddenStacks() + ' 个脚本';
+}
+
+function log(text) {
+  $('results').textContent += text + '\n';
+  $('results').scrollTop = $('results').scrollHeight;
+}
+
+$('cullChk').onchange = function() {
+  if (!workspace) return;
+  if (workspace.intersectionObserver &&
+      workspace.intersectionObserver.setEnabled) {
+    workspace.intersectionObserver.setEnabled($('cullChk').checked);
+  } else {
+    log('该构建没有裁剪开关');
+  }
+  setTimeout(refreshStats, 200);
+};
+$('lineChk').onchange = function() {
+  if (!Blockly.InsertionMarkerManager ||
+      Blockly.InsertionMarkerManager.LINE_PREVIEW === undefined) {
+    log('该构建没有白线预览开关');
+    return;
+  }
+  Blockly.InsertionMarkerManager.LINE_PREVIEW = $('lineChk').checked;
+  log('插入预览：' + ($('lineChk').checked ? '只画白线' : '接入预览积木'));
+};
+
+$('clearBtn').onclick = function() { $('results').textContent = ''; };
+
+$('sb3File').onchange = function(e) {
+  var file = e.target.files && e.target.files[0];
+  if (!file) return;
+  log('读取 ' + file.name + ' (' + Math.round(file.size / 1024) + ' KB)…');
+  file.arrayBuffer().then(function(buffer) {
+    if (!workspace) bench.inject();
+    return bench.importSb3(buffer);
+  }).then(function(r) {
+    reportImport(r);
+    fillTargets();
+  }).catch(function(err) {
+    log('导入失败: ' + err.message);
+  });
+};
+
+function reportImport(r) {
+  log('导入 ' + r.blocks + ' 个积木 / ' + r.topBlocks + ' 个脚本 / ' +
+      r.targets + ' 个角色：' + r.loadMs.toFixed(0) + ' ms');
+  if (r.skippedByOpcode) {
+    log('跳过 ' + r.skippedByOpcode + ' 个当前构建不认识的积木：');
+    r.unknownOpcodes.forEach(function(o) { log('  ' + o); });
+  }
+  setTimeout(refreshStats, 300);
+}
+
+/** Offer one target at a time, which is how the real editor shows them. */
+function fillTargets() {
+  var targets = bench.listTargets();
+  var sel = $('targetSel');
+  if (!targets.length) { sel.style.display = 'none'; return; }
+  sel.innerHTML = '';
+  var all = document.createElement('option');
+  all.value = '-1';
+  all.textContent = '全部角色（' + targets.length + '）';
+  sel.appendChild(all);
+  targets.forEach(function(t) {
+    var o = document.createElement('option');
+    o.value = String(t.index);
+    o.textContent = t.name + '（' + t.blocks + ' 积木)';
+    sel.appendChild(o);
+  });
+  sel.style.display = 'block';
+}
+
+$('targetSel').onchange = function() {
+  var index = Number($('targetSel').value);
+  log('切换到：' + $('targetSel').selectedOptions[0].textContent);
+  bench.importSb3(null, index).then(reportImport).catch(function(err) {
+    log('切换失败: ' + err.message);
+  });
+};
+
+$('recBtn').onclick = function() {
+  if (!workspace) { log('先加载积木'); return; }
+  $('recBtn').disabled = true;
+  $('recBtn').textContent = '录制中…现在操作';
+  bench.record(6).then(function(r) {
+    $('recBtn').disabled = false;
+    $('recBtn').textContent = '录制 6 秒';
+    log('=== 录制结果 ===');
+    log(r.blocks + ' 积木  缩放 ' + r.scale + '  DPR ' + r.dpr +
+        '  视口 ' + r.viewport);
+    log('DOM ' + r.domNodes + ' 节点');
+    log('帧: 平均 ' + r.avgMs.toFixed(1) + 'ms (' + r.fps.toFixed(0) +
+        ' fps)  中位 ' + r.medianMs.toFixed(1) +
+        '  p95 ' + r.p95Ms.toFixed(1) + '  最差 ' + r.maxMs.toFixed(0));
+    log('超过 20ms 的帧: ' + r.slowFrames + ' / ' + r.frames);
+    if (!r.js.length) {
+      log('（这段时间内 JS 热点没有被触发）');
+    } else {
+      log('JS 热点（含子调用，从外到内嵌套）:');
+    }
+    for (var i = 0; i < r.js.length; i++) {
+      if (r.js[i].msPerFrame < 0.05) continue;
+      log('  ' + r.js[i].what.padEnd(24) +
+          r.js[i].msPerFrame.toFixed(2) + ' ms/帧  ×' + r.js[i].calls);
+    }
+    window.lastRecording = r;
+    log('（完整数据在 console 里：window.lastRecording）');
+  });
+};
+
+$('loadBtn').onclick = function() {
+  var n = Number($('count').value) || 1000;
+  $('loadBtn').disabled = true;
+  $('stats').textContent = '正在生成 ' + n + ' 个积木...';
+  setTimeout(function() {
+    if (workspace) { workspace.dispose(); $('blocklyDiv').innerHTML = ''; }
+    bench.inject();
+    var res = bench.load(n);
+    log('加载 ' + res.actual + ' 个积木：' + res.loadMs.toFixed(0) + ' ms');
+    $('loadBtn').disabled = false;
+    setTimeout(refreshStats, 250);
+  }, 30);
+};
+
+$('benchBtn').onclick = function() {
+  if (!workspace) { log('先加载积木'); return; }
+  $('benchBtn').disabled = true;
+  benchmarkRunning = true;
+  log('--- ' + workspace.getAllBlocks().length + ' 积木 ---');
+  var startScale = workspace.scale;
+  bench.pan(90).then(function(r) {
+    log('平移  ' + r.avgMs.toFixed(1) + ' ms/帧 (' + r.fps.toFixed(0) + ' fps)' +
+        (r.warning ? '  ⚠ ' + r.warning : ''));
+    return bench.dragBlock(90);
+  }).then(function(r) {
+    log('拖动  ' + r.avgMs.toFixed(1) + ' ms/帧 (' + r.fps.toFixed(0) +
+        ' fps, p95 ' + r.p95Ms.toFixed(1) + ')' +
+        (r.warning ? '  ⚠ ' + r.warning : ''));
+    return bench.zoom(40);
+  }).then(function(r) {
+    log('缩放  ' + r.avgMs.toFixed(1) + ' ms/帧 (' + r.fps.toFixed(0) + ' fps)');
+    var edit = bench.editField(30);
+    if (!edit.skipped) log('改字段 ' + edit.perEditMs.toFixed(2) + ' ms/次');
+    log('建 30 积木 ' + bench.createStack(30).createMs.toFixed(1) + ' ms');
+    workspace.setScale(startScale);
+    benchmarkRunning = false;
+    $('benchBtn').disabled = false;
+    setTimeout(refreshStats, 250);
+  });
+};
+
+if (!HEADLESS) {
+  setInterval(function() {
+    if (workspace && !benchmarkRunning) refreshStats();
+  }, 700);
+}
+    </script>
+  </body>
+</html>

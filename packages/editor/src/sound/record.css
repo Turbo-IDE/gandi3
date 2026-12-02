@@ -1,0 +1,130 @@
+/* Recording a sound. */
+
+.record-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgb(0 0 0 / 45%);
+}
+
+.record {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    width: min(520px, 92vw);
+    padding: 20px;
+    background: var(--g-panel);
+    border: 1px solid var(--g-line-strong);
+    border-radius: calc(12px * var(--g-radius));
+    box-shadow: 0 20px 50px rgb(0 0 0 / calc(45% * var(--g-shadow)));
+}
+
+.record-head {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--g-text);
+}
+
+.record-error {
+    padding: 8px 10px;
+    font-size: 12px;
+    color: #fff;
+    background: var(--g-danger);
+    border-radius: calc(8px * var(--g-radius));
+}
+
+.record-hint {
+    font-size: 12px;
+    color: var(--g-text-dim);
+    text-align: center;
+}
+
+/* How loud the microphone is hearing, while recording. */
+.record-meter {
+    height: 10px;
+    overflow: hidden;
+    background: var(--g-page);
+    border: 1px solid var(--g-line-strong);
+    border-radius: 100px;
+}
+
+.record-meter-fill {
+    height: 100%;
+    background: var(--g-accent);
+    transition: width calc(0.06s * var(--g-motion)) linear;
+}
+
+.record-button {
+    align-self: center;
+    padding: 10px 28px;
+    font: inherit;
+    font-size: 13px;
+    color: #fff;
+    background: var(--g-accent);
+    border: 0;
+    border-radius: 100px;
+    cursor: pointer;
+}
+
+.record-button.is-on {
+    background: var(--g-danger);
+}
+
+.record-wave {
+    width: 100%;
+    height: 90px;
+    background: var(--g-page);
+    border: 1px solid var(--g-line);
+    border-radius: calc(8px * var(--g-radius));
+}
+
+.record-trim {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.record-trim label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--g-text-dim);
+}
+
+.record-trim input {
+    flex: 1 1 auto;
+}
+
+.record-foot {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.record-foot button {
+    padding: 8px 20px;
+    font: inherit;
+    font-size: 13px;
+    border-radius: calc(8px * var(--g-radius));
+    cursor: pointer;
+}
+
+.record-foot .is-ghost {
+    color: var(--g-text-dim);
+    background: none;
+    border: 1px solid var(--g-line-strong);
+}
+
+.record-foot .is-ghost:hover {
+    color: var(--g-text);
+}
+
+.record-foot .is-primary {
+    color: #fff;
+    background: var(--g-accent);
+    border: 0;
+}

@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {build} from 'esbuild';
+const {outputFiles} = await build({entryPoints: ['src/collab/codeBadges.ts'], bundle: true, platform: 'node', format: 'esm', write: false});
+const {codeBadgePeers} = await import(`data:text/javascript;base64,${Buffer.from(outputFiles[0].contents).toString('base64')}`);
+const peer = (id, target, page, script) => ({clientId: id, name: '<img onerror=bad>', where: {pages: {codemode: {target, page, script}}}});
+const peers = [peer(1, 'a', 'p', 'hat'), peer(2, 'b', 'p', 'hat'), peer(3, 'a', 'q', 'hat'), peer(4, 'a', 'p', null), peer(5, 'a', 'p', 12), {clientId: 6, where: {target: 'a', page: 'p'}}];
+assert.deepEqual(codeBadgePeers(peers, 'a', 'p'), [{id: 1, name: '<img onerror=bad>', script: 'hat'}]);
+assert.deepEqual(codeBadgePeers([], 'a', 'p'), []);
+assert.deepEqual(codeBadgePeers(peers, 'other', 'p'), []);
+console.log('codeBadges: target/page isolation, strict script ids and untrusted-name preservation passed');

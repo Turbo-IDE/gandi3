@@ -1,0 +1,52 @@
+/*
+ * 音频片段的编辑面板（`ui/AudioClipPanel.tsx`）。
+ *
+ * 固定定位挂在那一块片段旁边 —— 编曲台横竖都会滚，跟着滚出去就成了半截。
+ * 宽度 240px：一行是「标签 + 滑块 + 读数」，再窄读数会把滑块挤没。
+ */
+
+.s2-acp {
+    position: fixed;
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    gap: var(--s2-2);
+    width: 240px;
+    padding: var(--s2-3);
+    border: var(--s2-border);
+    border-radius: var(--s2-r);
+    background: var(--s2-glass);
+    box-shadow: var(--s2-shadow);
+    /* 从片段那一角长出来。 */
+    transform-origin: top left;
+    animation: s2-pop var(--s2-t-slow) var(--s2-out) backwards;
+}
+
+.s2-acp-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s2-2);
+    min-width: 0;
+    padding-bottom: var(--s2-2);
+    border-bottom: var(--s2-border);
+    font-weight: 600;
+}
+
+.s2-acp-name {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+/* 面板里那两句说明贴着上一行，不要按整块的 gap 撑开。 */
+.s2-acp > .s2-hint {
+    margin-top: calc(var(--s2-2) * -1);
+}
+
+/* 「保持音高」那一行。紧跟在速度滑块下面 —— 它改的是速度的含义。 */
+.s2-acp-keep {
+    display: flex;
+    padding: var(--s2-1) 0;
+}

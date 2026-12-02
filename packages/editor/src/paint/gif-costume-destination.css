@@ -1,0 +1,7 @@
+.name-dialog.gif-costume-destination { width: min(520px, calc(100vw - 40px)); }
+.gif-costume-destination .gif-location-tree { min-height: 240px; max-height: min(420px, 55vh); overflow: auto; margin: 8px 0 14px; border: 1px solid var(--g-line); border-radius: 6px; background: var(--g-panel); }
+.gif-costume-destination .sx-row { cursor: pointer; }
+.gif-costume-destination .sx-row.is-location-disabled .sx-name { opacity: .45; }
+.gif-costume-destination .sx-row.is-location-disabled { cursor: default; }
+.gif-costume-destination .sx-row:focus-visible { outline: 1px solid var(--g-accent); outline-offset: -1px; }
+.gif-costume-destination .sx-chevron { cursor: pointer; }

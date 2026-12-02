@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="420" viewBox="0 0 900 420" font-family="'PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">
+  <rect width="900" height="420" fill="#f7f8fa"/>
+  <text x="28" y="40" font-size="18" font-weight="700" fill="#22262e">一个角色出现在哪些场景里</text>
+  <text x="28" y="64" font-size="13" fill="#5b6270">角色栏里每一行末尾那枚角标写的就是这件事；点它直接开名单对话框。</text>
+
+  <rect x="28" y="92" width="264" height="252" rx="10" fill="#eef1f6" stroke="#c3c8d2" stroke-width="1.5"/>
+  <rect x="308" y="92" width="264" height="252" rx="10" fill="#eef1f6" stroke="#c3c8d2" stroke-width="1.5"/>
+  <rect x="588" y="92" width="264" height="252" rx="10" fill="#eef1f6" stroke="#c3c8d2" stroke-width="1.5"/>
+  <text x="48" y="120" font-size="14" font-weight="700" fill="#3f4455">主场景</text>
+  <text x="328" y="120" font-size="14" font-weight="700" fill="#3f4455">第二关</text>
+  <text x="608" y="120" font-size="14" font-weight="700" fill="#3f4455">结算画面</text>
+
+  <rect x="48" y="140" width="224" height="52" rx="8" fill="#ffffff" stroke="#b9c0cc" stroke-width="1.5"/>
+  <text x="66" y="164" font-size="13.5" font-weight="700" fill="#22262e">史莱姆</text>
+  <text x="66" y="183" font-size="11.5" fill="#6b7280">单场景角色：只待在这里</text>
+
+  <rect x="48" y="208" width="504" height="52" rx="8" fill="#e9eefb" stroke="#8ba3dd" stroke-width="1.5"/>
+  <text x="66" y="232" font-size="13.5" font-weight="700" fill="#22262e">血条</text>
+  <text x="66" y="251" font-size="11.5" fill="#6b7280">只在部分场景出现：角标写「2 个场景」</text>
+
+  <rect x="48" y="276" width="784" height="52" rx="8" fill="#e2eefb" stroke="#4a90d9" stroke-width="1.8"/>
+  <text x="66" y="300" font-size="13.5" font-weight="700" fill="#22262e">小猫</text>
+  <text x="66" y="319" font-size="11.5" fill="#6b7280">跨场景角色：角标写「全部场景」，全局只有一份实例——换场景不重置位置、造型和它自己的变量</text>
+
+  <text x="28" y="368" font-size="12.5" fill="#5b6270">角色栏顶上单独有一组「跨场景」：把角色拖进那一组 = 设为跨场景，拖回普通角色旁边 = 变回单场景。</text>
+  <text x="28" y="390" font-size="12.5" fill="#5b6270">「复制到场景」「移到场景」只对单场景角色有意义——跨场景角色本来就在那些场景里。</text>
+  <text x="28" y="412" font-size="12.5" fill="#5b6270">名单里不含当前场景的角色仍然列在「跨场景」那一组里，右键可以「加入当前场景」。</text>
+</svg>

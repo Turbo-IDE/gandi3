@@ -1,0 +1,50 @@
+/* 悬停即显的提示，见 instantTips.ts。层级 450：压过拾色器（420），提示总在最上面。 */
+.g-tip {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 450;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    max-width: 320px;
+    padding: 5px 8px;
+    border: 1px solid var(--g-border);
+    border-radius: calc(6px * var(--g-radius));
+    background: var(--g-panel-head);
+    color: var(--g-text);
+    box-shadow: 0 4px 14px rgb(0 0 0 / calc(28% * var(--g-shadow)));
+    font-family: var(--g-font);
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.45;
+    pointer-events: none;
+    user-select: none;
+}
+
+.g-tip[hidden] {
+    display: none;
+}
+
+.g-tip-label {
+    white-space: pre-line;
+}
+
+.g-tip-keys {
+    display: inline-flex;
+    flex: none;
+    gap: 3px;
+}
+
+.g-tip-keys kbd {
+    min-width: 18px;
+    padding: 0 4px;
+    border: 1px solid var(--g-border);
+    border-radius: calc(4px * var(--g-radius));
+    background: var(--g-elev);
+    color: var(--g-text-dim);
+    font-family: inherit;
+    font-size: 11px;
+    line-height: 16px;
+    text-align: center;
+}

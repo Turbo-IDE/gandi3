@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {build} from 'esbuild';
+const {outputFiles} = await build({entryPoints: ['src/codemode/wrapPreview.ts'], bundle: true, platform: 'node', format: 'esm', write: false});
+const {splitWrapPreview} = await import(`data:text/javascript;base64,${Buffer.from(outputFiles[0].contents).toString('base64')}`);
+assert.deepEqual(splitWrapPreview('looks.say("hi");\nwait(1);', 'if (true) {\n  looks.say("hi");\n  wait(1);\n}'), {head: 'if (true) {', tail: '}'});
+assert.deepEqual(splitWrapPreview('repeat(2, () => {\n  wait(1);\n});', 'if (true) {\n  repeat(2, () => {\n    wait(1);\n  });\n}'), {head: 'if (true) {', tail: '}'});
+assert.equal(splitWrapPreview('wait(1);', 'if (true) {\n wait(2);\n}'), null);
+assert.equal(splitWrapPreview('', 'if (true) {}'), null);
+assert.equal(splitWrapPreview('wait(1);', 'if (true) {\nwait(1);\nwait(1);\n}'), null);
+console.log('wrapPreview: heads/tails, nested statements and ambiguous fallback passed');

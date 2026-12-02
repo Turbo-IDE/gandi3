@@ -1,0 +1,18 @@
+{
+    "id": "lmscomments",
+    "blocks": {
+        "commentCommand": {
+            "raw": true,
+            "js": "$COMMENT"
+        },
+        "commentReporter": {
+            "raw": true,
+            "pure": true,
+            "js": "($COMMENT, $INPUT)"
+        },
+        "commentC": {
+            "raw": true,
+            "js": "$COMMENT;\n$SUBSTACK"
+        }
+    }
+}

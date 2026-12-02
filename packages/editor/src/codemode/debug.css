@@ -1,0 +1,34 @@
+/* 颜色沿用 debug/glow 的用户设置，由 bridge 写入局部变量；不新增固定配色。 */
+.cm-view .monaco-editor .cm-debug-running {
+    background: color-mix(in srgb, var(--cm-debug-current) 9%, transparent);
+    border-inline-start: 2px solid color-mix(in srgb, var(--cm-debug-current) 60%, transparent);
+}
+.cm-view .monaco-editor .cm-debug-paused {
+    background: color-mix(in srgb, var(--cm-debug-current) 22%, transparent);
+    border-inline-start: 3px solid var(--cm-debug-current);
+}
+.cm-view .monaco-editor .cm-debug-current-range {
+    text-decoration: underline var(--cm-debug-current) 2px;
+    text-underline-offset: 3px;
+}
+.cm-view .monaco-editor .cm-debug-run-arrow::before,
+.cm-view .monaco-editor .cm-debug-pause-arrow::before {
+    content: '›';
+    color: var(--cm-debug-current);
+    font-weight: 700;
+}
+.cm-view .monaco-editor .cm-debug-pause-arrow::before { content: '▶'; }
+.cm-view .monaco-editor .cm-debug-breakpoint::before,
+.cm-view .monaco-editor .cm-debug-bp-disabled::before,
+.cm-view .monaco-editor .cm-debug-logpoint::before {
+    content: '';
+    width: 9px;
+    height: 9px;
+    border: 1px solid var(--cm-debug-breakpoint);
+    border-radius: 50%;
+    background: var(--cm-debug-breakpoint);
+    opacity: clamp(.4, var(--cm-debug-intensity), 1);
+}
+.cm-view .monaco-editor .cm-debug-bp-disabled::before { background: transparent; opacity: .55; }
+.cm-view .monaco-editor .cm-debug-logpoint::before { border-radius: 0; transform: rotate(45deg); }
+.cm-view .monaco-editor .glyph-margin { cursor: pointer; }

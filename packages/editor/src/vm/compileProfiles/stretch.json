@@ -1,0 +1,8 @@
+{
+    "id": "stretch",
+    "blocks": {
+        "setStretch": {
+            "sync": true
+        }
+    }
+}

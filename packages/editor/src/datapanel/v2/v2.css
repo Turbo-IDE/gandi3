@@ -1,0 +1,1450 @@
+/*
+ * 「数据」面板新版。工具栏、表、检查器之间各一条线，不浮。
+ *
+ * 克制：颜色只读 --g-* 令牌，强调色只给选中、开着的东西和「刚变过」的那个点；默认只两列，
+ * 字号统一 13px，数字用界面字体的等宽数字（不用等宽字体），表格里不画竖线。
+ */
+
+.gdp2 {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+    font-size: 13px;
+    color: var(--g-text);
+    background: var(--g-panel);
+    --gdp2-sel: color-mix(in srgb, var(--g-accent) 13%, transparent);
+    --gdp2-hover: color-mix(in srgb, var(--g-text) 5%, transparent);
+    --gdp2-mono: var(--g-font-mono, ui-monospace, Consolas, monospace);
+    --gdp2-live: color-mix(in srgb, var(--g-accent) 80%, var(--g-text));
+}
+
+.gdp2 button { font: inherit; }
+.gdp2 button:focus { outline: none; }
+.gdp2 button:focus-visible { outline: none; box-shadow: 0 0 0 2px color-mix(in srgb, var(--g-accent) 60%, transparent); }
+.gdp2-dim { color: var(--g-text-dim); }
+.gdp2-spacer { flex: 1; min-width: 0; }
+body.gdp2-resizing { cursor: col-resize !important; user-select: none; }
+
+/* ---- 工具栏 -------------------------------------------------------------------- */
+
+.gdp2-bar {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: 44px;
+    padding: 0 12px;
+    border-bottom: 1px solid var(--g-line);
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+.gdp2-tabs { display: flex; gap: 2px; flex: none; }
+
+.gdp2-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 28px;
+    padding: 0 10px;
+    color: var(--g-text-dim);
+    background: none;
+    border: 0;
+    border-radius: calc(7px * var(--g-radius));
+    cursor: pointer;
+    transition: color calc(120ms * var(--g-motion)) ease, background calc(120ms * var(--g-motion)) ease;
+}
+
+.gdp2-tab:hover { color: var(--g-text); }
+.gdp2-tab.is-on { color: var(--g-text); background: var(--gdp2-hover); }
+.gdp2-tabn { font-size: 12px; font-variant-numeric: tabular-nums; color: var(--g-text-dim); opacity: 0.8; }
+
+.gdp2-search {
+    flex: 0 1 280px;
+    min-width: 120px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    height: 30px;
+    padding: 0 10px;
+    color: var(--g-text-dim);
+    background: var(--g-input);
+    border: 1px solid transparent;
+    border-radius: calc(8px * var(--g-radius));
+    box-sizing: border-box;
+    transition: border-color calc(120ms * var(--g-motion)) ease;
+}
+
+.gdp2-search:focus-within { border-color: color-mix(in srgb, var(--g-accent) 70%, transparent); }
+
+.gdp2-search input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    padding: 0;
+    font: inherit;
+    color: var(--g-text);
+    background: none;
+    border: 0;
+    outline: none;
+}
+
+.gdp2-search input::placeholder { color: var(--g-text-dim); opacity: 0.8; }
+
+.gdp2-tools { display: flex; gap: 2px; flex: none; }
+
+.gdp2-tool {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 30px;
+    padding: 0 10px;
+    color: var(--g-text-dim);
+    background: none;
+    border: 0;
+    border-radius: calc(7px * var(--g-radius));
+    cursor: pointer;
+    transition: color calc(120ms * var(--g-motion)) ease, background calc(120ms * var(--g-motion)) ease;
+}
+
+.gdp2-tool:hover { color: var(--g-text); background: var(--gdp2-hover); }
+.gdp2-tool.is-on { color: var(--g-text); }
+.gdp2-tool.is-on svg { color: var(--g-accent); }
+
+.gdp2-badge {
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    font-size: 11px;
+    line-height: 16px;
+    text-align: center;
+    color: var(--g-on-accent, #fff);
+    background: var(--g-accent);
+    border-radius: 999px;
+    box-sizing: border-box;
+}
+
+/* 开着的筛选：一行可以单独取消的小标签 */
+.gdp2-chips {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 38px;
+    padding: 0 12px;
+    border-bottom: 1px solid var(--g-line);
+    overflow: hidden;
+    white-space: nowrap;
+}
+
+.gdp2-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 24px;
+    padding: 0 6px 0 10px;
+    font-size: 12px;
+    color: var(--g-text);
+    background: var(--gdp2-sel);
+    border: 0;
+    border-radius: 999px;
+    cursor: pointer;
+}
+
+.gdp2-chipn { color: var(--g-text-dim); font-variant-numeric: tabular-nums; }
+.gdp2-chipx { width: 14px; text-align: center; color: var(--g-text-dim); }
+.gdp2-chip:hover .gdp2-chipx { color: var(--g-text); }
+
+.gdp2-link {
+    margin-left: 6px;
+    padding: 0;
+    font-size: 12px;
+    color: var(--g-text-dim);
+    background: none;
+    border: 0;
+    cursor: pointer;
+}
+
+.gdp2-link:hover { color: var(--g-text); }
+
+.gdp2-btn {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    white-space: nowrap;
+    height: 28px;
+    padding: 0 12px;
+    font-size: 12.5px;
+    color: var(--g-text);
+    background: var(--gdp2-hover);
+    border: 0;
+    border-radius: calc(7px * var(--g-radius));
+    cursor: pointer;
+}
+
+.gdp2-btn:hover { background: color-mix(in srgb, var(--g-text) 9%, transparent); }
+.gdp2-btn.is-small { height: 24px; padding: 0 10px; font-size: 12px; }
+
+/* ---- 弹层（筛选、视图、快照） --------------------------------------------------- */
+
+.gdp2-pop { padding: 6px; min-width: 240px; }
+
+.gdp2-menu { display: flex; flex-direction: column; font-size: 13px; color: var(--g-text); }
+
+.gdp2-mhead {
+    padding: 6px 10px 4px;
+    font-size: 12px;
+    color: var(--g-text-dim);
+}
+
+.gdp2-mrow {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 32px;
+    padding: 4px 10px;
+    text-align: left;
+    color: var(--g-text);
+    background: none;
+    border: 0;
+    border-radius: calc(6px * var(--g-radius));
+    cursor: pointer;
+}
+
+.gdp2-mrow:hover:not(:disabled) { background: var(--gdp2-hover); }
+.gdp2-mrow:disabled { opacity: 0.45; cursor: default; }
+
+.gdp2-mcheck {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    border: 1.5px solid var(--g-line-strong);
+    border-radius: 4px;
+    box-sizing: border-box;
+    position: relative;
+}
+
+.gdp2-mrow.is-on .gdp2-mcheck { background: var(--g-accent); border-color: var(--g-accent); }
+
+.gdp2-mrow.is-on .gdp2-mcheck::after {
+    content: '';
+    position: absolute;
+    left: 3.5px;
+    top: 0.5px;
+    width: 3px;
+    height: 7px;
+    border: solid var(--g-on-accent, #fff);
+    border-width: 0 1.5px 1.5px 0;
+    transform: rotate(45deg);
+}
+
+.gdp2-mlabel { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.35; }
+.gdp2-mhint { font-size: 11.5px; color: var(--g-text-dim); }
+.gdp2-mcount { font-size: 12px; color: var(--g-text-dim); font-variant-numeric: tabular-nums; }
+.gdp2-mnote { margin: 4px 10px 6px; font-size: 11.5px; line-height: 1.5; color: var(--g-text-dim); white-space: normal; max-width: 240px; }
+.gdp2-msep { height: 1px; margin: 6px 4px; background: var(--g-line); }
+
+.gdp2-mfield {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    height: 36px;
+    padding: 0 10px;
+    color: var(--g-text-dim);
+}
+
+.gdp2-seg {
+    flex: none;
+    display: inline-flex;
+    padding: 2px;
+    background: var(--g-input);
+    border-radius: calc(7px * var(--g-radius));
+}
+
+.gdp2-seg button {
+    height: 24px;
+    padding: 0 10px;
+    font-size: 12px;
+    color: var(--g-text-dim);
+    background: none;
+    border: 0;
+    border-radius: calc(5px * var(--g-radius));
+    cursor: pointer;
+}
+
+.gdp2-seg button.is-on { color: var(--g-text); background: var(--g-btn); box-shadow: 0 1px 2px rgb(0 0 0 / calc(20% * var(--g-shadow))); }
+
+/* ---- 主区 ---------------------------------------------------------------------- */
+
+.gdp2-main { flex: 1; min-height: 0; display: grid; }
+
+.gdp2-split { background: var(--g-line); cursor: col-resize; position: relative; }
+.gdp2-split::after { content: ''; position: absolute; inset: 0 -3px; }
+.gdp2-split.is-h { cursor: row-resize; }
+.gdp2-split.is-h::after { inset: -3px 0; }
+
+.gdp2-narrow { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+
+.gdp2-back {
+    flex: none;
+    align-self: flex-start;
+    margin: 8px 12px 0;
+    padding: 0 10px;
+    height: 26px;
+    font-size: 12px;
+    color: var(--g-text-dim);
+    background: var(--gdp2-hover);
+    border: 0;
+    border-radius: calc(6px * var(--g-radius));
+    cursor: pointer;
+}
+
+.gdp2-empty {
+    padding: 56px 16px;
+    color: var(--g-text-dim);
+    text-align: center;
+}
+
+/* ---- 表 ------------------------------------------------------------------------ */
+
+.gdp2-table {
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    --row-h: 32px;
+}
+
+.gdp2-table.is-compact { --row-h: 26px; }
+
+.gdp2-thead,
+.gdp2-row:not(.is-group):not(.is-cat) {
+    display: grid;
+    grid-template-columns: var(--gdp2-cols);
+    align-items: center;
+    column-gap: 12px;
+    box-sizing: border-box;
+}
+
+.gdp2-thead {
+    flex: none;
+    height: 32px;
+    padding: 0 16px 0 18px;
+    font-size: 12px;
+    color: var(--g-text-dim);
+    border-bottom: 1px solid var(--g-line);
+}
+
+.gdp2-hcell {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    height: 100%;
+    border-radius: 4px;
+}
+
+.gdp2-hcell[draggable='true'] { cursor: grab; }
+.gdp2-hcell.is-drop { box-shadow: inset 2px 0 0 var(--g-accent); }
+.gdp2-hcell.is-right { justify-content: flex-end; }
+
+.gdp2-hsort {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    padding: 0;
+    color: inherit;
+    background: none;
+    border: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    cursor: pointer;
+}
+
+.gdp2-hsort.is-static { cursor: inherit; }
+.gdp2-hsort:not(.is-static):hover, .gdp2-hcell.is-on .gdp2-hsort { color: var(--g-text); }
+.gdp2-arrow { font-size: 10px; }
+
+/* 列宽把手：表头右沿那一条，悬停才显出来 */
+.gdp2-resize {
+    position: absolute;
+    top: 8px;
+    bottom: 8px;
+    right: -7px;
+    width: 3px;
+    border-radius: 2px;
+    cursor: col-resize;
+    z-index: 1;
+}
+
+.gdp2-resize::after { content: ''; position: absolute; inset: -8px -4px; }
+.gdp2-thead:hover .gdp2-resize { background: var(--g-line); }
+.gdp2-resize:hover { background: var(--g-accent) !important; }
+
+.gdp2-tbody {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    outline: none;
+    position: relative;
+    padding-top: 4px;
+}
+
+.gdp2-row {
+    position: absolute;
+    left: 6px;
+    right: 6px;
+    height: var(--row-h);
+    padding: 0 10px 0 12px;
+    white-space: nowrap;
+    cursor: default;
+    border-radius: calc(6px * var(--g-radius));
+}
+
+.gdp2-row:not(.is-group):not(.is-cat):hover { background: var(--gdp2-hover); }
+.gdp2-row.is-selected, .gdp2-row.is-checked { background: var(--gdp2-sel) !important; }
+
+.gdp2-row.is-group {
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+    padding-bottom: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--g-text-dim);
+    cursor: pointer;
+    user-select: none;
+    box-sizing: border-box;
+}
+
+.gdp2-row.is-group:hover { color: var(--g-text); }
+
+.gdp2-caret {
+    flex: none;
+    width: 10px;
+    height: 14px;
+    position: relative;
+}
+
+.gdp2-caret::before {
+    content: '';
+    position: absolute;
+    left: 2px;
+    top: 3px;
+    width: 4px;
+    height: 4px;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: rotate(45deg);
+    transition: transform calc(120ms * var(--g-motion)) ease;
+}
+
+.gdp2-row.is-collapsed .gdp2-caret::before { transform: rotate(-45deg); left: 1px; top: 5px; }
+.gdp2-gcount { font-weight: 400; font-variant-numeric: tabular-nums; opacity: 0.8; }
+
+.gdp2-cell { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.gdp2-cell.is-name { display: flex; align-items: center; gap: 7px; }
+.gdp2-name { overflow: hidden; text-overflow: ellipsis; }
+.gdp2-cloud { color: var(--g-text-dim); }
+
+/* 刚变过：名字前一个小点亮一下 */
+.gdp2-live {
+    flex: none;
+    width: 6px;
+    height: 6px;
+    margin-left: -2px;
+    border-radius: 50%;
+    background: var(--g-accent);
+    opacity: 0;
+    transition: opacity calc(900ms * var(--g-motion)) ease-out;
+}
+
+.gdp2-live.is-hot { opacity: 1; transition-duration: calc(80ms * var(--g-motion)); }
+
+.gdp2-kindtag {
+    flex: none;
+    padding: 0 5px;
+    font-size: 11px;
+    line-height: 16px;
+    color: var(--g-text-dim);
+    border: 1px solid var(--g-line);
+    border-radius: 4px;
+}
+
+.gdp2-glyph {
+    flex: none;
+    width: 16px;
+    text-align: center;
+    font-family: var(--gdp2-mono);
+    font-size: 11px;
+    color: var(--g-text-dim);
+}
+
+.gdp2-pin, .gdp2-bp {
+    flex: none;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+}
+
+.gdp2-pin { background: var(--g-text-dim); opacity: 0.8; }
+.gdp2-bp { background: var(--g-danger); }
+
+.gdp2-cell.is-owner { color: var(--g-text-dim); }
+
+.gdp2-val {
+    display: inline-block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    vertical-align: middle;
+    padding: 1px 6px;
+    margin-left: -6px;
+    font-variant-numeric: tabular-nums;
+    border-radius: calc(4px * var(--g-radius));
+}
+
+.gdp2-val.is-struct, .gdp2-val.is-empty, .gdp2-val.is-missing { color: var(--g-text-dim); }
+.gdp2-val.is-odd { color: var(--g-warn); }
+.gdp2-val.is-flash { animation: gdp2-flash calc(800ms * var(--g-motion)) ease-out; }
+
+@keyframes gdp2-flash {
+    from { background: color-mix(in srgb, var(--g-accent) 20%, transparent); }
+    to { background: transparent; }
+}
+
+.gdp2-cell.is-snap .gdp2-val { color: var(--g-text-dim); }
+.gdp2-cell.is-snap.is-diff .gdp2-val { color: var(--g-text); background: color-mix(in srgb, var(--g-warn) 13%, transparent); }
+
+.gdp2-cell.is-spark {
+    height: 16px;
+    --spark: color-mix(in srgb, var(--g-accent) 75%, var(--g-text));
+    --spark-faint: transparent;
+}
+
+.gdp2-cell.is-spark canvas { display: block; width: 100%; height: 100%; }
+.gdp2-cell.is-changed { font-size: 12px; color: var(--g-text-dim); font-variant-numeric: tabular-nums; }
+.gdp2-cell.is-changed.is-live { color: var(--gdp2-live); }
+.gdp2-cell.is-refs { text-align: right; font-size: 12px; font-variant-numeric: tabular-nums; }
+.gdp2-cell.is-refs.is-unused { color: var(--g-text-dim); opacity: 0.6; }
+
+.gdp2-cell-input {
+    width: 100%;
+    height: calc(var(--row-h, 32px) - 6px);
+    padding: 0 6px;
+    margin-left: -7px;
+    font: inherit;
+    font-variant-numeric: tabular-nums;
+    color: var(--g-text);
+    background: var(--g-input);
+    border: 1px solid var(--g-accent);
+    border-radius: calc(5px * var(--g-radius));
+    outline: none;
+    box-sizing: border-box;
+}
+
+/* ---- 检查器 -------------------------------------------------------------------- */
+
+.gdp2-inspector {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    background: var(--g-panel);
+}
+
+.gdp2-ihead {
+    flex: none;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 16px 12px 12px 20px;
+}
+
+.gdp2-ititle { flex: 1; min-width: 0; }
+
+.gdp2-ititle h3 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.35;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.gdp2-isub {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    margin-top: 2px;
+    font-size: 12px;
+    color: var(--g-text-dim);
+}
+
+.gdp2-iactions { display: flex; gap: 2px; flex: none; margin-top: -2px; }
+
+.gdp2-ibtn {
+    width: 28px;
+    height: 28px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--g-text-dim);
+    background: none;
+    border: 0;
+    border-radius: calc(6px * var(--g-radius));
+    cursor: pointer;
+}
+
+.gdp2-ibtn:hover { color: var(--g-text); background: var(--gdp2-hover); }
+.gdp2-ibtn.is-on { color: var(--g-accent); }
+
+.gdp2-ibody { flex: 1; min-height: 0; overflow: auto; padding-bottom: 20px; }
+
+.gdp2-valuebox { padding: 0 12px 4px; }
+.gdp2-valuebox .gdp-big { padding-top: 0; }
+.gdp2-warnline { margin: 0 12px 8px; font-size: 12px; color: var(--g-warn); }
+
+.gdp2-sec { margin: 0 20px; padding: 16px 0; border-top: 1px solid var(--g-line); }
+
+.gdp2-sec > header { display: flex; align-items: baseline; gap: 8px; margin-bottom: 10px; }
+.gdp2-sec h4 { margin: 0; font-size: 12px; font-weight: 600; color: var(--g-text-dim); }
+.gdp2-count { font-size: 12px; color: var(--g-text-dim); font-variant-numeric: tabular-nums; }
+.gdp2-note { margin: 0; font-size: 12.5px; color: var(--g-text-dim); line-height: 1.6; }
+.gdp2-note.is-warn { color: color-mix(in srgb, var(--g-warn) 75%, var(--g-text-dim)); }
+
+.gdp2-break { display: flex; align-items: center; gap: 12px; }
+.gdp2-check { display: inline-flex; align-items: center; gap: 7px; flex: none; cursor: pointer; }
+.gdp2-check input { margin: 0; accent-color: var(--g-accent); }
+
+.gdp2-input {
+    height: 28px;
+    padding: 0 10px;
+    font: inherit;
+    font-size: 12.5px;
+    color: var(--g-text);
+    background: var(--g-input);
+    border: 1px solid transparent;
+    border-radius: calc(7px * var(--g-radius));
+    outline: none;
+    box-sizing: border-box;
+}
+
+.gdp2-input:focus { border-color: color-mix(in srgb, var(--g-accent) 70%, transparent); }
+.gdp2-input.is-cond { flex: 1; min-width: 0; }
+
+.gdp2-log { display: flex; flex-direction: column; max-height: 280px; overflow: auto; margin: 0 -8px; }
+
+.gdp2-logrow {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr) minmax(0, auto);
+    align-items: center;
+    column-gap: 12px;
+    height: 28px;
+    padding: 0 8px;
+    text-align: left;
+    color: var(--g-text);
+    background: none;
+    border: 0;
+    border-radius: calc(6px * var(--g-radius));
+    cursor: pointer;
+}
+
+.gdp2-logrow:disabled { cursor: default; }
+.gdp2-logrow:not(:disabled):hover { background: var(--gdp2-hover); }
+.gdp2-logtime { font-size: 12px; color: var(--g-text-dim); font-variant-numeric: tabular-nums; }
+.gdp2-logval { display: flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.gdp2-arrowr { color: var(--g-text-dim); }
+.gdp2-delta { font-size: 12px; color: var(--g-text-dim); }
+.gdp2-logwho { font-size: 12px; color: var(--g-text-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: right; }
+
+.gdp2-sec .gdp-reflist { margin: 0 -8px; padding: 0; border: 0; background: none; max-height: none; }
+.gdp2-sec .gdp-refsec h4 { margin: 2px 8px 4px; }
+.gdp2-sec .gdp-refrow { padding: 4px 8px; border-radius: calc(6px * var(--g-radius)); }
+
+/* 检查器放在下方时横向地方大：值和曲线在左，断点、记录、引用在右 */
+.gdp2-main.is-bottom .gdp2-inspector:not(.is-detail) .gdp2-ibody {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-content: start;
+    column-gap: 8px;
+}
+
+.gdp2-main.is-bottom .gdp2-inspector:not(.is-detail) .gdp2-valuebox { grid-column: 1; grid-row: 1 / span 3; }
+.gdp2-main.is-bottom .gdp2-inspector:not(.is-detail) .gdp2-sec { grid-column: 2; }
+.gdp2-main.is-bottom .gdp2-inspector:not(.is-detail) .gdp2-sec:first-of-type { border-top: 0; padding-top: 0; }
+.gdp2-inspector.is-detail .gdp-dbody { flex: 1; min-height: 0; }
+.gdp2-inspector .gdp-dbody:not(.is-list) { padding: 0 20px 20px; }
+
+/* ---- 克隆体页 ------------------------------------------------------------------ */
+
+.gdp2-clones {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 200px 1px minmax(0, 1fr);
+}
+
+.gdp2-clones::before { content: ''; grid-column: 2; grid-row: 1; background: var(--g-line); }
+
+.gdp2-sprites { grid-column: 1; grid-row: 1; min-height: 0; overflow: auto; padding: 8px 6px; }
+
+.gdp2-sprite {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: 32px;
+    padding: 0 10px 0 12px;
+    gap: 8px;
+    text-align: left;
+    color: var(--g-text);
+    background: none;
+    border: 0;
+    border-radius: calc(6px * var(--g-radius));
+    cursor: pointer;
+}
+
+.gdp2-sprite:hover { background: var(--gdp2-hover); }
+.gdp2-sprite.is-on { background: var(--gdp2-sel); }
+.gdp2-sname { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gdp2-scount { font-size: 12px; font-variant-numeric: tabular-nums; color: var(--g-text-dim); }
+
+.gdp2-ctable { grid-column: 3; grid-row: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; overflow-x: auto; }
+
+.gdp2-cbar {
+    flex: none;
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding: 14px 18px 10px;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.gdp2-ctitle { font-weight: 600; font-size: 14px; }
+
+.gdp2-crow {
+    display: grid;
+    grid-template-columns: var(--gdp2-ccols);
+    align-items: center;
+    column-gap: 12px;
+    height: 30px;
+    padding: 0 18px;
+    min-width: max-content;
+    box-sizing: border-box;
+}
+
+.gdp2-cbody .gdp2-crow { position: absolute; left: 0; right: 0; }
+.gdp2-cbody .gdp2-crow:hover { background: var(--gdp2-hover); }
+.gdp2-crow.is-head { flex: none; height: 30px; font-size: 12px; color: var(--g-text-dim); border-bottom: 1px solid var(--g-line); }
+.gdp2-crow.is-foot { flex: none; border-top: 1px solid var(--g-line); }
+.gdp2-crow.is-foot .gdp2-ccell { font-size: 12px; color: var(--g-text-dim) !important; }
+.gdp2-cbody { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; position: relative; }
+
+.gdp2-ccell { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.gdp2-ccell.is-idx { color: var(--g-text-dim); font-size: 12px; }
+.gdp2-ccell.is-sort { padding: 0; text-align: left; color: inherit; background: none; border: 0; cursor: pointer; }
+.gdp2-ccell.is-sort:hover, .gdp2-ccell.is-sort.is-on { color: var(--g-text); }
+.gdp2-crow:not(.is-head):not(.is-foot) .gdp2-ccell:not(.is-var):not(.is-idx) { color: var(--g-text-dim); }
+
+/* ---- 广播页 -------------------------------------------------------------------- */
+
+.gdp2-bcast { flex: 1; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr); }
+.gdp2-btable { min-width: 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+
+.gdp2-bbar {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: 40px;
+    padding: 0 18px;
+    font-size: 12px;
+    color: var(--g-text-dim);
+    white-space: nowrap;
+    overflow: hidden;
+}
+.gdp2-bbar > .gdp2-dim { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+.gdp2-brow {
+    display: grid;
+    grid-template-columns: minmax(180px, 320px) 56px 56px 128px 64px 84px 64px minmax(0, 1fr);
+    align-items: center;
+    column-gap: 12px;
+    height: 34px;
+    padding: 0 12px 0 18px;
+    box-sizing: border-box;
+    white-space: nowrap;
+}
+
+.gdp2-brow.is-head { flex: none; height: 30px; font-size: 12px; color: var(--g-text-dim); border-bottom: 1px solid var(--g-line); border-top: 1px solid var(--g-line); }
+.gdp2-bbody { flex: 1; min-height: 0; overflow: auto; padding: 4px 6px; }
+.gdp2-bbody .gdp2-brow { padding: 0 6px 0 12px; border-radius: calc(6px * var(--g-radius)); }
+.gdp2-bbody .gdp2-brow:hover { background: var(--gdp2-hover); }
+.gdp2-brow.is-selected { background: var(--gdp2-sel) !important; }
+.gdp2-brow .is-right { text-align: right; }
+.gdp2-brow .is-num { font-variant-numeric: tabular-nums; }
+.gdp2-brow .is-live { color: var(--gdp2-live); }
+.gdp2-bname { display: flex; align-items: center; gap: 8px; min-width: 0; overflow: hidden; }
+.gdp2-bbody .gdp2-btn.is-small { opacity: 0; }
+.gdp2-bbody .gdp2-brow:hover .gdp2-btn.is-small, .gdp2-bbody .gdp2-brow.is-selected .gdp2-btn.is-small { opacity: 1; }
+
+.gdp2-tag {
+    flex: none;
+    padding: 0 6px;
+    font-size: 11px;
+    line-height: 17px;
+    border-radius: 4px;
+    color: var(--g-text-dim);
+    background: var(--gdp2-hover);
+}
+
+.gdp2-tag.is-warn { color: color-mix(in srgb, var(--g-warn) 85%, var(--g-text)); background: color-mix(in srgb, var(--g-warn) 12%, transparent); }
+
+.gdp2-bars { display: flex; align-items: flex-end; gap: 2px; height: 14px; }
+.gdp2-bars i { width: 6px; min-height: 1px; background: var(--g-line-strong); border-radius: 1px; }
+.gdp2-bars i.is-on { background: color-mix(in srgb, var(--g-accent) 75%, var(--g-text)); }
+.gdp2-recent { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+
+/* 详情栏里的发送方 / 接收方：一行一个角色，点了跳到积木 */
+.gdp2-brefs { display: flex; flex-direction: column; margin: 0 -8px; }
+.gdp2-bstat { display: flex; height: 32px; align-items: flex-end; margin-bottom: 8px; }
+.gdp2-bstat .gdp2-bars { height: 28px; flex: 1; gap: 3px; }
+.gdp2-bstat .gdp2-bars i { flex: 1; width: auto; border-radius: calc(3px * var(--g-radius)); }
+.gdp2-bstat .gdp2-bars i.is-on { background: color-mix(in srgb, var(--g-accent) 55%, transparent); }
+.gdp2-fval.is-live { color: var(--gdp2-live); }
+.gdp2-btext { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.gdp2-brefrow {
+    display: flex;
+    gap: 8px;
+    width: 100%;
+    height: 28px;
+    align-items: center;
+    padding: 0 10px;
+    margin: 0 -10px;
+    text-align: left;
+    color: var(--g-text);
+    background: none;
+    border: 0;
+    border-radius: calc(6px * var(--g-radius));
+    cursor: pointer;
+}
+
+.gdp2-brefrow:hover:not(:disabled) { background: var(--gdp2-hover); }
+.gdp2-brefs .gdp2-brefrow { margin: 0; padding: 0 8px; }
+.gdp2-brefwho { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gdp2-brefrow .gdp2-icon { color: var(--g-text-dim); opacity: 0; }
+.gdp2-brefrow:hover:not(:disabled) .gdp2-icon { opacity: 1; }
+
+/* ---- 行分隔（表格、多栏） ------------------------------------------------------ */
+
+.gdp2-table.is-rules-lines .gdp2-row:not(.is-group):not(.is-cat)::after {
+    content: '';
+    position: absolute;
+    left: 12px;
+    right: 10px;
+    bottom: 0;
+    height: 1px;
+    background: var(--g-line);
+    pointer-events: none;
+}
+
+.gdp2-table.is-rules-lines .gdp2-row:not(.is-group):not(.is-cat) { border-radius: 0; }
+.gdp2-table.is-rules-zebra .gdp2-row.is-alt { background: color-mix(in srgb, var(--g-text) 3.5%, transparent); }
+
+/* ---- 卡片 / 多栏 ---------------------------------------------------------------- */
+
+.gdp2-grid {
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    overflow: auto;
+    outline: none;
+    position: relative;
+}
+
+.gdp2-gline {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+    padding-bottom: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--g-text-dim);
+    cursor: pointer;
+    user-select: none;
+    box-sizing: border-box;
+}
+
+.gdp2-gline:hover { color: var(--g-text); }
+.gdp2-gline.is-collapsed .gdp2-caret::before { transform: rotate(-45deg); left: 1px; top: 5px; }
+
+.gdp2-iline { position: absolute; left: 16px; right: 16px; display: grid; }
+
+.gdp2-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    height: 100%;
+    padding: 9px 12px;
+    box-sizing: border-box;
+    background: color-mix(in srgb, var(--g-text) 3.5%, transparent);
+    border: 1px solid var(--g-line);
+    border-radius: calc(8px * var(--g-radius));
+    cursor: default;
+    transition: border-color calc(120ms * var(--g-motion)) ease;
+}
+
+.gdp2-card:hover { border-color: var(--g-line-strong); }
+.gdp2-card.is-selected { background: var(--gdp2-sel); border-color: color-mix(in srgb, var(--g-accent) 65%, transparent); }
+
+.gdp2-card-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 18px;
+    min-width: 0;
+    font-size: 12px;
+    color: var(--g-text-dim);
+}
+
+.gdp2-card-owner { flex: none; font-size: 11.5px; color: var(--g-text-dim); opacity: 0.85; }
+
+.gdp2-card { white-space: nowrap; }
+.gdp2-card-value { margin-top: 4px; height: 24px; min-width: 0; }
+.gdp2-card-value .gdp2-cell.is-value { display: block; font-size: 19px; line-height: 24px; }
+.gdp2-card-value .gdp2-val { padding: 0 6px; }
+.gdp2-card-value .gdp2-cell-input { height: 26px; font-size: 15px; }
+.gdp2-card .gdp2-cell.is-spark { height: 22px; margin-top: 4px; flex: none; }
+
+.gdp2-card-foot {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 20px;
+    margin-top: 4px;
+    font-size: 12px;
+    min-width: 0;
+}
+
+.gdp2-card-meta { display: inline-flex; align-items: center; gap: 4px; min-width: 0; }
+.gdp2-card-foot .gdp2-cell.is-refs { text-align: right; }
+
+.gdp2-sitem {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, max-content);
+    align-items: center;
+    column-gap: 12px;
+    white-space: nowrap;
+    height: 100%;
+    min-width: 0;
+    padding: 0 8px;
+    border-radius: calc(6px * var(--g-radius));
+    cursor: default;
+}
+
+.gdp2-sitem:hover { background: var(--gdp2-hover); }
+.gdp2-sitem.is-selected { background: var(--gdp2-sel); }
+.gdp2-sname { min-width: 0; display: flex; align-items: center; gap: 7px; overflow: hidden; }
+.gdp2-sname .gdp2-name { min-width: 0; }
+.gdp2-sitem .gdp2-cell.is-value { text-align: right; }
+.gdp2-sitem .gdp2-val { margin: 0; padding: 1px 2px 1px 6px; }
+
+.gdp2-grid.is-rules-lines .gdp2-sitem { border-radius: 0; }
+
+.gdp2-grid.is-rules-lines .gdp2-sitem::after {
+    content: '';
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    bottom: 0;
+    height: 1px;
+    background: var(--g-line);
+    pointer-events: none;
+}
+
+.gdp2-grid.is-sheet.is-rules-zebra .gdp2-iline.is-alt { background: color-mix(in srgb, var(--g-text) 3.5%, transparent); border-radius: calc(6px * var(--g-radius)); }
+
+/* ---- 视图弹层里的排版选择 ------------------------------------------------------ */
+
+.gdp2-views { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 4px; }
+
+.gdp2-viewopt {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 10px 0 8px;
+    font-size: 12px;
+    color: var(--g-text-dim);
+    background: none;
+    border: 1px solid var(--g-line);
+    border-radius: calc(8px * var(--g-radius));
+    cursor: pointer;
+}
+
+.gdp2-viewopt:hover { color: var(--g-text); border-color: var(--g-line-strong); }
+.gdp2-viewopt.is-on { color: var(--g-text); background: var(--gdp2-sel); border-color: color-mix(in srgb, var(--g-accent) 65%, transparent); }
+
+/* ---- 勾选、改名、批量操作 -------------------------------------------------------- */
+
+/* 勾选框：悬停在那一行（或已经勾了东西）时才出现，平时让给刚变过的小点 */
+.gdp2-rowcheck {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    border: 1.5px solid var(--g-line-strong);
+    border-radius: 4px;
+    box-sizing: border-box;
+    position: relative;
+    cursor: pointer;
+    display: none;
+}
+
+.gdp2-rowcheck.is-none { border-color: transparent; cursor: default; }
+.gdp2-row:hover .gdp2-rowcheck, .has-checked .gdp2-rowcheck,
+.gdp2-card:hover .gdp2-rowcheck, .gdp2-sitem:hover .gdp2-rowcheck { display: block; }
+.gdp2-row:hover .gdp2-rowcheck + .gdp2-live, .has-checked .gdp2-rowcheck + .gdp2-live,
+.gdp2-card:hover .gdp2-rowcheck + .gdp2-live, .gdp2-sitem:hover .gdp2-rowcheck + .gdp2-live { display: none; }
+.gdp2-rowcheck.is-on { background: var(--g-accent); border-color: var(--g-accent); }
+
+.gdp2-rowcheck.is-on::after {
+    content: '';
+    position: absolute;
+    left: 3.5px;
+    top: 0.5px;
+    width: 3px;
+    height: 7px;
+    border: solid var(--g-on-accent, #fff);
+    border-width: 0 1.5px 1.5px 0;
+    transform: rotate(45deg);
+}
+
+.gdp2-card.is-checked { background: var(--gdp2-sel); border-color: color-mix(in srgb, var(--g-accent) 65%, transparent); }
+.gdp2-sitem.is-checked { background: var(--gdp2-sel); }
+
+.gdp2-rename {
+    flex: 1;
+    min-width: 0;
+    height: calc(var(--row-h, 32px) - 6px);
+    padding: 0 6px;
+    margin-left: -7px;
+    font: inherit;
+    color: var(--g-text);
+    background: var(--g-input);
+    border: 1px solid var(--g-accent);
+    border-radius: calc(5px * var(--g-radius));
+    outline: none;
+    box-sizing: border-box;
+}
+
+.gdp2-rename.is-bad { border-color: var(--g-danger); }
+.gdp2-rename.is-title { width: 100%; height: 30px; font-size: 15px; font-weight: 600; margin: -3px 0 -2px -7px; }
+.gdp2-card .gdp2-rename { height: 20px; font-size: 12px; }
+.gdp2-ititle h3.is-renamable { cursor: text; border-radius: 4px; }
+.gdp2-ititle h3.is-renamable:hover { box-shadow: 0 0 0 4px var(--gdp2-hover); background: var(--gdp2-hover); }
+
+.gdp2-ibtn.is-danger:hover:not(:disabled) { color: var(--g-danger); }
+.gdp2-ibtn:disabled { opacity: 0.35; cursor: default; }
+
+.gdp2-batch {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 44px;
+    padding: 0 12px 0 16px;
+    border-bottom: 1px solid var(--g-line);
+    background: color-mix(in srgb, var(--g-accent) 7%, transparent);
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+.gdp2-batch-n { font-weight: 600; margin-right: 6px; }
+.gdp2-batch-form { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.gdp2-batch-form .gdp2-input { width: 160px; }
+.gdp2-btn:disabled { opacity: 0.45; cursor: default; }
+.gdp2-btn.is-primary { color: var(--g-on-accent, #fff); background: var(--g-accent); }
+.gdp2-btn.is-primary:hover:not(:disabled) { background: color-mix(in srgb, var(--g-accent) 88%, #fff); }
+.gdp2-btn.is-danger { color: var(--g-danger); }
+.gdp2-btn.is-danger:hover:not(:disabled) { background: color-mix(in srgb, var(--g-danger) 14%, transparent); }
+
+/* ==== 三稿：图标、星标、分类、固定详情栏、列表页、排版修整 ==================================== */
+
+.gdp2-icon { display: block; flex: none; }
+.gdp2-icon.is-flip { transform: scaleX(-1); }
+
+.gdp2-tab { gap: 7px; padding: 0 11px; }
+.gdp2-tab .gdp2-icon { opacity: 0.8; }
+.gdp2-tab.is-on .gdp2-icon { opacity: 1; color: var(--g-accent); }
+.gdp2-search .gdp2-icon { opacity: 0.8; }
+
+.gdp2-tool.is-icon { width: 30px; padding: 0; justify-content: center; }
+.gdp2-toolsep { width: 1px; height: 18px; margin: 0 4px; background: var(--g-line); flex: none; }
+.gdp2-chip .gdp2-icon { opacity: 0.85; }
+.gdp2-chipx { opacity: 0.7; }
+
+/* ---- 表：分组、分类 ---- */
+
+.gdp2-row.is-group,
+.gdp2-row.is-cat {
+    align-items: center;
+    padding-bottom: 0;
+    gap: 8px;
+    border-radius: calc(6px * var(--g-radius));
+}
+
+.gdp2-row.is-group { color: var(--g-text); font-weight: 600; }
+.gdp2-row.is-group .gdp2-icon { color: var(--g-text-dim); }
+.gdp2-row.is-group:hover, .gdp2-row.is-cat:hover { background: var(--gdp2-hover); }
+.gdp2-row.is-cat { padding-left: 30px; font-weight: 400; color: var(--g-text-dim); }
+.gdp2-row.is-cat .gdp2-icon { color: color-mix(in srgb, var(--g-warn) 55%, var(--g-text-dim)); }
+.gdp2-row.is-cat:hover { color: var(--g-text); }
+
+.gdp2-gcount {
+    padding: 0 7px;
+    font-size: 11.5px;
+    line-height: 18px;
+    font-weight: 400;
+    color: var(--g-text-dim);
+    background: var(--gdp2-hover);
+    border-radius: 999px;
+}
+
+.gdp2-caret::before { top: 4px; }
+.gdp2-row.is-collapsed .gdp2-caret::before, .gdp2-gline.is-collapsed .gdp2-caret::before { top: 5px; }
+
+.gdp2-row.is-deep .gdp2-cell.is-name { padding-left: 20px; }
+
+/* ---- 名字前那一格：类型图标，悬停或已勾选时换成勾选框（位置不变，名字不挪） ---- */
+
+.gdp2-slot {
+    position: relative;
+    flex: none;
+    width: 16px;
+    height: 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.gdp2-type { display: inline-flex; color: var(--g-text-dim); }
+.gdp2-type.is-num { color: color-mix(in srgb, var(--g-accent) 55%, var(--g-text-dim)); }
+.gdp2-type.is-list { color: color-mix(in srgb, var(--g-warn) 65%, var(--g-text-dim)); }
+.gdp2-type.is-json { color: color-mix(in srgb, #b48cff 60%, var(--g-text-dim)); }
+.gdp2-type.is-clones { color: color-mix(in srgb, #4fc3a1 60%, var(--g-text-dim)); }
+
+.gdp2-slot .gdp2-rowcheck { position: absolute; inset: 1px; display: none !important; }
+.gdp2-row:hover .gdp2-slot.is-checkable .gdp2-rowcheck,
+.gdp2-card:hover .gdp2-slot.is-checkable .gdp2-rowcheck,
+.gdp2-sitem:hover .gdp2-slot.is-checkable .gdp2-rowcheck,
+.has-checked .gdp2-slot.is-checkable .gdp2-rowcheck { display: block !important; }
+.gdp2-row:hover .gdp2-slot.is-checkable .gdp2-type,
+.gdp2-card:hover .gdp2-slot.is-checkable .gdp2-type,
+.gdp2-sitem:hover .gdp2-slot.is-checkable .gdp2-type,
+.has-checked .gdp2-slot.is-checkable .gdp2-type { visibility: hidden; }
+
+/* 刚变过的小点：放在行的左边沟里，不占名字前的位置 */
+.gdp2-row > .gdp2-live, .gdp2-sitem > .gdp2-live { position: absolute; left: 3px; top: 50%; margin: -3px 0 0; width: 5px; height: 5px; }
+.gdp2-card > .gdp2-live { position: absolute; left: 5px; top: 5px; margin: 0; width: 5px; height: 5px; }
+.gdp2-sitem { position: relative; }
+.gdp2-card { position: relative; }
+
+.gdp2-context { flex: none; margin-left: 2px; font-size: 12px; color: var(--g-text-dim); }
+.gdp2-cloud { display: inline-flex; color: var(--g-text-dim); }
+
+/* ---- 星标 ---- */
+
+.gdp2-star {
+    flex: none;
+    width: 24px;
+    height: 24px;
+    margin-right: -4px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    color: var(--g-text-dim);
+    background: none;
+    border: 0;
+    border-radius: calc(5px * var(--g-radius));
+    cursor: pointer;
+    opacity: 0;
+}
+
+.gdp2-row:hover .gdp2-star, .gdp2-card:hover .gdp2-star, .gdp2-sitem:hover .gdp2-star { opacity: 0.7; }
+.gdp2-star:hover { opacity: 1 !important; color: var(--g-text); background: var(--gdp2-hover); }
+.gdp2-star.is-on { opacity: 1; color: #f2b632; }
+.gdp2-star.is-on svg, .gdp2-ibtn.is-star.is-on svg { fill: currentColor; }
+.gdp2-ibtn.is-star.is-on { color: #f2b632; }
+
+/* ---- 卡片、多栏 ---- */
+
+.gdp2-gline { align-items: center; padding-bottom: 0; gap: 8px; color: var(--g-text); }
+.gdp2-gline .gdp2-icon { color: var(--g-text-dim); }
+.gdp2-gline.is-cat { padding-left: 18px; font-weight: 400; color: var(--g-text-dim); }
+.gdp2-gline.is-cat .gdp2-icon { color: color-mix(in srgb, var(--g-warn) 55%, var(--g-text-dim)); }
+.gdp2-iline.is-deep { left: 34px; }
+
+.gdp2-card { padding: 10px 10px 10px 12px; }
+.gdp2-card-head { height: 22px; gap: 7px; font-size: 12.5px; color: var(--g-text); }
+.gdp2-card-head .gdp2-name { color: var(--g-text); }
+.gdp2-card-value { margin-top: 8px; height: 26px; }
+.gdp2-card-meta { color: var(--g-text-dim); }
+.gdp2-card .gdp2-star { margin-right: -2px; }
+.gdp2-sname { gap: 7px; }
+
+/* ---- 详情栏：概览 ---- */
+
+.gdp2-overview { min-width: 0; min-height: 0; overflow: auto; padding: 18px 20px 24px; background: var(--g-panel); }
+.gdp2-ovhead h3 { margin: 0; font-size: 15px; font-weight: 600; }
+.gdp2-ovhead p { margin: 4px 0 0; font-size: 12.5px; color: var(--g-text-dim); }
+.gdp2-ovsec { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--g-line); }
+
+.gdp2-ovsec > header {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 8px;
+    color: var(--g-text-dim);
+}
+
+.gdp2-ovsec h4 { margin: 0; font-size: 12.5px; font-weight: 600; color: var(--g-text); }
+.gdp2-ovsec.is-warn > header .gdp2-icon { color: var(--g-warn); }
+.gdp2-ovsec .gdp2-link { margin: 0; }
+
+.gdp2-ovrow {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    height: 28px;
+    padding: 0 8px;
+    margin: 0 -8px;
+    box-sizing: content-box;
+    text-align: left;
+    color: var(--g-text);
+    background: none;
+    border: 0;
+    border-radius: calc(6px * var(--g-radius));
+    cursor: pointer;
+}
+
+.gdp2-ovrow:hover { background: var(--gdp2-hover); }
+.gdp2-ovname { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gdp2-ovval { flex: none; max-width: 50%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--g-text-dim); font-variant-numeric: tabular-nums; }
+.gdp2-ovtip { margin-top: 20px; }
+
+/* ---- 检查器：头部、各节、留白 ---- */
+
+.gdp2-ihead { padding: 18px 14px 14px 20px; border-bottom: 1px solid var(--g-line); }
+.gdp2-ititle-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.gdp2-ititle-row .gdp2-type { flex: none; }
+.gdp2-ititle-row h3 { min-width: 0; }
+.gdp2-isub { margin-top: 8px; gap: 6px; align-items: center; }
+
+.gdp2-chip-s {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 22px;
+    padding: 0 8px;
+    font-size: 12px;
+    color: var(--g-text-dim);
+    background: var(--gdp2-hover);
+    border: 1px solid transparent;
+    border-radius: 999px;
+    box-sizing: border-box;
+}
+
+.gdp2-chip-s.is-button { font: inherit; font-size: 12px; cursor: pointer; }
+.gdp2-chip-s.is-button:hover { color: var(--g-text); border-color: var(--g-line-strong); }
+.gdp2-chip-s.is-empty { background: none; border: 1px dashed var(--g-line-strong); }
+.gdp2-isub .gdp-refs { font-size: 12px; }
+
+.gdp2-ibody { padding-bottom: 24px; }
+.gdp2-valuebox { padding: 14px 20px 18px; }
+.gdp2-valuebox .gdp-big { gap: 4px; }
+.gdp2-valuebox .gdp-big-value { margin: 0 -10px; }
+.gdp2-valuebox .gdp-big-input { margin: 0 -10px; }
+.gdp2-valuebox .gdp-big-meta { padding-left: 0; }
+.gdp2-valuebox .gdp-trend { margin-top: 14px; }
+.gdp2-valuebox .gdp-trend-meta { padding: 0 2px; }
+.gdp2-valuebox .gdp-json { margin: 0 -4px; }
+.gdp2-warnline { margin: 6px 0 0; display: flex; align-items: center; gap: 6px; }
+
+.gdp2-sec { margin: 0 20px; padding: 18px 0; }
+.gdp2-sec > header { margin-bottom: 12px; }
+.gdp2-sec h4 { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--g-text); }
+.gdp2-sec h4 .gdp2-icon { color: var(--g-text-dim); }
+.gdp2-break { flex-direction: column; align-items: stretch; gap: 10px; }
+.gdp2-input.is-cond { width: 100%; height: 30px; }
+
+/* 列表、克隆体、传感值的正文（旧版 Detail 的那几块）：补上和检查器一致的左右留白 */
+.gdp2-inspector.is-detail .gdp-ltools,
+.gdp2-inspector.is-detail .gdp-ltools.is-main { padding: 10px 20px; gap: 8px; }
+.gdp2-inspector.is-detail .gdp-dbody.is-list > .gdp-reflist { margin: 12px 20px 0; }
+.gdp2-inspector.is-detail .gdp-stats { padding: 8px 20px; }
+.gdp2-inspector.is-detail .gdp-btn { height: 28px; padding: 0 12px; }
+.gdp2-inspector.is-detail .gdp-small-input { height: 28px; }
+.gdp2-inspector.is-detail .gdp-dbody:not(.is-list) { padding: 16px 20px 24px; gap: 14px; }
+.gdp2-inspector.is-detail .gdp-lrow { padding-left: 20px; padding-right: 20px; }
+
+/* ---- 列表页：左栏 ---- */
+
+.gdp2-table.is-sidebar { background: color-mix(in srgb, var(--g-panel-head) 45%, var(--g-panel)); }
+.gdp2-table.is-sidebar .gdp2-thead { padding: 0 14px 0 16px; }
+.gdp2-table.is-sidebar .gdp2-cell.is-value { text-align: right; color: var(--g-text-dim); }
+.gdp2-table.is-sidebar .gdp2-hcell:last-child { justify-content: flex-end; }
+
+/* ---- 分类浮层、批量条 ---- */
+
+.gdp2-catnew { display: flex; align-items: center; gap: 8px; padding: 4px 8px 6px; color: var(--g-text-dim); }
+.gdp2-catnew .gdp2-input { flex: 1; min-width: 200px; }
+.gdp2-catlist { max-height: 260px; overflow: auto; }
+.gdp2-mrow .gdp2-icon { color: var(--g-text-dim); }
+.gdp2-mrow.is-current { color: var(--g-accent); }
+.gdp2-mrow.is-plain { gap: 10px; }
+
+.gdp2-batch .gdp2-btn, .gdp2-batch-n { display: inline-flex; align-items: center; gap: 6px; }
+.gdp2-batch .gdp2-link { display: inline-flex; align-items: center; gap: 4px; }
+.gdp2-back { display: inline-flex; align-items: center; gap: 4px; }
+
+.gdp2-break .gdp2-input.is-cond { flex: none; }
+
+/* ==== 角色页 ==================================================================== */
+
+.gdp2-targets { flex: 1; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr); }
+.gdp2-vline { background: var(--g-line); }
+.gdp2-targets .gdp2-sprites { grid-column: auto; grid-row: auto; padding: 8px 6px; }
+.gdp2-sprite { gap: 8px; }
+.gdp2-sprite .gdp2-icon { color: var(--g-text-dim); }
+.gdp2-sprite.is-hidden .gdp2-sname { color: var(--g-text-dim); }
+.gdp2-scount { display: inline-flex; align-items: center; gap: 3px; }
+
+.gdp2-itable { min-width: 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+/* 表头、汇总：不自己滚，scrollLeft 跟着表身走；留出和表身一样的竖滚动条位置，滚到最右两边才对齐 */
+.gdp2-ihx { flex: none; overflow: hidden; scrollbar-gutter: stable; }
+.gdp2-ihx > .gdp2-irow { width: var(--gdp2-iwidth); }
+.gdp2-ispace { position: relative; width: var(--gdp2-iwidth); }
+
+.gdp2-ibar {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 46px;
+    padding: 0 12px 0 18px;
+    font-size: 12.5px;
+    white-space: nowrap;
+}
+
+.gdp2-ibar .gdp2-icon { color: var(--g-text-dim); }
+.gdp2-ibar .gdp2-ctitle { line-height: 20px; }
+.gdp2-ibar .gdp2-ctitle + .gdp2-dim { line-height: 20px; margin-left: -2px; }
+
+.gdp2-thumb {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-radius: calc(4px * var(--g-radius));
+    background: color-mix(in srgb, var(--g-text) 6%, transparent);
+}
+.gdp2-thumb img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.gdp2-search.is-small { flex: 0 1 220px; height: 28px; }
+
+.gdp2-irow {
+    display: grid;
+    grid-template-columns: var(--gdp2-icols);
+    align-items: center;
+    column-gap: 12px;
+    height: 30px;
+    padding: 0 18px;
+    min-width: max-content;
+    box-sizing: border-box;
+    cursor: default;
+}
+
+.gdp2-ibody2 { flex: 1; min-height: 0; overflow: auto; scrollbar-gutter: stable; position: relative; }
+.gdp2-ibody2 .gdp2-irow { position: absolute; left: 0; right: 0; border-bottom: 1px solid color-mix(in srgb, var(--g-line) 70%, transparent); }
+.gdp2-ibody2 .gdp2-irow:hover { background: var(--gdp2-hover); }
+.gdp2-irow.is-selected { background: var(--gdp2-sel) !important; }
+.gdp2-irow.is-dead { opacity: 0.45; }
+.gdp2-irow.is-head { flex: none; height: 32px; font-size: 12px; color: var(--g-text-dim); border-top: 1px solid var(--g-line); border-bottom: 1px solid var(--g-line); }
+.gdp2-irow.is-foot { flex: none; height: 30px; font-size: 12px; color: var(--g-text-dim); border-top: 1px solid var(--g-line); }
+
+.gdp2-icell { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.gdp2-icell.is-idx { color: var(--g-text-dim); font-size: 12px; }
+.gdp2-icell.is-prop { color: var(--g-text-dim); }
+.gdp2-irow.is-head .gdp2-icell { color: var(--g-text-dim); }
+.gdp2-icell.is-sort { display: inline-flex; align-items: center; gap: 4px; padding: 0; text-align: left; background: none; border: 0; cursor: pointer; font-size: 12px; }
+.gdp2-icell.is-sort span { overflow: hidden; text-overflow: ellipsis; }
+.gdp2-icell.is-sort:hover, .gdp2-icell.is-sort.is-on { color: var(--g-text); }
+.gdp2-icell.is-sort .gdp2-icon { flex: none; opacity: 0.8; }
+
+.gdp2-fields { display: flex; flex-direction: column; }
+
+.gdp2-field {
+    display: grid;
+    grid-template-columns: minmax(80px, 40%) minmax(0, 1fr);
+    align-items: center;
+    column-gap: 12px;
+    min-height: 30px;
+    border-bottom: 1px solid color-mix(in srgb, var(--g-line) 70%, transparent);
+}
+
+.gdp2-field:last-child { border-bottom: 0; }
+.gdp2-flabel { color: var(--g-text-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gdp2-fval { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; padding: 2px 6px; margin-left: -6px; border-radius: calc(5px * var(--g-radius)); }
+.gdp2-fval.is-editable { cursor: text; }
+.gdp2-fval.is-editable:hover { background: var(--gdp2-hover); }
+.gdp2-input.is-field { width: 100%; height: 26px; margin-left: -6px; }
+
+/* 舞台上框出选中的实例（舞台覆盖层，坐标是舞台原生尺寸） */
+.gdp2-stagebox {
+    position: absolute;
+    box-sizing: border-box;
+    border: 1.5px solid var(--g-accent);
+    border-radius: 3px;
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 0.35);
+    pointer-events: none;
+}
+
+.gdp2-stagebox span {
+    position: absolute;
+    left: -1.5px;
+    bottom: 100%;
+    margin-bottom: 2px;
+    padding: 1px 5px;
+    font: 600 10px/14px var(--g-font, sans-serif);
+    color: var(--g-on-accent, #fff);
+    background: var(--g-accent);
+    border-radius: 3px;
+    white-space: nowrap;
+}
+
+/* 分类行和分组行同一种排法（横排、可点） */
+.gdp2-row.is-cat {
+    display: flex;
+    font-size: 12.5px;
+    cursor: pointer;
+    user-select: none;
+    box-sizing: border-box;
+}

@@ -1,0 +1,48 @@
+name: Bug report / 报告问题
+description: Something doesn't work as expected. / 有东西不按预期工作。
+labels: ["bug", "needs triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! Please search [existing issues](https://github.com/kukemc/gandi3/issues) first.
+        谢谢反馈！提交前请先搜一下有没有人报过。
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened? / 发生了什么？
+      description: What did you do, what did you expect, and what happened instead? / 你做了什么、期望什么、实际发生了什么？
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce / 复现步骤
+      placeholder: |
+        1. Open the editor
+        2. Add a sprite and …
+        3. Press the green flag
+    validations:
+      required: true
+  - type: textarea
+    id: project
+    attributes:
+      label: Project file / 作品文件
+      description: If you can, attach a small `.sb3` that shows the problem (zip it first). / 如果可以，附上一个能复现问题的小 `.sb3`（先压缩成 zip）。
+  - type: input
+    id: version
+    attributes:
+      label: Where / 在哪里
+      description: Online editor, or a local build at which commit? / 线上编辑器，还是本地哪个提交？
+      placeholder: https://gandi.kuke.ink/editor/  or  commit abc1234
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and OS / 浏览器和系统
+      placeholder: Chrome 131, Windows 11
+  - type: textarea
+    id: logs
+    attributes:
+      label: Console errors / 控制台报错
+      description: Open DevTools (F12) → Console and paste any red errors. / 按 F12 打开开发者工具 → Console，粘贴红色报错。
+      render: text

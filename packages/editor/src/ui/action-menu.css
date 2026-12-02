@@ -1,0 +1,123 @@
+/*
+ * The hover-expanding add button, with Gandi 2.0's geometry: the choices grow
+ * upwards out of the main button and share its width, so the whole thing reads
+ * as one control rather than a stack of them.
+ */
+
+.action-menu {
+    position: relative;
+    display: flex;
+    flex-direction: column-reverse;
+    border-radius: 50%;
+    box-shadow: 0 5px 10px rgb(0 0 0 / calc(35% * var(--g-shadow)));
+}
+
+/* 浅色底上那个黑影太重，看着像块脏。 */
+:root[data-theme='light'] .action-menu {
+    box-shadow: 0 4px 12px rgb(0 0 0 / calc(14% * var(--g-shadow)));
+}
+
+/* 展开的那列在浅色下要有条边，不然跟背景糊在一起。 */
+:root[data-theme='light'] .action-menu-more-outer {
+    border: 1px solid var(--g-line);
+    border-bottom: 0;
+}
+
+.action-menu-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--action-menu-size);
+    height: var(--action-menu-size);
+    padding: 0;
+    background: var(--g-accent);
+    border: 0;
+    cursor: pointer;
+    transition: background calc(160ms * var(--g-motion)) ease;
+}
+
+.action-menu-btn img {
+    width: calc(var(--action-menu-size) / 2);
+    height: calc(var(--action-menu-size) / 2);
+}
+
+.action-menu-btn.is-main {
+    border-radius: 50%;
+    position: relative;
+    z-index: 2;
+}
+
+.action-menu-btn.is-main:hover {
+    filter: brightness(1.12);
+}
+
+.action-menu-btn.is-more {
+    background: var(--g-panel-head);
+}
+
+.action-menu-btn.is-more:hover {
+    background: var(--g-hover);
+}
+
+/*
+ * 展开的那几个图标在浅色下要翻面。
+ *
+ * 图标是当初为深色界面画的 SVG，里面写死了 fill="white"，而它们是用 <img>
+ * 引进来的 —— 外面改不到里面的颜色。浅色主题下底色是 #f7f7f7，白图标压上去
+ * 就没了。反转一下把它们变成深色；主按钮不用，它底色是强调色，白的正好。
+ */
+:root[data-theme='light'] .action-menu-btn.is-more img {
+    filter: invert(1) brightness(0.35);
+}
+
+/*
+ * Two boxes: the outer one hides the growth vertically, the inner one lets the
+ * buttons keep their round top -- the same reason 2.0 uses two.
+ *
+ * 它往下叠进主按钮半个身位（负 margin 拉下去、padding 在里面补回来），展开时那列的
+ * 底部才能无缝接进圆里。代价是即使收起了它仍然有半个按钮那么高，只是正好藏在
+ * 圆的上半部后面。“正好”是经不起碰的：浅色主题下还给它加了一圈边，那一两个
+ * 像素就从圆的外沿冒出来，看着像按钮头上长了一小块灰东西。
+ *
+ * 与其去拼像素，不如没展开时干脆让它不可见（见下面那条）—— 反正那时候它里面是空的。
+ */
+.action-menu-more-outer {
+    position: absolute;
+    bottom: var(--action-menu-size);
+    width: var(--action-menu-size);
+    margin-bottom: calc(var(--action-menu-size) / -2);
+    padding-bottom: calc(var(--action-menu-size) / 2);
+    overflow-y: hidden;
+    background: var(--g-panel-head);
+    border-top-left-radius: var(--action-menu-size);
+    border-top-right-radius: var(--action-menu-size);
+}
+
+/*
+ * 收起时整个藏掉。
+ *
+ * visibility 延后到收起动画跑完才生效（跟 max-height 同时长），不然那列会“唔”地
+ * 一下消失而不是收回去；展开时没延迟，马上就得看得见。
+ */
+.action-menu:not(.is-open) .action-menu-more-outer {
+    visibility: hidden;
+    transition: visibility calc(0s * var(--g-motion)) calc(400ms * var(--g-motion));
+}
+
+.action-menu-more {
+    display: flex;
+    flex-direction: column;
+    max-height: 0;
+    overflow-x: visible;
+    transition: max-height calc(400ms * var(--g-motion)) ease;
+}
+
+.action-menu.is-open .action-menu-more {
+    /* Any value large enough for the animation to have somewhere to go. */
+    max-height: 400px;
+}
+
+.action-menu-more .action-menu-btn:first-child {
+    border-top-left-radius: var(--action-menu-size);
+    border-top-right-radius: var(--action-menu-size);
+}

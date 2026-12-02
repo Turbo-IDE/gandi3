@@ -1,0 +1,14 @@
+{
+  "url": "http://127.0.0.1:5354/",
+  "server": {"cacheDir": "../.cache-m5-5354", "hmr": false, "port": 5354},
+  "symbolCheck": {"registerCodeDropTarget": true, "snippetController2": true, "loadedCoreExternalBlockTarget": true},
+  "requestId": "shell-click-drag",
+  "elapsedMs": 6814,
+  "clicked": {"moves": 2, "tabSnippet": true, "text": "when.flagclicked(() => {\n    motion.movesteps(5);\n    motion.movesteps(5);\n});\n"},
+  "preview": {"gesture": true, "ghost": [{"hidden": false, "invalid": false, "text": "motion.movesteps(5);"}]},
+  "dragged": {"gestures": 0, "moves": 2, "temporary": 0, "text": "when.flagclicked(() => {\n    motion.movesteps(5);\n    motion.movesteps(5);\n});\n"},
+  "undo": true,
+  "validation": "Real Playwright mouse on non-field Blockly shell; snippet Tab then native Control+z; second real Blockly pointer drag then native undo; doc automatic flush reached synced each time.",
+  "afterBrowser": "Added repeated-hover preview cache, explicitly declined batch-selected drags, and rendered the restored Blockly block to refresh connection geometry. Final core build passed; pure fragment tests passed; no additional browser case was run after these narrow safety changes.",
+  "limits": "No full regression. Workspace-origin copy/restore, illegal slot, Shift run, reporter/variable browser cases were not separately executed. Pure tests cover reporter/boolean printer, boundaries, snippets, identity and candidate compilation."
+}

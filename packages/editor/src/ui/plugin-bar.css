@@ -1,0 +1,518 @@
+/*
+ * 顶栏上的插件开关条。
+ *
+ * 挤在一条已经放着菜单、作品名和状态的栏里，所以按钮比 2.0 那条竖栏小一圈：
+ * 28 见方，图标 18。再大顶栏就得加高，而顶栏每高一像素，编辑区就少一像素。
+ */
+
+/*
+ * 中区的窗口开关条。
+ *
+ * 装在一个凹进去的圆角容器里，跟顶栏两边的东西分开 —— 它是整条顶栏的重心，一
+ * 个背景托住它，一眼就知道「窗口从这里开合」。整条居中，两边留白由 app-bar 的
+ * flex 撑。
+ */
+.pb {
+    display: flex;
+    flex: 0 1 auto;
+    gap: 2px;
+    align-items: center;
+    padding: 3px;
+    margin: 0 auto;
+    background: var(--g-page);
+    border: 1px solid var(--g-line);
+    border-radius: calc(10px * var(--g-radius));
+}
+
+.pb-item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    color: var(--g-text-dim);
+    background: none;
+    border: 0;
+    border-radius: calc(8px * var(--g-radius));
+    cursor: pointer;
+    transition: color calc(120ms * var(--g-motion)) ease, background calc(120ms * var(--g-motion)) ease;
+}
+
+.pb-item svg {
+    width: 20px;
+    height: 20px;
+}
+
+.pb-item:hover {
+    color: var(--g-text);
+    background: var(--g-hover);
+}
+
+/*
+ * 亮着 = 这个窗口现在在布局里。
+ *
+ * 不是「当前模式」—— 3.0 可以同时开好几个，所以一排里亮好几个是正常的。
+ */
+.pb-item.is-on {
+    color: var(--g-on-accent);
+    background: var(--g-accent);
+}
+
+/* 作品在跑、舞台又收着的时候，舞台那一格用「成功」色提醒：右键它可以停止 */
+.pb-item.is-running {
+    color: var(--g-on-accent);
+    background: var(--g-success, #30a46c);
+}
+
+.pb-divider {
+    width: 1px;
+    height: 20px;
+    margin: 0 6px;
+    background: var(--g-line-strong);
+}
+
+/* ---- 展开的抽屉 -------------------------------------------------------- */
+
+/*
+ * 顶栏和抽屉共用一个 hover 区。
+ *
+ * 抽屉贴在顶栏正下方，两者之间那几像素的缝如果不算在同一个元素里，鼠标挪过去的
+ * 路上会先触发一次 leave —— 抽屉在指针底下一闪就没了。
+ */
+.pb-host {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    margin: 0 auto;
+}
+
+/*
+ * 抽屉本体。
+ *
+ * 一直在树上，靠这几个属性开合 —— 要有大小过渡就得让浏览器看得见「从多小变到多大」，
+ * 每次现建的元素没有起点可过渡。收起时 `visibility: hidden` 把它从命中测试和无障碍
+ * 树里摘掉（光靠 opacity 是隐形但仍然挡着点击）。
+ */
+.pb-drawer {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 50%;
+    z-index: 240;
+    width: max-content;
+    max-width: min(92vw, 620px);
+    padding: 10px;
+    overflow: hidden;
+    color: var(--g-text);
+    background: var(--g-panel);
+    border: 1px solid var(--g-line);
+    border-radius: calc(14px * var(--g-radius));
+    box-shadow: 0 18px 48px rgb(0 0 0 / calc(34% * var(--g-shadow))), inset 0 1px 0 rgb(255 255 255 / 6%);
+    visibility: hidden;
+    opacity: 0;
+    /* 从顶栏那颗按钮的位置长出来，而不是凭空淡入。 */
+    transform: translate(calc(-50% + var(--pb-shift, 0px)), -6px) scale(0.96);
+    transform-origin: top center;
+    transition: opacity calc(160ms * var(--g-motion)) ease, transform calc(200ms * var(--g-motion)) cubic-bezier(0.16, 1, 0.3, 1), visibility calc(0s * var(--g-motion)) linear calc(200ms * var(--g-motion));
+}
+
+.pb-drawer.is-open {
+    visibility: visible;
+    opacity: 1;
+    transform: translate(calc(-50% + var(--pb-shift, 0px)), 0) scale(1);
+    /* 展开时 visibility 要立刻生效，不能等过渡走完。 */
+    transition: opacity calc(160ms * var(--g-motion)) ease, transform calc(220ms * var(--g-motion)) cubic-bezier(0.16, 1, 0.3, 1), visibility calc(0s * var(--g-motion));
+}
+
+/*
+ * 三排封顶，再多就滚。
+ *
+ * 高度按「格子高 + 行距」乘排数，再加上分组标题的地方 —— 写死一个像素值的话，
+ * 改格子尺寸就得回来改这里。
+ */
+/*
+ * 三排封顶，再多就滚。
+ *
+ * 编辑时多一个分区、每区还多一行说明，按同样的高度算会挤 —— 那时候放宽到接近半屏，
+ * 三个区能同时看见，拖动才不用一边滚一边瞄。
+ */
+.pb-drawer-scroll {
+    max-height: calc(var(--pb-rows, 3) * 74px + 2 * 26px);
+    overflow-y: auto;
+    scrollbar-width: thin;
+}
+
+.pb-drawer.is-editing .pb-drawer-scroll {
+    max-height: min(52vh, 460px);
+}
+
+.pb-drawer-scroll::-webkit-scrollbar {
+    width: 8px;
+}
+
+.pb-drawer-scroll::-webkit-scrollbar-thumb {
+    background: var(--g-line);
+    background-clip: content-box;
+    border: 2px solid transparent;
+    border-radius: calc(8px * var(--g-radius));
+}
+
+.pb-group {
+    margin: 10px 4px 6px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--g-text-dim);
+    letter-spacing: 0.06em;
+}
+
+.pb-group:first-child {
+    margin-top: 2px;
+}
+
+.pb-grid {
+    display: grid;
+    grid-template-columns: repeat(var(--pb-cols, 7), 1fr);
+    gap: 4px;
+}
+
+/*
+ * 抽屉里的格子：图标在上、名字在下，跟顶栏那颗方按钮不是一个形状。
+ *
+ * 顶栏上靠 title 提示就够（那一排是常用的，认图标即可）；抽屉是「找东西」的地方，
+ * 每一格都得把名字写出来。
+ */
+.pb-grid .pb-item {
+    flex-direction: column;
+    gap: 5px;
+    width: auto;
+    height: auto;
+    padding: 10px 4px 8px;
+    border-radius: calc(10px * var(--g-radius));
+}
+
+.pb-name {
+    max-width: 100%;
+    overflow: hidden;
+    font-size: 11px;
+    line-height: 1.25;
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/*
+ * 抽屉里亮着的那些不铺满品牌色。
+ *
+ * 顶栏一排里铺满是对的 —— 那几颗紧挨着，实心才分得出开没开。抽屉里格子大、又带
+ * 文字，整块蓝会盖掉图标本身的样子，也让一屏里好几块蓝互相打架。
+ */
+.pb-grid .pb-item.is-on {
+    color: var(--g-accent);
+    background: color-mix(in srgb, var(--g-accent) 14%, transparent);
+}
+
+.pb-grid .pb-item.is-on:hover {
+    background: color-mix(in srgb, var(--g-accent) 22%, transparent);
+}
+
+/* 展开那颗按钮：抽屉开着时它也亮，表示「现在展着」。 */
+.pb-more.is-on {
+    color: var(--g-text);
+    background: var(--g-hover);
+}
+
+/* ---- 自定义 ------------------------------------------------------------ */
+
+/*
+ * 抽屉底下那条：进出自定义、恢复默认。
+ *
+ * 跟格子之间画一条线 —— 它管的是「这些格子怎么摆」，不是又一格。
+ */
+.pb-foot {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    justify-content: flex-end;
+    padding-top: 8px;
+    margin-top: 8px;
+    border-top: 1px solid color-mix(in srgb, var(--g-line) 60%, transparent);
+}
+
+.pb-hint {
+    margin-right: auto;
+    font-size: 11px;
+    color: var(--g-text-dim);
+}
+
+.pb-foot-btn {
+    padding: 5px 12px;
+    font: inherit;
+    font-size: 12px;
+    color: var(--g-text-dim);
+    background: none;
+    border: 1px solid var(--g-line);
+    border-radius: calc(8px * var(--g-radius));
+    cursor: pointer;
+    transition: color calc(130ms * var(--g-motion)) ease, background calc(130ms * var(--g-motion)) ease, border-color calc(130ms * var(--g-motion)) ease;
+}
+
+.pb-foot-btn:hover {
+    color: var(--g-text);
+    background: var(--g-hover);
+}
+
+.pb-foot-btn.is-on {
+    color: var(--g-accent);
+    background: color-mix(in srgb, var(--g-accent) 14%, transparent);
+    border-color: color-mix(in srgb, var(--g-accent) 40%, transparent);
+}
+
+/*
+ * 编辑模式下的格子。
+ *
+ * 这时候「亮着」不再表示面板开着，所以那身实心蓝要让开 —— 换成一圈虚线，说明它现在
+ * 是可以摆弄的东西，不是一个开关。光标也换成「可以搬」。
+ */
+.pb-grid .pb-item.is-edit,
+.pb .pb-item.is-edit {
+    color: var(--g-text);
+    background: none;
+    border: 1px dashed color-mix(in srgb, var(--g-line-strong) 80%, transparent);
+    cursor: grab;
+}
+
+.pb-grid .pb-item.is-edit:active,
+.pb .pb-item.is-edit:active {
+    cursor: grabbing;
+}
+
+.pb-grid .pb-item.is-edit:hover {
+    background: var(--g-hover);
+    border-color: var(--g-accent);
+}
+
+/* 正在被拖的那个：留个淡影子在原地，好知道它是从哪儿出来的。 */
+.pb-item.is-held {
+    opacity: 0.35;
+}
+
+/* 收起来的：压暗，一眼看出「关掉编辑就看不见它了」。 */
+.pb-grid .pb-item.is-edit.is-hidden {
+    opacity: 0.45;
+}
+
+/* ---- 拖放 -------------------------------------------------------------- */
+
+/* 编辑时顶栏也标出来，说明它是一个可以拖进去的地方。 */
+.pb.is-edit {
+    border-style: dashed;
+    border-color: color-mix(in srgb, var(--g-accent) 40%, var(--g-line));
+}
+
+.pb.is-drop {
+    background: color-mix(in srgb, var(--g-accent) 8%, var(--g-page));
+    border-color: var(--g-accent);
+}
+
+/* 插入位置那条竖线。 */
+.pb-caret {
+    width: 2px;
+    height: 26px;
+    margin: 0 1px;
+    background: var(--g-accent);
+    border-radius: calc(2px * var(--g-radius));
+}
+
+/*
+ * 网格里的落点画成一个虚框，不是一条线。
+ *
+ * 一条线只说「插在这两个之间」，可这里的格子是二维排布的，人真正想知道的是「松手
+ * 之后它会长在哪一格」—— 一个跟格子一样大的空位说得更直接，后面的格子也正好被挤到
+ * 它该去的位置，等于把结果先演一遍。
+ *
+ * 尺寸得跟真格子一致（同样的 padding 和圆角），不然那一行会高低不齐。
+ */
+.pb-caret.is-grid {
+    width: auto;
+    height: auto;
+    min-height: 0;
+    padding: 10px 4px 8px;
+    margin: 0;
+    background: color-mix(in srgb, var(--g-accent) 10%, transparent);
+    border: 1px dashed var(--g-accent);
+    border-radius: calc(10px * var(--g-radius));
+    /* 撑到跟旁边的格子一样高：图标 20 + 间距 5 + 一行字 14 + 上下 padding。 */
+    box-sizing: border-box;
+    min-width: 0;
+}
+
+/* 让它自己有格子那么高，不靠内容撑。 */
+.pb-caret.is-grid::before {
+    display: block;
+    height: 39px;
+    content: '';
+}
+
+/*
+ * 跟着指针走的影子。
+ *
+ * 自己接 pointer 事件就没有浏览器画的拖影，得自己画一个 —— 不然按下去之后指针上什么
+ * 都没有，只有远处某个格子淡了一下，看不出「我正拿着东西」。
+ *
+ * pointer-events: none 是必须的：它压在指针底下，不穿透的话落点判断永远算到它自己
+ * 身上。位置用 translate(-50%, -50%) 让它以指针为中心，跟手。
+ */
+/*
+ * 拖动时的空位：被拖的那一格从原地摘掉，落点处留一个同样大小的位置。
+ * 长出来是一段过渡，旁边的格子由 FLIP 滑开（PluginBar 里）。
+ */
+.pb-slot {
+    box-sizing: border-box;
+    width: 34px;
+    height: 34px;
+    border: 1px dashed color-mix(in srgb, var(--g-accent) 60%, transparent);
+    border-radius: calc(8px * var(--g-radius));
+    background: color-mix(in srgb, var(--g-accent) 12%, transparent);
+    animation: pb-slot-in calc(160ms * var(--g-motion)) cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.pb-slot.is-grid {
+    width: auto;
+    height: auto;
+    padding: 10px 4px 8px;
+}
+
+.pb-slot.is-grid::before {
+    display: block;
+    height: 39px;
+    content: '';
+}
+
+@keyframes pb-slot-in {
+    from { opacity: 0; transform: scale(0.85); }
+    to { opacity: 1; transform: none; }
+}
+
+/* 松手：影子飞到空位上落下去。 */
+.pb-ghost.is-landing {
+    opacity: 0.55;
+    transition: left calc(170ms * var(--g-motion)) cubic-bezier(0.2, 0.8, 0.2, 1),
+        top calc(170ms * var(--g-motion)) cubic-bezier(0.2, 0.8, 0.2, 1),
+        opacity calc(170ms * var(--g-motion)) ease;
+}
+
+/*
+ * 影子：一个 fixed 定位的盒子，里面是被拖那一格的克隆（PluginBar 里 cloneNode），
+ * 大小就是原来那一格的大小，指针压在原来按下的那一点上。抽屉里的格子靠 .pb-grid
+ * 的后代规则排版，所以盒子带上 .pb-grid，但自己不是网格。
+ */
+.pb-ghost {
+    position: fixed;
+    z-index: 400;
+    box-sizing: border-box;
+    pointer-events: none;
+}
+
+.pb-ghost.is-grid {
+    display: block;
+}
+
+/* 拿起来的那一格：样子照旧，只是垫上面板底色、边框亮成强调色，压在别的格子上也读得清。
+   选择器要压过 .pb-grid .pb-item.is-edit（它把 background 设回 none、border 设成虚线）。 */
+.pb-ghost > .pb-item.pb-ghost-item,
+.pb-ghost > .pb-item.pb-ghost-item.is-edit {
+    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    white-space: nowrap;
+    background: var(--g-panel);
+    border: 1px solid var(--g-accent);
+    box-shadow: 0 10px 28px rgb(0 0 0 / calc(32% * var(--g-shadow)));
+}
+
+/* 影子里的名字不截断：格子边框差零点几像素就够把最后一个字挤成省略号，飘着的东西不必省。 */
+.pb-ghost .pb-name {
+    max-width: none;
+    overflow: visible;
+    text-overflow: clip;
+}
+
+/* 抽屉里按层级分的两个区。 */
+.pb-zone {
+    padding: 2px 4px 6px;
+    border: 1px dashed transparent;
+    border-radius: calc(10px * var(--g-radius));
+    transition: background calc(130ms * var(--g-motion)) ease, border-color calc(130ms * var(--g-motion)) ease;
+}
+
+.pb-zone.is-over {
+    background: color-mix(in srgb, var(--g-accent) 8%, transparent);
+    border-color: color-mix(in srgb, var(--g-accent) 45%, transparent);
+}
+
+/* 分区标题后面那句小字，说明这一层是什么意思。 */
+.pb-group-note {
+    margin-left: 8px;
+    font-weight: 400;
+    color: color-mix(in srgb, var(--g-text-dim) 75%, transparent);
+    text-transform: none;
+    letter-spacing: 0;
+}
+
+/* 空区里的提示，占一格的高度，不然那一区塌成一条线没法拖进去。 */
+.pb-empty {
+    grid-column: 1 / -1;
+    padding: 18px 0;
+    font-size: 11px;
+    color: var(--g-text-dim);
+    text-align: center;
+}
+
+/* 右上角那枚小牌子，写着现在在哪一层。 */
+.pb-tier {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    padding: 1px 5px;
+    font-size: 9px;
+    line-height: 1.5;
+    color: var(--g-text-dim);
+    white-space: nowrap;
+    background: var(--g-page);
+    border-radius: calc(5px * var(--g-radius));
+}
+
+.pb-grid .pb-item.is-edit.is-pinned .pb-tier {
+    color: var(--g-on-accent, #fff);
+    background: var(--g-accent);
+}
+
+/* 小牌子要贴在格子上，所以格子得是定位祖先。 */
+.pb-grid .pb-item {
+    position: relative;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pb-drawer {
+        transition: opacity calc(100ms * var(--g-motion)) linear, visibility calc(0s * var(--g-motion)) linear calc(100ms * var(--g-motion));
+        transform: translate(calc(-50% + var(--pb-shift, 0px)), 0);
+    }
+
+    .pb-drawer.is-open {
+        transition: opacity calc(100ms * var(--g-motion)) linear, visibility calc(0s * var(--g-motion));
+        transform: translate(calc(-50% + var(--pb-shift, 0px)), 0);
+    }
+}
+
+/*
+ * 触屏：自定义时按住一格就是拖它，不能让浏览器先当成滚动收走（那样 pointercancel，
+ * 格子卡在半空）。抽屉的滚动留给格子之间的空白和分区标题。
+ */
+.pb-item.is-edit {
+    touch-action: none;
+}
+
+.pb-drawer-scroll {
+    overscroll-behavior: contain;
+}

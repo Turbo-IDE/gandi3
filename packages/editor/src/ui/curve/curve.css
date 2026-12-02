@@ -1,0 +1,209 @@
+/* 通用曲线编辑器（CurveEditor.tsx）。颜色全走主题变量，深浅主题都能看。 */
+
+.crv {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 100%;
+}
+
+.crv.is-off {
+    opacity: 0.6;
+    pointer-events: none;
+}
+
+.crv-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.crv-presets button {
+    height: 22px;
+    padding: 0 8px;
+    font: inherit;
+    font-size: 11px;
+    color: var(--g-text-dim);
+    background: var(--g-input);
+    border: 1px solid transparent;
+    border-radius: 99px;
+    cursor: pointer;
+}
+
+.crv-presets button:hover {
+    color: var(--g-text);
+    border-color: var(--g-line);
+}
+
+.crv-plot {
+    display: block;
+    width: 100%;
+    height: auto;
+    touch-action: none;
+    background: var(--g-input);
+    border-radius: 8px;
+    outline: none;
+    user-select: none;
+}
+
+.crv-plot:focus-visible {
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--g-accent) 60%, transparent);
+}
+
+.crv-bg {
+    fill: none;
+}
+
+.crv-grid {
+    stroke: color-mix(in srgb, var(--g-line) 60%, transparent);
+    stroke-width: 1;
+}
+
+.crv-one {
+    stroke: var(--g-line);
+    stroke-width: 1;
+    stroke-dasharray: 3 3;
+}
+
+.crv-tick {
+    font-size: 9px;
+    fill: var(--g-text-dim);
+}
+
+.crv-line {
+    fill: none;
+    stroke: var(--g-accent);
+    stroke-width: 2;
+    stroke-linejoin: round;
+}
+
+.crv-pt {
+    fill: var(--g-panel);
+    stroke: var(--g-accent);
+    stroke-width: 2;
+    cursor: grab;
+}
+
+.crv-pt.is-on {
+    fill: var(--g-accent);
+}
+
+.crv-pt.is-dropping {
+    opacity: 0.3;
+}
+
+.crv-readout {
+    font-size: 11px;
+    color: var(--g-text-dim);
+}
+
+.crv-readout b {
+    font-weight: 500;
+    color: var(--g-text);
+}
+
+.crv-spark {
+    flex: none;
+}
+
+.crv-spark path {
+    fill: none;
+    stroke: var(--g-accent);
+    stroke-width: 1.5;
+}
+
+/* ---- 行尾的小曲线钮、整格的曲线、弹层里那排现成的形状（CurveButton.tsx） ---- */
+
+.crv-btn {
+    display: flex;
+    flex: 0 0 34px;
+    align-items: center;
+    justify-content: center;
+    height: 30px;
+    padding: 0;
+    color: color-mix(in srgb, var(--g-text-dim) 60%, transparent);
+    background: var(--g-input);
+    border: 1px solid transparent;
+    border-radius: var(--p2-r-sm, calc(8px * var(--g-radius)));
+    cursor: pointer;
+    transition: border-color calc(130ms * var(--g-motion)) ease, color calc(130ms * var(--g-motion)) ease, box-shadow calc(130ms * var(--g-motion)) ease;
+}
+
+.crv-btn:hover:not(:disabled) {
+    color: var(--g-text);
+    border-color: var(--g-line);
+}
+
+/* 有起伏 = 这个数在变 */
+.crv-btn.is-on {
+    color: var(--g-text);
+}
+
+.crv-btn.is-open,
+.crv-bar.is-open {
+    border-color: var(--g-accent);
+    box-shadow: 0 0 0 3px var(--p2-ring, color-mix(in srgb, var(--g-accent) 60%, transparent));
+}
+
+.crv-btn:disabled,
+.crv-bar:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+.crv-bar {
+    display: block;
+    flex: 1 1 0;
+    min-width: 0;
+    height: 30px;
+    padding: 0;
+    overflow: hidden;
+    color: var(--g-text);
+    background: var(--g-input);
+    border: 1px solid transparent;
+    border-radius: var(--p2-r-sm, calc(8px * var(--g-radius)));
+    cursor: pointer;
+    transition: border-color calc(130ms * var(--g-motion)) ease, box-shadow calc(130ms * var(--g-motion)) ease;
+}
+
+.crv-bar:hover:not(:disabled) {
+    border-color: var(--g-line);
+}
+
+.crv-bar svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.crv-shapes {
+    display: flex;
+    gap: 6px;
+}
+
+.crv-shape {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: 3px;
+    align-items: center;
+    min-width: 0;
+    padding: 6px 0 4px;
+    font: inherit;
+    font-size: 11px;
+    color: var(--g-text-dim);
+    background: var(--p2-well, var(--g-input));
+    border: 1px solid transparent;
+    border-radius: var(--p2-r-sm, calc(8px * var(--g-radius)));
+    cursor: pointer;
+}
+
+.crv-shape:hover {
+    color: var(--g-text);
+    border-color: var(--g-line);
+}
+
+.crv-shape.is-on {
+    color: var(--g-text);
+    border-color: var(--g-accent);
+}

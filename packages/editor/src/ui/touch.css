@@ -1,0 +1,135 @@
+/*
+ * 触屏上的补丁：没有悬停、手指比鼠标粗。
+ *
+ * 两个媒体查询分工：
+ *
+ * - `(hover: none)`：设备根本没有悬停（平板、手机）。平时「鼠标放上去才出现」的按钮
+ *   在这里常驻，不然永远看不见 —— 或者更糟，看不见却点得到。
+ * - `(pointer: coarse)`：主指针是手指。可点的东西放大到 36px 左右，分隔条的命中区
+ *   加宽；画出来的线和图标不变。
+ *
+ * 接了鼠标的电脑两条都不命中，桌面上的样子一像素不动。悬停展开那一类（折叠的积木栏、
+ * 画板的工具组菜单、属性栏）不在这里：没有悬停的设备上 ui/uiFlags 直接把「靠近自动
+ * 展开」当作关，它们各自走点一下展开那条路。
+ */
+
+@media (hover: none) {
+    /*
+     * 标签上的「浮出为窗口」「关闭」：当前那一页的常驻，别的页点一下切过去就有。
+     * 鼠标版是「指针在这一组上才显形」，手指没有这个状态。
+     */
+    :root .dock-tab.is-active .dock-tab-btn {
+        opacity: 0.6;
+        pointer-events: auto;
+    }
+
+    /* 画板图层行右边那几颗（显隐、锁）。 */
+    :root .p2-row-actions {
+        opacity: 1;
+    }
+
+    /* 声音编辑器波形上那条工具，平时是半透明等悬停。 */
+    :root .s2-float.is-tools {
+        opacity: 1;
+    }
+
+    /* 编曲台左下那条（翻页、缩放、音频、混音）同理；被混音抽屉让开时照旧藏着。 */
+    :root .s2-arr .s2-float.is-arr-tools:not(.is-away) {
+        opacity: 1;
+    }
+
+    /* 注释里代码片段右上角的删除：看不见却点得到，是最糟的一种。 */
+    :root .gc-snip-x {
+        opacity: 1;
+    }
+
+    /* 可拖动的行上那个抓手，常驻并且看得清。 */
+    :root .sortable-handle,
+    :root .pe-grip {
+        opacity: 0.8;
+    }
+}
+
+@media (pointer: coarse) {
+    /* 顶栏：图标按钮和开关条的格子都到 36。 */
+    :root .app-icon-btn,
+    :root .pb > .pb-item {
+        width: 36px;
+        height: 36px;
+    }
+
+    :root .pb-slot {
+        width: 36px;
+        height: 36px;
+    }
+
+    /* 页签条和浮窗标题栏：桌面是 32，手指要 38 才按得稳。 */
+    :root .dock-tabs,
+    :root .dock-float-head {
+        height: 38px;
+    }
+
+    /* 标签上的两颗小按钮：16 对手指等于没有。 */
+    :root .dock-tab-btn {
+        width: 26px;
+        height: 26px;
+        font-size: 16px;
+    }
+
+    /*
+     * 分隔条：线还是那条线，手指能按到的范围两边各多出 9px。
+     * 锁着布局时分隔条按不动，那几条 ::before 归 .dock-root.is-locked 管，这里让开。
+     */
+    :root .dock-root:not(.is-locked) .dock-divider::before {
+        position: absolute;
+        content: '';
+    }
+
+    :root .dock-root:not(.is-locked) .dock-divider.is-row::before {
+        top: 0;
+        bottom: 0;
+        left: -9px;
+        right: -9px;
+    }
+
+    :root .dock-root:not(.is-locked) .dock-divider.is-column::before {
+        top: -9px;
+        bottom: -9px;
+        left: 0;
+        right: 0;
+    }
+
+    /* 下拉单子里的每一项到 36 高左右。 */
+    :root .file-menu-list button {
+        padding: 10px 14px;
+        font-size: 13px;
+    }
+
+    :root .layout-menu > button,
+    :root .layout-pick {
+        padding: 10px 12px;
+        font-size: 13px;
+    }
+
+    :root .layout-mini {
+        padding: 7px 10px;
+    }
+
+    :root .context-menu-item {
+        padding-top: 10px;
+        padding-bottom: 10px;
+    }
+
+    :root .pb-foot-btn {
+        padding: 8px 14px;
+    }
+}
+
+/*
+ * 舞台画布上的手指归舞台：拖角色、作品自己的触控输入。不写的话浏览器先把「按住再划」
+ * 当成滚动交给外面能滚的那层，舞台那边的 preventDefault 被忽略（控制台里一条
+ * 「Ignored attempt to cancel a touchstart」），拖到一半手指就被收走。
+ */
+:root .stage-canvas {
+    touch-action: none;
+}

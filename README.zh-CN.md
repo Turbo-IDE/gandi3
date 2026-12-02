@@ -1,0 +1,204 @@
+<div align="center">
+
+<img src=".github/assets/banner-zh.jpg" alt="Gandi 3 — 把 Scratch 做成可视化的 2D 游戏引擎" width="100%">
+
+[English](README.md) · **简体中文**
+
+[![License: MIT](https://img.shields.io/badge/license-MIT-12E8E0?style=flat-square)](LICENSE) [![PRs welcome](https://img.shields.io/badge/PRs-welcome-FFE600?style=flat-square)](CONTRIBUTING.zh-CN.md) ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript&logoColor=white) ![React](https://img.shields.io/badge/React-18-61DAFB?style=flat-square&logo=react&logoColor=black) ![Vite](https://img.shields.io/badge/Vite-5-646CFF?style=flat-square&logo=vite&logoColor=white) ![WebGL](https://img.shields.io/badge/WebGL-2D_渲染-990000?style=flat-square&logo=webgl&logoColor=white) ![pnpm](https://img.shields.io/badge/pnpm-workspace-F69220?style=flat-square&logo=pnpm&logoColor=white)
+
+**[在线体验](https://gandi.kuke.ink/editor/)** · **[功能文档](https://gandi.kuke.ink/docs/)** · [官网](https://gandi.kuke.ink) · [参与贡献](CONTRIBUTING.zh-CN.md) · [更新日志](packages/editor/docs/CHANGELOG.md)
+
+</div>
+
+---
+
+**Gandi 3** 将广受欢迎的 Scratch 积木语言重构为一款**可视化 2D 游戏引擎**。你依然用熟悉的积木搭建逻辑，而围绕它展开的是一套完整的现代游戏引擎工作流：自由停靠的窗口布局、多场景架构，以及内置的物理引擎、2D 光照、粒子系统、瓦片地图、动画状态机、输入系统与性能调试器。即便是包含数万块积木的大型作品，编辑与运行也依然流畅。
+
+原生兼容标准 Scratch `.sb3` 文件与 Gandi 2 作品，打开即可继续创作。
+
+<div align="center">
+<img src=".github/assets/zh/editor.png" alt="Gandi 3 编辑器：左侧为角色与积木栏，中间为工作区，舞台浮动于右上角" width="92%">
+</div>
+
+## 为什么做 Gandi 3
+
+我是一名热爱 Scratch 的独立开发者。积木编程直观、友好、所见即所得，能够让想法很快变成可玩的作品。但每当想用它认真完成一款真正的游戏，瓶颈就会很快浮现：缺少物理、光照、多场景与瓦片地图等基础引擎能力，缺乏真正的调试与性能分析工具，单个角色堆叠上万块积木后编辑器也会迅速陷入卡顿。
+
+**Gandi 3 的目标，是让 Scratch 拥有接近 Godot 与 Unity 的 2D 游戏开发体验**——让创作者几分钟即可上手，用早已熟悉的积木做出真正完整、富有表现力的游戏。
+
+目前项目已经完成了大量核心功能，但距离理想形态仍有很长的路要走。因此我将整个项目以 **MIT 协议** 完整开源，希望与 Scratch 社区一起持续演进，共同拓宽积木创作的边界。欢迎提出 Issue、分享想法，更欢迎参与 PR 贡献。
+
+> **独立声明**：Gandi 3 是由个人发起的独立开源项目，**不隶属于** Scratch 基金会、共创世界（CCW）、Gandi-IDE 或 Cocrea，亦未获得上述任何组织的官方背书。
+
+## 核心特性
+
+### 现代游戏引擎工作台
+
+- **自由停靠布局**：舞台、角色、工作区、造型、声音与资源面板均为独立窗口，支持分栏、标签页组合、浮动与边缘吸附；自定义布局可一键保存与切换。
+- **多工作区与脚本组织**：支持并排打开多个角色的脚本，并跨工作区直接拖拽积木；单个角色可划分为多页脚本，长脚本可通过命名代码框分组与折叠。
+- **多场景架构**：将主菜单、关卡与 Boss 战拆分为独立场景，各自拥有舞台、角色与变量；支持场景后台运行，以及画中画式的场景嵌套显示。
+- **全局检索与高效编辑**：支持跨角色、跨场景的全局积木搜索（含拼音匹配）、按参数值或整块积木的批量查找替换，以及中键呼出的「快捷添加」——输入一句话即可生成整串积木。
+
+<div align="center">
+<img src=".github/assets/zh/search.png" alt="全局搜索：跨所有角色实时渲染匹配的积木结果" width="72%">
+</div>
+
+### 开箱即用的 2D 引擎能力
+
+| | |
+|:--|:--|
+| **2D 光照**<br>点光、聚光与日月光，支持角色实时阴影投射、法线贴图、自发光与泛光后处理。选择画面风格并布置光源，即可快速营造夜景、室内或城镇光影。 | **粒子系统**<br>完整的实时特效编辑器，涵盖火焰、烟雾、雨雪、爆炸与魔法等效果，支持多图层、子粒子发射器与实时预览；特效可挂载至角色，也可直接置于场景中。 |
+| <img src=".github/assets/zh/lighting.png" alt="2D 光照编辑器：直接在真实舞台上调节光源与阴影"> | <img src=".github/assets/zh/particles.png" alt="粒子编辑器：篝火特效实时预览"> |
+| **动画系统**<br>按造型名自动识别动画片段，配备含事件与属性轨道的时间轴，以及支持状态转移、混合空间、动画层与参数的动画状态机；支持导入精灵图、Aseprite 与 GIF。 | **瓦片地图**<br>支持方格、等距与六边形三种网格，提供地形笔刷、规则层以及逐瓦片碰撞与标签配置；可直接导入 Tiled、LDtk 与 RPG Maker 地图。 |
+| <img src=".github/assets/zh/animation.png" alt="动画状态机编辑器"> | <img src=".github/assets/zh/tilemap.png" alt="瓦片地图编辑器"> |
+| **物理引擎**<br>支持刚体、碰撞体、关节、液体、软体、绳索与力场。在装配编辑器中可视化配置角色物理属性，按下绿旗即刻生效。 | **输入系统**<br>基于「动作（Action）」的输入抽象，支持自定义改键、按键组、游戏手柄、移动端触屏控件，以及开箱即用的游戏内键位设置页。 |
+
+### 内置美术与音频创作工具
+
+- **造型编辑器**：无限画布的矢量与位图一体化编辑器，支持图层、路径布尔运算、蒙版、混合模式、路径文字、洋葱皮、补间动画与 WebM 导出；GIF 动图和视频可直接作为造型使用。
+- **音乐工作台**：集成多轨编曲台、钢琴卷帘、支持单轨效果链的混音台、SoundFont 乐器库与波形编辑器。
+
+<div align="center">
+<img src=".github/assets/zh/paint.png" alt="造型编辑器" width="80%">
+</div>
+
+### 深度调试与性能诊断
+
+调试工作台内置 11 个专业页签，帮助你精准定位逻辑缺陷与性能瓶颈：
+
+- **断点与单步调试**：支持单步进入、跳过、跳出与条件断点，并提供变量、广播与克隆体断点。
+- **性能与状态剖析**：支持帧级性能录制、变量监视、渲染统计与内存检视。
+- **自动化诊断**：内置 13 条诊断规则，自动定位常见性能瓶颈并给出清晰可行的优化建议。
+- **实时辅助工具**：配套舞台 F3 风格实时信息叠加层，以及在编辑阶段即刻提示隐患的「问题」静态检查面板。
+
+<div align="center">
+<img src=".github/assets/zh/debug.png" alt="调试工作台：概览与性能诊断结论" width="60%">
+</div>
+
+### 面向大型工程的性能重构
+
+编辑器与运行时均针对大型作品进行了底层重构。以下数据均来自同机优化前后的实测对比，完整测试方法见 [编辑器性能报告](packages/editor/docs/features/performance-editor.md) 与 [运行时性能报告](packages/editor/docs/features/performance-runtime.md)。
+
+| 测试场景 | 优化前 | Gandi 3 |
+|:--|--:|--:|
+| 缩放含 **19,899 块积木**的单角色工作区 | 1,679 ms / 帧 | **17 ms / 帧**（97×） |
+| 平移同一工作区 | 140 ms / 帧 | **17 ms / 帧**（8×） |
+| 该工作区的 DOM 节点数 | 106,690 | **3,345**（32×） |
+| **10,000 个克隆体**各自运行独立脚本 | 38 fps | **60 fps**（满帧） |
+| 画布扩展作品（120 fps 上限） | 30 fps | **118 fps**（3.9×） |
+
+### 积木文本语法、代码模式与 AI 协作
+
+- **积木文本语法**：每段积木脚本均可无损转换为类 JavaScript 文本，并编译还原为完全一致的积木；控制流、运算、变量与列表均贴近现代脚本语言习惯。
+- **代码模式（实验性）**：直接以文本形式编辑整页积木脚本，提供代码补全并与调试器联动。
+- **[Gandi CLI](packages/cli)**：将 Claude Code、Codex 等 AI 编程助手接入浏览器中打开的作品。AI 可以创建角色、编写积木、绘制造型、配置物理与光照，并在后台运行游戏、截图验证与核对变量后再交还给你——通过自然语言即可驱动完整的游戏构建流程。
+
+```js
+const score = stage.variable("score", 0);
+
+when.flagclicked(() => {
+    score = 0;
+    repeat(10, () => {
+        motion.movesteps(10);
+        if (sensing.touchingobject("_edge_")) {
+            score += 1;
+            looks.say(`碰到边缘 ${score} 次`);
+        }
+    });
+});
+```
+
+```sh
+npm install -g @kukemc/gandi-cli
+gandi up          # 连接浏览器中打开的编辑器
+```
+
+### 更多能力
+
+- **协作与版本管理**：支持实时多人协作（实时同步协作者光标、独立撤销栈）、版本历史与作品级资源库。
+- **代码文件与扩展生态**：支持在作品内直接存储 JS、Python、JSON、GLSL 等代码文件，并提供完整的扩展与插件 API。
+- **增强的积木表达力**：支持 `➕` / `➖` 可扩展参数积木；自制积木支持 C 型结构、返回值、自定义颜色与异步执行。
+- **个性化与多端适配**：内置 11 套主题与主题工作室，支持中英文双语界面与平板触控体验。
+
+**[浏览完整功能文档 →](https://gandi.kuke.ink/docs/)**
+
+## 快速开始
+
+需要 [Node.js](https://nodejs.org) 20+ 与 [pnpm](https://pnpm.io) 9（运行 `corepack enable` 即可自动启用对应版本的 pnpm）。
+
+```sh
+git clone https://github.com/kukemc/gandi3.git
+cd gandi3
+pnpm install
+pnpm dev          # 启动编辑器：http://localhost:5173
+```
+
+其他常用命令：
+
+```sh
+pnpm typecheck       # 编辑器类型检查
+pnpm test            # 运行时与 CLI 单元测试
+pnpm build           # 生产构建（引擎扩展 + 编辑器）
+pnpm build:blocks    # 使用 Closure Compiler 重新编译积木库（见 packages/blocks）
+```
+
+## 仓库结构
+
+Gandi 3 采用单仓（Monorepo）架构，按引擎子系统分层组织，跨模块改动可在同一个 PR 中完成：
+
+```
+packages/
+  editor/    编辑器界面：Vite + React + TypeScript
+  vm/        运行时：线程、调度、编译器、场景、瓦片地图、动画、输入
+  render/    WebGL 渲染器：造型皮肤、合成、瓦片地图绘制
+  blocks/    积木编辑器，fork 自 scratch-blocks（Blockly）
+  fx/        光照、粒子、物理三个引擎扩展
+  cli/       面向 AI Agent 的 Gandi CLI（npm 包名 @kukemc/gandi-cli）
+tests/e2e/   浏览器验收测试
+examples/    示例作品
+```
+
+功能文档位于 [`packages/editor/docs/features`](packages/editor/docs/features/README.md)。线上站点服务（协作服务端、创意工坊、反馈中心与官网）另行维护，不包含在本仓库中。
+
+## 参与贡献
+
+Gandi 3 属于整个 Scratch 社区，无论规模大小，每一份贡献都弥足珍贵——修正错别字、完善翻译、补充文档、反馈 Bug 或实现新的引擎模块，我们都热烈欢迎。
+
+- 阅读 **[贡献指南](CONTRIBUTING.zh-CN.md)**，了解环境搭建、代码规范与 PR 提交流程。
+- 可以从带有 `good first issue` 标签的 Issue 开始上手。
+- 请遵守我们的 **[行为准则](CODE_OF_CONDUCT.md)**。
+- 如发现安全漏洞，请通过 **[SECURITY.md](SECURITY.md)** 私下报告，切勿直接提交公开 Issue。
+
+## 特别鸣谢
+
+Gandi 3 的诞生离不开 Scratch 开源生态长期以来的积累与贡献。在此向以下项目及团队致以诚挚的感谢：
+
+- **[Scratch 基金会（Scratch Foundation）](https://scratch.mit.edu)** · [GitHub](https://github.com/scratchfoundation)<br>
+  创造了 Scratch 并开源了核心运行时、渲染器与积木架构，让无数人爱上编程。Gandi 3 的底层直接构建于 [`scratch-vm`](https://github.com/scratchfoundation/scratch-vm)、[`scratch-render`](https://github.com/scratchfoundation/scratch-render)、[`scratch-blocks`](https://github.com/scratchfoundation/scratch-blocks) 与 [`scratch-parser`](https://github.com/scratchfoundation/scratch-parser) 之上。
+- **[TurboWarp](https://turbowarp.org)** · [GitHub](https://github.com/TurboWarp)<br>
+  在 Scratch 编译器与运行时性能优化领域作出了开创性贡献，极大拓宽了 Scratch 作品的性能上限。Gandi 3 的运行时直接受益于 [`TurboWarp/scratch-vm`](https://github.com/TurboWarp/scratch-vm) 及 `@turbowarp/*` 等开源组件。
+- **[Gandi-IDE](https://github.com/Gandi-IDE)**<br>
+  开源了面向复杂作品的运行时与渲染器增强实现，并推动了 Scratch 创作社区的发展。Gandi 3 承接并参考了 [`Gandi-IDE/scratch-vm`](https://github.com/Gandi-IDE/scratch-vm) 与 [`Gandi-IDE/scratch-render`](https://github.com/Gandi-IDE/scratch-render) 的诸多基础工作。
+- **[Google Blockly](https://developers.google.com/blockly)** · [GitHub](https://github.com/google/blockly)<br>
+  构建了强大且可扩展的可视化积木编辑框架，为 `scratch-blocks` 及 Gandi 3 的积木工作区提供了坚实基石。
+
+同时感谢更广泛的开源社区，以及每一位提出反馈、分享建议与提交代码的贡献者。
+
+## 许可证
+
+Gandi 3 整体采用 **[MIT 协议](LICENSE)** 开源。
+
+衍生自上述上游项目的子目录保留其原始开源协议：
+
+- **运行时**（`packages/vm`）：**[MPL-2.0](packages/vm/LICENSE)**（其中 `scratch-parser` 为 BSD-3-Clause）
+- **渲染器**（`packages/render`）：**[BSD-3-Clause](packages/render/LICENSE)**
+- **积木编辑器**（`packages/blocks`）：**[Apache-2.0](packages/blocks/LICENSE)**
+
+完整的目录级版权归属与内置资源许可请查阅 **[COPYRIGHT.md](COPYRIGHT.md)**。
+
+「Scratch」是 Scratch 基金会的注册商标。Gandi 3 未获得 Scratch 基金会的官方认可，亦与其无隶属关系。
+
+<div align="center">
+<br>
+<sub>如果 Gandi 3 对你的创作有所帮助，欢迎点一颗 ⭐，让更多人发现它。</sub>
+</div>

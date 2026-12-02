@@ -1,0 +1,54 @@
+/* 本机 MCP：设置页里那一块，和顶栏上连着时的小标记 */
+.local-mcp { scroll-margin-top: 12px; }
+.local-mcp-state { display:inline-flex; align-items:center; gap:8px; }
+.local-mcp-state i, .local-mcp-mark i { width:7px; height:7px; border-radius:50%; background:var(--g-line-strong); flex-shrink:0; }
+.local-mcp-state.is-paired i, .local-mcp-mark i { background:#30a46c; }
+.local-mcp-state.is-connecting i, .local-mcp-state.is-reconnecting i, .local-mcp-state.is-waiting i, .local-mcp-mark.is-reconnecting i { background:#ffb224; }
+.local-mcp-state.is-error i { background:var(--g-danger); }
+.local-mcp .settings-hint a { color:var(--g-accent); text-decoration:none; }
+.local-mcp .settings-hint a:hover { text-decoration:underline; }
+.local-mcp-steps { display:flex; flex-direction:column; align-items:flex-start; gap:4px; margin-bottom:6px; }
+.local-mcp-cmd { display:inline-flex; align-items:center; gap:6px; margin-bottom:4px; }
+.local-mcp-cmd code { padding:3px 8px; color:var(--g-text); background:var(--g-hover); border-radius:calc(6px * var(--g-radius));
+    font-family:ui-monospace, SFMono-Regular, Consolas, monospace; font-size:12px; user-select:all; }
+.local-mcp-code { width:220px; font-family:ui-monospace, SFMono-Regular, Consolas, monospace; font-size:12px; }
+.local-mcp-mark { display:inline-flex; align-items:center; gap:5px; height:34px; padding:0 8px; font-size:12.5px; font-weight:500; color:var(--g-text-dim); background:none; border:0; border-radius:calc(8px * var(--g-radius)); cursor:pointer; white-space:nowrap; transition:color calc(120ms * var(--g-motion)) ease, background calc(120ms * var(--g-motion)) ease; }
+.local-mcp-mark:hover { color:var(--g-text); background:var(--g-hover); }
+.local-mcp-mark:focus-visible { outline:2px solid var(--g-accent); outline-offset:2px; }
+.local-mcp-mark i { width:6px; height:6px; }
+
+/* ---- 顶栏 CLI 状态：正在做什么、刚改了什么（LocalMcpStatus） ---- */
+.local-mcp-now { max-width:260px; overflow:hidden; text-overflow:ellipsis; color:var(--g-text-dim); font-weight:400; }
+.local-mcp-mark.is-busy i { background:var(--g-accent); animation:local-mcp-breathe calc(1.2s * var(--g-motion)) ease-in-out infinite; }
+.local-mcp-mark.is-busy .local-mcp-now { color:var(--g-text); }
+@keyframes local-mcp-breathe { 50% { opacity:.35; } }
+
+.cli-activity { gap:0; padding:0; overflow:hidden; }
+.cli-activity-head, .cli-activity-foot { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 12px; }
+.cli-activity-head { border-bottom:1px solid var(--g-line); }
+.cli-activity-foot { border-top:1px solid var(--g-line); color:var(--g-text-dim); }
+.cli-activity-state { display:inline-flex; align-items:center; gap:6px; font-weight:500; }
+.cli-activity-state i { width:6px; height:6px; border-radius:50%; background:#30a46c; }
+.cli-activity-state.is-reconnecting i { background:#ffb224; }
+.cli-activity-link { padding:0; color:var(--g-text-dim); background:none; border:0; cursor:pointer; font:inherit; }
+.cli-activity-link:hover { color:var(--g-text); text-decoration:underline; }
+.cli-activity-list { max-height:min(420px, 60vh); margin:0; padding:4px 0; overflow-y:auto; list-style:none; }
+.cli-activity-list button { display:grid; grid-template-columns:14px 1fr auto; align-items:center; gap:8px; width:100%; padding:6px 12px;
+    color:var(--g-text); text-align:left; background:none; border:0; font:inherit; cursor:pointer; }
+.cli-activity-list button:disabled { cursor:default; color:var(--g-text-dim); }
+.cli-activity-list button:not(:disabled):hover { background:var(--g-hover); }
+.cli-activity-list i { justify-self:center; width:6px; height:6px; border-radius:50%; background:var(--g-line-strong); }
+.cli-activity-list .is-write i { background:var(--g-text); }
+.cli-activity-list .is-running i { background:var(--g-accent); animation:local-mcp-breathe calc(1.2s * var(--g-motion)) ease-in-out infinite; }
+.cli-activity-list .is-failed i { background:var(--g-danger); }
+.cli-activity-list .is-failed .cli-activity-when { color:var(--g-danger); }
+.cli-activity-what { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.cli-activity-when { color:var(--g-text-dim); font-size:11px; white-space:nowrap; }
+.cli-activity-empty { margin:0; padding:18px 12px; color:var(--g-text-dim); }
+
+/* CLI 刚改过的角色：角色栏那一行铺一层淡淡的强调色再褪掉（和选中的描边区分开） */
+.agent-touched { animation:agent-touched calc(2.4s * var(--g-motion)) ease-out; }
+@keyframes agent-touched {
+    0%, 35% { background-color:color-mix(in srgb, var(--g-accent) 22%, transparent); }
+    100% { background-color:transparent; }
+}

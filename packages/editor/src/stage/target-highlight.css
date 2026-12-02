@@ -1,0 +1,46 @@
+/*
+ * 角色栏点选角色时舞台上闪的那个框（stage/TargetHighlight.tsx）。
+ *
+ * 克制：一圈强调色细描边 + 薄薄一层柔光和底色，亮一下就淡掉。不要整块实心、不要
+ * 大光晕 —— 它只是告诉你「在这儿」，不该把角色本身盖住。
+ *
+ * z-index 4：压在监视器（3）之上，框住的角色被监视器挡着时也看得见；在切场景的
+ * 淡出图（5）和提问框（10）之下。
+ */
+.stage-target-highlight {
+    position: absolute;
+    z-index: 4;
+    box-sizing: border-box;
+    pointer-events: none;
+    background: color-mix(in srgb, var(--g-accent) 10%, transparent);
+    border: 2px solid var(--g-accent);
+    border-radius: calc(4px * var(--g-radius));
+    box-shadow: 0 0 8px color-mix(in srgb, var(--g-accent) 45%, transparent);
+    opacity: 0;
+    /* 时长写死不乘 --g-motion：框要停够一秒才找得到；关了动效走下面的 is-still。 */
+    animation: stage-target-highlight 1000ms ease-out forwards;
+}
+
+@keyframes stage-target-highlight {
+    0% {
+        opacity: 0;
+    }
+
+    12% {
+        opacity: 1;
+    }
+
+    60% {
+        opacity: 1;
+    }
+
+    100% {
+        opacity: 0;
+    }
+}
+
+/* 关了动效：不淡入淡出，亮着，到点由组件拿掉。 */
+.stage-target-highlight.is-still {
+    opacity: 1;
+    animation: none;
+}

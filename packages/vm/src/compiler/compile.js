@@ -1,0 +1,97 @@
+const {IRGenerator} = require('./irgen');
+const JSGenerator = require('./jsgen');
+const NumericVariables = require('./numeric-variables');
+
+/**
+ * @param {object} thread The thread whose script is compiled.
+ * @param {?object} [sources] When given, receives the factory source text of everything compiled:
+ *   {entry: string, procedures: {[variant]: string}}. The returned functions are unchanged.
+ *   Cached scripts have no text kept, so a caller that wants sources must compile with an empty cache
+ *   (see compiled-program.js, which clears it before asking).
+ * @returns {object} The compile result.
+ */
+const compile = (thread, sources = null) => {
+    // Decide which variables live in unboxed slots before any IR is generated, since the IR records it.
+    NumericVariables.ensure(thread.target.runtime);
+
+    const irGenerator = new IRGenerator(thread);
+    const ir = irGenerator.generate();
+
+    const procedures = {};
+    const target = thread.target;
+
+    // Specialised procedure copies requested by scripts compiled so far: key -> {variant, bound}.
+    const pending = new Map();
+    const collect = requests => {
+        if (!requests) return;
+        for (const [key, descriptor] of requests) {
+            if (!procedures[key] && !pending.has(key)) pending.set(key, descriptor);
+        }
+    };
+
+    const compileScript = (script, record = null) => {
+        if (script.cachedCompileResult) {
+            if (sources && record && script.cachedCompileSource) record(script.cachedCompileSource);
+            collect(script.specRequests);
+            return script.cachedCompileResult;
+        }
+
+        const compiler = new JSGenerator(script, ir, target);
+        let text = null;
+        const result = compiler.compile(sources ? source => { text = source; } : null);
+        script.cachedCompileResult = result;
+        if (sources) {
+            script.cachedCompileSource = text;
+            if (record) record(text);
+        }
+        // Kept on the script because the compiled result is reused across compiles and the
+        // specialised copies it refers to must exist every time.
+        script.specRequests = compiler.specRequests;
+        collect(script.specRequests);
+        return result;
+    };
+
+    const compileSpecialized = (script, key, descriptor) => {
+        if (!script.specialized) script.specialized = new Map();
+        let entry = script.specialized.get(key);
+        if (!entry) {
+            const {ConstantInput} = JSGenerator.unstable_exports;
+            const boundParams = [];
+            for (const [index, value] of descriptor.bound) {
+                boundParams[index] = new ConstantInput(value, true);
+            }
+            const compiler = new JSGenerator(script, ir, target, boundParams);
+            let text = null;
+            entry = {fn: compiler.compile(sources ? source => { text = source; } : null), requests: compiler.specRequests, text};
+            script.specialized.set(key, entry);
+        }
+        if (sources && entry.text) sources.procedures[key] = entry.text;
+        collect(entry.requests);
+        return entry.fn;
+    };
+
+    if (sources) sources.procedures = {};
+    const entry = compileScript(ir.entry, text => { sources.entry = text; });
+
+    for (const procedureVariant of Object.keys(ir.procedures)) {
+        const procedureData = ir.procedures[procedureVariant];
+        const procedureTree = compileScript(procedureData, sources ? text => { sources.procedures[procedureVariant] = text; } : null);
+        procedures[procedureVariant] = procedureTree;
+    }
+
+    while (pending.size > 0) {
+        const [key, descriptor] = pending.entries().next().value;
+        pending.delete(key);
+        const script = ir.procedures[descriptor.variant];
+        if (!script) continue;
+        procedures[key] = compileSpecialized(script, key, descriptor);
+    }
+
+    return {
+        startingFunction: entry,
+        procedures,
+        executableHat: ir.entry.executableHat
+    };
+};
+
+module.exports = compile;

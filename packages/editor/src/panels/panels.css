@@ -1,0 +1,1753 @@
+/* Panel interiors.  The dock owns the frame; these own what is inside it. */
+
+.stage-panel {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    /*
+     * Never a scrollbar.
+     *
+     * The bar's buttons have a width they will not go below, so a narrow panel
+     * leaves them sticking out past the edge -- and the dock, which scrolls
+     * whatever a panel does not fit, answers with a scrollbar along the bottom
+     * of the stage.  A stage does not scroll; the bar is clipped instead.
+     */
+    overflow: hidden;
+    background: var(--g-panel);
+}
+
+.stage-toolbar {
+    /* 2.0's stage bar: 47px tall, padded, with a line under it. */
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: space-between;
+    min-width: 0;
+    height: 47px;
+    padding: 0 16px;
+    overflow: hidden;
+    border-bottom: 1px solid var(--g-line);
+}
+
+/*
+ * 画面贴着面板放：不留内边距、不垫深色底、画面自己不描影子不带圆角。
+ *
+ * 原来四周有 8px 内边距、底下是编辑器最深的那层底色，画面还带一圈投影 —— 合起来就是
+ * 白画面外面套着一圈黑框。现在画面横向铺满；面板比画面「瘦高」时上下对半分，
+ * 「矮胖」时左右对半分（横竖都居中，2026-11 起；以前靠上放）。多出来的地方
+ * 不另铺颜色，露的是 `.stage-panel` 自己的面板色，和绿旗那排连成一片。
+ */
+.stage-holder {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    min-height: 0;
+    padding: 0;
+    overflow: hidden;
+}
+
+.stage-canvas {
+    background: var(--g-thumb);
+}
+
+.panel-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    font-size: 12px;
+    color: var(--g-text-dim);
+}
+
+/* Workspace -------------------------------------------------------------- */
+
+/* The workspace, and the cards that stand in for scripts still arriving. */
+.blocks-area {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+
+/*
+ * 手里拖着的积木要能越出这块面板。
+ *
+ * 上面那条 `overflow: hidden` 是为了让工作区自己滚动，可它把**正被拖出去的那块
+ * 积木**也一起剪了：量出来积木框是 376..484，而这一层的左边界在 454 —— 左边
+ * 78px 整段不见，看着就像积木钻到积木栏底下去了。dock.css 里
+ * `:has(.blocklyBlockDragActive)` 那一组已经替 `.dock-content` / `.dock-body` /
+ * `.dock-root` 放开过裁剪，独独漏了这一层。
+ *
+ * 只在拖动期间放开，所以工作区平时该滚还是滚。层级不必另外处理：drag surface
+ * 自己是 `z-index: 200` 的层叠上下文，从它到根一路上没有别的层叠上下文拦着
+ * （积木栏那一侧全是 auto），裁剪一放开它就画在积木栏前面了。
+ */
+.blocks-area:has(.blocklyBlockDragActive) {
+    overflow: visible;
+}
+
+.blocks-host {
+    width: 100%;
+    height: 100%;
+    background: var(--g-panel);
+    /*
+     * 积木和积木栏的手势全由 Blockly 自己处理。
+     *
+     * 不写这条的话，浏览器会把「按住再划」判成滚动并接管这根手指，Blockly 收到
+     * 的 touchmove 中途就断了 —— 积木刚拖起来一点点就掉回去，积木栏里的积木更是
+     * 一出来就没了。
+     */
+    touch-action: none;
+}
+
+/* Blockly's own element, one level in, so that a workspace can be taken out of
+   the panel and kept without React and Blockly fighting over the same node;
+   see blocks/workspacePool. */
+.blocks-canvas {
+    width: 100%;
+    height: 100%;
+}
+
+/* 还没建好的脚本的骨架，见 blocks/fillLayout。画在积木画布最底层，单位是工作区坐标；
+   底是这串脚本顶块的类别色、很淡，上面一层共用的微光渐变（SMIL，系统要求减少动态时不动）。 */
+.blocks-skeleton-base {
+    fill: var(--sk-cat, var(--g-text));
+    fill-opacity: 0.14;
+}
+
+.blocks-skeleton-shine {
+    fill-opacity: 0.07;
+}
+
+.blocks-skeleton-stop {
+    stop-color: var(--g-text);
+}
+
+/* Palette ---------------------------------------------------------------- */
+
+/* The palette, and the way into its settings; see blocks/ToolboxSettings.
+   Not `overflow: hidden`: folded, the flyout floats out over the neighbour. */
+.toolbox-area {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+}
+
+.toolbox-host {
+    position: relative;
+    flex: 1 1 auto;
+    width: 100%;
+    /* 0 而不是 100%：上面可能还有一条搜索栏（网格模式），高度得由 flex 分。 */
+    min-height: 0;
+    background: var(--g-panel);
+    /* 从积木栏里往外拖积木，同样不能让浏览器把手指当成滚动；见 .blocks-host。 */
+    touch-action: none;
+}
+
+/*
+ * 网格模式：整块面板一个外框，搜索栏也在框里。
+ *
+ * 积木栏本身（`.blocklyToolboxDiv`）在别的模式下是面板里最外面的东西，它的边框
+ * 和圆角就是积木栏的边。网格模式在它上面加了一条搜索栏，那圈边框就成了「框里
+ * 又一个框」—— 两个只差几像素、灰度还不一样的圆角。所以把边框挪到这一层来，
+ * 顺手把搜索栏也圈进去；积木栏那边的边框在 gandi-blocks 的 css.js 里去掉了。
+ */
+/*
+ * 没有圆角，也没有边框。
+ *
+ * 面板（`.dock-group` / `.dock-float`）自己就有边框和 8px 圆角，而且它裁在外面。
+ * 这里再来一份，就成了「圆角里又一个圆角」—— 两条弧只差几像素，右上角尤其明显，
+ * 看着像面板缺了一块。所以这一层只负责底色，边由面板去画。
+ */
+.toolbox-area.is-palette-grid {
+    background: var(--g-panel);
+}
+
+/* 搜索栏，只有网格模式有；见 ToolboxPanel 和 blocks/paletteSearch。 */
+.toolbox-search {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 0 0 auto;
+    padding: 6px 8px;
+    color: var(--g-text-dim);
+    background: var(--g-panel-head);
+}
+
+/* 放大镜嵌在输入框里，不单占一格。 */
+.toolbox-search > svg {
+    position: absolute;
+    left: 17px;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+
+.toolbox-search input {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 26px;
+    padding: 0 9px 0 28px;
+    color: var(--g-text);
+    font: inherit;
+    font-size: 12px;
+    background: var(--g-panel);
+    border: 1px solid var(--g-line);
+    border-radius: calc(6px * var(--g-radius));
+    outline: none;
+    transition: border-color calc(120ms * var(--g-motion)) ease, box-shadow calc(120ms * var(--g-motion)) ease;
+}
+
+.toolbox-search input:focus {
+    border-color: var(--g-accent);
+    box-shadow: 0 0 0 2px rgb(76 151 255 / 22%);
+}
+
+/* 浏览器给 type=search 加的那个叉跟我们自己那个重了。 */
+.toolbox-search input::-webkit-search-cancel-button {
+    display: none;
+}
+
+.toolbox-search-count {
+    flex: 0 0 auto;
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.toolbox-search-clear {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    font-size: 12px;
+    line-height: 1;
+    color: inherit;
+    background: none;
+    border: 0;
+    border-radius: calc(5px * var(--g-radius));
+    cursor: pointer;
+}
+
+.toolbox-search-clear:hover {
+    color: var(--g-text);
+    background: var(--g-hover);
+}
+
+/* 靠右模式收起来时积木往左边露出去（偏移在 ToolboxPanel 里算），所以投影也得
+   落在左边，不然它是从积木栏底下往积木上打。 */
+.toolbox-area.is-palette-right .toolbox-host.is-folded:hover .blocklyToolboxDiv,
+.toolbox-area.is-palette-right .toolbox-host.is-folded.is-peeking .blocklyToolboxDiv {
+    box-shadow: -8px 0 24px rgb(0 0 0 / calc(45% * var(--g-shadow)));
+}
+
+/* The palette is a workspace whose own canvas is never used, so the empty
+   space beside the flyout should not look like somewhere to drop things. */
+.toolbox-host .blocklyMainBackground {
+    fill: var(--g-panel);
+}
+
+/* Costume and sound lists, after Gandi 2.0 ------------------------------- */
+
+/* The column of costumes or sounds beside their editor. */
+.asset-strip {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    flex: 0 0 108px;
+    height: 100%;
+    background: var(--g-panel);
+    border-right: 1px solid var(--g-line);
+}
+
+.asset-strip.is-dropping {
+    outline: 2px dashed var(--g-accent);
+    outline-offset: -4px;
+}
+
+.asset-rename-backdrop {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgb(0 0 0 / calc(45% * var(--g-shadow)));
+    z-index: 300;
+}
+
+.asset-rename-dialog {
+    min-width: 280px;
+    padding: 18px;
+    color: var(--g-text);
+    background: var(--g-panel);
+    border: 1px solid var(--g-line-strong);
+    border-radius: calc(10px * var(--g-radius));
+    box-shadow: 0 12px 36px rgb(0 0 0 / calc(35% * var(--g-shadow)));
+}
+
+.asset-rename-title {
+    margin-bottom: 12px;
+    font-weight: 700;
+}
+
+.asset-rename-dialog input {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 8px 10px;
+    color: var(--g-text);
+    background: var(--g-input);
+    border: 1px solid var(--g-line-strong);
+    border-radius: calc(6px * var(--g-radius));
+}
+
+.asset-rename-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 14px;
+}
+
+.asset-rename-actions button {
+    padding: 6px 12px;
+    color: var(--g-text);
+    background: var(--g-btn);
+    border: 1px solid var(--g-line-strong);
+    border-radius: calc(6px * var(--g-radius));
+    cursor: pointer;
+}
+
+.asset-rename-actions button:hover {
+    background: var(--g-hover);
+}
+
+.asset-rename-actions button.is-primary {
+    color: var(--g-on-accent);
+    background: var(--g-accent);
+    border-color: var(--g-accent);
+}
+
+.asset-strip-list {
+    flex: 1 1 auto;
+    height: 0;
+    padding: 6px 0 12px;
+    overflow-y: auto;
+}
+
+.asset-tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 76px;
+    min-height: 76px;
+    margin: 6px auto;
+    padding: 4px;
+    font-size: 11px;
+    text-align: center;
+    color: var(--g-text);
+    background: var(--g-btn);
+    border: 2px solid var(--g-line-strong);
+    border-radius: calc(8px * var(--g-radius));
+    cursor: pointer;
+    user-select: none;
+}
+
+.asset-tile:hover {
+    border-color: var(--g-accent);
+    background: var(--g-hover);
+}
+
+.asset-tile.is-selected {
+    border-color: var(--g-accent);
+    background: var(--g-panel-head);
+}
+
+.asset-tile-art {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 42px;
+}
+
+.asset-tile-art img {
+    max-width: 42px;
+    max-height: 42px;
+    pointer-events: none;
+}
+
+.asset-tile-note {
+    opacity: 0.8;
+}
+
+.asset-tile-name {
+    max-width: 100%;
+    margin-top: 2px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.asset-tile-sub {
+    font-size: 9px;
+    color: var(--g-text-dim);
+}
+
+.asset-tile-no {
+    position: absolute;
+    top: 2px;
+    left: 4px;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--g-text-dim);
+}
+
+.asset-tile-delete {
+    position: absolute;
+    top: -10px;
+    right: -10px;
+    width: 24px;
+    height: 24px;
+    padding: 5px;
+    background: var(--g-panel-head);
+    border: 1px solid var(--g-line-strong);
+    border-radius: 50%;
+    z-index: 2;
+}
+
+.asset-tile-delete:hover {
+    background: var(--g-danger);
+    border-color: var(--g-danger);
+}
+
+.asset-add {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    flex: 0 0 auto;
+    padding: 10px;
+}
+
+/*
+ * A folded palette: narrow enough that only the category strip fits, with the
+ * blocks still laid out beyond the panel's edge.  The panel clips them; the
+ * pointer un-clips them.
+ */
+/*
+ * 折叠时不用 overflow 裁，用 clip-path：clip-path 能过渡，收起 / 揭开是一段滑动，
+ * 而 overflow 是一刀切。裁的是 .blocklyToolboxDiv 这一层自己（它以前带 backdrop-filter）：
+ * clip-path 挂在它的祖先（注入容器）上时，有 GPU 合成的真浏览器里
+ * 那一层不受祖先裁剪，折叠后积木列表照样整块画出来（无头 swiftshader 下
+ * 反而正常，所以无头探针没抓到）。折叠 = 只露出左边（靠右布局是右边）69px 的
+ * 分类条；悬停 / 触屏点了分类（.is-peeking）= 全部露出来。
+ *
+ * 这几条选择器都带 .toolbox-area:not(.is-embedded) 前缀，为的是优先级：展开态那条
+ * 带前缀是 (0,4,0)，折叠态不带前缀只有 (0,3,0)，会被展开态压掉 —— 折叠后照样整块
+ * 画出来，就是这么翻过一次车。
+ */
+.toolbox-host.is-folded {
+    overflow: visible;
+}
+
+/* 靠右摆法折叠时注入容器贴住宿主右边：分类条在右，那一栏缩窄时分类条原地不动，
+   积木列表从左边被裁掉。ToolboxPanel 只写它的 width。 */
+.toolbox-area.is-palette-right:not(.is-embedded) .toolbox-host.is-folded .injectionDiv {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+/*
+ * 展开态也给一个 clip-path：clip-path 只有两头都是 inset() 才能过渡，从 none 到
+ * inset() 是跳的。折叠那一下就从这个值滑到「只露分类条」，展开回来再滑回去。
+ *
+ * **展开的目标值是「刚好到自己的边」，不是往外裁 100vw。** 以前是 -100vw：
+ * 过渡是在 calc 的数值上线性插的，从「只露分类条」到 -100vw 一共一千七百多像素，
+ * 而看得见的那段（列表本身，一百多像素）只占 9% —— 320ms 的揭开里前二十几毫秒就
+ * 露完了，剩下的时间都在动看不见的部分，用户看到的是「瞬间就出来了」；收起同理，
+ * 前 90% 的时间什么都没动。现在展开就裁到自己的边：整段过渡都是可见的。写成
+ * inset(0 0 0 0) 而不是 none，是因为 clip-path 只有两头都是 inset() 才能过渡。
+ */
+.toolbox-area:not(.is-embedded) .toolbox-host .blocklyToolboxDiv {
+    clip-path: inset(0 0 0 0);
+    transition: clip-path calc(200ms * var(--g-motion)) cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* 点按钮折叠 / 展开：那一栏的宽度在过渡（dock.css 320ms），clip 跟它同一条曲线同一个时长。 */
+.dock-split.is-animating-width .toolbox-host .blocklyToolboxDiv,
+.dock-float.is-animating-width .toolbox-host .blocklyToolboxDiv {
+    transition-duration: calc(320ms * var(--g-motion));
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.toolbox-area:not(.is-embedded) .toolbox-host.is-folded .blocklyToolboxDiv {
+    clip-path: inset(0 calc(100% - var(--g-strip-w, 68px) - 1px) 0 0);
+    /* 收起：200ms、起步快，要跟手。 */
+    transition: clip-path calc(200ms * var(--g-motion)) cubic-bezier(0.2, 0.8, 0.2, 1);
+    /* 折叠揭开的积木栏靠外的两个角是圆的（它浮在邻居上面，是个浮层）；贴面板
+       边的那两个角是直的。展开态由面板自己画圆角，这里 0。 */
+    border-radius: 0 calc(12px * var(--g-radius)) calc(12px * var(--g-radius)) 0 !important;
+}
+
+.toolbox-area.is-palette-right:not(.is-embedded) .toolbox-host.is-folded .blocklyToolboxDiv {
+    clip-path: inset(0 0 0 calc(100% - var(--g-strip-w, 68px) - 1px));
+    border-radius: calc(12px * var(--g-radius)) 0 0 calc(12px * var(--g-radius)) !important;
+}
+
+/*
+ * 悬停 / 触屏点了分类：揭开。320ms、expo-out（起手快、收尾慢），一段看得见的滑出；
+ * 收起走上面那条 200ms 的。过渡的时长曲线取的是**目标状态**那条规则的，所以揭开和
+ * 收起可以各用各的。
+ */
+/* 悬停这一半归设置里的「靠近自动展开」管；.is-peeking 是触屏点分类补的那一次
+   hover（见 ToolboxPanel 的 peek），跟设置无关，手指本来就没有悬停可关。 */
+html:not([data-hover-expand="off"]):not([data-hover-hold]) .toolbox-area:not(.is-embedded) .toolbox-host.is-folded:hover .blocklyToolboxDiv,
+.toolbox-area:not(.is-embedded) .toolbox-host.is-folded.is-peeking .blocklyToolboxDiv {
+    clip-path: inset(0 0 0 0);
+    transition: clip-path calc(320ms * var(--g-motion)) cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/*
+ * 折叠后悬停展开时，长积木要整块露出来，不能被裁在面板宽度里。
+ *
+ * 展开靠的是 clip-path 把 .blocklyToolboxDiv 揭开，但里面还有三层各自 overflow: hidden
+ * （注入容器、分类条 body、flyout 视口），再往里 flyout 自己的裁剪矩形宽度是 setMetrics_ 写在
+ * 属性上的，所以：外面三层放开，揭开的范围向右多给一屏，裁剪矩形撑到一屏宽。
+ * 只在左 / 网格摆法的内置之外的独立积木栏上生效；关了「靠近自动展开」不动。
+ */
+html:not([data-hover-expand="off"]):not([data-hover-hold]) .toolbox-area:is(.is-palette-left, .is-palette-grid):not(.is-embedded) .toolbox-host.is-folded:hover :is(.injectionDiv, .toolboxBody, .blocklyFlyout),
+.toolbox-area:is(.is-palette-left, .is-palette-grid):not(.is-embedded) .toolbox-host.is-folded:is(.is-peeking, .is-dragging) :is(.injectionDiv, .toolboxBody, .blocklyFlyout) {
+    overflow: visible !important;
+}
+
+html:not([data-hover-expand="off"]):not([data-hover-hold]) .toolbox-area:is(.is-palette-left, .is-palette-grid):not(.is-embedded) .toolbox-host.is-folded:hover .blocklyToolboxDiv,
+.toolbox-area:is(.is-palette-left, .is-palette-grid):not(.is-embedded) .toolbox-host.is-folded:is(.is-peeking, .is-dragging) .blocklyToolboxDiv {
+    clip-path: inset(0 -100vw 0 0);
+    transition: none;
+}
+
+html:not([data-hover-expand="off"]):not([data-hover-hold]) .toolbox-area:is(.is-palette-left, .is-palette-grid):not(.is-embedded) .toolbox-host.is-folded:hover .blocklyBlockMenuClipRect,
+.toolbox-area:is(.is-palette-left, .is-palette-grid):not(.is-embedded) .toolbox-host.is-folded:is(.is-peeking, .is-dragging) .blocklyBlockMenuClipRect {
+    width: 100vw;
+}
+
+/*
+ * 折着、没被揭开的时候，伸到邻居面板上面的那一截不接鼠标。
+ *
+ * 折叠只是把 .blocklyToolboxDiv 裁到分类条那么宽，注入容器还是展开时的宽度，看不见、但盖在
+ * 邻居面板最左边一百多像素上面（那个停靠组 z-index 高、overflow: visible）。它接着鼠标的话，
+ * 鼠标一到邻居的左边缘就算悬停在积木栏上：积木列表自己揭开盖住邻居，点那里也到不了邻居
+ * （造型画板、粒子编辑器、光与粒子页左边都是卡片，窄窗口下一碰就中）。
+ *
+ * 所以这时候只让看得见的那一条（.blocklyToolboxDiv，被裁过，命中范围就是分类条）接鼠标。
+ * 鼠标到了分类条上 → :hover 成立 → 这两条不再生效，揭开的列表照常能用；触屏点开（.is-peeking）、
+ * 拖积木（.is-dragging）同理。
+ */
+.toolbox-area:not(.is-embedded) .toolbox-host.is-folded:not(:hover):not(.is-peeking):not(.is-dragging) .injectionDiv {
+    pointer-events: none;
+}
+
+.toolbox-area:not(.is-embedded) .toolbox-host.is-folded:not(:hover):not(.is-peeking):not(.is-dragging) .blocklyToolboxDiv {
+    pointer-events: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .toolbox-host.is-folded .blocklyToolboxDiv {
+        transition: none;
+    }
+}
+
+/*
+ * The host clips too, not just the panel around it.
+ *
+ * `.is-peeking` 是给触屏的：手机上没有 hover，收起来的积木栏点分类什么都不会
+ * 发生 —— 积木就在那儿铺着，只是被裁掉了，而唯一能把它揭开的条件永远不成立。
+ * 点一下分类就挂上这个类，等于替手指补一次 hover；见 ToolboxPanel。
+ */
+
+
+/*
+ * Folded, the blocks are laid out but not shown -- hidden rather than removed,
+ * so revealing them is a repaint and not a re-layout, and they are already the
+ * right size the instant the pointer arrives.
+ */
+/* !important because Blockly writes the flyout's style attribute itself, and
+   an inline style outranks any rule of ours. */
+.toolbox-host.is-folded .blocklyFlyoutScrollbar,
+.toolbox-host.is-folded .blocklyToolboxDiv .blocklyScrollbarVertical {
+    opacity: 0 !important;
+    pointer-events: none;
+    transition: opacity calc(160ms * var(--g-motion)) ease;
+}
+
+/* 探出来的积木列表要有底：它盖在邻居面板上，gandi-blocks 默认的积木列表背景是
+   全透明的，探出去就是一堆积木悬在别人的工作区上，看不清也不像能操作的东西。
+   两边都给一道投影，靠右的原来就有。 */
+/*
+ * 独立面板里的积木栏是半透明的底。
+ *
+ * 圆角和描边去掉：面板（.dock-group）自己有圆角，gandi-blocks 给 .blocklyToolboxDiv
+ * 的 8px 圆角在面板里是「圆角里又一个圆角」，展开态左上角那一小弯就是它。
+ * 底色只铺在 .blocklyToolboxDiv 这一层，积木栏工作区的 svg 底色和
+ * 网格矩形打透明 —— 它们是完整宽度的，折叠揭开时会跟着探到邻居上面。
+ * 积木列表的背景矩形保持 gandi-blocks 默认的全透明。
+ */
+.toolbox-area:not(.is-embedded) .toolbox-host .blocklyToolboxDiv {
+    background: color-mix(in srgb, var(--g-panel) 72%, transparent) !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+}
+
+/*
+ * 折着的积木列表揭开时盖在邻居面板上，这时才有东西可糊：只在揭开期间开毛玻璃（#282）。
+ *
+ * 页面里只要有一个 backdrop-filter 在画，Chrome 就把**整页**的文字退成灰度抗锯齿（不是只有它
+ * 身后的，反馈 #191）。所以展开停靠着、身后什么都没有的时候不开，折着没揭开时也不开；
+ * 主题把毛玻璃调到 0（data-blur='off'）时也不开，靠更实的底色压住身后。
+ */
+.toolbox-area:not(.is-embedded) .toolbox-host.is-folded .blocklyToolboxDiv {
+    background: color-mix(in srgb, var(--g-panel) 94%, transparent) !important;
+}
+
+html:not([data-hover-expand="off"]):not([data-hover-hold]):not([data-blur='off']) .toolbox-area:not(.is-embedded) .toolbox-host.is-folded:hover .blocklyToolboxDiv,
+:root:not([data-blur='off']) .toolbox-area:not(.is-embedded) .toolbox-host.is-folded:is(.is-peeking, .is-dragging) .blocklyToolboxDiv {
+    background: color-mix(in srgb, var(--g-panel) 72%, transparent) !important;
+    -webkit-backdrop-filter: blur(calc(16px * var(--g-blur))) saturate(1.1);
+    backdrop-filter: blur(calc(16px * var(--g-blur))) saturate(1.1);
+}
+
+.toolbox-area:not(.is-embedded) .toolbox-host .blocklySvg {
+    background: transparent !important;
+}
+
+.toolbox-area:not(.is-embedded) .toolbox-host .blocklyMainBackground {
+    fill: transparent !important;
+}
+
+/*
+ * 浮窗透明（主题「外观 › 浮窗透明」< 1，根上挂 data-float='glass'）也管积木栏（#201）。
+ *
+ * 只铺一层，就是 .toolbox-host 这一层，所以两头都要对：
+ *   - 停靠的积木栏：host 原来铺的是 --g-panel（不透明，或背景图主题的面板透明度），
+ *     浮窗透明调到多低它都不动；现在改铺同一份 --g-float-panel，和浮窗里的内容一个透明度。
+ *   - 浮在窗里的积木栏：窗自己已经铺了一层 --g-float-panel，host 再铺一层就是两遍
+ *     （0.5 变成 0.75），比窗里别的东西实；host 让出来。
+ * 分类条那一层 .blocklyToolboxDiv 自带半透明底，字压在它上面，不动。
+ */
+:root[data-float='glass'] .toolbox-area:not(.is-embedded) .toolbox-host {
+    background: var(--g-float-panel);
+}
+
+:root[data-float='glass'] .dock-float .toolbox-area:not(.is-embedded) .toolbox-host {
+    background: transparent;
+}
+
+/*
+ * 分类条的图标和字有多大 —— 主题说了算（自定义主题 → 形状与质感 → 积木栏分类）。
+ *
+ * gandi-blocks 把这几个尺寸写死在 core/css.js 里（图标 20px、字 14px/20px）；默认
+ * 值在主题那边是 20 和 12。字号给 0 就是整行字都不要，只剩图标 —— 条能收得更窄，
+ * 认图标也比认字快。
+ */
+.toolbox-area .toolbox-host .scratchCategoryItemIcon,
+.toolbox-area .toolbox-host .scratchCategoryItemBubble,
+.blocks-toolbox .scratchCategoryItemIcon,
+.blocks-toolbox .scratchCategoryItemBubble {
+    /* ui-scale: off —— 主题给的尺寸也要乘界面大小，插件只会乘 var() 里的默认值，这里手写 */
+    width: calc(var(--g-cat-icon, 20px) * var(--g-ui, 1));
+    height: calc(var(--g-cat-icon, 20px) * var(--g-ui, 1));
+}
+
+.toolbox-area .toolbox-host .scratchCategoryMenuItemLabel,
+.blocks-toolbox .scratchCategoryMenuItemLabel {
+    /* ui-scale: off —— 同上 */
+    font-size: calc(var(--g-cat-label, 12px) * var(--g-ui-text, 1));
+    line-height: calc(var(--g-cat-label-line, 16px) * var(--g-ui-text, 1));
+}
+
+/*
+ * 分类条跟着界面大小缩（ui/uiScale）。gandi-blocks 在 core/css.js 里写死的几个尺寸在这里
+ * 重写一遍，让构建时的插件乘上系数。条宽由 ToolboxPanel 写进 --g-strip-w（和它给积木栏
+ * 实例改的 NO_FLYOUT_WIDTH 是同一个数，积木列表从那里开始排）。
+ */
+.toolbox-area:not(.is-palette-grid) .scratchCategoryMenu {
+    /* ui-scale: off —— 宽度是 JS 算好的像素 */
+    width: var(--g-strip-w, 68px);
+}
+
+.toolbox-area:not(.is-palette-grid) .scratchCategoryMenu {
+    font-size: 10px;
+}
+
+.toolbox-area:not(.is-palette-grid) .scratchCategoryMenuItem {
+    padding: 10px 0;
+}
+
+.toolbox-area:not(.is-palette-grid) .scratchCategoryMenuItem::after {
+    width: 4px;
+    height: 24px;
+}
+
+/* 字号 0 时行高也是 0（见 themes/model），那一行自己就塌成一条线，不占地方。 */
+
+.toolbox-area:not(.is-embedded) .toolbox-host .scratchCategoryMenu {
+    background: color-mix(in srgb, var(--g-page) 45%, transparent) !important;
+}
+
+/*
+ * 分类条装不下时自己收紧（档位由 blocks/stripFit.ts 按地方大小挑，写在 data-strip 上）。
+ *
+ * 竖条：原样 → tight（留白减半、字小一号）→ icons（只留图标）→ icons2（图标两列）。
+ * 条宽始终 68px，折叠裁到 69px 不受影响。
+ */
+
+/* 靠左时设置按钮压在分类条底上：条底空出它的位置，最后一个分类不被盖住。 */
+.toolbox-area.is-palette-left .toolbox-host .scratchCategoryMenu {
+    padding-bottom: 46px;
+}
+
+.toolbox-area[data-strip="tight"]:not(.is-palette-grid) .toolbox-host .scratchCategoryMenuItem {
+    padding: 5px 0;
+}
+
+.toolbox-area[data-strip="tight"]:not(.is-palette-grid) .toolbox-host .scratchCategoryMenuItemLabel {
+    /* ui-scale: off —— 见上面图标那条 */
+    font-size: calc(var(--g-cat-label, 12px) * 11 / 12 * var(--g-ui-text, 1));
+    line-height: calc(var(--g-cat-label-line, 16px) * 7 / 8 * var(--g-ui-text, 1));
+}
+
+.toolbox-area[data-strip^="icons"] .toolbox-host .scratchCategoryMenuItemLabel {
+    display: none;
+}
+
+.toolbox-area[data-strip^="icons"]:not(.is-palette-grid) .toolbox-host .scratchCategoryMenuItem {
+    padding: 7px 0;
+}
+
+.toolbox-area[data-strip^="icons"]:not(.is-palette-grid) .toolbox-host .scratchCategoryItemIcon,
+.toolbox-area[data-strip^="icons"]:not(.is-palette-grid) .toolbox-host .scratchCategoryItemBubble {
+    margin: 0 auto;
+}
+
+.toolbox-area[data-strip="icons2"]:not(.is-palette-grid) .toolbox-host .scratchCategoryMenu {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-content: start;
+}
+
+.toolbox-area[data-strip="icons2"]:not(.is-palette-grid) .toolbox-host .scratchCategoryMenuItem {
+    padding: 4px 0 6px;
+}
+
+/* 两列时侧边那条色条没地方放，改成图标底下一小横。 */
+.toolbox-area[data-strip="icons2"]:not(.is-palette-grid) .toolbox-host .scratchCategoryMenuItem::after {
+    top: auto;
+    right: auto;
+    bottom: 1px;
+    left: 50%;
+    width: 14px;
+    height: 3px;
+    border-radius: 2px;
+    transform: translateX(-50%);
+}
+
+/*
+ * 网格摆法：分类条和搜索栏是同一块顶栏（同一个底色），积木区从它下面开始。
+ *
+ * gandi-blocks 给这条写死了 max-height: 90px（三行），多了在条里滚 —— 选中靠后的分类
+ * 时最上面一行被滚出去。现在高度不封顶，放不下三行（或积木栏四分之一高）就换成
+ * 只有图标的小胶囊（data-strip="icons"），名字靠悬停提示。
+ */
+.toolbox-area.is-palette-grid .toolbox-host .scratchCategoryMenu {
+    max-height: none;
+    padding: 2px 8px 8px;
+    gap: 4px 2px;
+}
+
+.toolbox-area.is-palette-grid .toolbox-host .scratchCategoryMenu,
+.blocks-toolbox .toolbox-area.is-palette-grid .scratchCategoryMenu {
+    background: var(--g-panel-head) !important;
+}
+
+/* 只有图标时排成等宽的格子，每行铺满，不在右边剩一截。 */
+.toolbox-area.is-palette-grid[data-strip="icons"] .toolbox-host .scratchCategoryMenu {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(32px, 1fr));
+}
+
+.toolbox-area.is-palette-grid[data-strip="icons"] .toolbox-host .scratchCategoryMenuItem {
+    justify-content: center;
+    padding: 0;
+}
+
+/*
+ * 分类标题和靠左时一样大。gandi-blocks 给网格写的是 13px，比分类里的小节标题
+ * （14pt，见 .toolboxFoldRow）还小，层级倒过来了。
+ */
+.toolbox-area.is-palette-grid .blocklyToolboxDiv.paletteGrid .blocklyFlyoutLabel .blocklyFlyoutLabelText {
+    font-size: 14pt;
+}
+
+/*
+ * 积木栏设置挪到搜索栏右端：网格的积木区上面本来就有这一条，按钮放在这里不压任何
+ * 积木，也不用给它在积木区底下让位（见 blocks/toolboxGeometry 的 settingsClearance）。
+ */
+.toolbox-area.is-palette-grid .toolbox-search {
+    /* 右端并排放着快捷添加和设置两颗按钮 */
+    padding-right: 72px;
+}
+
+.toolbox-area.is-palette-grid > .toolbox-settings-button {
+    top: 6px;
+    right: 8px;
+    bottom: auto;
+    left: auto;
+    width: 26px;
+    height: 26px;
+    background: none;
+    border: 0;
+    border-radius: calc(6px * var(--g-radius));
+}
+
+.toolbox-area.is-palette-grid > .toolbox-settings-button:hover {
+    background: var(--g-hover);
+    transform: none;
+}
+
+
+
+/* 折叠按钮：箭头翻转带过渡，悬停有底色。 */
+.toolbox-host .toolboxSwitchButton {
+    border-radius: calc(6px * var(--g-radius));
+    transition: transform calc(240ms * var(--g-motion)) cubic-bezier(0.2, 0.8, 0.2, 1), background-color calc(120ms * var(--g-motion)) ease;
+}
+
+.toolbox-host .toolboxSwitchButton:hover {
+    background-color: var(--g-hover);
+}
+
+.toolbox-host.is-folded:hover .blocklyFlyoutScrollbar,
+.toolbox-host.is-folded:hover .blocklyToolboxDiv .blocklyScrollbarVertical,
+.toolbox-host.is-folded.is-peeking .blocklyFlyoutScrollbar,
+.toolbox-host.is-folded.is-peeking .blocklyToolboxDiv .blocklyScrollbarVertical {
+    opacity: 1 !important;
+    pointer-events: auto;
+}
+
+/*
+ * 鼠标放在积木栏上，积木要能铺出去让人看全。
+ *
+ * gandi-blocks 那边有一条 `.toolboxBody:hover { overflow: visible }`（配一个
+ * 撑到 100vw 的裁剪矩形）：装不下的长积木——「应用9宫格拉伸: 顶部边距…」这种——
+ * 在鼠标进来时整条铺到旁边，看完就收回去。收起状态下整个积木栏都是这么揭开的。
+ *
+ * 但那要求**从积木栏一路到 dock 根都不裁**，而中间隔着面板/悬浮窗自己那一圈
+ * `overflow: hidden`（画圆角用的）和里面两层滚动容器。原来只给「收起 + hover」
+ * 开了口子，所以把积木栏拉成悬浮窗之后长积木就被窗口边裁掉了。
+ */
+/*
+ * 层级：**最多盖过同为停靠面板的邻居，绝不盖到浮窗上去**。
+ *
+ * 原来这里给 `.dock-group` 也写了 `z-index: 90 !important`，而浮窗的 z-index 是
+ * 行内的 `30 + win.z`（DockRoot）—— 于是鼠标一放到积木栏上，整块停靠面板就爬到
+ * 所有浮窗前面，把「场景」那种浮窗盖掉半边。停靠面板本来就没有 z-index，只要给一
+ * 个很小的正数就够压住停靠的邻居（它们是 auto，按 DOM 顺序），离浮窗那一档远得很。
+ *
+ * 浮窗自己是另一回事：它有 `isolation: isolate`，是独立的一层，抬到 100 才排得到
+ * 浮窗堆的最前面 —— 和 dock.css 里「从浮窗里拖积木」那条用的是同一个数。
+ * 别在祖先链上加 isolation / transform / filter：那会凭空造出新的层叠上下文。
+ */
+.dock-group:has(.toolbox-area:not(.is-embedded) .toolbox-host:hover):not(:has(.is-maximised, .stage-panel.is-fullscreen)),
+.dock-group:has(.toolbox-area:not(.is-embedded) .toolbox-host.is-peeking):not(:has(.is-maximised, .stage-panel.is-fullscreen)),
+.dock-group:has(.toolbox-area:not(.is-embedded) .toolbox-host.is-folded):not(:has(.is-maximised, .stage-panel.is-fullscreen)) {
+    z-index: 5;
+    overflow: visible;
+}
+
+.dock-float:has(.toolbox-area:not(.is-embedded) .toolbox-host:hover):not(:has(.is-maximised, .stage-panel.is-fullscreen)),
+.dock-float:has(.toolbox-area:not(.is-embedded) .toolbox-host.is-peeking):not(:has(.is-maximised, .stage-panel.is-fullscreen)),
+.dock-float:has(.toolbox-area:not(.is-embedded) .toolbox-host.is-folded):not(:has(.is-maximised, .stage-panel.is-fullscreen)) {
+    z-index: 100 !important;
+    overflow: visible;
+}
+
+.dock-group:has(.toolbox-host:hover) .dock-content,
+.dock-group:has(.toolbox-host:hover) .dock-body,
+.dock-float:has(.toolbox-host:hover) .dock-content,
+.dock-float:has(.toolbox-host:hover) .dock-body,
+.dock-float:has(.toolbox-host:hover) .dock-float-body,
+.dock-group:has(.toolbox-host.is-peeking) .dock-content,
+.dock-group:has(.toolbox-host.is-peeking) .dock-body,
+.dock-float:has(.toolbox-host.is-peeking) .dock-content,
+.dock-float:has(.toolbox-host.is-peeking) .dock-body,
+.dock-float:has(.toolbox-host.is-peeking) .dock-float-body,
+.dock-group:has(.toolbox-host.is-folded) .dock-content,
+.dock-group:has(.toolbox-host.is-folded) .dock-body,
+.dock-float:has(.toolbox-host.is-folded) .dock-content,
+.dock-float:has(.toolbox-host.is-folded) .dock-body,
+.dock-float:has(.toolbox-host.is-folded) .dock-float-body {
+    overflow: visible;
+}
+
+/*
+ * 不裁了，圆角就得自己画。
+ *
+ * 面板的圆角本来是外面那圈 `overflow: hidden` 裁出来的；一旦放开，里面这两层的
+ * 直角就会从圆角里探出来，四个角各露一小块。所以把圆角补在它们自己身上。
+ * 7 = 8 的圆角减去 1 的边框。
+ */
+.dock-group:has(.toolbox-host:hover) > .dock-tabs,
+.dock-float:has(.toolbox-host:hover) > .dock-float-head,
+.dock-group:has(.toolbox-host.is-peeking) > .dock-tabs,
+.dock-float:has(.toolbox-host.is-peeking) > .dock-float-head {
+    border-radius: calc(7px * var(--g-radius)) calc(7px * var(--g-radius)) 0 0;
+}
+
+/* 底下两个角是积木栏自己的底色盖住的（.toolbox-host 和网格模式下的
+   .toolbox-area 都涂了面板色），所以圆角补在它们身上。border-radius 只裁自己的
+   背景，不裁溢出的内容 —— 正好是这里要的。 */
+.dock-group:has(.toolbox-host:hover) .toolbox-area,
+.dock-group:has(.toolbox-host:hover) .toolbox-host,
+.dock-float:has(.toolbox-host:hover) .toolbox-area,
+.dock-float:has(.toolbox-host:hover) .toolbox-host,
+.dock-group:has(.toolbox-host.is-peeking) .toolbox-area,
+.dock-group:has(.toolbox-host.is-peeking) .toolbox-host,
+.dock-float:has(.toolbox-host.is-peeking) .toolbox-area,
+.dock-float:has(.toolbox-host.is-peeking) .toolbox-host {
+    border-radius: 0 0 calc(7px * var(--g-radius)) calc(7px * var(--g-radius));
+}
+
+/*
+ * 里面自己涂了底色的两层也要跟着圆：带半透明底的 .blocklyToolboxDiv（它写着
+ * border-radius: 0 !important，见「独立面板里的积木栏是半透明的底」），以及贴着
+ * 面板底边的竖分类条。它们是直角的，面板一放开裁剪，直角就盖在面板的圆角描边上 ——
+ * 悬停时底下两个角「冒出内圆角」就是这个。只放开裁剪、不该有任何样子上的变化。
+ */
+.dock-group:has(.toolbox-host:hover) .toolbox-area:not(.is-embedded) .toolbox-host:not(.is-folded) .blocklyToolboxDiv,
+.dock-float:has(.toolbox-host:hover) .toolbox-area:not(.is-embedded) .toolbox-host:not(.is-folded) .blocklyToolboxDiv {
+    border-radius: 0 0 calc(7px * var(--g-radius)) calc(7px * var(--g-radius)) !important;
+}
+
+.dock-group:has(.toolbox-host:hover) .toolbox-area.is-palette-left:not(.is-embedded) .toolbox-host:not(.is-folded) .scratchCategoryMenu,
+.dock-float:has(.toolbox-host:hover) .toolbox-area.is-palette-left:not(.is-embedded) .toolbox-host:not(.is-folded) .scratchCategoryMenu {
+    border-bottom-left-radius: calc(7px * var(--g-radius));
+}
+
+.dock-group:has(.toolbox-host:hover) .toolbox-area.is-palette-right:not(.is-embedded) .toolbox-host:not(.is-folded) .scratchCategoryMenu,
+.dock-float:has(.toolbox-host:hover) .toolbox-area.is-palette-right:not(.is-embedded) .toolbox-host:not(.is-folded) .scratchCategoryMenu {
+    border-bottom-right-radius: calc(7px * var(--g-radius));
+}
+
+/* The blocks sit on their own surface while they are over a neighbour, or
+   they would be read as part of whatever is behind them. */
+.toolbox-area.is-palette-left .toolbox-host.is-folded .blocklyToolboxDiv {
+    box-shadow: 8px 0 24px rgb(0 0 0 / calc(45% * var(--g-shadow)));
+}
+
+.toolbox-area.is-palette-right .toolbox-host.is-folded .blocklyToolboxDiv {
+    box-shadow: -8px 0 24px rgb(0 0 0 / calc(45% * var(--g-shadow)));
+}
+
+/*
+ * Folded, the palette's workspace is still laid out at its full width -- that
+ * is what makes the fly-out instant -- but only the strip and the flyout
+ * should be *seen*.  Without this the workspace's own background comes with
+ * them: a panel-coloured rectangle three hundred pixels wide and as tall as
+ * the editor, painted over whatever is beside the palette.
+ */
+.toolbox-host.is-folded .blocklyMainBackground {
+    fill: transparent;
+}
+
+.toolbox-host.is-folded .blocklySvg {
+    background: transparent;
+    pointer-events: none;
+}
+
+/* The parts that are actually shown still take the pointer. */
+.toolbox-host.is-folded .blocklyToolboxDiv,
+.toolbox-host.is-folded .blocklyFlyout {
+    pointer-events: auto;
+}
+
+/*
+ * 可折叠的标题（见 blocks/foldGroups）。
+ *
+ * **样式就是原来那条标题**，只在右边多一个折叠小三角。它底下其实是一颗 flyout
+ * 按钮（flyout 里只有按钮能接回调），所以这里要把「按钮」那身打扮全抹掉：投影、
+ * 底色、描边一个不留，字号字重换成 Blockly 给 `.blocklyFlyoutLabelText` 的那一套
+ * （14pt bold），看上去和没做过折叠的标题一模一样。
+ *
+ * 背景矩形留着 —— 它是**整行的点击区**（`.blocklyFlyoutButton` 自带
+ * `pointer-events: all`，填不填色都收事件）。
+ *
+ * 选择器多带一层 .blocklyFlyoutButton：积木库的样式表是运行时才插进 head 的，
+ * 排在这份后面，同样特异性会让它赢。
+ */
+/*
+ * 两种标题都吃这一套：组 / 小节那一行底下是一颗 `<button>`；分类自己那一行是
+ * 一个 `<label>`（`blocklyFlyoutLabel`），它保留了原来的身份 —— 左边那条分类条
+ * 靠 `getIsCategoryLabel()` 认段落，换成按钮就不知道该滚到哪儿了。
+ */
+.toolboxFoldRow.blocklyFlyoutButton,
+.toolboxFoldRow.blocklyFlyoutLabel {
+    cursor: pointer;
+}
+
+.toolboxFoldRow.blocklyFlyoutButton .blocklyFlyoutButtonShadow,
+.toolboxFoldRow.blocklyFlyoutButton .blocklyFlyoutButtonBackground {
+    fill: none;
+    stroke: none;
+}
+
+/*
+ * 和真 `<label>` 一字不差。
+ *
+ * Blockly 给 `.blocklyFlyoutLabelText` 的是 14pt / bold / `--theme-text-primary`；
+ * 这一行是 `<button>`（flyout 里只有按钮能接回调），所以三样都要照抄回来。
+ * 颜色尤其不能将就：原先这里写的是 `--g-blocks-toolbox-text`，暗色下它是 #d1d5db，
+ * 比标题的纯白暗一档 —— 一眼看过去就是「标题变灰了、字也小了」（字其实没小，
+ * 是对比度掉下来的错觉）。
+ */
+.toolboxFoldRow.blocklyFlyoutButton .blocklyText {
+    fill: var(--theme-text-primary);
+    font-size: 14pt;
+    font-weight: bold;
+}
+
+/* 右边那个折叠图标。平时淡着，鼠标压到这一行上才亮起来。 */
+.toolboxFoldRow .toolboxFoldChevron {
+    fill: var(--g-text-dim);
+    fill-opacity: 0.6;
+    transition: fill-opacity calc(120ms * var(--g-motion)) ease;
+}
+
+.toolboxFoldRow:hover .toolboxFoldChevron {
+    fill-opacity: 1;
+}
+
+/*
+ * 键盘停在这一行上时得看得见。SVG 元素没有 outline，而这一行的背景是透明的 ——
+ * 焦点框只好现画一个描边出来。
+ */
+.toolboxFoldRow:focus {
+    outline: none;
+}
+
+.toolboxFoldRow:focus-visible .blocklyFlyoutButtonBackground,
+.toolboxFoldRow:focus-visible .blocklyFlyoutLabelBackground {
+    fill: none;
+    stroke: var(--g-accent);
+    stroke-width: 2;
+    /* 标签的背景块本来是 opacity: 0 的，不掰回来焦点框看不见。 */
+    opacity: 1;
+}
+
+/*
+ * 内置（工作区里那条）和分类条在右边的布局：积木栏的内容裁在面板里，长积木靠横向滚动
+ * （blocks/paletteScrollX，触控板左右滑或 Shift + 滚轮）。
+ *
+ * gandi-blocks 自带两条「鼠标一放上去就把裁剪放开」的规则（core/css.js）：
+ * `.toolboxBody:hover, .blocklyFlyout:hover { overflow: visible }` 和
+ * `.blocklyFlyout:hover .blocklyBlockMenuClipRect { width: 100vw }`。**分类条在左的
+ * 积木栏都用它**，独立的和内置的都算 —— 见文件末尾「展开态悬停」那几条：只放开裁剪，
+ * 不动 flyout 的视口和 <svg> 宽度（以前那套「悬停加宽」改了视口，会整片空白）。
+ *
+ * 网格摆法同样铺出去（见文件末尾那几条）：多列时太宽的积木已经占了几列，只有比整栏
+ * 还宽的才会被切，窄面板只剩一列时就和靠左一样。
+ *
+ * 还照旧裁住的只剩分类条在右：积木朝右长，越出去的是面板外边，看后半截靠横向滚动。
+ *
+ * 裁剪矩形那条（100vw）不用管，也**不能**用 CSS 去改：它的宽度是 `setMetrics_`
+ * 按视口写在表现属性上的，CSS 里写 `width: revert` 不会还给属性，而是按 SVG2
+ * 算成 `auto` = 0 —— 一悬停整条积木栏就空了。
+ */
+.toolbox-area.is-palette-right .toolbox-host .toolboxBody:hover,
+.toolbox-area.is-palette-right .toolbox-host .blocklyFlyout:hover {
+    overflow: hidden;
+}
+
+/* The stage and the monitors over it, sized by the canvas inside. */
+.stage-stack {
+    position: relative;
+}
+
+/*
+ * 画布消掉行内基线下那条缝，靠的是 display: block，不是把整个舞台栈的 line-height 设成 0。
+ *
+ * 以前写的是后者，于是所有直接挂进舞台栈的东西都继承了 line-height: 0。扩展拿
+ * `runtime.renderer.canvas.parentElement` 往里面塞文字层（白猫的 Markdown / BBcode 这类），
+ * 它们在 2.0 里是 normal，到这里每行高度成了 0、文字落在行框中线上下乱跑，
+ * 舞台一缩放（全屏）位置就不一样。
+ */
+.stage-stack > canvas {
+    display: block;
+}
+
+/*
+ * 扩展要来的那一层（`Scratch.gandi.stage.addOverlay()`，见 stage/stageOverlays.ts）。
+ *
+ * 落在画布之上、变量监视器（z-index 3）之下 —— 监视器是用户的东西，一个扩展不
+ * 该盖掉它。默认穿透，不然一层看不见的空 div 就把整个舞台点不动了。
+ */
+.stage-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    line-height: normal;
+    pointer-events: none;
+}
+
+/* 要交互的层自己说；它盖住的那块舞台就点不到了，这是它自己选的。 */
+.stage-overlay.is-interactive {
+    pointer-events: auto;
+}
+
+/*
+ * scale 模式：按舞台原生尺寸布局，再整体缩放到画布现在的显示尺寸，跟监视器
+ * 那一层同一个做法。宽高由 stageOverlays 写在行内（原生尺寸不是常数 —— 16:9
+ * 的舞台不是 480×360），所以这里不能再写 100%。
+ */
+.stage-overlay.is-scaled {
+    width: auto;
+    height: auto;
+    transform-origin: 0 0;
+}
+
+/*
+ * 资源库的图片拖到舞台上时的浮标，贴着底边居中，压在画布和监视器之上、提问框
+ * 之下。stack 的 line-height 是 0，这里要自己给一个。
+ */
+.stage-drop-hint {
+    position: absolute;
+    bottom: 12px;
+    left: 50%;
+    z-index: 6;
+    padding: 0 12px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 24px;
+    color: var(--g-on-accent);
+    white-space: nowrap;
+    pointer-events: none;
+    background: var(--g-accent);
+    border-radius: 100px;
+    box-shadow: 0 1px 4px rgb(0 0 0 / calc(30% * var(--g-shadow)));
+    translate: -50% 0;
+}
+
+/*
+ * 舞台画面停了（WebGL 上下文被浏览器收走、没有回来），见 StagePanel。贴顶边居中，
+ * 不挡点击：作品还在跑，舞台照样收鼠标。
+ */
+.stage-render-lost {
+    position: absolute;
+    top: 12px;
+    left: 50%;
+    z-index: 6;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    align-items: center;
+    max-width: calc(100% - 24px);
+    padding: 8px 14px;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--g-text-dim);
+    text-align: center;
+    background: var(--g-panel);
+    border: 1px solid var(--g-line);
+    border-radius: 8px;
+    box-shadow: 0 1px 4px rgb(0 0 0 / calc(30% * var(--g-shadow)));
+    translate: -50% 0;
+}
+
+.stage-render-lost .settings-button {
+    margin-top: 6px;
+}
+
+.stage-render-lost b {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--g-text);
+}
+
+/*
+ * 切场景时盖在舞台上的旧画面，见 StagePanel。
+ *
+ * `inset: 0` 正好是画布的尺寸（stack 由画布撑开）；z-index 5 压住画布和监视器
+ * （它没有层级），落在提问框（10）之下。只动 opacity，合成器就能做。
+ */
+.stage-crossfade {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    width: 100%;
+    height: 100%;
+    border-radius: calc(4px * var(--g-radius));
+    opacity: 1;
+    pointer-events: none;
+    user-select: none;
+    transition: opacity calc(160ms * var(--g-motion)) ease;
+}
+
+.stage-crossfade.is-fading {
+    opacity: 0;
+}
+
+/*
+ * Full screen: the stage takes the window, with its controls still on top.
+ *
+ * The page covers the window itself rather than asking the browser to, which
+ * is what 2.0 does and the only way the stage gets measured at the size it is
+ * shown -- the browser's full screen leaves the panel the width the layout
+ * gave it.  Above the floating panels (30 + z) and the maximised body (150).
+ *
+ * 颜色跟主题走：控制条是面板色，画面四周是编辑器最底下那层底色。用不透明的那一版
+ * （-solid）：铺了背景图、开了浮窗透明的主题，面板色和底色都是半透明的，全屏层
+ * 后面就是整个编辑器，会透出来。
+ */
+.stage-panel.is-fullscreen {
+    position: fixed;
+    inset: 0;
+    z-index: 400;
+    background: var(--g-bg-solid, var(--g-bg));
+}
+
+.stage-panel.is-fullscreen .stage-holder {
+    /* 全屏是整块屏幕，画面上下也居中（平时是靠上、紧接着绿旗那排）。 */
+    align-items: center;
+    padding: 0;
+    background: var(--g-bg-solid, var(--g-bg));
+}
+
+/*
+ * 全屏时控制条的底铺满窗口，那一排按钮跟画面一样宽、一起居中。
+ *
+ * 画面是等比放进窗口的，宽屏上两侧留边；按钮要是照旧从窗口左边排起，绿旗就跑到
+ * 边上去了，和画面差出几百像素。所以按钮靠左右内边距收进画面的宽度里：
+ * (窗口宽 - 画面宽) / 2，再加上平时那 16px。画面宽由舞台面板量出来写进 --stage-shown-w。
+ */
+.stage-panel.is-fullscreen .stage-toolbar {
+    padding-inline: max(16px, calc((100% - var(--stage-shown-w, 100%)) / 2 + 16px));
+    background: var(--g-panel-solid, var(--g-panel));
+}
+
+/*
+ * 舞台缩成小窗：只有画面。
+ *
+ * 标题栏是浮窗的，绿旗那排在顶栏也有一份；288px 宽塞不下那一排，而且小窗的
+ * 意思就是「只看画面」。画布贴满，不留边、不描影子。
+ */
+.stage-panel.is-mini .stage-holder {
+    padding: 0;
+    background: var(--g-panel);
+}
+
+.stage-panel.is-mini .stage-canvas {
+    border-radius: 0;
+    box-shadow: none;
+}
+
+/*
+ * 这一页里有扩展没加载的积木：占位块灰着顶在那儿，这条说明它们是怎么回事。
+ * 和进度条同一个角落、同一副样子；进度条在的时候不显示，填完了才说。
+ */
+.blocks-notice {
+    position: absolute;
+    bottom: 12px;
+    left: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    max-width: 320px;
+    padding: 8px 10px;
+    font-size: 11px;
+    line-height: 1.5;
+    color: var(--g-text-dim);
+    background: color-mix(in srgb, var(--g-panel) 92%, transparent);
+    border: 1px solid var(--g-line);
+    border-left: 3px solid #d29922;
+    border-radius: calc(8px * var(--g-radius));
+    pointer-events: none;
+    /* 积木的共享文字层也叠在工作区上，不压住它的话积木文字会透到提示上。 */
+    z-index: 3;
+}
+
+.blocks-notice b {
+    font-weight: 600;
+    color: var(--g-text);
+}
+
+/* 内置积木栏 --------------------------------------------------------------
+ *
+ * 每个工作区面板自己带一个，绝对定位盖在一侧，工作区在底下照常滚动。
+ *
+ * 结构：外层 .blocks-toolbox 只管「露出多宽」（宽度有过渡），里面
+ * .blocks-toolbox-inner 始终是完整宽度（--toolbox-full），贴着外层靠工作区
+ * 那一边的对面：靠左时贴左边、靠右时贴右边，于是外层缩窄露出来的就是分类条。
+ * 折叠 = 外层缩到缩放后的分类条宽度；悬停 / 键盘焦点落在里面 = 外层滑回完整宽度。折起来和
+ * 展开着是同一份布局、同一层毛玻璃，Blockly 一次 resize 都不用做。
+ *
+ * 半透明的做法：毛玻璃底色只在 .toolbox-host 一层，Blockly 自己画的四层背景
+ * （积木栏工作区 svg 的底色、网格矩形、.blocklyToolboxDiv 的主题色、积木列表的
+ * 背景矩形）全部打透明，不然任何一层不透明都是一块实心黑。Blockly 有几处写在
+ * style 属性里，所以要 !important。切换模式在设置里：toolboxMode。 */
+.blocks-area.has-toolbox .blocks-toolbox {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    z-index: 6;
+    overflow: hidden;
+    transition: width calc(240ms * var(--g-motion)) cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/*
+ * 手里拖着的积木要能越出积木栏。
+ *
+ * 折叠靠这一层的 overflow: hidden 裁，可拖动层（.blocklyBlockDragSurface）也在这
+ * 一层里面：从内置积木栏拖出来的积木，指针一离开积木栏范围就被裁掉 —— 拖到
+ * 角色列表上「积木突然消失」就是它。拖动期间放开裁剪，折着的也先撑到完整宽度
+ * （不然一放开裁剪，里面整块积木栏都露出来了）。松手后 .blocklyBlockDragActive
+ * 一去，恢复原样。.blocks-area 那一层同样的处理见上面。
+ */
+.blocks-area.has-toolbox .blocks-toolbox:has(.blocklyBlockDragActive) {
+    overflow: visible;
+}
+
+.blocks-toolbox.is-folded:has(.blocklyBlockDragActive) {
+    width: var(--toolbox-full) !important;
+}
+
+/* 拖着改宽时别过渡，不然把手跟不上手。 */
+.blocks-toolbox.is-resizing {
+    transition: none;
+}
+
+/* 靠工作区那一边的两个角是圆的，贴面板边的那一边是直的 —— 和 2.0 一样。外层
+   overflow: hidden，圆角连里面的毛玻璃一起裁。 */
+.blocks-toolbox.is-left {
+    left: 0;
+    border-radius: 0 calc(14px * var(--g-radius)) calc(14px * var(--g-radius)) 0;
+}
+
+.blocks-toolbox.is-right {
+    right: 0;
+    border-radius: calc(14px * var(--g-radius)) 0 0 calc(14px * var(--g-radius));
+}
+
+/*
+ * 折着的时候悬停就滑开 —— 归设置里的「靠近自动展开」管（见 ui/uiFlags.ts）。
+ * 焦点进去（键盘 Tab、触屏点了分类）不受开关影响：那是唯一的键盘路径，而且
+ * 不是「路过」。
+ */
+html:not([data-hover-expand="off"]):not([data-hover-hold]) .blocks-toolbox.is-folded:hover,
+.blocks-toolbox.is-folded:focus-within {
+    width: var(--toolbox-full) !important;
+}
+
+.blocks-toolbox-inner {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    display: flex;
+}
+
+.blocks-toolbox.is-left .blocks-toolbox-inner {
+    left: 0;
+}
+
+.blocks-toolbox.is-right .blocks-toolbox-inner {
+    right: 0;
+}
+
+.blocks-toolbox-inner > .toolbox-area {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+/*
+ * 内置积木栏一直盖在工作区上，身后总有积木，所以毛玻璃常开（#282）。代价见上面独立积木栏那段：
+ * 用内置积木栏时整页文字是灰度抗锯齿。主题把毛玻璃调到 0 就没有这一层，换成更实的底色。
+ */
+.blocks-toolbox .toolbox-host {
+    background: color-mix(in srgb, var(--g-panel) 62%, transparent);
+    -webkit-backdrop-filter: blur(calc(16px * var(--g-blur))) saturate(1.15);
+    backdrop-filter: blur(calc(16px * var(--g-blur))) saturate(1.15);
+}
+
+:root[data-blur='off'] .blocks-toolbox .toolbox-host {
+    background: color-mix(in srgb, var(--g-panel) 88%, transparent);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+}
+
+.blocks-toolbox.is-left .toolbox-host {
+    border-right: 1px solid color-mix(in srgb, var(--g-line) 60%, transparent);
+    box-shadow: 8px 0 24px rgb(0 0 0 / calc(18% * var(--g-shadow)));
+}
+
+.blocks-toolbox.is-right .toolbox-host {
+    border-left: 1px solid color-mix(in srgb, var(--g-line) 60%, transparent);
+    box-shadow: -8px 0 24px rgb(0 0 0 / calc(18% * var(--g-shadow)));
+}
+
+/* Blockly 自己画的背景，一层都不能留。 */
+.blocks-toolbox .toolbox-host .blocklySvg {
+    background: transparent !important;
+}
+
+.blocks-toolbox .toolbox-host .blocklyMainBackground {
+    fill: transparent !important;
+}
+
+.blocks-toolbox .blocklyToolboxDiv {
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+}
+
+.blocks-toolbox .blocklyFlyoutBackground {
+    fill: var(--g-panel);
+    fill-opacity: 0;
+}
+
+/* 网格摆法：ToolboxPanel 给整块加了实底色，内置时让给毛玻璃。 */
+.blocks-toolbox .toolbox-area.is-palette-grid {
+    background: transparent;
+}
+
+/*
+ * 折叠按钮：箭头跟着状态翻（gandi-blocks 靠 .collapsed 类转 180°，翻转加过渡），
+ * 悬停有底色，一眼看出它是个按钮。
+ */
+.blocks-toolbox .toolboxSwitchButton {
+    border-radius: calc(6px * var(--g-radius));
+    transition: transform calc(240ms * var(--g-motion)) cubic-bezier(0.2, 0.8, 0.2, 1), background-color calc(120ms * var(--g-motion)) ease;
+}
+
+.blocks-toolbox .toolboxSwitchButton:hover {
+    background-color: var(--g-hover);
+}
+
+.blocks-toolbox.is-grid .toolboxSwitchButton {
+    display: none;
+}
+
+/* 分类条比积木列表再深一点，两块分得开。 */
+.blocks-toolbox .scratchCategoryMenu {
+    background: color-mix(in srgb, var(--g-page) 45%, transparent) !important;
+}
+
+/* 把手贴在靠工作区那一边。 */
+.blocks-toolbox-grip {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    z-index: 2;
+    width: 6px;
+    cursor: ew-resize;
+    background: transparent;
+    transition: background calc(120ms * var(--g-motion)) ease;
+}
+
+.blocks-toolbox.is-left .blocks-toolbox-grip {
+    right: 0;
+}
+
+.blocks-toolbox.is-right .blocks-toolbox-grip {
+    left: 0;
+}
+
+.blocks-toolbox-grip:hover,
+.blocks-toolbox.is-resizing .blocks-toolbox-grip {
+    background: color-mix(in srgb, var(--g-accent) 70%, transparent);
+}
+
+/*
+ * 「变量」分类里那三条作用域小标题（全局 / 本场景 / 本角色，见 blocks/variables）。
+ *
+ * 它们不是分类标题，只是把一列变量切成三档，所以要比标题**小一档、淡一档** ——
+ * Blockly 给 `.blocklyFlyoutLabelText` 的是 14pt bold，那个字号压在几个变量上面
+ * 会比变量本身还响。选择器带上 `.blocklyFlyoutLabel`：积木库的样式表是运行时才插
+ * 进 head 的，排在这份后面，同样特异性会让它赢。
+ */
+.blocklyFlyoutLabel.gandiScopeLabel .blocklyFlyoutLabelText {
+    font-size: 11pt;
+    font-weight: 600;
+    fill: var(--g-text-dim);
+}
+
+/*
+ * 「自制积木」里分类标题前的色点（blocks/foldGroups 的 addSwatch）：这一组积木
+ * 是什么颜色，标题就带一颗什么颜色的点。描一圈半透明的边，浅色点在浅底上才不会
+ * 化掉。
+ */
+.toolboxFoldRow .toolboxFoldSwatch {
+    stroke: rgb(0 0 0 / 18%);
+    stroke-width: 1;
+}
+
+/* 单独跑积木库时那条普通的分类小标题（编辑器里它被换成了可折叠的一行，见 dynamicCategories）。 */
+.blocklyFlyoutLabel.procedureCategoryLabel .blocklyFlyoutLabelText {
+    font-size: 12pt;
+    font-weight: 600;
+}
+
+/* 图标按主题现画（blocks/zoomIcons），积木库给深色主题的反色不能再叠上去。 */
+.blocklyZoom {
+    filter: none !important;
+}
+
+/* 分类图标已经按主题染过色（blocks/toolbox），积木库给浅色主题的反色会把它变淡。 */
+.scratchCategoryBuiltin .scratchCategoryItemIcon {
+    filter: none !important;
+}
+
+/*
+ * 靠右时 Blockly 的缩放按钮在积木栏底下，往左让开；折叠时跟着让少一点。
+ * 用独立的 translate 属性，不用 transform：按钮组的位置和缩放写在 SVG 的 transform 属性上
+ * （积木库 position() + blocks/zoomIcons），CSS 的 transform 会把它整个顶掉，按钮跑到左上角。
+ */
+.blocks-area.has-toolbox-right .blocklyZoom {
+    translate: calc(-1 * var(--toolbox-w, 0px)) 0;
+    transition: translate calc(240ms * var(--g-motion)) cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .blocks-area.has-toolbox .blocks-toolbox,
+    .blocks-area.has-toolbox-right .blocklyZoom {
+        transition: none;
+    }
+}
+
+/*
+ * 展开态悬停：比面板宽的积木整块露出来。
+ *
+ * gandi-blocks 自带这一手（css.js：.blocklyFlyout:hover 把 overflow 放开、把裁剪矩形放宽到
+ * 100vw），是 2.0 就有的行为。3.0 把它弄丢了两次：一次是 .injectionDiv 的 overflow: hidden，
+ * 一次是上面给折叠动画加的 clip-path: inset(0) —— 它把整个积木栏裁在自己的盒子里。
+ * 悬停时把这两道裁剪都放开（只放右边，别的方向照裁），面板本身的 overflow 和 z-index
+ * 由上面的 .dock-group:has(.toolbox-host:hover) 那条管。拖动中途鼠标离开也照样露着
+ * （.is-dragging 由 ToolboxPanel 挂），不然拖到一半被切掉。
+ */
+.toolbox-area.is-palette-left:not(.is-embedded) .toolbox-host:not(.is-folded):hover,
+.toolbox-area.is-palette-left:not(.is-embedded) .toolbox-host:not(.is-folded).is-dragging,
+.toolbox-area.is-palette-grid:not(.is-embedded) .toolbox-host:not(.is-folded):hover {
+    overflow: visible;
+}
+
+/*
+ * injectionDiv 这一层要 !important —— 这是这个功能反复坏掉的那个根。
+ *
+ * 积木库的拖动面在拖动开始 / 结束时会往它身上写**行内** overflow
+ * （core/block_drag_surface.js），而行内样式压得过样式表里的任何一条。从积木栏拖出
+ * 一块积木之后，它就带着一个行内 overflow，下面这条规则再也赢不了，于是「鼠标放上去
+ * 铺出去看全」从此失灵，直到刷新页面。
+ *
+ * 积木库那边已经改成「拖完恢复成拖之前那个值」而不是写死 hidden，本来就够了；这条
+ * !important 是第二道保险：那个仓库会从上游重新同步，一旦那处改动被冲掉，这里仍然
+ * 顶得住 —— 这个功能已经为同一个原因坏过好几轮了。
+ */
+.toolbox-area.is-palette-left:not(.is-embedded) .toolbox-host:not(.is-folded):hover .injectionDiv,
+.toolbox-area.is-palette-left:not(.is-embedded) .toolbox-host:not(.is-folded).is-dragging .injectionDiv,
+.toolbox-area.is-palette-grid:not(.is-embedded) .toolbox-host:not(.is-folded):hover .injectionDiv {
+    overflow: visible !important;
+}
+
+.toolbox-area.is-palette-left:not(.is-embedded) .toolbox-host:not(.is-folded):hover .blocklyToolboxDiv,
+.toolbox-area.is-palette-left:not(.is-embedded) .toolbox-host:not(.is-folded).is-dragging .blocklyToolboxDiv,
+.toolbox-area.is-palette-grid:not(.is-embedded) .toolbox-host:not(.is-folded):hover .blocklyToolboxDiv {
+    clip-path: inset(0 -100vw 0 0);
+    transition: none;
+}
+
+.toolbox-area.is-palette-left:not(.is-embedded) .toolbox-host:not(.is-folded):hover .blocklyFlyout,
+.toolbox-area.is-palette-left:not(.is-embedded) .toolbox-host:not(.is-folded).is-dragging .blocklyFlyout,
+.toolbox-area.is-palette-grid:not(.is-embedded) .toolbox-host:not(.is-folded):hover .blocklyFlyout {
+    overflow: visible;
+}
+
+/* 上面那条 .toolboxBody { overflow: hidden } 也得让开，不然积木照样被裁在分类条旁边 */
+.toolbox-area.is-palette-left:not(.is-embedded) .toolbox-host:not(.is-folded):hover .toolboxBody,
+.toolbox-area.is-palette-left:not(.is-embedded) .toolbox-host:not(.is-folded).is-dragging .toolboxBody,
+.toolbox-area.is-palette-grid:not(.is-embedded) .toolbox-host:not(.is-folded):hover .toolboxBody {
+    overflow: visible;
+}
+
+/*
+ * 内置积木栏（贴在工作区里那条）的悬停铺开。
+ *
+ * 和独立积木栏是同一件事、同一套做法，但**容易得多**：独立的那条要从积木栏一路
+ * 把 dock 链上每一层的 overflow 都放开（面板、格子、分栏…），内置的这条只需要越出
+ * `.blocks-toolbox` 自己那一圈裁剪 —— 它本来就是绝对定位盖在工作区上的，外面那层
+ * `.blocks-area` 宽得很，铺个一两百像素绰绰有余。所以这里一层都不用往上开。
+ *
+ * 触发有两个：鼠标放上去，以及**正从积木栏往外拖一块积木**（`blocklyBlockDragActive`
+ * 是积木库的拖动面挂在 injectionDiv 上的记号）—— 拖动时指针早就离开积木栏了，
+ * 只认 :hover 的话手里那块会在半路被切掉。
+ *
+ * 折着的时候悬停，归设置里的「靠近自动展开」管：关掉时外层宽度不动（.blocks-toolbox.is-folded 那条），
+ * 这里也不能放开裁剪，不然积木列表照样从窄条里整块冒出来，看着和展开一样。
+ *
+ * 只给分类条在左的那一侧。在右时积木朝右长，越出去的是面板外边，铺出来没有意义。
+ */
+.blocks-area.has-toolbox .blocks-toolbox.is-left:not(.is-folded):hover,
+html:not([data-hover-expand="off"]):not([data-hover-hold]) .blocks-area.has-toolbox .blocks-toolbox.is-left.is-folded:hover,
+.blocks-area.has-toolbox .blocks-toolbox.is-left:has(.blocklyBlockDragActive) {
+    overflow: visible;
+}
+
+.blocks-toolbox.is-left:not(.is-folded):hover .toolbox-area.is-embedded,
+html:not([data-hover-expand="off"]):not([data-hover-hold]) .blocks-toolbox.is-left.is-folded:hover .toolbox-area.is-embedded,
+.blocks-toolbox.is-left:not(.is-folded):hover .toolbox-host,
+html:not([data-hover-expand="off"]):not([data-hover-hold]) .blocks-toolbox.is-left.is-folded:hover .toolbox-host,
+.blocks-toolbox.is-left:not(.is-folded):hover .toolboxBody,
+html:not([data-hover-expand="off"]):not([data-hover-hold]) .blocks-toolbox.is-left.is-folded:hover .toolboxBody,
+.blocks-toolbox.is-left:not(.is-folded):hover .blocklyFlyout,
+html:not([data-hover-expand="off"]):not([data-hover-hold]) .blocks-toolbox.is-left.is-folded:hover .blocklyFlyout,
+.blocks-toolbox.is-left:has(.blocklyBlockDragActive) .toolbox-area.is-embedded,
+.blocks-toolbox.is-left:has(.blocklyBlockDragActive) .toolbox-host,
+.blocks-toolbox.is-left:has(.blocklyBlockDragActive) .toolboxBody,
+.blocks-toolbox.is-left:has(.blocklyBlockDragActive) .blocklyFlyout {
+    overflow: visible;
+}
+
+/*
+ * injectionDiv 这一层必须 !important，理由和独立积木栏那条一模一样：积木库的拖动面
+ * 会往它身上写**行内** overflow，行内样式压得过样式表。见上面「展开态悬停」那一段。
+ */
+.blocks-toolbox.is-left:not(.is-folded):hover .injectionDiv,
+html:not([data-hover-expand="off"]):not([data-hover-hold]) .blocks-toolbox.is-left.is-folded:hover .injectionDiv,
+.blocks-toolbox.is-left:has(.blocklyBlockDragActive) .injectionDiv {
+    overflow: visible !important;
+}
+
+/* 折叠动画那道 clip-path 也要朝右让开（只放右边，别的方向照裁）。 */
+.blocks-toolbox.is-left:not(.is-folded):hover .blocklyToolboxDiv,
+html:not([data-hover-expand="off"]):not([data-hover-hold]) .blocks-toolbox.is-left.is-folded:hover .blocklyToolboxDiv,
+.blocks-toolbox.is-left:has(.blocklyBlockDragActive) .blocklyToolboxDiv {
+    clip-path: inset(0 -100vw 0 0);
+    transition: none;
+}
+
+/*
+ * 不裁了，圆角就得自己画。
+ *
+ * 靠工作区那边的两个圆角本来是 `.blocks-toolbox` 的 border-radius 配它自己的
+ * overflow: hidden 裁出来的；一放开，里面 .toolbox-host 的直角就从圆角里探出来。
+ * 底色、毛玻璃、描边和投影都画在 .toolbox-host 上，所以圆角补给它。
+ */
+.blocks-toolbox.is-left:not(.is-folded):hover .toolbox-host,
+html:not([data-hover-expand="off"]):not([data-hover-hold]) .blocks-toolbox.is-left.is-folded:hover .toolbox-host,
+.blocks-toolbox.is-left:has(.blocklyBlockDragActive) .toolbox-host {
+    border-radius: 0 calc(14px * var(--g-radius)) calc(14px * var(--g-radius)) 0;
+}
+
+/* 网格摆法的最上面是搜索栏，不是 .toolbox-host：右上角的圆归搜索栏，积木栏只圆右下角，
+   不然悬停时两块交界处凭空多出一道内圆角。 */
+.blocks-toolbox.is-left.is-grid:not(.is-folded):hover .toolbox-host,
+html:not([data-hover-expand="off"]):not([data-hover-hold]) .blocks-toolbox.is-left.is-grid.is-folded:hover .toolbox-host,
+.blocks-toolbox.is-left.is-grid:has(.blocklyBlockDragActive) .toolbox-host {
+    border-radius: 0 0 calc(14px * var(--g-radius)) 0;
+}
+
+.blocks-toolbox.is-left.is-grid:not(.is-folded):hover .toolbox-search,
+html:not([data-hover-expand="off"]):not([data-hover-hold]) .blocks-toolbox.is-left.is-grid.is-folded:hover .toolbox-search,
+.blocks-toolbox.is-left.is-grid:has(.blocklyBlockDragActive) .toolbox-search {
+    border-top-right-radius: calc(14px * var(--g-radius));
+}
+
+/*
+ * 舞台在画中画里的时候，这块面板留着但不画画面 —— 它占的是布局里的一格，关掉会让
+ * 旁边的面板全部重排，退出画中画时又得排回去，画面会跳。停靠的这块随时可以手动关掉，
+ * 不影响画中画（画布在另一个文档里）。见 stage/PictureInPictureBridge.tsx。
+ */
+.stage-holder.is-in-pip .stage-stack {
+    display: none;
+}
+
+.stage-pip-note {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    padding: 16px;
+    font-size: 12px;
+    color: var(--g-text-dim);
+    text-align: center;
+}
+
+.stage-pip-note b {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--g-text);
+}
+
+.stage-pip-note button {
+    margin-top: 4px;
+    padding: 4px 12px;
+    font: inherit;
+    font-size: 12px;
+    color: var(--g-text);
+    cursor: pointer;
+    background: var(--g-input);
+    border: 1px solid var(--g-line);
+    border-radius: 6px;
+}
+
+.stage-pip-note button:hover {
+    background: var(--g-hover);
+}
+
+/*
+ * 画中画窗口里那一份。
+ *
+ * 它是另一个文档，样式表是整份拷过去的（stage/pictureInPicture.ts），所以这里写的
+ * 规则那边一样生效。排法和网页里那块舞台一致：控制条在上、画面在下。画面按作品比例
+ * 居中、四周留黑边 —— 窗口是用户随手拉的，比例不会正好对上，拉伸画面比留边难看得多。
+ */
+.pip-body {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    place-items: stretch;
+    width: 100vw;
+    height: 100vh;
+    margin: 0;
+    overflow: hidden;
+    background: #000;
+}
+
+.pip-bar {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 10px;
+    background: var(--g-panel);
+    border-bottom: 1px solid var(--g-line);
+}
+
+.pip-holder {
+    display: grid;
+    place-items: center;
+    min-height: 0;
+    padding: 0;
+    background: #000;
+}

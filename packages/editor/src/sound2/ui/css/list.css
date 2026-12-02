@@ -1,0 +1,942 @@
+/*
+ * 第一级：声音库（ui/SoundList.tsx）。
+ *
+ * 三段式，上下两条固定、中间滚动。**满铺一页，不用浮岛** —— 浮岛是"漂在正在
+ * 编的东西上面"的语言，而这一层下面什么都没有，浮起来只会让人以为背后还藏着
+ * 一层（UI-SPEC §5）。
+ */
+
+.s2-sl {
+    position: relative;
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+    background: var(--g-page);
+    outline: none;
+}
+
+/* 拖文件进来时整页压一层强调色，边框实心 —— 要一眼看出"松手就进来了"。 */
+.s2-sl.is-drop::after {
+    position: absolute;
+    z-index: 5;
+    border: 2px dashed var(--g-accent);
+    border-radius: var(--s2-r);
+    background: var(--s2-wash);
+    content: '';
+    inset: var(--s2-3);
+    pointer-events: none;
+}
+
+/* ======================================================================
+ * 顶栏
+ * ==================================================================== */
+
+.s2-sl-top {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: var(--s2-3);
+    height: var(--s2-toolbar);
+    padding: 0 var(--s2-4);
+    border-bottom: var(--s2-border);
+    /*
+     * **不能 overflow: hidden。**
+     *
+     * 「添加声音」的下拉是这条栏的子节点，一裁就只剩一条边露在外面 —— 那正是
+     * 上一版的样子。要挡的是"面板拖窄时按钮被挤出去"，那件事交给下面
+     * `min-width: 0` 的搜索框：它会先被压扁，主按钮不动。
+     */
+    z-index: 2;
+}
+
+.s2-sl-title {
+    color: var(--g-text);
+    font-size: var(--s2-fs);
+    font-weight: 600;
+}
+
+.s2-sl-count {
+    padding: 1px var(--s2-2);
+    border-radius: var(--s2-r-xs);
+    background: var(--s2-raised);
+    color: var(--g-text-dim);
+    font-size: var(--s2-fs-dim);
+    font-variant-numeric: tabular-nums;
+}
+
+/* 搜索框占掉中间所有剩余宽度，但不无限长 —— 一条横贯全屏的输入框没人想填。 */
+.s2-sl-search {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: var(--s2-2);
+    min-width: 60px;
+    max-width: 280px;
+    height: var(--s2-h);
+    padding: 0 var(--s2-2) 0 var(--s2-3);
+    border: var(--s2-border);
+    border-radius: var(--s2-r-sm);
+    background: var(--s2-well);
+    color: var(--g-text-dim);
+}
+
+.s2-sl-search:focus-within {
+    border-color: var(--s2-ring);
+}
+
+.s2-sl-search input {
+    flex: 1 1 auto;
+    min-width: 0;
+    border: 0;
+    background: none;
+    color: var(--g-text);
+    font-size: var(--s2-fs);
+    outline: none;
+}
+
+.s2-sl-sort {
+    flex: 0 0 auto;
+    height: var(--s2-h);
+    padding: 0 var(--s2-2);
+    border: var(--s2-border);
+    border-radius: var(--s2-r-sm);
+    background: var(--s2-well);
+    color: var(--g-text);
+    font-size: var(--s2-fs);
+}
+
+.s2-sl-views {
+    display: flex;
+    flex: 0 0 auto;
+    gap: 1px;
+    padding: 1px;
+    border-radius: var(--s2-r-sm);
+    background: var(--s2-well);
+}
+
+.s2-sl-add {
+    position: relative;
+    flex: 0 0 auto;
+}
+
+/* 顶栏右端和主按钮之间空一格，别让"添加"贴着视图切换 —— 它们不是一组。 */
+.s2-sl-top > .s2-sl-add {
+    margin-left: var(--s2-2);
+}
+
+/* ======================================================================
+ * 下拉菜单（添加、更多）
+ * ==================================================================== */
+
+.s2-sl-drop {
+    position: absolute;
+    top: calc(100% + var(--s2-2));
+    right: 0;
+    z-index: 60;
+    transform-origin: top right;
+    animation: s2-pop var(--s2-t-slow) var(--s2-out) backwards;
+    display: flex;
+    flex-direction: column;
+    min-width: 160px;
+    padding: var(--s2-1);
+    border: var(--s2-border);
+    border-radius: var(--s2-r);
+    background: var(--s2-glass-strong);
+    box-shadow: var(--s2-shadow);
+}
+
+.s2-sl-drop.is-up {
+    top: auto;
+    bottom: calc(100% + var(--s2-2));
+    transform-origin: bottom right;
+}
+
+.s2-sl-drop-item {
+    transition: background var(--s2-fast), color var(--s2-fast), transform var(--s2-fast);
+}
+
+.s2-sl-drop-item:active {
+    transform: scale(0.985);
+}
+
+.s2-sl-drop-item {
+    display: flex;
+    align-items: center;
+    gap: var(--s2-3);
+    height: var(--s2-h);
+    padding: 0 var(--s2-3);
+    border: 0;
+    border-radius: var(--s2-r-sm);
+    background: none;
+    color: var(--g-text);
+    font-size: var(--s2-fs);
+    text-align: left;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.s2-sl-drop-item:hover {
+    background: var(--s2-raised);
+}
+
+.s2-sl-drop-item:disabled {
+    color: var(--g-text-dim);
+    cursor: default;
+    opacity: 0.6;
+}
+
+.s2-sl-drop-item:disabled:hover,
+.s2-sl-drop-item:disabled:active {
+    background: none;
+    transform: none;
+}
+
+.s2-sl-drop-item.is-danger {
+    color: var(--g-danger);
+}
+
+.s2-sl-drop-item.is-danger:hover {
+    background: var(--s2-danger-wash);
+}
+
+.s2-sl-drop-sep {
+    height: 1px;
+    margin: var(--s2-1) var(--s2-2);
+    background: var(--s2-hairline);
+}
+
+/* ======================================================================
+ * 主体
+ * ==================================================================== */
+
+.s2-sl-body {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+    padding: var(--s2-4);
+    overflow-y: auto;
+}
+
+/*
+ * `auto-fill` + `minmax` 而不是固定列数：这个面板在 Gandi 里能被拖成任意宽度，
+ * 写死列数在窄的时候会横向出滚动条。
+ */
+.s2-sl-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(196px, 1fr));
+    gap: var(--s2-3);
+    align-content: start;
+}
+
+.s2-sl-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+/* ---- 卡片 ---- */
+
+.s2-sl-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s2-3);
+    padding: var(--s2-2) var(--s2-2) var(--s2-3);
+    border: var(--s2-border);
+    border-radius: var(--s2-r);
+    background: var(--s2-panel);
+    cursor: pointer;
+    /*
+     * 悬停时抬起 1px。
+     *
+     * 只有颜色变化的话，一屏卡片里"鼠标在哪张上"要靠对比两块很接近的灰来判断；
+     * 抬一下是**位置**信息，余光就能看见。1px 是刻意的小 —— 再多就成了弹跳。
+     */
+    transition:
+        background var(--s2-fast),
+        border-color var(--s2-fast),
+        box-shadow var(--s2-fast),
+        transform var(--s2-fast);
+}
+
+.s2-sl-card:hover {
+    border-color: var(--g-line-strong);
+    background: var(--s2-raised);
+    transform: translate3d(0, -1px, 0);
+    box-shadow: var(--s2-shadow-sm);
+}
+
+/*
+ * 悬停时图区里的内容轻轻放大。
+ *
+ * 放大的是**里面**不是卡片本身（卡片只抬 1px）—— 相册和视频列表都是这么做的，
+ * 它给的是"这一格里有东西可以看"的感觉，而整张卡跟着变大会把旁边的挤歪。
+ */
+.s2-sl-art > .s2-sl-wave,
+.s2-sl-art > .s2-sl-art-blank,
+.s2-sl-art.is-folder > .fi {
+    transition: transform var(--s2-t-slow) var(--s2-out);
+}
+
+.s2-sl-card:hover .s2-sl-art > .s2-sl-wave,
+.s2-sl-card:hover .s2-sl-art > .s2-sl-art-blank,
+.s2-sl-card:hover .s2-sl-art.is-folder > .fi {
+    transform: scale(1.05);
+}
+
+/* 按下去落回原位：这一下让点击有"接住了"的实感。 */
+.s2-sl-card:active {
+    transform: translate3d(0, 0, 0) scale(0.99);
+    transition-duration: calc(60ms * var(--g-motion));
+}
+
+/* 选中是一圈强调色的环，不是把整张卡涂蓝 —— 涂蓝会盖掉波形。 */
+.s2-sl-card.is-on {
+    border-color: var(--g-accent);
+    box-shadow: 0 0 0 1px var(--s2-ring);
+}
+
+/* ---- 列表行 ---- */
+
+.s2-sl-row {
+    display: flex;
+    align-items: center;
+    gap: var(--s2-3);
+    height: 36px;
+    padding: 0 var(--s2-3);
+    border-radius: var(--s2-r-sm);
+    cursor: pointer;
+    transition: background var(--s2-fast), box-shadow var(--s2-fast);
+}
+
+.s2-sl-row:hover {
+    background: var(--s2-raised);
+}
+
+.s2-sl-row.is-on {
+    background: var(--s2-wash);
+    box-shadow: inset 0 0 0 1px var(--s2-ring);
+}
+
+/* ---- 波形区 ---- */
+
+/*
+ * 图区。
+ *
+ * **按比例，不是固定高度。** 上一版是 180 × 44 的一条信箱格 —— 卡片扁得像
+ * 个进度条，波形被压成一道黑影，十条声音长得一模一样。4:3 是缩略图的常规
+ * 比例，波形有地方展开，四个角也才放得下角标。
+ *
+ * 底不是一块纯色而是一层很淡的渐变加一道内描边：纯色矩形拼成的一屏是"简陋"
+ * 的主要来源，一点点纵深就够把它拉开。
+ */
+.s2-sl-art {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--s2-r-sm);
+    background:
+        linear-gradient(
+            180deg,
+            color-mix(in srgb, var(--g-text) 4%, var(--s2-well)),
+            var(--s2-well)
+        );
+    box-shadow: inset 0 0 0 1px var(--s2-hairline);
+    overflow: hidden;
+}
+
+.s2-sl-card .s2-sl-art {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+}
+
+.s2-sl-row .s2-sl-art {
+    flex: 0 0 96px;
+    width: 96px;
+    height: 24px;
+}
+
+/* 波形铺满整个图区（高度由 aspect-ratio 决定，canvas 自己不定高）。 */
+.s2-sl-wave {
+    position: absolute;
+    display: block;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.s2-sl-art-blank {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    color: var(--g-text-dim);
+    opacity: 0.45;
+}
+
+/* ---- 角标 ----
+ *
+ * 类型在左上、时长/状态在右下，这是缩略图的通用语言（视频、相册都这么放），
+ * 不用学。把它们从名字底下那行搬上来之后，卡片的正文只剩名字一件事 ——
+ * 一屏扫过去读的是"有哪些声音"，不是一堆「乐曲 · 0:00」。
+ */
+.s2-sl-tag {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    padding: 1px 5px;
+    border-radius: var(--s2-r-xs);
+    /* 压在波形上，所以底要够暗才读得出来。 */
+    background: color-mix(in srgb, var(--g-bg) 66%, transparent);
+    color: var(--g-text-dim);
+    font-size: 10px;
+    line-height: 15px;
+    font-variant-numeric: tabular-nums;
+    backdrop-filter: blur(calc(3px * var(--g-blur)));
+    pointer-events: none;
+}
+
+.s2-sl-tag.is-kind {
+    top: 5px;
+    left: 5px;
+    padding: 2px;
+}
+
+.s2-sl-tag.is-time {
+    right: 5px;
+    bottom: 5px;
+}
+
+/* 「未渲染」是待办不是属性，给强调色 —— 但仍然是个角标，不抢名字的位置。 */
+.s2-sl-tag.is-todo {
+    right: 5px;
+    bottom: 5px;
+    background: color-mix(in srgb, var(--g-accent) 82%, transparent);
+    color: var(--g-bg);
+}
+
+/*
+ * 共用角标：这段声音别的角色也在用，数字是用了几处。右上角。
+ *
+ * 照场景卡片的 .sc-flag（scenes.css）：16px 高的强调色胶囊，带一点阴影好压在
+ * 波形上；不用模糊底，它本身就是实心的。
+ */
+.s2-sl-tag.is-link {
+    top: 5px;
+    right: 5px;
+    justify-content: center;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 5px;
+    font-weight: 600;
+    line-height: 16px;
+    color: var(--g-on-accent);
+    background: var(--g-accent);
+    border-radius: 100px;
+    box-shadow: 0 1px 4px rgb(0 0 0 / calc(30% * var(--g-shadow)));
+    backdrop-filter: none;
+}
+
+/* 列表行太矮，角标放不下。 */
+.s2-sl-row .s2-sl-tag {
+    display: none;
+}
+
+/* 资源库的声音拖过来时的浮标，右下角，压在页面之上。 */
+.s2-sl-drop-hint {
+    position: absolute;
+    right: var(--s2-4);
+    bottom: var(--s2-4);
+    z-index: 6;
+    padding: 0 10px;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 22px;
+    color: var(--g-on-accent);
+    white-space: nowrap;
+    pointer-events: none;
+    background: var(--g-accent);
+    border-radius: 100px;
+    box-shadow: 0 1px 4px rgb(0 0 0 / calc(30% * var(--g-shadow)));
+}
+
+/*
+ * 播放键平时是半透明的，压在波形正中。
+ *
+ * 一直是实心圆的话，一屏卡片全是同样的圆点，眼睛先看到的是那一排按钮而不是
+ * 波形。悬停、选中、正在放这三种情况下才变实。
+ */
+.s2-sl-play {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--g-bg) 62%, transparent);
+    color: var(--g-text);
+    box-shadow: 0 2px 10px -2px rgb(0 0 0 / calc(45% * var(--g-shadow)));
+    backdrop-filter: blur(calc(4px * var(--g-blur)));
+    opacity: 0;
+    transform: scale(0.85);
+    cursor: pointer;
+    transition:
+        opacity var(--s2-fast),
+        background var(--s2-fast),
+        transform var(--s2-t-slow) var(--s2-spring);
+}
+
+.s2-sl-row .s2-sl-play {
+    left: var(--s2-1);
+    width: 20px;
+    height: 20px;
+}
+
+.s2-sl-card:hover .s2-sl-play,
+.s2-sl-row:hover .s2-sl-play,
+.is-on > .s2-sl-art > .s2-sl-play,
+.is-playing > .s2-sl-art > .s2-sl-play {
+    opacity: 1;
+    transform: scale(1);
+}
+
+.s2-sl-play:active {
+    transform: scale(0.9);
+    transition-duration: calc(60ms * var(--g-motion));
+}
+
+.s2-sl-play:hover {
+    background: var(--g-accent);
+    color: var(--g-bg);
+}
+
+/* 渲染进度：贴着波形底边的一条，不弹窗、不遮挡。 */
+.s2-sl-bake {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    height: 2px;
+    background: var(--g-accent);
+    transition: width var(--s2-fast);
+}
+
+/* ---- 文字 ---- */
+
+.s2-sl-text {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+/* 卡片里的文字往里缩一点，别贴着图区的边缘。 */
+.s2-sl-card .s2-sl-text {
+    padding: 0 var(--s2-1);
+}
+
+.s2-sl-row .s2-sl-text {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--s2-3);
+}
+
+/*
+ * 铁律 3：名字折行，不许省略号 —— 一堆同前缀的曲子会全变成「乐曲…」。
+ *
+ * 卡片上它是**唯一**的正文（类型和时长都搬去角标了），所以给到 500 字重：
+ * 一屏扫过去要能只读名字。
+ */
+.s2-sl-name {
+    color: var(--g-text);
+    font-size: var(--s2-fs);
+    font-weight: 500;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+.s2-sl-row .s2-sl-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    line-height: 1.2;
+    max-height: 2.4em;
+    overflow: hidden;
+}
+
+.s2-sl-meta {
+    display: flex;
+    align-items: center;
+    gap: var(--s2-2);
+    color: var(--g-text-dim);
+    font-size: var(--s2-fs-dim);
+}
+
+.s2-sl-row .s2-sl-meta {
+    flex: 0 0 auto;
+}
+
+.s2-sl-time {
+    font-variant-numeric: tabular-nums;
+}
+
+/*
+ * "未渲染"是**状态**不是错误，所以用强调色不用警告色。
+ *
+ * 一首刚写完的曲子还没烤成音频是完全正常的一步（乐谱本身已经存进工程了），
+ * 标成红的会让人以为出了问题。带底色而不是一段灰字，是因为它要能在一屏卡片
+ * 里被一眼扫出来 —— 这正是"哪几首还得渲染"这个问题的答案。
+ */
+.s2-sl-chip {
+    padding: 0 var(--s2-2);
+    border-radius: var(--s2-r-xs);
+    background: var(--s2-wash);
+    color: var(--g-accent);
+    font-size: var(--s2-fs-dim);
+    font-style: normal;
+}
+
+/* ======================================================================
+ * 底栏
+ * ==================================================================== */
+
+.s2-sl-foot {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: var(--s2-3);
+    height: 52px;
+    padding: 0 var(--s2-4);
+    border-top: var(--s2-border);
+    background: var(--s2-panel);
+    animation: s2-slide-up var(--s2-t-slow) var(--s2-out) backwards;
+}
+
+/* 没选中任何东西时留一行提示，不留一条空的黑边（UI-SPEC §7）。 */
+.s2-sl-foot.is-hint {
+    justify-content: center;
+    height: 32px;
+    background: none;
+    color: var(--g-text-dim);
+    font-size: var(--s2-fs-dim);
+}
+
+.s2-sl-foot-play {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--g-accent);
+    color: var(--g-bg);
+    cursor: pointer;
+}
+
+.s2-sl-foot-play:hover {
+    filter: brightness(1.1);
+}
+
+.s2-sl-foot-main {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: var(--s2-1);
+    min-width: 0;
+}
+
+.s2-sl-foot-line {
+    display: flex;
+    align-items: baseline;
+    gap: var(--s2-3);
+    min-width: 0;
+}
+
+.s2-sl-foot-name {
+    flex: 0 1 auto;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--g-text);
+    font-size: var(--s2-fs);
+    font-weight: 600;
+    text-align: left;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    cursor: text;
+}
+
+.s2-sl-foot-name:hover {
+    text-decoration: underline dotted;
+}
+
+.s2-sl-foot-name.is-edit {
+    border-bottom: 1px solid var(--g-accent);
+    cursor: text;
+    outline: none;
+}
+
+.s2-sl-foot-meta {
+    flex: 0 0 auto;
+    color: var(--g-text-dim);
+    font-size: var(--s2-fs-dim);
+    white-space: nowrap;
+}
+
+/* 进度条。整条都能点 —— 只让那个小圆点能拖是最难用的一种进度条。 */
+.s2-sl-bar {
+    position: relative;
+    height: 6px;
+    border-radius: calc(3px * var(--g-radius));
+    background: var(--s2-well);
+    cursor: pointer;
+}
+
+.s2-sl-bar.is-off {
+    cursor: default;
+    opacity: 0.5;
+}
+
+.s2-sl-bar-fill {
+    height: 100%;
+    border-radius: calc(3px * var(--g-radius));
+    background: var(--g-accent);
+    /*
+     * 不给过渡。这条是**每帧**由 rAF 更新的，加过渡等于让它永远落后一帧，
+     * 而且拖动进度条时会看到它慢慢追过去 —— 那是坏掉的手感。
+     */
+}
+
+.s2-sl-foot-clock {
+    flex: 0 0 auto;
+    color: var(--g-text-dim);
+    font-size: var(--s2-fs-dim);
+    font-variant-numeric: tabular-nums;
+}
+
+.s2-sl-more {
+    position: relative;
+    flex: 0 0 auto;
+}
+
+/* ======================================================================
+ * 文件夹
+ *
+ * 文件夹卡片和声音卡片是同一种卡片，只换了里面那块图 —— 它们在这一页上是
+ * 同一层级的东西（"这一格里装着什么"），做成两种形状只会让网格看起来碎掉。
+ * ==================================================================== */
+
+.s2-sl-card.is-folder,
+.s2-sl-row.is-folder {
+    position: relative;
+}
+
+/*
+ * 文件夹的图区用强调色的渐变。
+ *
+ * 它和声音卡片在网格里是并排的，形状完全一样 —— 靠**颜色**分开，不靠形状：
+ * 换成另一种形状会把网格切碎，而颜色差一档，余光就知道哪几格是文件夹。
+ */
+.s2-sl-art.is-folder {
+    color: var(--g-accent);
+    background:
+        linear-gradient(
+            145deg,
+            color-mix(in srgb, var(--g-accent) 22%, transparent),
+            color-mix(in srgb, var(--g-accent) 8%, transparent)
+        );
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--g-accent) 22%, transparent);
+}
+
+/* 文件夹卡片靠强调色和别的卡片分开：形状归图标库，颜色跟着这一格。 */
+.s2-sl-art.is-folder > .fi[data-fam] {
+    color: inherit;
+}
+
+.s2-sl-row .s2-sl-art.is-folder {
+    height: 24px;
+}
+
+/* 拖着东西悬在上面：整格亮起来，明确"松手就进这儿"。 */
+.s2-sl-card.is-over,
+.s2-sl-row.is-over {
+    border-color: var(--g-accent);
+    background: var(--s2-wash);
+    box-shadow: 0 0 0 1px var(--s2-ring);
+    /* 落点要比悬停更明显一档，不然拖着东西的时候分不出"经过"和"能放这儿"。 */
+    transform: scale(1.02);
+}
+
+/* 就地改名：宽度撑满那一格，不是弹一个对话框。 */
+.s2-sl-rename {
+    width: 100%;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    border-bottom: 1px solid var(--g-accent);
+    background: none;
+    color: var(--g-text);
+    font-size: var(--s2-fs);
+    outline: none;
+}
+
+/* ---- 面包屑 ---- */
+
+.s2-sl-crumbs {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: var(--s2-1);
+    height: 28px;
+    padding: 0 var(--s2-4);
+    border-bottom: var(--s2-border);
+    color: var(--g-text-dim);
+    font-size: var(--s2-fs-dim);
+}
+
+.s2-sl-crumb {
+    transition: background var(--s2-fast), color var(--s2-fast);
+    padding: 2px var(--s2-2);
+    border: 0;
+    border-radius: var(--s2-r-xs);
+    background: none;
+    color: var(--g-text-dim);
+    font-size: var(--s2-fs-dim);
+    cursor: pointer;
+}
+
+.s2-sl-crumb:hover {
+    background: var(--s2-raised);
+    color: var(--g-text);
+}
+
+/* 面包屑也是落点：把卡片拖到上一层的名字上就是移出去。 */
+.s2-sl-crumb.is-over {
+    background: var(--s2-wash);
+    color: var(--g-accent);
+    box-shadow: inset 0 0 0 1px var(--s2-ring);
+}
+
+.s2-sl-crumb-sep {
+    opacity: 0.5;
+}
+
+/* 拖到空白处 = 放进当前这一层。 */
+.s2-sl-body.is-over {
+    box-shadow: inset 0 0 0 2px var(--s2-ring);
+    transition: box-shadow var(--s2-fast);
+}
+
+/* 搜索结果上那一小行"它在哪个文件夹"。 */
+.s2-sl-where {
+    padding: 0 var(--s2-2);
+    border-radius: var(--s2-r-xs);
+    background: var(--s2-raised);
+}
+
+/* ---- 「移动到」那一列 ---- */
+
+.s2-sl-sub {
+    display: flex;
+    flex-direction: column;
+    max-height: 220px;
+    margin: var(--s2-1) 0 var(--s2-1) var(--s2-4);
+    padding-left: var(--s2-2);
+    border-left: 1px solid var(--s2-hairline);
+    overflow-y: auto;
+}
+
+.s2-sl-drop-item:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+.s2-sl-drop-arrow {
+    margin-left: auto;
+    opacity: 0.6;
+}
+
+/* ======================================================================
+ * 动效
+ *
+ * 时长和曲线全部来自 tokens.css，关键帧在 motion.css。这里只管"哪个元素
+ * 用哪一条"。
+ * ==================================================================== */
+
+/*
+ * 网格换内容时整体淡入，卡片依次浮起来。
+ *
+ * `key` 上带着当前文件夹和搜索词（见 SoundList.tsx），所以进文件夹、清搜索
+ * 都会让这一整块重挂一次 —— 动画自然重放，不用手写状态机。
+ */
+.s2-sl-grid,
+.s2-sl-rows {
+    animation: s2-fade var(--s2-t-slow) var(--s2-ease) backwards;
+}
+
+.s2-sl-card,
+.s2-sl-row {
+    animation: s2-rise var(--s2-t-slow) var(--s2-out) backwards;
+}
+
+/*
+ * 空状态也动一下。
+ *
+ * 空状态是最容易让人以为"卡住了"的一屏 —— 它和"正在加载"长得一样都是没内容。
+ * 让它浮进来，至少说明这一帧是刚画出来的。
+ */
+.s2-sl-body > .s2-empty {
+    animation: s2-rise var(--s2-t-slow) var(--s2-out) backwards;
+}
+
+/* 面包屑整条随着层级变化淡入。 */
+.s2-sl-crumbs {
+    animation: s2-fade var(--s2-t-fast) var(--s2-ease) backwards;
+}
+
+/* 正在渲染的那个图标转起来 —— 静止的图标说明不了"在忙"。 */
+.s2-sl-play .s2-icon.is-busy,
+.s2-sl-foot-play .s2-icon.is-busy {
+    animation: s2-spin calc(900ms * var(--g-motion)) linear infinite;
+}
+
+/* 还没渲染那个标签轻轻呼吸，提示它是个待办不是个属性。 */
+.s2-sl-chip {
+    animation: s2-pulse calc(2.4s * var(--g-motion)) var(--s2-ease) infinite;
+}
+
+/*
+ * 空状态里的下一步：一个主按钮 + 一个次要按钮，**不是**把菜单里的每一项都
+ * 平铺出来。
+ *
+ * 平铺过一版：六个大小相同的按钮排成两行，一屏最显眼的位置变成一道阅读题。
+ * 这几条路的权重差得远 —— 常用的只有「新建乐曲」，剩下的是偶尔要用，
+ * 那正是下拉菜单存在的理由。
+ */
+.s2-sl-empty-acts {
+    display: flex;
+    gap: var(--s2-2);
+    justify-content: center;
+}
+
+.s2-sl-empty-acts > * {
+    animation: s2-rise var(--s2-t-slow) var(--s2-out) backwards;
+}
+
+/* 空状态那个下拉往下开：这一块是垂直居中的，下面的空间比上面多。 */
+.s2-sl-empty-acts .s2-sl-drop {
+    right: auto;
+    left: 0;
+    transform-origin: top left;
+}

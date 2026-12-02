@@ -1,0 +1,159 @@
+/*
+ * 动效：这个编辑器里所有"东西出现、消失、换一层"的动作。
+ *
+ * 为什么单独一个文件：动效是**跨组件的一致性**，散在各自的 css 里必然会长出
+ * 七八种时长和曲线。时长和曲线的定义在 tokens.css（三档，别发明第四档），
+ * 关键帧和公用的类在这里，各组件只负责挂上对应的类。
+ *
+ * ## 三条规矩
+ *
+ * 1. **只动 transform 和 opacity。** 这两个属性走合成器线程，不触发布局和重绘；
+ *    动 width / top / margin 会在每一帧上跑一次布局，在一屏几十张卡片的列表页
+ *    上直接掉到 20 fps。
+ *
+ * 2. **进来比出去慢一点。** 出现用 `--s2-out`（起步快、收尾慢，像被放下），
+ *    消失用标准曲线并且更短 —— 用户已经决定不要它了，让他等着看它慢慢消失是
+ *    在浪费他的时间。
+ *
+ * 3. **位移要小。** 8~16px。一屏内容整体平移半个屏幕看着很"炫"，实际是每次
+ *    切换都要重新找一遍眼睛的落点。
+ *
+ * ## 收尾一律用 `backwards`，**不许用 `both`**
+ *
+ * `both` 会让动画在结束之后**继续应用**它动过的属性。这些关键帧只写了 `from`，
+ * 所以 100% 那一帧的值就是元素本来的样子 —— 看着一模一样，但 `transform` 的
+ * 计算值会永远停在 `matrix(1, 0, 0, 1, 0, 0)` 而不是 `none`。
+ *
+ * 而**只要 `transform` 不是 `none`，这个元素就给它所有 `position: fixed` 的
+ * 后代建立了包含块** —— 那些弹层的 `left/top` 本来是按视口算的，从此变成按这个
+ * 元素算，整块跑偏。实测：轨道头上的乐器选择器算出来 `left: 728px`，实际落在
+ * 1425px 上，差的正好是 `.s2-arr` 的左边缘 697px。
+ *
+ * `backwards` 只在动画**开始之前**（有 delay 时）应用起始状态，结束之后属性就
+ * 不再被应用。视觉上和 `both` 完全一样，因为这些动画的终点就是元素的自然状态。
+ *
+ * ## 关掉动画
+ *
+ * `prefers-reduced-motion` 下全部时长归零 —— 不是"减慢"也不是"换一种"，
+ * 就是没有。前庭失调的人看一次滑动就会晕，这不是审美问题。
+ */
+
+/* ======================================================================
+ * 关键帧
+ * ==================================================================== */
+
+/** 往前走一层（列表 → 编辑器）：从稍微小一点、右边一点的地方长出来。 */
+@keyframes s2-in-forward {
+    from {
+        opacity: 0;
+        transform: translate3d(14px, 0, 0) scale(0.985);
+    }
+}
+
+/** 往回退一层（编辑器 → 列表）：反方向，让"回来了"这件事有方向感。 */
+@keyframes s2-in-back {
+    from {
+        opacity: 0;
+        transform: translate3d(-14px, 0, 0) scale(0.985);
+    }
+}
+
+/** 卡片、列表行：从下面浮起来一点点。 */
+@keyframes s2-rise {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 8px, 0);
+    }
+}
+
+/** 菜单：从锚点那一侧展开。transform-origin 由使用处给。 */
+@keyframes s2-pop {
+    from {
+        opacity: 0;
+        transform: scale(0.94) translate3d(0, -4px, 0);
+    }
+}
+
+/** 从下面滑上来：底栏、提示条。 */
+@keyframes s2-slide-up {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 10px, 0);
+    }
+}
+
+/** 就地淡入。换文件夹、换排序这种"内容变了但版式没变"的场合。 */
+@keyframes s2-fade {
+    from {
+        opacity: 0;
+    }
+}
+
+/** 转圈。渲染中那个图标用。 */
+@keyframes s2-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/** 呼吸。等待中的占位、正在加载的条。 */
+@keyframes s2-pulse {
+    50% {
+        opacity: 0.45;
+    }
+}
+
+/* ======================================================================
+ * 公用的类
+ * ==================================================================== */
+
+/*
+ * 换一层。
+ *
+ * 挂在**新进来那一页的根节点**上。只做"进来"不做"出去"：两页同时挂在树上
+ * 才做得了交叉淡出，而这两页各自都是几十个节点加几张 canvas，为了 200 毫秒
+ * 的效果把它们同时挂着不值得。单向的进入配上方向感，观感上已经是连续的。
+ */
+.s2-page-in {
+    animation: s2-in-forward var(--s2-t-page) var(--s2-out) backwards;
+}
+
+.s2-page-in.is-back {
+    animation-name: s2-in-back;
+}
+
+/** 一组会依次浮起来的东西。延迟由内联 style 给（React 那边按下标算）。 */
+.s2-stagger {
+    animation: s2-rise var(--s2-t-slow) var(--s2-out) backwards;
+}
+
+.s2-pop-in {
+    animation: s2-pop var(--s2-t-slow) var(--s2-out) backwards;
+}
+
+.s2-slide-up {
+    animation: s2-slide-up var(--s2-t-slow) var(--s2-out) backwards;
+}
+
+.s2-fade-in {
+    animation: s2-fade var(--s2-t-slow) var(--s2-ease) backwards;
+}
+
+.s2-spin {
+    animation: s2-spin calc(900ms * var(--g-motion)) linear infinite;
+}
+
+/* ======================================================================
+ * 关掉
+ * ==================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+    .s2 *,
+    .s2 *::before,
+    .s2 *::after {
+        animation-duration: calc(1ms * var(--g-motion)) !important;
+        animation-delay: calc(0ms * var(--g-motion)) !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: calc(1ms * var(--g-motion)) !important;
+    }
+}

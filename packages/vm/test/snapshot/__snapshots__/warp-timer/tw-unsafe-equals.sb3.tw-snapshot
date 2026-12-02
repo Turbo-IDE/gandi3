@@ -1,0 +1,111 @@
+// TW Snapshot
+// Input SHA-256: badd564b5bce22a82223511c91ba701da5314e5ad83e46a08ea5f401a4338b20
+
+// Sprite2 script
+(function factoryXYZ(thread) { const target = thread.target; const runtime = target.runtime; const stage = runtime.getTargetForStage();
+const b0 = runtime.getOpcodeFunction("looks_say");
+const b1 = globalState.blockUtility;
+const b2 = numericSlot(stage.variables[",OktMIwz{~bdgWnPEa8u"]);
+const b3 = stage.variables["yfy(G`K5K^fJcXAfiN4i"];
+const $fn = function* genXYZ () {
+let a0, a1;
+a0 = {"MESSAGE":"plan 14",}, b1.init(thread, "S8W[CSRh5A:[y8s/Ridj", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+if (true) {
+a0 = {"MESSAGE":"pass 1",}, b1.init(thread, "1ove2a-$DQw7qy5PGdgq", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (true) {
+a0 = {"MESSAGE":"pass 2",}, b1.init(thread, "@A5}x{mm-Gk?CVz3o0Yn", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+b2.v = 10;
+if (((b2.v || 0) === 10)) {
+a0 = {"MESSAGE":"pass 3",}, b1.init(thread, "Ul:BCck-}Fvdux~x#$${", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if ((b2.v === 10)) {
+a0 = {"MESSAGE":"pass 4",}, b1.init(thread, "8]2$7P)o#+#Lo]mFSBbx", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if ((b2.v === 10)) {
+a0 = {"MESSAGE":"pass 5",}, b1.init(thread, "ZU^{OfKTg|+Au$$q0[]u", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+for (var a2 = 1; a2 >= 0.5; a2--) {
+if ((b2.v === 10)) {
+a0 = {"MESSAGE":"pass 6",}, b1.init(thread, "HB+_IN}6=K[*ksxKXH0`", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if ((b2.v === 10)) {
+a0 = {"MESSAGE":"pass 7",}, b1.init(thread, ";73ODiwcp8IthYURTX;S", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if ((b2.v === 10)) {
+a0 = {"MESSAGE":"pass 8",}, b1.init(thread, "${[MFmBL-D*1rbas9Q89", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+yield;
+}
+b3.value = "010";
+if (((+b3.value || 0) === 10)) {
+a0 = {"MESSAGE":"pass 9",}, b1.init(thread, "#.`@SBj!g-c0:_q/tMZo", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (compareEqual(b3.value, "010")) {
+a0 = {"MESSAGE":"pass 10",}, b1.init(thread, "B`o?V6/q6g),/2w};a#y", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (compareEqual(b3.value, "0000000010")) {
+a0 = {"MESSAGE":"pass 11",}, b1.init(thread, "TJ:#TkYBys*!RYiKLXb)", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+for (var a3 = 1; a3 >= 0.5; a3--) {
+if (((+b3.value || 0) === 10)) {
+a0 = {"MESSAGE":"pass 12",}, b1.init(thread, ",Z,~10Qo~j;(+VL+I3q:", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (compareEqual(b3.value, "010")) {
+a0 = {"MESSAGE":"pass 13",}, b1.init(thread, "|Mqx([(26M%#ggW9)U0s", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (compareEqual(b3.value, "0000000010")) {
+a0 = {"MESSAGE":"pass 14",}, b1.init(thread, "YvtiKF231lU8p5Qd97RP", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+yield;
+}
+if (false) {
+a0 = {"MESSAGE":"fail",}, b1.init(thread, "yO!,nQodLC}uqIc?212+", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (false) {
+a0 = {"MESSAGE":"fail",}, b1.init(thread, "XzQt!.^A,SV?q0`Ui)wG", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (false) {
+a0 = {"MESSAGE":"fail",}, b1.init(thread, "rxZqw7cv8g;PDM4B%{`?", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (false) {
+a0 = {"MESSAGE":"fail",}, b1.init(thread, "3G|)eVw1mQm;O~cRy`}0", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (false) {
+a0 = {"MESSAGE":"fail",}, b1.init(thread, "sd5xXX*tsW/~A_Q!0;^w", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (false) {
+a0 = {"MESSAGE":"fail",}, b1.init(thread, "7**baE=].WD9OoY1+IEu", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+if (false) {
+a0 = {"MESSAGE":"fail",}, b1.init(thread, "7!IB!=o/2H.Jqj-8Vwhz", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+}
+a0 = {"MESSAGE":"end",}, b1.init(thread, "df{tf!WhfRwXgQ?SN_dj", null), a1 = b0(a0, b1);
+if (thread.status !== 0 || isPromise(a1)) compatSyncViolation(a1, thread, "looks_say");
+retire(); return;
+};
+$fn.rebind = t => { thread = t; };
+return $fn; })

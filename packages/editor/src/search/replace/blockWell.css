@@ -1,0 +1,297 @@
+/*
+ * 查找替换面板里的一格输入位。
+ *
+ * 一格里要么是一个文本框，要么是一块真积木，右边固定两颗图标按钮（吸管、清空）。用的是
+ * 编辑器那套变量，深色、浅色和自定义主题都跟着走；积木本身是积木库画的，这里只管这一格的
+ * 框、图标和盖在槽上面的那一层。
+ */
+
+.bw {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    font: 12px/1.5 var(--g-font);
+    color: var(--g-text);
+}
+
+.bw-label {
+    padding-bottom: 4px;
+    font-size: 12px;
+    color: var(--g-text-dim);
+}
+
+/* 这一格本身。 */
+.bw-box {
+    position: relative;
+    display: flex;
+    gap: 2px;
+    align-items: center;
+    min-height: 36px;
+    padding: 3px 4px 3px 10px;
+    background: var(--g-input);
+    border: 1px solid var(--g-line);
+    border-radius: calc(9px * var(--g-radius));
+    transition: border-color calc(120ms * var(--g-motion)) ease,
+        background calc(120ms * var(--g-motion)) ease;
+}
+
+.bw-box:focus-within {
+    border-color: var(--g-accent);
+}
+
+/* 拖着积木悬在这一格上：亮起来，别让人怀疑这儿能不能放。 */
+.bw-box.is-over {
+    background: color-mix(in srgb, var(--g-accent) 14%, var(--g-input));
+    border-color: var(--g-accent);
+    border-style: dashed;
+}
+
+.bw-box.is-bad {
+    border-color: var(--g-danger);
+}
+
+.bw-input {
+    flex: 1;
+    min-width: 0;
+    padding: 2px 0;
+    font: inherit;
+    font-size: 14px;
+    color: var(--g-text);
+    background: none;
+    border: 0;
+    outline: none;
+}
+
+.bw-input::placeholder {
+    color: var(--g-text-dim);
+    opacity: 0.75;
+}
+
+.bw-dead {
+    flex: 1;
+    color: var(--g-danger);
+}
+
+/* 积木和盖在它上面的槽点击区，共用一个定位上下文。 */
+.bw-art {
+    position: relative;
+    flex: none;
+    margin-right: auto;
+    line-height: 0;
+}
+
+.bw-art svg {
+    display: block;
+}
+
+/* 右边那两颗图标按钮。 */
+.bw-icon {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    font: inherit;
+    font-size: 17px;
+    line-height: 1;
+    color: var(--g-text-dim);
+    cursor: pointer;
+    background: none;
+    border: 0;
+    border-radius: calc(7px * var(--g-radius));
+    transition: color calc(120ms * var(--g-motion)) ease,
+        background calc(120ms * var(--g-motion)) ease;
+}
+
+/* display: inline-flex 会盖掉 hidden 属性自带的 display: none。 */
+.bw-icon[hidden] {
+    display: none;
+}
+
+.bw-icon:hover {
+    color: var(--g-text);
+    background: var(--g-hover);
+}
+
+.bw-icon.is-on {
+    color: var(--g-on-accent);
+    background: var(--g-accent);
+}
+
+/* 底下那行轻提示：记住的编号、拼出来的积木、全设为任意。 */
+.bw-aux {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    align-items: center;
+    padding: 5px 2px 0;
+    font-size: 11px;
+    color: var(--g-text-dim);
+}
+
+.bw-aux > .bw-flat {
+    margin-left: auto;
+}
+
+.bw-bad {
+    color: var(--g-danger);
+}
+
+.bw-mini {
+    display: block;
+}
+
+/* 很轻的文字按钮，不是主按钮。 */
+.bw-flat {
+    padding: 2px 7px;
+    font: inherit;
+    font-size: 11px;
+    color: var(--g-text-dim);
+    cursor: pointer;
+    background: none;
+    border: 0;
+    border-radius: calc(6px * var(--g-radius));
+    transition: color calc(120ms * var(--g-motion)) ease,
+        background calc(120ms * var(--g-motion)) ease;
+}
+
+.bw-flat:hover {
+    color: var(--g-text);
+    background: var(--g-hover);
+}
+
+/*
+ * 一个槽的点击区。
+ *
+ * 「就这个值」不画任何东西 —— 这一格里那块积木本来就该长得跟工作区里一模一样；只在指针
+ * 悬上去时给一圈浅浅的提示，告诉用户这儿能点。
+ */
+.bw-slot {
+    position: absolute;
+    cursor: pointer;
+    border-radius: 999px;
+    transition: box-shadow calc(120ms * var(--g-motion)) ease;
+}
+
+.bw-slot:hover {
+    box-shadow: 0 0 0 2px rgb(255 255 255 / 45%);
+}
+
+/* 「任意」「任意①」「①」「留空」：虚线描边，和填死的值一眼分得开。 */
+.bw-slot.is-wild {
+    /* 深色的一圈把虚线从积木底色上托出来：浅色积木（运算、数据）上白虚线本来看不清。 */
+    border: 2px dashed rgb(255 255 255 / 90%);
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 35%);
+}
+
+.bw-slot.is-wild:hover {
+    box-shadow: 0 0 0 2px rgb(255 255 255 / 45%);
+}
+
+/*
+ * 输入槽（这一格插着一整块积木）上的小牌子。
+ *
+ * 字段槽的状态是把字段上的字换掉画出来的；一整块积木没法这么换（圆的、六边形的接口对不上，
+ * 积木库直接拒绝），所以子树原样画，状态盖一张牌子在上面。牌子铺满整格并且压住底下那块积木，
+ * 免得「任意积木」和它底下画着的那一块被同时读成条件的一部分。
+ */
+.bw-slot.has-badge {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 4px;
+    overflow: hidden;
+    font-size: 11px;
+    line-height: 1;
+    color: #fff;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    background: rgb(0 0 0 / 62%);
+    border-radius: 999px;
+}
+
+/* 吸管开着的时候，整页的光标都变：下一下点哪儿都是「吸这一块」。 */
+body.bw-picking,
+body.bw-picking * {
+    cursor: crosshair !important;
+}
+
+/* 吸的时候面板让开，同时在顶上说清楚现在该做什么。 */
+.bw-picking-tip {
+    position: fixed;
+    top: 64px;
+    left: 50%;
+    z-index: 400;
+    padding: 7px 16px;
+    font: 12px/1.4 var(--g-font);
+    color: var(--g-text);
+    pointer-events: none;
+    background: var(--g-panel-solid, var(--g-panel));
+    border: 1px solid var(--g-line-strong);
+    border-radius: 999px;
+    box-shadow: 0 10px 28px rgb(0 0 0 / calc(40% * var(--g-shadow)));
+    transform: translateX(-50%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bw-box,
+    .bw-icon,
+    .bw-flat,
+    .bw-slot {
+        transition: none;
+    }
+}
+
+/*
+ * 打字时的积木建议：输入位底下一排真积木，点一下就放进来。
+ *
+ * 缩略图是结果表那一套画的（`hitThumb`），按 64 高的框收积木，这里照用 —— 再压小一圈
+ * 行是轻了，可积木上的字就读不出来了，那这条建议也就白给。
+ */
+.bw-tips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    align-items: center;
+    padding: 6px 2px 0;
+    font-size: 11px;
+    color: var(--g-text-dim);
+}
+
+.bw-tips-t {
+    flex: none;
+}
+
+.bw-tip {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 6px;
+    cursor: pointer;
+    background: none;
+    border: 1px solid transparent;
+    border-radius: calc(7px * var(--g-radius));
+    transition: background calc(120ms * var(--g-motion)) ease,
+        border-color calc(120ms * var(--g-motion)) ease;
+}
+
+.bw-tip:hover {
+    background: var(--g-hover);
+    border-color: var(--g-line-strong);
+}
+
+/* 现在用的就是这块。 */
+.bw-tip.is-on {
+    background: var(--g-accent-weak, var(--g-hover));
+    border-color: var(--g-accent, var(--g-line-strong));
+}
+
+.bw-tip .gr-thumb {
+    min-height: 0;
+}
+
+/* 不再压小：缩略图已经按 64 高的框收过一遍，再压就读不出积木上的字了。 */
+.bw-tip .gr-thumb svg {
+    display: block;
+}

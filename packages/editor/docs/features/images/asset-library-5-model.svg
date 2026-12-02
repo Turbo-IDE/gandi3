@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="430" viewBox="0 0 900 430" font-family="'PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">
+  <rect width="900" height="430" fill="#f7f8fa"/>
+  <text x="28" y="40" font-size="18" font-weight="700" fill="#22262e">条目和用法</text>
+  <text x="28" y="64" font-size="13" fill="#5b6270">资源库不是一个新的存放处，而是给已经按内容存着的素材一个作品级的身份。</text>
+
+  <rect x="248" y="96" width="300" height="96" rx="10" fill="#e2eefb" stroke="#4a90d9" stroke-width="1.8"/>
+  <text x="268" y="126" font-size="15" font-weight="700" fill="#22262e">条目：造型1</text>
+  <text x="268" y="150" font-size="12" fill="#5b6270">名字、所在文件夹是条目自己的</text>
+  <text x="268" y="172" font-size="12" fill="#5b6270">内容 = 一份按内容编址的文件（md5）</text>
+
+  <rect x="60" y="264" width="290" height="92" rx="10" fill="#ffffff" stroke="#b9c0cc" stroke-width="1.5"/>
+  <text x="80" y="292" font-size="14" font-weight="700" fill="#22262e">用法：小猫 · 造型1</text>
+  <text x="80" y="315" font-size="12" fill="#5b6270">角色身上的那个造型对象</text>
+  <text x="80" y="336" font-size="12" fill="#5b6270">名字、旋转中心是用法自己的</text>
+
+  <rect x="450" y="264" width="290" height="92" rx="10" fill="#ffffff" stroke="#b9c0cc" stroke-width="1.5"/>
+  <text x="470" y="292" font-size="14" font-weight="700" fill="#22262e">用法：小猫2 · 造型1</text>
+  <text x="470" y="315" font-size="12" fill="#5b6270">复制角色得来的那一份</text>
+  <text x="470" y="336" font-size="12" fill="#5b6270">和左边指着同一个条目</text>
+
+  <defs>
+    <marker id="b" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path d="M0,0 L9,4.5 L0,9 z" fill="#4a90d9"/>
+    </marker>
+  </defs>
+  <line x1="205" y1="262" x2="330" y2="198" stroke="#4a90d9" stroke-width="1.6" marker-end="url(#b)"/>
+  <line x1="595" y1="262" x2="470" y2="198" stroke="#4a90d9" stroke-width="1.6" marker-end="url(#b)"/>
+  <text x="400" y="228" font-size="12" fill="#3f4455" text-anchor="middle">瓦片右上角那个数字 = 有几处在用它</text>
+
+  <text x="28" y="392" font-size="12.5" fill="#5b6270">共用：复制角色、复制场景、把造型拖给别的角色——几处指着同一个条目，改一处全都变。</text>
+  <text x="28" y="414" font-size="12.5" fill="#5b6270">分叉：复制造型 / 声音、「改为独立副本」、在画板里改时选「只改这个角色」——从此各是各的。</text>
+</svg>

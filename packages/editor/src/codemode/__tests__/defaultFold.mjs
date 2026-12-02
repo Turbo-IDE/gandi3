@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import {build} from 'esbuild';
+const {outputFiles} = await build({entryPoints: ['src/codemode/defaultFold.ts'], bundle: true, platform: 'node', format: 'esm', write: false});
+const {foldInitialDeclarations} = await import(`data:text/javascript;base64,${Buffer.from(outputFiles[0].contents).toString('base64')}`);
+const model = {};
+const doc = {model, segments: [{kind: 'decl'}, {kind: 'script'}], rangeOf: () => ({startLineNumber: 2, endLineNumber: 10})};
+const calls = [];
+const view = {getModel: () => model, getAction: id => ({run: args => calls.push({id, args})})};
+await foldInitialDeclarations(view, doc);
+assert.deepEqual(calls, [{id: 'editor.fold', args: {levels: 1, direction: 'down', selectionLines: [1]}}]);
+view.getModel = () => ({});
+await foldInitialDeclarations(view, doc);
+assert.equal(calls.length, 1);
+view.getModel = () => model;
+doc.rangeOf = () => ({startLineNumber: 2, endLineNumber: 2});
+await foldInitialDeclarations(view, doc);
+assert.equal(calls.length, 1);
+console.log('defaultFold: declaration-only, stale-model and single-line guards passed');

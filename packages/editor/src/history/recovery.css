@@ -1,0 +1,155 @@
+/*
+ * 编辑器出错时的那一页。只用颜色令牌（根元素上的主题变量出错后还在），不依赖任何面板样式。
+ */
+
+.grecover {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    overflow: auto;
+    font-family: var(--g-font, system-ui, sans-serif);
+    font-size: 13px;
+    color: var(--g-text, #e6e8ee);
+    background: var(--g-page, #16181e);
+}
+
+.grecover-card {
+    width: min(640px, 100%);
+    padding: 28px 28px 22px;
+    background: var(--g-panel-solid, var(--g-panel, #1e2129));
+    border: 1px solid var(--g-line, #2b2f3a);
+    border-radius: calc(14px * var(--g-radius, 1));
+    box-shadow: 0 20px 60px rgb(0 0 0 / calc(30% * var(--g-shadow, 1)));
+}
+
+.grecover h1 {
+    margin: 0 0 8px;
+    font-size: 20px;
+    font-weight: 600;
+}
+
+.grecover h2 {
+    margin: 26px 0 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--g-text-dim, #9aa1b0);
+}
+
+.grecover-lead {
+    margin: 0 0 16px;
+    line-height: 1.6;
+    color: var(--g-text-dim, #9aa1b0);
+}
+
+.grecover button {
+    height: 30px;
+    padding: 0 14px;
+    font: inherit;
+    font-size: 12.5px;
+    color: var(--g-text, #e6e8ee);
+    white-space: nowrap;
+    background: var(--g-btn, #262a34);
+    border: 1px solid var(--g-line, #2b2f3a);
+    border-radius: calc(8px * var(--g-radius, 1));
+    cursor: pointer;
+}
+
+.grecover button:hover:not(:disabled) { background: var(--g-hover, #2c313c); }
+.grecover button:disabled { opacity: 0.5; cursor: default; }
+
+.grecover button.is-primary {
+    font-weight: 500;
+    color: var(--g-on-accent, #fff);
+    background: var(--g-accent, #4c8dff);
+    border-color: transparent;
+}
+
+.grecover button.is-primary:hover:not(:disabled) { filter: brightness(1.08); background: var(--g-accent, #4c8dff); }
+.grecover button.is-ghost { color: var(--g-text-dim, #9aa1b0); background: none; border-color: transparent; }
+
+.grecover-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.grecover-problem {
+    margin: 12px 0 0;
+    font-size: 12px;
+    color: var(--g-danger, #ff5b3d);
+}
+
+.grecover-list {
+    max-height: 320px;
+    overflow: auto;
+    background: var(--g-page, #16181e);
+    border: 1px solid var(--g-line, #2b2f3a);
+    border-radius: calc(10px * var(--g-radius, 1));
+}
+
+.grecover-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto auto;
+    gap: 10px;
+    align-items: center;
+    padding: 7px 8px 7px 12px;
+    border-bottom: 1px solid var(--g-line, #2b2f3a);
+}
+
+.grecover-row:last-child { border-bottom: 0; }
+
+.grecover-row button { height: 26px; padding: 0 10px; font-size: 12px; }
+
+.grecover-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.grecover-meta {
+    font-size: 11.5px;
+    color: var(--g-text-dim, #9aa1b0);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.grecover-empty {
+    margin: 0;
+    padding: 18px;
+    text-align: center;
+    color: var(--g-text-dim, #9aa1b0);
+}
+
+.grecover .grecover-why {
+    height: auto;
+    padding: 0;
+    margin-top: 16px;
+    font-size: 11.5px;
+    color: var(--g-text-dim, #9aa1b0);
+    background: none;
+    border: 0;
+}
+
+.grecover .grecover-why:hover { color: var(--g-text, #e6e8ee); background: none; }
+
+.grecover-stack {
+    max-height: 180px;
+    margin: 8px 0 0;
+    padding: 10px;
+    overflow: auto;
+    font-family: var(--g-font-mono, ui-monospace, monospace);
+    font-size: 11px;
+    line-height: 1.5;
+    color: var(--g-text-dim, #9aa1b0);
+    white-space: pre-wrap;
+    background: var(--g-page, #16181e);
+    border-radius: calc(8px * var(--g-radius, 1));
+}
+
+@media (max-width: 560px) {
+    .grecover-row { grid-template-columns: minmax(0, 1fr) auto; }
+    .grecover-meta { grid-column: 1; grid-row: 2; }
+}

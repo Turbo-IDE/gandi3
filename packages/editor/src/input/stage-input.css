@@ -1,0 +1,255 @@
+/*
+ * 舞台上的两层：触屏控件（.gtc）和键位设置页（.gks）。
+ * 层级：监视器 3 < 触屏控件 8 < 提问框 10 < 键位设置 12（见 gandi-gui-3.0/CLAUDE.md 的舞台覆盖层）。
+ */
+
+/* ---- 触屏控件 ------------------------------------------------------------------- */
+
+.gtc {
+    position: absolute;
+    inset: 0;
+    z-index: 8;
+    /* 字号跟着舞台大小走：控件本身就是按舞台比例摆的 */
+    container-type: size;
+    pointer-events: none;
+    overflow: hidden;
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+.gtc-btn,
+.gtc-zone { position: absolute; pointer-events: auto; touch-action: none; }
+
+/* 按钮：半透明的圆，按下时实一点、缩一点 */
+.gtc-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    /* 按舞台比例摆，但手指至少要按得到 44px */
+    min-width: 44px;
+    min-height: 44px;
+    font: 600 clamp(11px, 3.4cqw, 22px)/1 var(--g-font, system-ui);
+    white-space: nowrap;
+    color: #fff;
+    background: rgb(16 18 24 / 62%);
+    border: 2px solid rgb(255 255 255 / 85%);
+    border-radius: 50%;
+    /* 白底舞台上也看得见：外面再描一圈深色 */
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 28%), 0 2px 8px rgb(0 0 0 / 20%);
+    -webkit-tap-highlight-color: transparent;
+    transition: transform calc(80ms * var(--g-motion, 1)) ease-out, background calc(80ms * var(--g-motion, 1)) ease-out;
+}
+
+.gtc-btn.is-down { transform: scale(.92); background: rgb(255 255 255 / 30%); }
+.gtc-btn span { pointer-events: none; text-shadow: 0 1px 2px rgb(0 0 0 / 45%); }
+
+/* 摇杆：底座 + 手柄。浮动的平时淡一点，按下时在手指处出现 */
+.gtc-base {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    border: 2px solid rgb(255 255 255 / 85%);
+    border-radius: 50%;
+    background: rgb(16 18 24 / 50%);
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 24%);
+    pointer-events: none;
+}
+
+.gtc-zone.is-floating .gtc-base:not(.is-active) { opacity: .8; }
+
+.gtc-knob {
+    position: absolute;
+    left: 28%;
+    top: 28%;
+    width: 44%;
+    height: 44%;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 82%);
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 22%), 0 2px 6px rgb(0 0 0 / 30%);
+}
+
+/* ---- 键位设置 ------------------------------------------------------------------- */
+
+.gks {
+    position: absolute;
+    inset: 0;
+    z-index: 12;
+    container-type: size;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3%;
+    background: rgb(0 0 0 / 55%);
+    font: 12.5px/1.4 var(--g-font, system-ui);
+    color: var(--g-text, #eee);
+}
+
+.gks-sheet {
+    display: flex;
+    flex-direction: column;
+    width: min(100%, 440px);
+    max-height: 100%;
+    background: var(--g-panel, #23262f);
+    border: 1px solid var(--g-line, #3a3e4a);
+    border-radius: calc(10px * var(--g-radius, 1));
+    box-shadow: 0 16px 40px rgb(0 0 0 / calc(45% * var(--g-shadow, 1)));
+    outline: none;
+    overflow: hidden;
+}
+
+.gks-head {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px 8px 14px;
+    border-bottom: 1px solid var(--g-line, #3a3e4a);
+}
+
+.gks-head h2 { margin: 0; font-size: 14px; font-weight: 600; white-space: nowrap; }
+
+/* 键盘鼠标 / 手柄：分段的两颗 */
+.gks-tabs {
+    display: inline-flex;
+    margin-right: auto;
+    padding: 2px;
+    gap: 2px;
+    border-radius: calc(7px * var(--g-radius, 1));
+    background: color-mix(in srgb, var(--g-text, #eee) 7%, transparent);
+}
+
+.gks-tabs button {
+    height: 26px;
+    padding: 0 10px;
+    font: inherit;
+    font-size: 12.5px;
+    color: var(--g-text-dim, #9aa);
+    white-space: nowrap;
+    background: none;
+    border: none;
+    border-radius: calc(5px * var(--g-radius, 1));
+    cursor: pointer;
+}
+
+.gks-tabs button:hover { color: var(--g-text, #eee); }
+.gks-tabs button.is-on { color: var(--g-text, #eee); background: var(--g-btn, #2d313c); box-shadow: 0 0 0 1px var(--g-line, #3a3e4a); }
+
+.gks-done {
+    height: 30px;
+    padding: 0 16px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--g-on-accent, #fff);
+    background: var(--g-accent, #3f8ee6);
+    border: none;
+    border-radius: calc(6px * var(--g-radius, 1));
+    cursor: pointer;
+}
+
+.gks-table { flex: 1; min-height: 0; overflow: auto; padding: 4px 8px 8px; }
+
+.gks-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(88px, 1.2fr) 36px;
+    align-items: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 0 8px;
+    border-bottom: 1px solid var(--g-line, #3a3e4a);
+}
+
+.gks-row:last-child { border-bottom: none; }
+
+.gks-name { display: flex; flex-direction: column; min-width: 0; overflow: hidden; white-space: nowrap; }
+.gks-name small { overflow: hidden; text-overflow: ellipsis; font-size: 12px; color: var(--g-text-dim, #9aa); }
+
+/* 刚被交换走键的那一行：底色亮一下再退掉 */
+.gks-row.is-swapped { animation: gks-swapped calc(1.4s * var(--g-motion, 1)) ease-out; }
+@keyframes gks-swapped { from { background: color-mix(in srgb, var(--g-accent, #3f8ee6) 26%, transparent); } to { background: transparent; } }
+
+/* 一格：整格都能点，里面是一枚键帽 */
+.gks-cell {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    height: 30px;
+    padding: 0 6px;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    background: none;
+    border: 1px solid transparent;
+    border-radius: calc(6px * var(--g-radius, 1));
+    cursor: pointer;
+}
+
+.gks-cell:hover { background: var(--g-hover, rgb(255 255 255 / 6%)); }
+.gks-cell.is-listening { border-color: var(--g-accent, #3f8ee6); background: color-mix(in srgb, var(--g-accent, #3f8ee6) 12%, transparent); }
+
+.gks-key {
+    display: inline-block;
+    max-width: 100%;
+    padding: 2px 8px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    background: var(--g-btn, #2d313c);
+    border: 1px solid var(--g-line, #3a3e4a);
+    border-bottom-width: 2px;
+    border-radius: calc(5px * var(--g-radius, 1));
+}
+
+.gks-none { color: var(--g-text-dim, #9aa); }
+
+.gks-wait { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; white-space: nowrap; }
+
+.gks-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--g-accent, #3f8ee6);
+    animation: gks-breathe calc(1.2s * var(--g-motion, 1)) ease-in-out infinite alternate;
+}
+
+@keyframes gks-breathe { from { opacity: 1; } to { opacity: .25; } }
+
+.gks-reset-cell { display: flex; justify-content: flex-end; }
+
+.gks-link {
+    min-height: 26px;
+    padding: 0;
+    font: inherit;
+    font-size: 12.5px;
+    color: color-mix(in srgb, var(--g-accent, #3f8ee6) 80%, var(--g-text, #eee));
+    background: none;
+    border: none;
+    cursor: pointer;
+}
+
+.gks-link:disabled { color: var(--g-text-dim, #9aa); cursor: default; opacity: .6; }
+.gks-link:not(:disabled):hover { text-decoration: underline; text-underline-offset: 2px; }
+
+.gks-foot {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 16px;
+    border-top: 1px solid var(--g-line, #3a3e4a);
+}
+
+.gks-hint { min-width: 0; font-size: 12px; color: var(--g-text-dim, #9aa); }
+.gks-foot .gks-link { flex: none; white-space: nowrap; }
+
+/* 很小的舞台（编辑器里缩成小窗）：设置页铺满，留白收紧 */
+@container (max-width: 360px) {
+    .gks-sheet { width: 100%; }
+    .gks-head h2 { display: none; }
+}
+
+.gks :focus-visible { outline: 2px solid var(--g-accent, #3f8ee6); outline-offset: 1px; }

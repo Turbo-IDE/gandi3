@@ -1,0 +1,569 @@
+/*
+ * 全局搜索面板。
+ *
+ * 一块浮在最上面的板子，靠上摆（不居中：结果往下长，居中的话每敲一个字板子都在
+ * 上下跳）。层级走 300 那一档，和设置对话框一样。动效都乘 --g-motion，主题里关掉
+ * 动效这里就跟着静止。
+ */
+
+.gs-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 300;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding-top: 9vh;
+    background: rgb(0 0 0 / 38%);
+    backdrop-filter: blur(calc(4px * var(--g-blur)));
+    animation: gs-fade calc(140ms * var(--g-motion)) ease-out;
+}
+
+@keyframes gs-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.gs {
+    display: flex;
+    flex-direction: column;
+    width: min(760px, 94vw);
+    max-height: 76vh;
+    overflow: hidden;
+    color: var(--g-text);
+    background: var(--g-panel);
+    border: 1px solid var(--g-line-strong);
+    border-radius: calc(14px * var(--g-radius));
+    box-shadow:
+        0 30px 80px rgb(0 0 0 / calc(50% * var(--g-shadow))),
+        inset 0 0 0 1px rgb(255 255 255 / 4%);
+    animation: gs-in calc(200ms * var(--g-motion)) cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes gs-in {
+    from {
+        opacity: 0;
+        transform: translateY(-12px) scale(0.985);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+/* 头：一个放大镜、一个大输入框、一枚 Esc。 */
+.gs-head {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    padding: 14px 16px 10px;
+    color: var(--g-text-dim);
+}
+
+.gs-input {
+    flex: 1;
+    min-width: 0;
+    padding: 4px 0;
+    font: inherit;
+    font-size: 16px;
+    color: var(--g-text);
+    background: none;
+    border: 0;
+    outline: none;
+}
+
+.gs-input::placeholder {
+    color: var(--g-text-dim);
+    opacity: 0.8;
+}
+
+.gs-clear {
+    width: 22px;
+    height: 22px;
+    font-size: 16px;
+    line-height: 1;
+    color: var(--g-text-dim);
+    background: var(--g-input);
+    border: 0;
+    border-radius: 50%;
+    cursor: pointer;
+}
+
+.gs-clear:hover {
+    color: var(--g-text);
+}
+
+.gs kbd {
+    padding: 1px 6px;
+    font: inherit;
+    font-size: 11px;
+    color: var(--g-text-dim);
+    background: var(--g-input);
+    border: 1px solid var(--g-line-strong);
+    border-bottom-width: 2px;
+    border-radius: calc(5px * var(--g-radius));
+}
+
+/* 分类开关那一排。 */
+.gs-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    padding: 0 16px 10px;
+}
+
+.gs-chip {
+    display: inline-flex;
+    gap: 5px;
+    align-items: center;
+    padding: 4px 11px;
+    font: inherit;
+    font-size: 12px;
+    color: var(--g-text-dim);
+    background: var(--g-input);
+    border: 1px solid transparent;
+    border-radius: 999px;
+    cursor: pointer;
+    transition:
+        color calc(120ms * var(--g-motion)) ease,
+        background calc(120ms * var(--g-motion)) ease,
+        border-color calc(120ms * var(--g-motion)) ease;
+}
+
+.gs-chip:hover {
+    color: var(--g-text);
+    border-color: var(--g-line-strong);
+}
+
+.gs-chip.is-on {
+    color: var(--g-on-accent);
+    background: var(--g-accent);
+}
+
+.gs-n {
+    font-size: 11px;
+    opacity: 0.75;
+}
+
+.gs-scope {
+    margin-left: auto;
+}
+
+/* 结果列表。 */
+/* 顶上不留内边距：吸顶的分类标题贴着容器边，滚上去的积木才不会从缝里露出来。 */
+.gs-list {
+    flex: 1;
+    min-height: 0;
+    padding: 0 8px 8px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-top: 1px solid var(--g-line);
+}
+
+.gs-sec-t {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: flex;
+    gap: 6px;
+    align-items: baseline;
+    padding: 8px 10px 4px;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    color: var(--g-text-dim);
+    background: var(--g-panel);
+}
+
+.gs-sec-t span {
+    opacity: 0.7;
+}
+
+.gs-item {
+    display: grid;
+    grid-template-columns: 10px minmax(0, 1fr) auto auto;
+    gap: 12px;
+    align-items: center;
+    width: 100%;
+    padding: 7px 10px;
+    font: inherit;
+    color: var(--g-text);
+    text-align: left;
+    background: none;
+    border: 0;
+    border-radius: calc(8px * var(--g-radius));
+    cursor: pointer;
+    transition: background calc(80ms * var(--g-motion)) ease, box-shadow calc(80ms * var(--g-motion)) ease;
+}
+
+/* 刚打开那一下，头几条一条条落下来；之后敲字换结果不再动，动了看着晃。 */
+.gs-item.is-fresh {
+    animation: gs-item calc(160ms * var(--g-motion)) both;
+    animation-delay: calc(var(--i, 0) * 14ms * var(--g-motion));
+}
+
+@keyframes gs-item {
+    from {
+        opacity: 0;
+        transform: translateY(4px);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+.gs-item.is-current {
+    background: color-mix(in srgb, var(--g-accent) 16%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--g-accent) 45%, transparent);
+}
+
+.gs-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--g-text) 8%, transparent);
+}
+
+.gs-main {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.gs-text {
+    overflow: hidden;
+    font-size: 13px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.gs-text mark {
+    color: var(--g-accent);
+    font-weight: 600;
+    background: none;
+}
+
+.gs-meta {
+    overflow: hidden;
+    font-size: 11px;
+    color: var(--g-text-dim);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.gs-kind {
+    padding: 2px 8px;
+    font-size: 11px;
+    color: var(--g-text-dim);
+    background: var(--g-input);
+    border-radius: 999px;
+}
+
+/* 真的积木：按高铺，画好了再淡进来，免得一排空格子突然全变实。 */
+.gs-thumb {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    min-width: 40px;
+    max-width: 240px;
+    height: 30px;
+}
+
+.gs-thumb svg {
+    display: block;
+    opacity: 0;
+    filter: drop-shadow(0 1px 1px rgb(0 0 0 / calc(20% * var(--g-shadow))));
+}
+
+.gs-thumb svg.is-drawn {
+    animation: gs-fade calc(160ms * var(--g-motion)) ease-out forwards;
+}
+
+.gs-thumb svg text {
+    pointer-events: none;
+}
+
+.gs-more,
+.gs-empty {
+    padding: 14px;
+    font-size: 12px;
+    color: var(--g-text-dim);
+    text-align: center;
+}
+
+.gs-empty {
+    padding: 34px 14px;
+}
+
+/* 还没敲字：最近搜过 + 能搜什么。 */
+.gs-hint {
+    padding: 10px 12px 6px;
+}
+
+.gs-hint-t {
+    margin: 6px 0 6px;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    color: var(--g-text-dim);
+}
+
+.gs-recent {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+}
+
+.gs-hint-p {
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--g-text-dim);
+}
+
+/* 脚：多少条、怎么用。 */
+.gs-foot {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 16px;
+    font-size: 11px;
+    color: var(--g-text-dim);
+    border-top: 1px solid var(--g-line);
+}
+
+.gs-keys {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+
+.gs-keys kbd + kbd {
+    margin-left: -3px;
+}
+
+@media (max-width: 640px) {
+    .gs-backdrop {
+        padding-top: 4vh;
+    }
+
+    .gs-thumb {
+        display: none;
+    }
+}
+
+/* 角色那一级的组头：不吸顶（种类那级已经吸了，两个都吸会叠），小一号、缩进一点。 */
+.gs-sec-t.is-sprite {
+    position: static;
+    padding: 6px 10px 2px 18px;
+    font-size: 11px;
+    letter-spacing: 0;
+    color: var(--g-text);
+    opacity: 0.85;
+}
+
+/* 折叠数：×17，后面一个小角，展开时转下来。 */
+.gs-count {
+    display: inline-flex;
+    gap: 3px;
+    align-items: center;
+    padding: 1px 7px;
+    font-size: 11px;
+    color: var(--g-text-dim);
+    background: var(--g-input);
+    border-radius: 999px;
+    cursor: pointer;
+    transition: color calc(120ms * var(--g-motion)) ease, background calc(120ms * var(--g-motion)) ease;
+}
+
+.gs-count:hover {
+    color: var(--g-text);
+    background: var(--g-hover);
+}
+
+.gs-count i {
+    width: 0;
+    height: 0;
+    border: 3.5px solid transparent;
+    border-left: 4.5px solid currentcolor;
+    transition: rotate calc(160ms * var(--g-motion)) ease;
+}
+
+.gs-count.is-open i {
+    rotate: 90deg;
+}
+
+/* 展开出来的各处：缩进，小一号，没有缩略图。 */
+.gs-item.is-sub {
+    padding: 5px 10px 5px 30px;
+}
+
+.gs-item.is-sub .gs-text {
+    font-size: 12px;
+    color: var(--g-text-dim);
+}
+
+.gs-item.is-sub .gs-dot {
+    width: 6px;
+    height: 6px;
+    opacity: 0.7;
+}
+
+/* 积木当主体：左对齐、大一号，宽随内容，撑不下就整块等比缩。 */
+.gs-item.is-block {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    padding: 6px 10px;
+}
+
+.gs-thumb.is-big {
+    justify-content: flex-start;
+    min-width: 0;
+    max-width: 100%;
+    height: auto;
+    min-height: 38px;
+}
+
+.gs-thumb.is-big svg {
+    max-width: 100%;
+    height: auto;
+}
+
+.gs-side {
+    max-width: 200px;
+}
+
+/* 积木里命中的字：黄色记号笔一道，字压黑，黄底和任何类别色都分得开。 */
+.gs-hl-mark {
+    fill: #ffd84d;
+    opacity: 0.92;
+}
+
+tspan.gs-hl {
+    fill: #1c1c1c;
+    font-weight: 700;
+}
+
+/*
+ * 跳转到的那块积木。描边变黄是静态的（主题把动效关了也看得见），光晕和外圈的环
+ * 跟着 --g-motion。黄和任何类别色都分得开，也是搜索面板里高亮用的那个黄。
+ */
+.gs-spot > .blocklyPath {
+    stroke: #ffd84d;
+    stroke-width: 4px;
+}
+
+.gs-spot {
+    animation: gs-spot-glow calc(2.4s * var(--g-motion)) ease-in-out 1;
+}
+
+@keyframes gs-spot-glow {
+    0%, 40%, 80% { filter: drop-shadow(0 0 10px #ffd84d) drop-shadow(0 0 3px #ffd84d); }
+    20%, 60%, 100% { filter: none; }
+}
+
+.gs-spot-ring {
+    pointer-events: none;
+    fill: none;
+    stroke: #ffd84d;
+    stroke-width: 3px;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: gs-spot-ring calc(1.2s * var(--g-motion)) ease-out 2;
+}
+
+@keyframes gs-spot-ring {
+    0% { opacity: 0.95; transform: scale(1); }
+    100% { opacity: 0; transform: scale(1.3); }
+}
+
+/* 头上那颗「替换」：找到了想顺手改掉，词带过去当「找什么」。 */
+.gs-swap {
+    flex: none;
+    padding: 3px 10px;
+    font: inherit;
+    font-size: 12px;
+    color: var(--g-text-dim);
+    cursor: pointer;
+    background: var(--g-input);
+    border: 1px solid transparent;
+    border-radius: 999px;
+}
+
+.gs-swap:hover {
+    color: var(--g-text);
+    border-color: var(--g-line-strong);
+}
+
+/*
+ * 点一条积木结果展开的「所在脚本」：贴在那一行下面的一块凹进去的底，积木按六成大小画，
+ * 自己能滚；命中的那一块描黄边，和工作区里跳过去时亮的是同一个黄。
+ */
+.gs-item.is-previewing {
+    border-bottom-right-radius: 0;
+    border-bottom-left-radius: 0;
+}
+
+.gs-pv {
+    margin: 0 0 6px;
+    overflow: hidden;
+    background: color-mix(in srgb, var(--g-input) 70%, transparent);
+    border: 1px solid var(--g-line);
+    border-top: 0;
+    border-radius: 0 0 calc(8px * var(--g-radius)) calc(8px * var(--g-radius));
+    animation: gs-fade calc(140ms * var(--g-motion)) ease-out both;
+}
+
+.gs-pv-view {
+    min-height: 48px;
+    max-height: 260px;
+    padding: 12px 14px;
+    overflow: auto;
+    overscroll-behavior: contain;
+    cursor: pointer;
+}
+
+.gs-pv-view svg {
+    display: block;
+    filter: drop-shadow(0 1px 1px rgb(0 0 0 / calc(20% * var(--g-shadow))));
+}
+
+.gs-pv-bar {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 10px 6px 14px;
+    font-size: 11px;
+    color: var(--g-text-dim);
+    border-top: 1px solid var(--g-line);
+}
+
+.gs-pv-note {
+    margin-left: 8px;
+    opacity: 0.8;
+}
+
+.gs-pv-go {
+    flex: none;
+    padding: 3px 10px;
+    font: inherit;
+    font-size: 12px;
+    color: var(--g-text);
+    cursor: pointer;
+    background: var(--g-input);
+    border: 1px solid var(--g-line);
+    border-radius: 999px;
+}
+
+.gs-pv-go:hover {
+    border-color: var(--g-line-strong);
+}
+
+.blocklyPath.gs-pv-hit {
+    stroke: #ffd84d;
+    stroke-width: 3px;
+}

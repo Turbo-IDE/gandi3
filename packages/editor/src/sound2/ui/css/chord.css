@@ -1,0 +1,346 @@
+/*
+ * 右栏两个页签的版式：和弦助手（ChordPanel）和屏幕键盘（Keyboard）。
+ *
+ * 这两块原来挤在 chrome.css 里、和检查器共用一条右栏往下堆，296px 里同时塞三块
+ * 面板，结果走向那一列的说明文字全被截成 `老摇滚和校园民谣的…`。现在右栏**同时
+ * 只开一个页签**，所以这里的每一块都是**独占 296px 的一整页**：横向再也不用抢，
+ * 长的东西一律往下走、整页滚动。
+ *
+ * 所以这份文件里没有一处 `text-overflow: ellipsis` —— UI-SPEC 铁律 3，文字永远
+ * 不许被截断。放不下就换行。
+ *
+ * 版式规矩（UI-SPEC §5）：分区靠**发丝线 + 标题**，不靠卡片。这两页都装在
+ * `.s2-rail-body` 里面，那已经是一块浮岛了，里面再套圆角卡片就是第一版那种
+ * "一堆小方块浮在小方块里"。所以下面所有 `.s2-*-block` 都是平的，只有一条上边线。
+ *
+ * 尺寸和颜色全部来自 tokens.css 的 --s2-* / theme.css 的 --g-*，
+ * 这里一个色值字面量都没有。
+ */
+
+/* ======================================================================
+ * 和弦助手
+ * ==================================================================== */
+
+/*
+ * 页面本体。
+ *
+ * 不给背景、不给边框、不给阴影：外面的 `.s2-rail` 已经是浮岛了。高度按内容走，
+ * 滚动条归 `.s2-rail-body`（一整页一起滚，而不是每块自己滚 —— 三根内层滚动条
+ * 是第一版右栏最难用的地方）。
+ */
+.s2.s2-ch {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s2-3);
+    height: auto;
+}
+
+/*
+ * 标题：`和弦 · C 大调`。
+ *
+ * 那个点两边的空格是**文本里真的有的**（UI-SPEC 铁律 4），不是 flex 的 gap ——
+ * 用 gap 的话复制出来是 `和弦·C大调`，而且换行时点会自己跑到行首。
+ */
+.s2-ch-head {
+    color: var(--g-text);
+    font-size: var(--s2-fs-dim);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    /* 调号可能长到 `F# 多利亚`，宁可折行也不截断。 */
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+/* 一块内容。块与块之间一条发丝线，不是一张卡片。 */
+.s2-ch-block {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s2-3);
+    min-width: 0;
+}
+
+.s2-ch-block + .s2-ch-block {
+    padding-top: var(--s2-3);
+    border-top: var(--s2-border);
+}
+
+/* 块标题。和 `.s2-section`（折叠区标题）同一套字，一屏里看着是一种东西。 */
+.s2-ch-caption {
+    color: var(--g-text-dim);
+    font-size: var(--s2-fs-dim);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+}
+
+/* ---- 级数和弦 ---- */
+
+/*
+ * 一行三个。七个级数和弦排成 3 / 3 / 1，最后一格空着 —— 这比挤成一行七个
+ * （每格 38px，`Bdim` 就放不下）或者 auto-fit 出来的忽宽忽窄要老实得多。
+ */
+.s2-ch-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--s2-2);
+}
+
+/*
+ * 和弦名在上、罗马数字在下，所以按钮内部是竖排的，高度按内容走。
+ *
+ * `white-space: normal` 是保险：`F#maj7` 在 87px 一格里绰绰有余，但调式表要是
+ * 哪天叠出更长的名字，宁可它折成两行把整行格子撑高，也不能让它溢出去。
+ */
+.s2-ch-cell.s2-btn {
+    flex-direction: column;
+    gap: 0;
+    height: auto;
+    min-width: 0;
+    padding: var(--s2-3) var(--s2-2);
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.s2-ch-name {
+    font-size: var(--s2-fs-readout);
+    line-height: 1.25;
+}
+
+.s2-ch-roman {
+    color: var(--g-text-dim);
+    font-size: var(--s2-fs-dim);
+    line-height: 1.4;
+}
+
+.s2-ch-cell.s2-btn:hover:not(:disabled) .s2-ch-roman {
+    color: var(--g-text);
+}
+
+/* ---- 常用走向 ---- */
+
+.s2-ch-progs {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s2-2);
+}
+
+/*
+ * 一条走向占一整行：名字加粗在上，那句人话在下**完整换行**。
+ *
+ * `.s2-btn` 默认是 `nowrap` + 居中 + 固定高，三条在这里全要反过来，所以这条
+ * 选择器写成 `.s2-ch-prog.s2-btn` 压住它（两个类比一个类重，和 chord.css 与
+ * tokens.css 谁先加载无关）。
+ */
+.s2-ch-prog.s2-btn {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: var(--s2-1);
+    width: 100%;
+    height: auto;
+    min-width: 0;
+    padding: var(--s2-3);
+    text-align: left;
+    white-space: normal;
+}
+
+.s2-ch-prog-name {
+    font-weight: 600;
+    line-height: 1.4;
+    /* 名字里带 `I-V-vi-iii-IV-I-IV-V` 这种长串，断在哪都行，就是不许截断。 */
+    overflow-wrap: anywhere;
+}
+
+/*
+ * 按钮里的那句人话。
+ *
+ * `.s2-hint` 本来就是换行的，这里做两件事：把按钮的 `nowrap` 按回去，以及
+ * `align-self: stretch` —— 按钮是 `align-items: flex-start` 的竖排 flex，
+ * 不撑开的话这个 div 会缩到内容宽度，文字在按钮中间某个位置提前折行。
+ */
+.s2-ch-prog .s2-hint {
+    align-self: stretch;
+    white-space: normal;
+    text-align: left;
+}
+
+/* ---- 摆法（折叠）· 跟着音阶 ---- */
+
+/* 折叠区里的两个下拉要占满剩下的宽度，不然 `第一转位` 会被 select 自己截掉。 */
+.s2-ch .s2-row > .s2-select {
+    flex: 1 1 auto;
+}
+
+/* 三档连在一起，平分整行 —— 三个都够宽，`关 / 开 / 锁` 一个字都不会被挤没。 */
+.s2-ch-follow.s2-group {
+    display: flex;
+}
+
+.s2-ch-follow.s2-group > .s2-btn {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+/* ======================================================================
+ * 屏幕键盘
+ * ==================================================================== */
+
+.s2.s2-kb {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s2-3);
+    height: auto;
+}
+
+.s2-kb-head {
+    display: flex;
+    align-items: center;
+    gap: var(--s2-3);
+    min-height: var(--s2-h-sm);
+}
+
+.s2-kb-caption {
+    color: var(--g-text-dim);
+    font-size: var(--s2-fs-dim);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+}
+
+/* 八度：减、读数、加。读数夹在中间才看得出那两个按钮在改什么。 */
+.s2-kb-oct {
+    display: flex;
+    align-items: center;
+    gap: var(--s2-2);
+    margin-left: auto;
+}
+
+.s2-kb-oct-value {
+    min-width: 26px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
+/* 同一个 chevron 转出上下两个方向。默认它指向右边（`m9 5 7 7-7 7`）。 */
+.s2-kb-down svg {
+    transform: rotate(90deg);
+}
+
+.s2-kb-up svg {
+    transform: rotate(-90deg);
+}
+
+/*
+ * 键盘本体。
+ *
+ * 296px 的右栏减掉内外边距还剩 270px，两个八度是 15 个白键 —— 每个 18px 宽、
+ * 132px 高，比例接近真钢琴（23 : 150），一眼看得出是钢琴而不是一排灰条。
+ */
+.s2-kb-keys {
+    position: relative;
+    height: 132px;
+    border: var(--s2-border);
+    border-radius: var(--s2-r-sm);
+    background: var(--s2-well);
+    overflow: hidden;
+    touch-action: none;
+}
+
+.s2-kb-whites {
+    display: flex;
+    height: 100%;
+}
+
+/*
+ * 白键。
+ *
+ * 白键用最亮的那层表面、黑键往 `--g-bg` 那边压 —— `--g-panel` 在深浅两套主题
+ * 里都比 `--g-bg` 亮，所以这个明暗关系两套主题都成立，不用写死任何颜色。
+ */
+.s2-kb-key {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    box-sizing: border-box;
+    height: 100%;
+    padding-bottom: var(--s2-2);
+    /* 白键之间的发丝分隔线。 */
+    border-right: var(--s2-border);
+    background: var(--s2-raised);
+    cursor: pointer;
+    touch-action: none;
+    transition: background var(--s2-fast);
+}
+
+.s2-kb-key:last-child {
+    border-right: 0;
+}
+
+.s2-kb-key:hover {
+    background: var(--g-hover);
+}
+
+.s2-kb-key.is-black {
+    position: absolute;
+    top: 0;
+    z-index: 2;
+    height: 62%;
+    padding: 0;
+    border: var(--s2-border);
+    border-top: 0;
+    border-radius: 0 0 var(--s2-r-xs) var(--s2-r-xs);
+    background: color-mix(in srgb, var(--g-bg) 85%, var(--g-line));
+    /* left 给的是两个白键之间那条缝，键要骑在缝上。 */
+    transform: translateX(-50%);
+}
+
+/* 调内音在键根部点一道强调色，和卷帘的音阶高亮是同一个意思。 */
+.s2-kb-key.is-in-scale {
+    box-shadow: inset 0 -3px 0 -1px var(--s2-ring);
+}
+
+.s2-kb-key.is-held,
+.s2-kb-key.is-black.is-held {
+    background: var(--g-accent);
+}
+
+.s2-kb-name {
+    color: var(--g-text-dim);
+    font-size: var(--s2-fs-dim);
+    line-height: 1;
+    pointer-events: none;
+}
+
+.s2-kb-key.is-held .s2-kb-name {
+    color: var(--g-on-accent);
+}
+
+/* ---- 电脑键盘映射说明 ---- */
+
+/*
+ * 第一版把这段塞在八度按钮右边那点缝里，出来是一行截断的省略号。现在它独占
+ * 整行、一项一行，键位串换行显示（UI-SPEC 铁律 3）。
+ */
+.s2-kb-map {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s2-1);
+}
+
+.s2-kb-map-line {
+    display: flex;
+    gap: var(--s2-3);
+    align-items: baseline;
+}
+
+.s2-kb-map-label {
+    flex: 0 0 auto;
+    min-width: 38px;
+}
+
+/* 键位串本身按正文色，比说明文字亮一档，扫一眼就能和左边的标签分开。 */
+.s2-kb-map-keys {
+    flex: 1 1 auto;
+    min-width: 0;
+    color: var(--g-text);
+    white-space: normal;
+    overflow-wrap: anywhere;
+}

@@ -1,0 +1,206 @@
+/*
+ * 顶栏第三个分区：插件的入口。
+ *
+ * 宽度封顶 + 横向滚动 —— 插件数量不受我们控制，装十几个也不能把顶栏顶开。
+ */
+
+.pb-plugins {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    max-width: 220px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    /* 横向滚归自己（见 PluginEntries 里的 wheel），竖向不归。 */
+    touch-action: pan-x;
+    scrollbar-width: none;
+}
+
+/*
+ * 不留滚动条的位置。
+ *
+ * 这一条只有一排按钮高，一条滚动条能占掉三分之一。滚不滚得动靠按钮被切掉半个来
+ * 提示，比挤一条槽出来好看。
+ */
+.pb-plugins::-webkit-scrollbar {
+    display: none;
+}
+
+.pb-plugin-icon {
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+}
+
+.pb-plugin-icon svg {
+    width: 100%;
+    height: 100%;
+}
+
+/*
+ * 设置里「插件」那一页。
+ *
+ * 只补设置页没有的那几样（输入框、按钮、开关、行）；已有的 .settings-row、
+ * .settings-hint、.settings-select 直接用，免得同一个东西有两套样子。
+ */
+
+.plugin-add {
+    display: flex;
+    gap: 8px;
+    margin: 8px 0;
+}
+
+.plugin-add .settings-input {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.settings-input {
+    height: 32px;
+    padding: 0 10px;
+    font-size: 13px;
+    color: var(--g-text);
+    background: var(--g-surface-2, rgba(255, 255, 255, 0.06));
+    border: 1px solid var(--g-border, rgba(255, 255, 255, 0.12));
+    border-radius: calc(8px * var(--g-radius));
+}
+
+.settings-input:focus-visible {
+    outline: none;
+    border-color: var(--g-accent, #4c97ff);
+}
+
+.settings-button {
+    height: 32px;
+    padding: 0 14px;
+    font-size: 13px;
+    color: #fff;
+    background: var(--g-accent, #4c97ff);
+    border: none;
+    border-radius: calc(8px * var(--g-radius));
+    cursor: pointer;
+}
+
+.settings-button:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+.settings-button.is-quiet {
+    color: var(--g-text);
+    background: var(--g-surface-2, rgba(255, 255, 255, 0.08));
+    border: 1px solid var(--g-border, rgba(255, 255, 255, 0.12));
+}
+
+/*
+ * 开关不在这儿定义 —— 用设置页自己的 .settings-toggle（见 ui/settings.css）。
+ *
+ * 原来这里有一套 .settings-switch，关着时底色用 --g-surface-3，浅色主题下跟白底
+ * 几乎同色，看上去就像「这一行根本没有开关」。内置那个用 --g-line-strong，关着也
+ * 看得见。同一个东西没有理由有两套样子。
+ */
+
+/* 去创意工坊找插件：只是一条外链，工坊里只下载、不在这里一键安装。 */
+.plugin-more {
+    display: inline-flex;
+    gap: 5px;
+    align-items: center;
+    margin-top: 8px;
+    font-size: 12px;
+    color: var(--g-accent);
+    text-decoration: none;
+}
+
+.plugin-more:hover {
+    text-decoration: underline;
+}
+
+.plugin-error {
+    margin: 4px 0 0;
+    font-size: 12px;
+    color: var(--g-danger, #e05c5c);
+}
+
+.plugin-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+}
+
+.plugin-row + .plugin-row {
+    border-top: 1px solid var(--g-border, rgba(255, 255, 255, 0.08));
+}
+
+.plugin-row-main {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.plugin-row-name {
+    font-size: 13px;
+}
+
+.plugin-row-desc {
+    font-size: 12px;
+    opacity: 0.65;
+}
+
+/* 地址常常很长，切掉尾巴，完整的挂在 title 上。 */
+.plugin-row-url {
+    font-size: 11px;
+    opacity: 0.4;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* 本机列表里这次没装上的那条：名字淡一点，下面写原因 */
+.plugin-row.is-failed .plugin-row-name {
+    opacity: 0.6;
+}
+
+.plugin-row-error {
+    margin-top: 2px;
+    font-size: 11.5px;
+    color: var(--g-danger, #e05c5c);
+}
+
+.settings-row-label {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.settings-row-hint {
+    font-size: 11px;
+    opacity: 0.55;
+}
+
+/* 插件面板：给它一整块，边距由插件自己定。 */
+.pp-host {
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+}
+
+.pp-missing {
+    display: grid;
+    place-items: center;
+    height: 100%;
+    padding: 16px;
+    text-align: center;
+    font-size: 13px;
+    opacity: 0.6;
+}
+
+/* 没给图标时拿名字的头一个字顶上，比一个空按钮强。 */
+.pb-plugin-text {
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1;
+}

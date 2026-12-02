@@ -1,0 +1,8 @@
+{
+    "这段代码未同步，不能精确定位积木；可切到积木视图查看上次版本": "This script is not synced, so the block cannot be located precisely. Switch to blocks to inspect the last applied version.",
+    "这块积木没有可用的代码映射；可切到积木视图定位": "This block has no usable code mapping. Switch to blocks to locate it.",
+    "当前暂停的积木": "The block currently paused at",
+    "断点已禁用": "Breakpoint disabled",
+    "这一行没有同步的唯一积木语句，不能切换断点": "This line has no unique synced block statement, so a breakpoint cannot be toggled.",
+    "断点已设置；正在运行的编译脚本需停止后重新运行才能命中": "Breakpoint set. Stop and rerun already compiled scripts for the breakpoint to take effect."
+}
