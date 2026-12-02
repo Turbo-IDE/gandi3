@@ -8,76 +8,108 @@
 
 **[Launch Editor](https://gandi.kuke.ink/editor/)** · **[Documentation](https://gandi.kuke.ink/docs/)** · [Website](https://gandi.kuke.ink) · [Contributing](CONTRIBUTING.md) · [Changelog](packages/editor/docs/CHANGELOG.md)
 
+<sub>[Workspace & Layouts](#design-language-multi-window-and-custom-layouts) · [2D Engine](#built-in-2d-game-engine) · [Themes & Extensibility](#custom-themes-plugins-and-extensions) · [Art & Audio](#built-in-art-and-audio-tools) · [Debug & Performance](#debugging-and-large-project-performance) · [Text & AI](#text-syntax-code-mode-and-ai-workflows) · [Getting Started](#getting-started)</sub>
+
 </div>
 
 ---
 
-**Gandi 3** rebuilds Scratch—the visual block language millions learned to program with—into a **visual 2D game engine**. You still write logic with familiar blocks, backed by a modern game-engine workflow: a dockable multi-panel workspace, multi-scene architecture, built-in physics, 2D lighting, particles, tile maps, animation state machines, an action-based input system, and a full profiler and debugger. Both the editor and runtime are engineered to stay responsive even on projects with tens of thousands of blocks.
+**Gandi 3** rebuilds Scratch—the visual block language millions learned to program with—into a **visual 2D game engine**. You still write logic with familiar blocks, backed by a modern design language, a dockable multi-window workspace, built-in 2D engine systems (physics, lighting, particles, tile maps, animation state machines, input, and a full debugger), and deep customization across themes, plugins, and extensions. Both the editor and runtime are engineered to stay smooth even on projects with tens of thousands of blocks.
 
 Standard Scratch `.sb3` files and Gandi 2 projects open directly out of the box.
 
 <div align="center">
-<img src=".github/assets/en/editor.png" alt="The Gandi 3 editor: sprites and block palette on the left, a workspace in the center, and the stage floating at the top right" width="92%">
+<img src=".github/assets/en/editor.png" alt="The Gandi 3 editor: sprites and block palette on the left, a workspace in the center, and the stage floating at the top right" width="96%">
 </div>
-
-## Why Gandi 3
-
-I'm an independent developer who genuinely loves Scratch. Visual blocks remain the most approachable way to program I know—direct manipulation, immediate feedback, and clear logic make building things a joy. Yet the moment you try to build a full-scale game, the ceiling shows up quickly: there is no built-in physics, 2D lighting, scene management, tile maps, or real debugger, and a single sprite with ten thousand blocks brings the editor to a crawl.
-
-**Gandi 3 aims to bring a Godot- or Unity-caliber 2D game engine workflow to Scratch**—so newcomers can start in minutes and ship real games with the blocks they already know.
-
-A solid foundation is already in place, though there is still plenty left to build. That is why the entire project is open-sourced under the **MIT License**: so the Scratch community can shape and maintain it together. Issues, ideas, and pull requests are always welcome.
-
-> **Disclaimer:** Gandi 3 is an independent project. It is **not affiliated with or endorsed by** the Scratch Foundation, CCW, Gandi-IDE, or Cocrea.
 
 ## Core Features
 
-### Modern Game-Engine Workspace
+### Design Language, Multi-Window and Custom Layouts
 
-- **Dockable Layout:** Stage, sprites, workspaces, costumes, sound, and assets are all independent panels. Split, tab, float, or edge-snap them freely, save custom arrangements as layouts, and switch between them with one click.
-- **Multi-Workspace & Script Organization:** Open multiple sprites' scripts side by side and drag blocks directly between them. Split a sprite's logic across multiple script pages, and organize long scripts into named, collapsible frames.
-- **Multi-Scene Architecture:** Separate a game into menus, levels, and boss fights—each with its own stage, sprites, and variables. Scenes can run in the background or render inside another scene as picture-in-picture views.
-- **Fast Search & Editing:** Global block search across every sprite and scene (with pinyin matching), batch find-and-replace for input values or whole blocks, and middle-click **Quick Add** that turns a typed phrase into a ready-to-drop stack of blocks.
+Gandi 3 is redesigned from the ground up around a cohesive, low-noise **game-engine design language**—unified hierarchy, crisp surfaces, optional glassmorphism, consistent context menus, and customizable shortcuts—built for long creative sessions.
+
+- **Multi-Window, Multi-Target Editing:** Break out of Scratch's single-sprite view. Open workspaces, costume editors, or sound editors for multiple sprites side by side and **drag blocks, costumes, or sounds directly across windows**. Split a sprite's logic into multiple script pages and fold long scripts into named code frames.
+- **Dockable Everything & Custom Layouts:** Stage, sprite tree, standalone block palette, workspaces, costumes, audio, assets, and debugger are all independent panels. Split, tab, float, edge-snap, or collapse any window into a mini bar; save named layouts (e.g. *Coding*, *Art*, *Level Design*), lock them against accidental drags, switch in one click, or share via import/export.
+- **Multi-Scene Architecture:** Organize a game into separate scenes (menus, levels, boss arenas), each with its own stage, sprites, and variables. Run scenes concurrently in the background or render one inside another as a picture-in-picture view.
+- **Fast Global Search & Quick Add:** Search live blocks across every sprite and scene (with pinyin matching), batch find-and-replace values or entire blocks, and middle-click **Quick Add** to turn a typed phrase into a ready-to-drop stack of blocks.
+
+| Multi-window cross-sprite block dragging | Free-form split docking & custom layouts |
+|:--|:--|
+| <img src="packages/editor/docs/features/images/multi-workspace-2-drag.png" alt="Dragging a block directly from one sprite's workspace into another sprite's floating workspace"> | <img src="packages/editor/docs/features/images/dock-layout-5-drop-split.png" alt="Live split-pane docking zone while dragging a panel"> |
 
 <div align="center">
-<img src=".github/assets/en/search.png" alt="Global search rendering live block matches across every sprite" width="72%">
+<img src=".github/assets/en/search.png" alt="Global search rendering live block matches across every sprite" width="76%">
 </div>
 
-### Built-In 2D Engine Systems
+### Built-In 2D Game Engine
+
+Configure core engine systems visually without boilerplate code—ready the moment you click the green flag:
 
 | | |
 |:--|:--|
-| **2D Lighting**<br>Point, spot, and directional lights, real-time sprite shadows, normal maps, emission, and bloom. Choose a visual preset and place a few lights to turn a scene into night, an interior, or a warm town square. | **Particles**<br>A full real-time VFX editor for fire, smoke, rain, snow, explosions, and magic—with multi-layer emitters, sub-emitters, and live preview. Attach effects to sprites or place them directly in a scene. |
+| **2D Lighting**<br>Point, spot, and directional lights, real-time sprite shadows, normal maps, emission, and bloom. Pick a preset atmosphere and place a few lights to turn a scene into night, an interior, or a warm town square. | **Particles**<br>A full real-time VFX editor for fire, smoke, rain, snow, explosions, and magic—with multi-layer emitters, sub-emitters, and live preview. Attach effects to sprites or place them directly in a scene. |
 | <img src=".github/assets/en/lighting.png" alt="2D lighting editor adjusting lights and shadows on a live stage"> | <img src=".github/assets/en/particles.png" alt="Particle editor previewing a campfire effect"> |
 | **Animation**<br>Automatic clip detection from costume names, a timeline with event and property tracks, and state machines with transitions, blend spaces, layers, and parameters. Imports sprite sheets, Aseprite files, and GIFs. | **Tile Maps**<br>Square, isometric, and hex grids with terrain brushes, rule layers, and per-tile collisions and tags. Imports maps directly from Tiled, LDtk, and RPG Maker. |
 | <img src=".github/assets/en/animation.png" alt="Animation state machine editor"> | <img src=".github/assets/en/tilemap.png" alt="Tile map editor"> |
-| **Physics**<br>Rigid bodies, colliders, joints, fluids, soft bodies, ropes, and force fields. Configure physical behavior visually in the rig editor—ready the moment you click the green flag. | **Input System**<br>Action-based input abstraction with rebindable keys, key groups, gamepad support, on-screen touch controls, and a ready-to-use in-game keybindings screen. |
+| **Physics**<br>Rigid bodies, colliders, joints, fluids, soft bodies, ropes, and force fields. Configure physical behavior visually in the rig editor—no glue scripts needed. | **Input System**<br>Action-based input abstraction with rebindable keys, key groups, gamepad support, on-screen touch controls, and a ready-to-use in-game keybindings screen. |
 
-### Integrated Art & Audio Tools
+### Custom Themes, Plugins and Extensions
+
+Every layer of Gandi 3—from visual appearance and block geometry to editor UI and engine capabilities—is designed to be freely customized and extended.
+
+- **Theme Engine & Theme Studio:** Far more than a dark/light toggle. Ships with **11 distinct presets** (*Dark, Light, Deep Sea, Pine, Amethyst Glass, Ember, Warm Sand, Morning Mist, High Contrast, Terminal Pixel,* and *Candy*). **Theme Studio** exposes core palettes, corner radius, shadows, glass blur, motion intensity, fonts, background images, UI sound effects, and even **Scratch block geometry** (unit scale, notch height/width, corner radius, hat curve, input roundness, and category colors)—all exportable and shareable.
+
+| Candy preset: pastel surfaces, pill geometry & soft glass | Pixel preset: monospace terminal & sharp 90° blocks |
+|:--|:--|
+| <img src="packages/editor/docs/features/images/theme-8-preset-candy.png" alt="Candy theme with pastel palette and rounded pill blocks"> | <img src="packages/editor/docs/features/images/theme-9-preset-pixel.png" alt="Pixel theme with monospace font and sharp rectangular blocks"> |
+
+- **Editor Plugin SDK:** Extend the **editor itself** via URL or local `.js` files using the same versioned [`ctx.editor` SDK](packages/editor/docs/features/plugin-editor-api.md) that powers built-in enhancements (batch block marquee selection, searchable dropdowns, jump-to-custom-block definition, and multi-line block input editors). Plugins can register **native dockable/floating panels, top-bar buttons, settings pages, commands, and shortcuts**, and programmatically manipulate layouts, themes, scenes, and the workspace—with automatic cleanup on unload.
+
+```js
+window.MyGandiPlugin = {
+    id: 'me.hello-panel',
+    name: 'Hello Panel',
+    setup(ctx) {
+        ctx.registerPanel('main', 'Hello Panel', host => {
+            host.textContent = `Sprites: ${ctx.vm.runtime.targets.length}`;
+        });
+        ctx.registerEntry({
+            id: 'open',
+            label: 'Hello Panel',
+            onClick: () => ctx.openPanel('main', true)
+        });
+    }
+};
+```
+
+- **Open Extension Library & Engine Extension API:** Compatible with Scratch, Gandi, and community extensions—browse and install from the built-in Extension Library or load any custom extension URL/file. Beyond adding blocks, third-party extensions can use the **[Engine Extension API](packages/editor/docs/features/engine-api.md)** (`window.__gandi3Engine`) to mount native inspector sections, custom tools, stage overlays, and scene settings right inside the editor—the exact same API powering Gandi 3's own physics, lighting, and particle engines.
+
+<div align="center">
+<img src="packages/editor/docs/features/images/extensions-1-library.png" alt="Built-in Extension Library with search and category filters" width="92%">
+</div>
+
+### Built-In Art and Audio Tools
 
 - **Costume Editor:** An infinite-canvas vector and bitmap editor with layers, boolean path operations, masks, blend modes, text on a path, onion skinning, tweens, and WebM export. GIFs and videos work natively as costumes.
 - **Music Workstation:** A multi-track arranger, piano roll, per-track mixer with effect chains, a SoundFont instrument library, and a waveform editor.
 
 <div align="center">
-<img src=".github/assets/en/paint.png" alt="Costume editor" width="80%">
+<img src=".github/assets/en/paint.png" alt="Costume editor" width="88%">
 </div>
 
-### Debugging & Performance Diagnostics
+### Debugging and Large-Project Performance
 
-An 11-tab **Debug Workbench** built to pinpoint both logic bugs and frame drops:
+An 11-tab **Debug Workbench** built to surface both logic bugs and frame drops:
 
-- **Breakpoints & Stepping:** Step in, step over, and step out, along with conditional, variable, broadcast, and clone breakpoints.
+- **Breakpoints & Stepping:** Step in, step over, and step out, alongside conditional, variable, broadcast, and clone breakpoints.
 - **Profiling & Inspection:** Frame performance recording, live watch expressions, render statistics, and memory inspection.
-- **Automated Diagnostics:** 13 built-in diagnostic rules that identify common performance bottlenecks and explain how to fix them.
-- **Live Overlays & Static Checks:** An F3-style on-stage debug overlay plus a **Problems** panel that catches issues as you edit.
+- **Automated Diagnostics & Live Overlays:** 13 built-in diagnostic rules explain what is slowing your project down and how to fix it, complemented by an F3-style on-stage overlay and a static **Problems** panel while you edit.
 
 <div align="center">
-<img src=".github/assets/en/debug.png" alt="Debug workbench overview and performance diagnostics" width="60%">
+<img src=".github/assets/en/debug.png" alt="Debug workbench overview and performance diagnostics" width="66%">
 </div>
 
-### Engineered for Large Projects
-
-Both the editor and runtime were rebuilt for scale. All benchmarks below come from measured before-and-after runs on the same machine; see the [editor](packages/editor/docs/features/performance-editor.md) and [runtime](packages/editor/docs/features/performance-runtime.md) performance reports for methodology and full results.
+Both the editor and runtime were rebuilt for scale. All numbers below come from measured before-and-after runs on the same machine; see the [editor](packages/editor/docs/features/performance-editor.md) and [runtime](packages/editor/docs/features/performance-runtime.md) performance reports for methodology and full benchmarks.
 
 | Benchmark | Before | Gandi 3 |
 |:--|--:|--:|
@@ -87,7 +119,7 @@ Both the editor and runtime were rebuilt for scale. All benchmarks below come fr
 | **10,000 clones**, each running its own script | 38 fps | **60 fps** (locked) |
 | Canvas-extension project (120 fps cap) | 30 fps | **118 fps** (3.9×) |
 
-### Text Syntax, Code Mode & AI Workflows
+### Text Syntax, Code Mode and AI Workflows
 
 - **Block Text Syntax:** Every script converts losslessly to a JavaScript-like text syntax and compiles back into identical blocks. Control flow, operators, variables, and lists read like familiar code.
 - **Code Mode (Experimental):** Edit a script page directly as text with autocompletion and debugger integration.
@@ -115,10 +147,10 @@ gandi up          # connect to the editor open in your browser
 
 ### More Capabilities
 
-- **Collaboration & History:** Real-time multiplayer editing (live collaborator cursors and per-user undo), version history, and a project-level asset library.
-- **Code Files & Extensibility:** Store JS, Python, JSON, GLSL, and other files directly inside a project, backed by an extension system and plugin API.
+- **Collaboration & Version History:** Real-time multiplayer editing (live collaborator cursors and per-user undo), automatic version history, and a project-level asset library.
+- **Embedded Code Files:** Store and edit JS, Python, JSON, GLSL, and other text/code files directly inside `.sb3` projects with Monaco Editor.
 - **Expressive Blocks:** Expandable-argument blocks (`➕` / `➖`) and enhanced custom blocks supporting C shapes, return values, custom colors, and async execution.
-- **Personalization & Devices:** 11 built-in themes with a Theme Studio, bilingual English/Chinese interface, and tablet touch support.
+- **Bilingual & Touch-Ready:** Native English and Simplified Chinese interface with full tablet touch support.
 
 **[Browse the full feature documentation →](https://gandi.kuke.ink/docs/)**
 
@@ -144,7 +176,7 @@ pnpm build:blocks                   # recompile the block engine with Closure Co
 
 ## Repository Structure
 
-Gandi 3 uses a monorepo organized by engine subsystem so cross-cutting changes can land in a single pull request:
+Gandi 3 uses a pnpm monorepo organized by engine subsystem so cross-cutting changes can land in a single pull request:
 
 ```
 packages/
@@ -160,9 +192,17 @@ examples/    Sample projects
 
 Feature documentation lives in [`packages/editor/docs/features`](packages/editor/docs/features/README.md). The hosted online services (collaboration backend, community workshop, and website) are maintained separately and are not included in this repository.
 
+## Why Gandi 3
+
+I'm an independent developer who genuinely loves Scratch. Visual blocks remain the most approachable way to program I know—direct manipulation, immediate feedback, and clear logic make building things a joy. Yet the moment you try to build a full-scale game, the ceiling shows up quickly: there is no built-in physics, 2D lighting, scene management, tile maps, or real debugger, and a single sprite with ten thousand blocks brings the editor to a crawl.
+
+**Gandi 3 aims to bring a Godot- or Unity-caliber 2D game engine workflow to Scratch**—so newcomers can start in minutes and ship real games with the blocks they already know. A solid foundation is already in place, though there is still plenty left to build; that is why the entire engine and editor are open-sourced under the **MIT License** so the Scratch community can shape it together.
+
+> **Disclaimer:** Gandi 3 is an independent project. It is **not affiliated with or endorsed by** the Scratch Foundation, CCW, Gandi-IDE, or Cocrea.
+
 ## Contributing
 
-Gandi 3 is built for and with the Scratch community, and contributions of every size matter—whether fixing a typo, improving translations, writing documentation, reporting a bug, or building a new engine system.
+Contributions of every size matter—whether fixing a typo, improving translations, writing documentation, creating a plugin or example project, reporting a bug, or building a new engine system.
 
 - Read the **[Contributing Guide](CONTRIBUTING.md)** for development setup, code conventions, and pull request guidelines.
 - Browse issues labeled `good first issue` to find approachable starting points.
