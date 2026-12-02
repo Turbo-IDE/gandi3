@@ -8,7 +8,7 @@
 
 **[Launch Editor](https://gandi.kuke.ink/editor/)** · **[Documentation](https://gandi.kuke.ink/docs/)** · [Website](https://gandi.kuke.ink) · [Contributing](CONTRIBUTING.md) · [Changelog](packages/editor/docs/CHANGELOG.md)
 
-<sub>[Workspace & Layouts](#design-language-multi-window-and-custom-layouts) · [2D Engine](#built-in-2d-game-engine) · [Themes & Extensibility](#custom-themes-plugins-and-extensions) · [Art & Audio](#built-in-art-and-audio-tools) · [Debug & Performance](#debugging-and-large-project-performance) · [Text & AI](#text-syntax-code-mode-and-ai-workflows) · [Getting Started](#getting-started)</sub>
+<sub>[Workspace](#design-language-multi-window-and-custom-layouts) · [2D Engine](#built-in-2d-game-engine) · [Themes & Plugins](#custom-themes-plugins-and-extensions) · [Art & Audio](#built-in-art-and-audio-tools) · [Debugger](#debug-workbench-and-diagnostics) · [Performance](#compiler-clones-and-runtime-performance) · [Text & AI](#text-syntax-code-mode-and-ai-workflows) · [Getting Started](#getting-started)</sub>
 
 </div>
 
@@ -97,7 +97,7 @@ window.MyGandiPlugin = {
 <img src=".github/assets/en/paint.png" alt="Costume editor" width="88%">
 </div>
 
-### Debugging and Large-Project Performance
+### Debug Workbench and Diagnostics
 
 An 11-tab **Debug Workbench** built to surface both logic bugs and frame drops:
 
@@ -109,14 +109,25 @@ An 11-tab **Debug Workbench** built to surface both logic bugs and frame drops:
 <img src=".github/assets/en/debug.png" alt="Debug workbench overview and performance diagnostics" width="66%">
 </div>
 
-Both the editor and runtime were rebuilt for scale. All numbers below come from measured before-and-after runs on the same machine; see the [editor](packages/editor/docs/features/performance-editor.md) and [runtime](packages/editor/docs/features/performance-runtime.md) performance reports for methodology and full benchmarks.
+### Compiler, Clones and Runtime Performance
+
+Gandi 3 deeply re-engineered the VM compiler, thread scheduler, clone lifecycle, broadcast dispatch, WebGL renderer, and block workspace for large-scale projects. Every number below comes from measured before-and-after runs on the same machine; see the [editor](packages/editor/docs/features/performance-editor.md) and [runtime](packages/editor/docs/features/performance-runtime.md) performance reports for methodology and full benchmarks.
+
+- **Deep VM Compiler Optimizations:** Project-wide unboxed numeric variable slots, constant folding, custom-block inlining, and constant-argument specialization; non-yielding scripts and `forever` loop bodies compile into plain JS functions (eliminating generator resume overhead); synchronous direct calls, monomorphic argument shapes, and inline `compile` templates accelerate extension-heavy loops by **2–7×**.
+- **10,000+ Clones & High-Churn Particle Loops:** Per-sprite thread tracking and two-ended removal eliminate O(N) full-table scans when spawning or deleting clones—over **10,000–11,450 active clones** run at a locked **60 fps**, and 5,000-clone particle churn (100 spawned & deleted per frame) stays at **57–60 fps**.
+- **Indexed Broadcasts & Zero-Churn Scheduling:** Per-broadcast receiver caching, incremental thread-table maintenance, compiled-artifact reuse across threads, and reduced short-lived GC pressure lift a broadcast-driven action engine (2,700 new threads and 34,000 extension calls per frame) from **25 fps to 60–76 fps**.
+- **Instanced WebGL Rendering & Bitmask Collisions:** Multi-texture `drawArraysInstanced` sprite batching (up to 8 textures per draw call), off-screen culling, unified VRAM budgeting with in-place context recovery, plus 1-bit silhouette + hierarchical occupancy bitmask collision detection (full-screen miss cut from **24.4 ms to 93 µs**).
+- **Large-Workspace Viewport Culling:** Three-tier SVG block culling with hysteresis and incremental DOM diffing keeps a single **19,899-block** sprite smooth to pan and zoom.
 
 | Benchmark | Before | Gandi 3 |
 |:--|--:|--:|
 | Zoom a sprite with **19,899 blocks** | 1,679 ms / frame | **17 ms** (97×) |
-| Pan the same workspace | 140 ms / frame | **17 ms** (8×) |
 | DOM nodes in that workspace | 106,690 | **3,345** (32×) |
-| **10,000 clones**, each running its own script | 38 fps | **60 fps** (locked) |
+| **10,000 clones**, each running its own script (60 / 120 cap) | 38 fps | **60 / 97 fps** |
+| **11,450 bouncing clones** stress test | ~5 fps | **60 fps** (locked) |
+| **5,000 clones**, spawning & deleting 100 per frame | 30–38 fps | **57–60 fps** |
+| Broadcast-driven action engine (2,700 threads & 34k ext calls / frame) | 25 fps | **60–76 fps** |
+| Software raytracer written in blocks | 2.3 fps | **7.9 fps** (3.4×) |
 | Canvas-extension project (120 fps cap) | 30 fps | **118 fps** (3.9×) |
 
 ### Text Syntax, Code Mode and AI Workflows
