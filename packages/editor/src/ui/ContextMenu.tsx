@@ -4,6 +4,7 @@ import './context-menu.css';
 import {listenTouchDown} from './touchDown';
 import {heldPress, swallowNextContextMenu} from './heldPress';
 import {contributedMenuItems} from '@/plugins/contributions';
+import {getActivePortalDocument} from '@/dock/tearOffBridge';
 
 /**
  * A right-click menu, the shape 2.0's is: a small rounded card of items, the
@@ -264,14 +265,24 @@ const MenuLevel: React.FC<LevelProps> = props => {
         return () => window.removeEventListener('resize', again);
     }, []);
     useLayoutEffect(() => {
+        const portalDoc = getActivePortalDocument();
+        const portalWin = portalDoc.defaultView ?? window;
+        const vw = portalWin.innerWidth;
+        const vh = portalWin.innerHeight;
         const box = card.current?.getBoundingClientRect();
         const width = box?.width || 208;
-        const height = box?.height || Math.min((items.length * 36) + 16, window.innerHeight - (EDGE_PX * 2));
+        const height = box?.height || Math.min((items.length * 36) + 16, vh - (EDGE_PX * 2));
         if (!anchor) {
-            setAt({
-                x: Math.max(EDGE_PX, Math.min(origin?.x ?? 0, window.innerWidth - width - EDGE_PX)),
-                y: Math.max(EDGE_PX, Math.min(origin?.y ?? 0, window.innerHeight - height - EDGE_PX))
-            });
+            const ox = origin?.x ?? 0;
+            const oy = origin?.y ?? 0;
+            // 在窗口右/下边缘右键时反向（向左/向上）展开菜单，避免顶出窗口外。
+            const x = ox + width > vw - EDGE_PX
+                ? Math.max(EDGE_PX, Math.min(ox - width, vw - width - EDGE_PX))
+                : Math.max(EDGE_PX, ox);
+            const y = oy + height > vh - EDGE_PX
+                ? Math.max(EDGE_PX, Math.min(oy - height, vh - height - EDGE_PX))
+                : Math.max(EDGE_PX, oy);
+            setAt({x, y});
             return;
         }
         // 先试上一层的方向，装不下再翻到另一边，两边都装不下就贴着窗口边。
@@ -279,19 +290,19 @@ const MenuLevel: React.FC<LevelProps> = props => {
         let left = toLeft ? (anchor.left - width) + OVERLAP_PX : anchor.right - OVERLAP_PX;
         const fits = toLeft ?
             left >= EDGE_PX :
-            left + width <= window.innerWidth - EDGE_PX;
+            left + width <= vw - EDGE_PX;
         if (!fits) {
             const alt = toLeft ? anchor.right - OVERLAP_PX : (anchor.left - width) + OVERLAP_PX;
-            if (toLeft ? alt + width <= window.innerWidth - EDGE_PX : alt >= EDGE_PX) {
+            if (toLeft ? alt + width <= vw - EDGE_PX : alt >= EDGE_PX) {
                 left = alt;
                 toLeft = !toLeft;
             } else {
-                left = Math.max(EDGE_PX, window.innerWidth - width - EDGE_PX);
+                left = Math.max(EDGE_PX, vw - width - EDGE_PX);
             }
         }
         let top = anchor.top - CARD_PAD_PX;
-        if (top + height > window.innerHeight - EDGE_PX) {
-            top = window.innerHeight - height - EDGE_PX;
+        if (top + height > vh - EDGE_PX) {
+            top = vh - height - EDGE_PX;
         }
         top = Math.max(EDGE_PX, top);
         setAt({x: left, y: top});
@@ -362,7 +373,7 @@ const MenuLevel: React.FC<LevelProps> = props => {
                 </button>
             ))}
         </div>,
-        document.body
+        getActivePortalDocument().body
     );
 };
 

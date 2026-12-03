@@ -118,6 +118,14 @@ export interface Settings {
     cliSpriteFlash: boolean;
     /** CLI 改积木时，开着的工作区里配上「变出来」的效果（agent/blockFlash）。 */
     cliBlockMagic: boolean;
+    /** 桌面客户端：是否启用 Windows 原生多窗口（把悬浮窗拖出主窗口成为独立系统窗口）。 */
+    desktopNativeMultiWindow: boolean;
+    /** 桌面客户端：独立子窗口拖回主窗口区域时是否自动合并；关闭后仅可通过拖动标签页合并。 */
+    desktopAutoMerge: boolean;
+    /** 桌面客户端：开启始终置顶的独立子窗口是否跳过自动合并。 */
+    desktopNoMergeWhenPinned: boolean;
+    /** 桌面客户端：是否自动检测本机 CLI 连接与 gandi up 请求；关闭后需在 CLI 分页手动连接。 */
+    desktopCliAutoDetect: boolean;
     /**
      * 在工作区里复制积木时，同时把对应的 DSL 文本放进系统剪贴板。
      *
@@ -435,7 +443,11 @@ const DEFAULTS: Settings = {
     spritesIndent: 'even',
     spritesIndentScale: 1,
     fileClickOpens: 'preview',
-    experimentalCodeMode: false
+    experimentalCodeMode: false,
+    desktopNativeMultiWindow: true,
+    desktopAutoMerge: true,
+    desktopNoMergeWhenPinned: true,
+    desktopCliAutoDetect: true
 };
 
 /**
@@ -486,6 +498,10 @@ const read = (): Settings => {
                 spritesIndentScale: normalizeSpritesIndentScale(parsed.spritesIndentScale),
                 fileClickOpens: parsed.fileClickOpens === 'tab' ? 'tab' : 'preview',
                 experimentalCodeMode: parsed.experimentalCodeMode === true,
+                desktopNativeMultiWindow: parsed.desktopNativeMultiWindow !== false,
+                desktopAutoMerge: parsed.desktopAutoMerge !== false,
+                desktopNoMergeWhenPinned: parsed.desktopNoMergeWhenPinned !== false,
+                desktopCliAutoDetect: parsed.desktopCliAutoDetect !== false,
                 fileFontSize: normalizeFileFontSize(parsed.fileFontSize ?? FILE_FONT_DEFAULT),
                 fileTabSize: normalizeFileTabSize(parsed.fileTabSize ?? 2),
                 interfaceSize: normalizeInterfaceSize(parsed.interfaceSize),

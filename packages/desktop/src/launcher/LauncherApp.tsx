@@ -160,6 +160,87 @@ const Icon = {
     )
 };
 
+const SORT_OPTIONS: Array<{value: SortMode; label: string}> = [
+    {value: 'smart', label: '默认排序'},
+    {value: 'modified', label: '修改时间'},
+    {value: 'name', label: '名称'}
+];
+
+const SortDropdown: React.FC<{
+    value: SortMode;
+    onChange: (value: SortMode) => void;
+}> = ({value, onChange}) => {
+    const [open, setOpen] = useState(false);
+    const wrapRef = useRef<HTMLDivElement>(null);
+    const current = SORT_OPTIONS.find(o => o.value === value) ?? SORT_OPTIONS[0];
+
+    useEffect(() => {
+        if (!open) return undefined;
+        const onDown = (e: PointerEvent): void => {
+            if (!wrapRef.current?.contains(e.target as Node)) {
+                setOpen(false);
+            }
+        };
+        const onKey = (e: KeyboardEvent): void => {
+            if (e.key === 'Escape') {
+                e.stopPropagation();
+                setOpen(false);
+            }
+        };
+        window.addEventListener('pointerdown', onDown, true);
+        window.addEventListener('keydown', onKey, true);
+        return () => {
+            window.removeEventListener('pointerdown', onDown, true);
+            window.removeEventListener('keydown', onKey, true);
+        };
+    }, [open]);
+
+    return (
+        <div className={`sort-wrap${open ? ' is-open' : ''}`} ref={wrapRef}>
+            <button
+                type="button"
+                className="sort"
+                aria-label="排序方式"
+                aria-haspopup="listbox"
+                aria-expanded={open}
+                onClick={() => setOpen(v => !v)}
+            >
+                <span>{current.label}</span>
+                <svg className="sort-caret" viewBox="0 0 12 12" width="12" height="12" fill="none" aria-hidden="true">
+                    <path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+            </button>
+            {open ? (
+                <div className="sort-menu" role="listbox" aria-label="排序方式">
+                    {SORT_OPTIONS.map(opt => {
+                        const selected = opt.value === value;
+                        return (
+                            <button
+                                key={opt.value}
+                                type="button"
+                                role="option"
+                                aria-selected={selected}
+                                className={`sort-item${selected ? ' is-selected' : ''}`}
+                                onClick={() => {
+                                    onChange(opt.value);
+                                    setOpen(false);
+                                }}
+                            >
+                                <span>{opt.label}</span>
+                                {selected ? (
+                                    <svg viewBox="0 0 12 12" width="12" height="12" fill="none" aria-hidden="true">
+                                        <path d="M2.5 6.3L4.9 8.7L9.5 3.6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                                    </svg>
+                                ) : null}
+                            </button>
+                        );
+                    })}
+                </div>
+            ) : null}
+        </div>
+    );
+};
+
 const LauncherApp: React.FC = () => {
     const [data, setData] = useState<ProjectListResponse>({projects: [], folders: [], defaultNewDir: ''});
     const [loading, setLoading] = useState(true);
@@ -564,11 +645,7 @@ const LauncherApp: React.FC = () => {
                                     />
                                     <kbd>Ctrl K</kbd>
                                 </label>
-                                <select className="sort" aria-label="排序方式" value={sort} onChange={e => setSort(e.target.value as SortMode)}>
-                                    <option value="smart">默认排序</option>
-                                    <option value="modified">修改时间</option>
-                                    <option value="name">名称</option>
-                                </select>
+                                <SortDropdown value={sort} onChange={setSort} />
                                 <button type="button" className="icon-btn" title="重新扫描" aria-label="重新扫描" onClick={() => { void refresh(); }}>
                                     {Icon.refresh}
                                 </button>

@@ -10,6 +10,7 @@ import {
     DockNode,
     DropZone,
     Direction,
+    ExternalWindowState,
     FloatingWindow,
     PanelId,
     Placement,
@@ -103,6 +104,13 @@ const replaceNode = (root: DockNode, targetId: string, next: DockNode | null): D
     return {...root, children, weights: weights.map(w => w / total)};
 };
 
+const panelsInNode = (node: DockNode): PanelId[] => {
+    if (isGroup(node)) return [...node.panels];
+    const out: PanelId[] = [];
+    for (const c of node.children) out.push(...panelsInNode(c));
+    return out;
+};
+
 /** Take a panel out of wherever it is, docked or floating. */
 const detach = (layout: DockLayout, panel: PanelId): DockLayout => {
     let root: DockNode | null = layout.root;
@@ -142,6 +150,31 @@ const detach = (layout: DockLayout, panel: PanelId): DockLayout => {
     for (const w of layout.floating) {
         if (!w.panels.includes(panel)) {
             floating.push(w);
+            continue;
+        }
+        if (w.layout) {
+            const nextTree = strip(w.layout);
+            if (!nextTree) {
+                continue;
+            }
+            if (isGroup(nextTree)) {
+                const {layout: _dropped, ...restWin} = w;
+                floating.push({
+                    ...restWin,
+                    panels: nextTree.panels,
+                    active: nextTree.active
+                });
+            } else {
+                const nextPanels = panelsInNode(nextTree);
+                if (nextPanels.length) {
+                    floating.push({
+                        ...w,
+                        layout: nextTree,
+                        panels: nextPanels,
+                        active: nextPanels.includes(w.active) ? w.active : nextPanels[0]
+                    });
+                }
+            }
             continue;
         }
         const panels = w.panels.filter(p => p !== panel);
@@ -256,43 +289,96 @@ export const dockPanels = (
         without = detach(without, panel);
     }
 
+    const applyDropToTree = (tree: DockNode, target: DockGroup): DockNode => {
+        if (zone === 'center') {
+            const rest = target.panels.filter(p => !panels.includes(p));
+            const at = before ? rest.indexOf(before) : -1;
+            const where = at === -1 ? rest.length : at;
+            const next: DockGroup = {
+                ...target,
+                panels: [...rest.slice(0, where), ...panels, ...rest.slice(where)],
+                active: panels[panels.length - 1]
+            };
+            return replaceNode(tree, target.id, next) ?? next;
+        }
+        const incoming = group(panels, panels[panels.length - 1]);
+        const first = zone === 'left' || zone === 'top';
+        const wrapper = split(
+            directionFor(zone),
+            first ? [incoming, target] : [target, incoming],
+            first ? [0.35, 0.65] : [0.65, 0.35]
+        );
+        return flatten(replaceNode(tree, target.id, wrapper) ?? wrapper);
+    };
+
     const target = findById(without.root, targetGroupId);
-    if (!target || !isGroup(target)) {
-        /*
-         * The group the drop was aimed at is not there any more, which means
-         * taking these panels out emptied it -- so the drop was on the group
-         * they already were in, and it is a drop where they already are.
-         *
-         * This used to build a new group and bolt it onto the root as a 30%
-         * column, which is a strange thing to do at the best of times and at
-         * this one destroyed the layout: nudging the only tab of a panel six
-         * pixels re-parented the whole editor.
-         */
+    if (target && isGroup(target)) {
+        return {...without, root: applyDropToTree(without.root, target)};
+    }
+
+    // 目标组也可能位于某个已分屏悬浮/独立子窗口的内部 layout 树中
+    for (const w of without.floating) {
+        if (!w.layout) continue;
+        const floatTarget = findById(w.layout, targetGroupId);
+        if (floatTarget && isGroup(floatTarget)) {
+            const nextTree = applyDropToTree(w.layout, floatTarget);
+            const nextPanels = panelsInNode(nextTree);
+            return {
+                ...without,
+                floating: without.floating.map(win => (win.id === w.id
+                    ? {...win, layout: nextTree, panels: nextPanels, active: panels[panels.length - 1]}
+                    : win))
+            };
+        }
+    }
+
+    /*
+     * The group the drop was aimed at is not there any more, which means
+     * taking these panels out emptied it -- so the drop was on the group
+     * they already were in, and it is a drop where they already are.
+     */
+    return layout;
+};
+
+/**
+ * 将面板按左/右/上/下并排或上下分屏合并进指定悬浮窗/独立子窗口。
+ */
+export const splitFloatingWindow = (
+    layout: DockLayout,
+    panels: PanelId[],
+    windowId: string,
+    zone: Exclude<DropZone, 'center'>
+): DockLayout => {
+    if (panels.length === 0) {
         return layout;
     }
-
-    if (zone === 'center') {
-        const rest = target.panels.filter(p => !panels.includes(p));
-        const at = before ? rest.indexOf(before) : -1;
-        const where = at === -1 ? rest.length : at;
-        const next: DockGroup = {
-            ...target,
-            panels: [...rest.slice(0, where), ...panels, ...rest.slice(where)],
-            active: panels[panels.length - 1]
-        };
-        return {...without, root: replaceNode(without.root, target.id, next) ?? next};
+    let without = layout;
+    for (const panel of panels) {
+        without = detach(without, panel);
     }
-
+    const target = without.floating.find(w => w.id === windowId);
+    if (!target) {
+        return layout;
+    }
+    const existing: DockNode = target.layout ?? group(target.panels, target.active);
     const incoming = group(panels, panels[panels.length - 1]);
     const first = zone === 'left' || zone === 'top';
-    const wrapper = split(
+    const nextTree = flatten(split(
         directionFor(zone),
-        first ? [incoming, target] : [target, incoming],
-        first ? [0.35, 0.65] : [0.65, 0.35]
-    );
+        first ? [incoming, existing] : [existing, incoming],
+        [0.5, 0.5]
+    ));
+    const nextPanels = panelsInNode(nextTree);
     return {
         ...without,
-        root: flatten(replaceNode(without.root, target.id, wrapper) ?? wrapper)
+        floating: without.floating.map(w => (w.id === windowId
+            ? {
+                ...w,
+                layout: nextTree,
+                panels: nextPanels,
+                active: panels[panels.length - 1]
+            }
+            : w))
     };
 };
 
@@ -340,16 +426,17 @@ export const floatPanel = (
     layout: DockLayout,
     panel: PanelId,
     rect: {x: number; y: number; width: number; height: number},
-    /** 关掉再打开时带回来的：贴的组、按页签记的状态。见 Placement。 */
-    extra?: {contextGroupId?: string; byContext?: FloatingWindow['byContext']}
+    /** 关掉再打开时带回来的：贴的组、按页签记的状态；也可指定新窗口 id。见 Placement。 */
+    extra?: {id?: string; contextGroupId?: string; byContext?: FloatingWindow['byContext']}
 ): DockLayout => {
     const without = detach(layout, panel);
     const z = 1 + without.floating.reduce((m, w) => Math.max(m, w.z), 0);
+    const {id: explicitId, ...restExtra} = extra ?? {};
     return {
         ...without,
         floating: [
             ...without.floating,
-            {id: nextId('float'), panels: [panel], active: panel, ...rect, z, ...(extra ?? {})}
+            {id: explicitId ?? nextId('float'), panels: [panel], active: panel, ...rect, z, ...restExtra}
         ]
     };
 };
@@ -365,6 +452,40 @@ export const floatPanel = (
  * 拖动是一帧一帧来的，每次只给 x/y；小窗第一次被挪时还没有 `mini` 矩形，就从
  * 此刻画出来的那个（presentFloat 给不出时按默认尺寸）补齐宽高。
  */
+export const setFloatingExternal = (
+    layout: DockLayout,
+    windowId: string,
+    external: ExternalWindowState | null
+): DockLayout => {
+    let changed = false;
+    const floating = layout.floating.map(w => {
+        if (w.id !== windowId) return w;
+        if (!external) {
+            if (!w.external) return w;
+            changed = true;
+            const rest = {...w};
+            delete rest.external;
+            return rest;
+        }
+        const prev = w.external;
+        if (
+            prev &&
+            prev.screenX === external.screenX &&
+            prev.screenY === external.screenY &&
+            prev.width === external.width &&
+            prev.height === external.height &&
+            Boolean(prev.alwaysOnTop) === Boolean(external.alwaysOnTop) &&
+            Boolean(prev.maximized) === Boolean(external.maximized) &&
+            Boolean(prev.mini) === Boolean(external.mini)
+        ) {
+            return w;
+        }
+        changed = true;
+        return {...w, external};
+    });
+    return changed ? {...layout, floating} : layout;
+};
+
 export const moveFloating = (
     layout: DockLayout,
     windowId: string,
@@ -601,11 +722,15 @@ export const activatePanel = (layout: DockLayout, panel: PanelId): DockLayout =>
     const root = setActive(layout.root);
     let floatingChanged = false;
     const floating = layout.floating.map(w => {
-        if (!w.panels.includes(panel) || w.active === panel) {
+        if (!w.panels.includes(panel)) {
+            return w;
+        }
+        const nextLayout = w.layout ? setActive(w.layout) : undefined;
+        if (w.active === panel && nextLayout === w.layout) {
             return w;
         }
         floatingChanged = true;
-        return {...w, active: panel};
+        return {...w, ...(nextLayout ? {layout: nextLayout} : {}), active: panel};
     });
     if (root === layout.root && !floatingChanged) {
         return layout;
@@ -934,7 +1059,17 @@ export const setWeights = (
         }
         return node;
     };
-    return {...layout, root: apply(layout.root)};
+    let floatingChanged = false;
+    const floating = layout.floating.map(w => {
+        if (!w.layout) return w;
+        const nextLayout = apply(w.layout);
+        if (nextLayout === w.layout) return w;
+        floatingChanged = true;
+        return {...w, layout: nextLayout};
+    });
+    const root = apply(layout.root);
+    if (root === layout.root && !floatingChanged) return layout;
+    return {...layout, root, ...(floatingChanged ? {floating} : {})};
 };
 
 /**
@@ -986,7 +1121,17 @@ export const resizeGroup = (
         ));
         return {...node, weights};
     };
-    return {...layout, root: apply(layout.root)};
+    let floatingChanged = false;
+    const floating = layout.floating.map(w => {
+        if (!w.layout) return w;
+        const nextLayout = apply(w.layout);
+        if (nextLayout === w.layout) return w;
+        floatingChanged = true;
+        return {...w, layout: nextLayout};
+    });
+    const root = apply(layout.root);
+    if (root === layout.root && !floatingChanged) return layout;
+    return {...layout, root, ...(floatingChanged ? {floating} : {})};
 };
 
 export const toggleMaximise = (layout: DockLayout, panel: PanelId): DockLayout => ({

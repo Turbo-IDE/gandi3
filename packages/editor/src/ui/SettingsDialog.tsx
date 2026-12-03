@@ -27,6 +27,7 @@ import {Row, Select, Toggle} from './SettingsControls';
 import './settings.css';
 import {useDismissBlocklyChaff} from './blocklyChaff';
 import {noticeSoundEnabled, setNoticeSoundEnabled, unlockNoticeSound} from '@/collab/comments/noticeSound';
+import {clientBridge} from '@/client/mode';
 
 /**
  * The settings, laid out as 2.0 lays them out.
@@ -42,7 +43,7 @@ import {noticeSoundEnabled, setNoticeSoundEnabled, unlockNoticeSound} from '@/co
  * is the point.
  */
 
-type Section = 'general' | 'project' | 'keymap' | 'debug' | 'plugins' | 'cli' | 'about' | PluginPage['id'];
+type Section = 'general' | 'client' | 'project' | 'keymap' | 'debug' | 'plugins' | 'cli' | 'about' | PluginPage['id'];
 
 /**
  * 导航图标。
@@ -120,6 +121,14 @@ const SECTIONS: {id: Exclude<Section, PluginPage['id']>; label: string; icon: Re
             <rect x="1.7" y="2.9" width="12.6" height="10.2" rx="1.6" stroke="currentColor" strokeWidth="1.3" />
             <path d="M4.6 6.4l2 1.6-2 1.6M8.4 10h3" stroke="currentColor" strokeWidth="1.3"
                 strokeLinecap="round" strokeLinejoin="round" />
+        </>)
+    },
+    {
+        id: 'client',
+        label: tm('客户端设置'),
+        icon: icon(<>
+            <rect x="1.8" y="2.4" width="12.4" height="8.8" rx="1.5" stroke="currentColor" strokeWidth="1.3" />
+            <path d="M5.5 13.6h5M8 11.2v2.4" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
         </>)
     },
     {
@@ -270,9 +279,13 @@ const SettingsDialog: React.FC<{onClose: () => void; initialSection?: Section}> 
     const currentThemeDoc = useThemes().current;
     const [section, setSection] = useState<Section>(initialSection ?? 'general');
     const pluginPages = usePluginPages();
+    const isDesktopClient = Boolean(clientBridge());
+    const visibleSections = isDesktopClient
+        ? SECTIONS
+        : SECTIONS.filter(item => item.id !== 'client');
     // 正看着的那个插件被关掉了：回到「插件」
     const current: Section = section.startsWith('plugin:') && !pluginPages.some(page => page.id === section) ?
-        'plugins' : section;
+        'plugins' : (section === 'client' && !isDesktopClient ? 'general' : section);
     // 全局搜索：有字时右边把所有分节叠起来按行筛（ui/settingsSearch.ts），左栏写每节剩几行
     const [query, setQuery] = useState('');
     const [paneEl, setPaneEl] = useState<HTMLDivElement | null>(null);
@@ -339,7 +352,7 @@ const SettingsDialog: React.FC<{onClose: () => void; initialSection?: Section}> 
                                 }}
                             />
                         </label>
-                        {SECTIONS.map(item => (
+                        {visibleSections.map(item => (
                             <React.Fragment key={item.id}>
                                 {navItem(item.id, t(item.label), item.icon)}
                                 {/* 照 Gandi 2：注册了设置的插件各占一页，缩进挂在「插件」下面 */}
@@ -919,6 +932,59 @@ const SettingsDialog: React.FC<{onClose: () => void; initialSection?: Section}> 
                             </div>
                         ) : null}
                         {showing('cli') ? <div data-settings-section="cli">{sectionTitle('cli')}<AIPane /></div> : null}
+                        {isDesktopClient && showing('client') ? (
+                            <div data-settings-section="client">
+                                {sectionTitle('client')}
+                                {clientBridge()?.tearOffWindow ? (
+                                    <>
+                                        <div className="settings-group">{t('多窗口')}</div>
+                                        <Row
+                                            label={t('Windows 原生多窗口')}
+                                            hint={t('允许将悬浮窗拖出主窗口作为独立系统窗口显示；关闭后会立即收回已打开的独立子窗口')}
+                                        >
+                                            <Toggle
+                                                on={settings.desktopNativeMultiWindow}
+                                                onChange={on => setSetting('desktopNativeMultiWindow', on)}
+                                            />
+                                        </Row>
+                                        {settings.desktopNativeMultiWindow ? (
+                                            <>
+                                                <Row
+                                                    label={t('是否自动合并')}
+                                                    hint={t('将独立子窗口拖回主窗口区域时自动合并；关闭后在不置顶状态下也不会自动合并，需拖动子窗口标签页合并到主窗口')}
+                                                >
+                                                    <Toggle
+                                                        on={settings.desktopAutoMerge}
+                                                        onChange={on => setSetting('desktopAutoMerge', on)}
+                                                    />
+                                                </Row>
+                                                {settings.desktopAutoMerge ? (
+                                                    <Row
+                                                        label={t('置顶窗口不合并')}
+                                                        hint={t('开启后，已设为始终置顶的独立子窗口拖过主窗口时不自动合并；关闭后置顶窗口也可自动合并')}
+                                                    >
+                                                        <Toggle
+                                                            on={settings.desktopNoMergeWhenPinned}
+                                                            onChange={on => setSetting('desktopNoMergeWhenPinned', on)}
+                                                        />
+                                                    </Row>
+                                                ) : null}
+                                            </>
+                                        ) : null}
+                                    </>
+                                ) : null}
+                                <div className="settings-group">{t('CLI 连接')}</div>
+                                <Row
+                                    label={t('CLI 连接自动检测')}
+                                    hint={t('自动检测本机 CLI 连接与 gandi up 请求；关闭后需在设置的「CLI」分页中手动连接')}
+                                >
+                                    <Toggle
+                                        on={settings.desktopCliAutoDetect}
+                                        onChange={on => setSetting('desktopCliAutoDetect', on)}
+                                    />
+                                </Row>
+                            </div>
+                        ) : null}
                         {showing('keymap') ? <div data-settings-section="keymap">{sectionTitle('keymap')}<KeymapSettings /></div> : null}
                         {showing('debug') ? <div data-settings-section="debug">{sectionTitle('debug')}<DebugSettings onClose={onClose} /></div> : null}
                         {showing('plugins') ? <div data-settings-section="plugins">{sectionTitle('plugins')}<PluginSettings /></div> : null}

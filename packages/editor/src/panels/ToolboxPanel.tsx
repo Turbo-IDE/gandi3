@@ -525,10 +525,10 @@ const ToolboxPanel: React.FC<{
             // was built from then -- a sprite with no costumes yet, or no
             // project at all -- is not what it should be showing.
             window.setTimeout(() => rebuild.current(), 0);
-        }).catch((err: Error) => {
+        }).catch((err: unknown) => {
             console.error('[toolbox] 加载失败', err);
             if (!disposed) {
-                setError(err.message);
+                setError(err instanceof Error ? err.message : String(err));
             }
         });
 

@@ -1,5 +1,6 @@
 import React, {useEffect, useLayoutEffect, useRef, useState} from 'react';
 import {createPortal} from 'react-dom';
+import {getActivePortalDocument} from '@/dock/tearOffBridge';
 
 /**
  * 一块小浮层：标题 + 几个控件，点外面、按 Esc 收起。
@@ -19,6 +20,8 @@ const Popover: React.FC<{
 }> = ({at, title, onClose, children, className}) => {
     const root = useRef<HTMLDivElement>(null);
     const [pos, setPos] = useState<{x: number; y: number} | null>(null);
+    const hostDoc = getActivePortalDocument();
+    const hostWin = hostDoc.defaultView ?? window;
 
     useLayoutEffect(() => {
         const box = root.current?.getBoundingClientRect();
@@ -26,13 +29,13 @@ const Popover: React.FC<{
             return;
         }
         const pad = 8;
-        const up = at.y > window.innerHeight / 2;
+        const up = at.y > hostWin.innerHeight / 2;
         const y = up ? at.y - box.height - 6 : at.y + 6;
         setPos({
-            x: Math.max(pad, Math.min(at.x, window.innerWidth - box.width - pad)),
-            y: Math.max(pad, Math.min(y, window.innerHeight - box.height - pad))
+            x: Math.max(pad, Math.min(at.x, hostWin.innerWidth - box.width - pad)),
+            y: Math.max(pad, Math.min(y, hostWin.innerHeight - box.height - pad))
         });
-    }, [at]);
+    }, [at, hostWin]);
 
     useEffect(() => {
         const onDown = (e: PointerEvent): void => {
@@ -46,18 +49,18 @@ const Popover: React.FC<{
             }
         };
         const onKey = (e: KeyboardEvent): void => {
-            if (e.key === 'Escape' && !document.querySelector('.cp')) {
+            if (e.key === 'Escape' && !hostDoc.querySelector('.cp')) {
                 e.stopPropagation();
                 onClose();
             }
         };
-        window.addEventListener('pointerdown', onDown, true);
-        window.addEventListener('keydown', onKey, true);
+        hostWin.addEventListener('pointerdown', onDown, true);
+        hostWin.addEventListener('keydown', onKey, true);
         return () => {
-            window.removeEventListener('pointerdown', onDown, true);
-            window.removeEventListener('keydown', onKey, true);
+            hostWin.removeEventListener('pointerdown', onDown, true);
+            hostWin.removeEventListener('keydown', onKey, true);
         };
-    }, [onClose]);
+    }, [onClose, hostDoc, hostWin]);
 
     return createPortal(
         <div
@@ -74,7 +77,7 @@ const Popover: React.FC<{
             <div className="p2-pop-head">{title}</div>
             {children}
         </div>,
-        document.body
+        hostDoc.body
     );
 };
 

@@ -11,6 +11,7 @@
  * - 桥拒绝配对时会说原因（pair-error）：码不对就忘掉这个码，已被别的标签占着也停下，都不再自动连。
  */
 import {useSyncExternalStore} from 'react';
+import {getSettings} from '@/settings';
 import {t, tm} from '@/i18n';
 import {toast} from '@/ui/toast';
 import {clientBridge} from '@/client/mode';
@@ -143,6 +144,7 @@ const installDesktopUpPrompt = (): void => {
     if (!desktopCli?.onUpRequest) return;
     desktopUpWatcherInstalled = true;
     desktopCli.onUpRequest(({requestId}) => {
+        if (!getSettings().desktopCliAutoDetect) return;
         if (isSourceReadOnly()) return;
         if (state.phase === 'paired' || state.phase === 'connecting' || state.phase === 'reconnecting') return;
         if (desktopPromptOpen) return;
@@ -577,6 +579,7 @@ export const pairLocalMcp = (pairingCode: string): void => {
 /** 打开编辑器时调一次：记着上次的配对码就悄悄连。 */
 export const resumeLocalMcp = (): void => {
     installDesktopUpPrompt();
+    if (clientBridge()?.desktopCli && !getSettings().desktopCliAutoDetect) return;
     if (state.phase !== 'idle') return;
     if (deviceMode) {auto = true; fromUser = false; void discoverDevice(); return;}
     const saved = rememberedLocalMcpCode();

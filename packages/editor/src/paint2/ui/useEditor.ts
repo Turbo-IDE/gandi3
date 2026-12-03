@@ -63,7 +63,10 @@ import {
     gradientRig
 } from '../render/gradientHandles';
 import {Viewport, toDocument, viewportOf, visibleDocument} from '../render/viewport';
-import {Station, stationAt} from './transfer';
+import {DARK, drawSlice} from '../render/render';
+import {Station, sendCrossEditorPaintDrop, stationAtEvent} from './transfer';
+import {elementsAtScreenPoint} from '@/dock/tearOffBridge';
+import {type DragGhostImage, hideDragGhost, isDragGhostSupported, showDragGhostImage} from '@/dock/dragGhost';
 import {setCopiedShapes} from './editorSync';
 import {Swap, swapDoc, swapPixels} from '../model/replaceColour';
 import {bandTouching, useSnapping} from './canvasPrefs';
@@ -299,6 +302,82 @@ const penCursorOf = (aim: PenAim, drawing: boolean): string => {
 
 
 /** What a drag in progress is doing. */
+const MAX_PAINT_GHOST_DIM = 480;
+
+const rasterizePaintSelection = (
+    doc: Doc,
+    ids: NodeId[],
+    view: Viewport,
+    grabDocPos: Vec,
+    ownerWin: Window
+): DragGhostImage | null => {
+    const nodes = ids
+        .map(id => findNode(doc, id))
+        .filter((n): n is SceneNode => !!n);
+    if (nodes.length === 0) return null;
+    const box = selectionBounds(doc, ids);
+    if (!box || box.width <= 0 || box.height <= 0) return null;
+
+    const zoom = Math.max(0.1, Math.abs(view.matrix.a) || 1);
+    const dpr = Math.max(1, Math.min(2, ownerWin.devicePixelRatio || 1));
+    const padCss = 10;
+    const cssW = Math.max(1, box.width * zoom + padCss * 2);
+    const cssH = Math.max(1, box.height * zoom + padCss * 2);
+
+    let physW = Math.max(1, Math.round(cssW * dpr));
+    let physH = Math.max(1, Math.round(cssH * dpr));
+    let downscale = 1;
+    if (physW > MAX_PAINT_GHOST_DIM || physH > MAX_PAINT_GHOST_DIM) {
+        downscale = Math.min(MAX_PAINT_GHOST_DIM / physW, MAX_PAINT_GHOST_DIM / physH);
+        physW = Math.max(1, Math.round(physW * downscale));
+        physH = Math.max(1, Math.round(physH * downscale));
+    }
+
+    const canvas = document.createElement('canvas');
+    canvas.width = physW;
+    canvas.height = physH;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return null;
+
+    const s = zoom * downscale;
+    const padScaled = padCss * downscale;
+    const miniView = viewportOf({
+        a: s, b: 0, c: 0, d: s,
+        e: padScaled - box.x * s,
+        f: padScaled - box.y * s
+    });
+    const miniDoc: Doc = {...doc, children: nodes};
+
+    ctx.globalAlpha = 0.92;
+    drawSlice(ctx, {
+        doc: miniDoc,
+        view: miniView,
+        width: physW,
+        height: physH,
+        ratio: dpr,
+        theme: DARK,
+        showGrid: false,
+        showOrigin: false
+    }, 0, nodes.length, {base: false, top: false});
+
+    let imageData: ImageData;
+    try {
+        imageData = ctx.getImageData(0, 0, physW, physH);
+    } catch {
+        return null;
+    }
+
+    const grabCssX = Math.max(0, Math.min(cssW * downscale, (grabDocPos.x - box.x) * s + padScaled));
+    const grabCssY = Math.max(0, Math.min(cssH * downscale, (grabDocPos.y - box.y) * s + padScaled));
+    return {
+        rgba: new Uint8Array(imageData.data.buffer, imageData.data.byteOffset, imageData.data.byteLength),
+        width: physW,
+        height: physH,
+        grabX: grabCssX * dpr,
+        grabY: grabCssY * dpr
+    };
+};
+
 type Drag =
     | {kind: 'none'}
     | {kind: 'move'; from: Vec; base: Doc; moved: boolean;
@@ -312,7 +391,9 @@ type Drag =
         copy?: boolean;
         original?: {doc: Doc; selection: NodeId[]};
         /* 已经拖到别的画板上去了：现在归谁、在那边叫什么名字。见 transfer.ts。 */
-        away?: {station: Station; ids: NodeId[]}}
+        away?: {station: Station; ids: NodeId[]};
+        /* 拖出窗口到桌面空白区域时缓存的透明幽灵图像（null 表示光栅化失败无需重试）。 */
+        ghost?: DragGhostImage | null}
     | {kind: 'scale'; handle: Exclude<HandleId, 'rotate'>; box: Rect; base: Doc}
     | {kind: 'rotate'; from: Vec; box: Rect; base: Doc}
     /* 框选。judge 是这一次的判定：碰到就算，还是必须完全包住。按下那一刻定死，
@@ -3098,12 +3179,14 @@ export const useEditor = (initial?: Doc) => {
              * 自己的文档（东西已经不在这儿了）。指针被按下时就被这张 canvas 捕获了，
              * 所以 pointermove 一直送到这里，可以一直遥控到松手。
              */
-            const here = stationAt(e.clientX, e.clientY);
+            const hit = stationAtEvent(e);
+            const here = hit?.station ?? null;
             const mine = host.current;
-            const page = vec(e.clientX, e.clientY);
+            const page = hit ? vec(hit.x, hit.y) : vec(e.clientX, e.clientY);
 
             if (active.away) {
                 if (here === active.away.station) {
+                    hideDragGhost();
                     active.away.station.move(active.away.ids, page);
                     return;
                 }
@@ -3121,11 +3204,33 @@ export const useEditor = (initial?: Doc) => {
                     .map(id => findNode(latest.current.doc, id))
                     .filter((n): n is SceneNode => !!n);
                 if (taken.length > 0) {
+                    hideDragGhost();
                     // 从这边拿走，preview 而不是 commit：整趟拖动算一步撤销，抬手才记。
                     preview(removeNodes(latest.current.doc, active.ids));
                     setSelection([]);
                     active.away = {station: here, ids: here.take(taken, page)};
                     return;
+                }
+            }
+
+            if (active.moved && isDragGhostSupported() && Number.isFinite(e.screenX) && Number.isFinite(e.screenY)) {
+                const hitWin = elementsAtScreenPoint(e.screenX, e.screenY);
+                const myDoc = mine?.ownerDocument ?? document;
+                if (!hitWin || hitWin.doc !== myDoc) {
+                    if (active.ghost === undefined) {
+                        active.ghost = rasterizePaintSelection(
+                            active.base,
+                            active.ids,
+                            latest.current.view,
+                            active.from,
+                            myDoc.defaultView ?? window
+                        );
+                    }
+                    if (active.ghost) {
+                        showDragGhostImage(active.ghost);
+                    }
+                } else {
+                    hideDragGhost();
                 }
             }
 
@@ -3658,6 +3763,7 @@ export const useEditor = (initial?: Doc) => {
             break;
         }
         case 'move':
+            hideDragGhost();
             /*
              * 落在别的画板上了：两边各记一步。
              *
@@ -3673,6 +3779,22 @@ export const useEditor = (initial?: Doc) => {
             }
             // A click that never moved is a selection, not an edit.
             if (active.moved) {
+                // 若松手位置已完全离开当前编辑器的所有窗口（例如拖到了另一个独立打开的编辑器窗口上），
+                // 将所选图形跨编辑器发送给目标画板，并把源画板恢复为拖动前状态。
+                if (
+                    Number.isFinite(e.screenX) &&
+                    Number.isFinite(e.screenY) &&
+                    !elementsAtScreenPoint(e.screenX, e.screenY)
+                ) {
+                    const taken = active.ids
+                        .map(id => findNode(active.base, id))
+                        .filter((n): n is SceneNode => !!n);
+                    if (taken.length > 0 && sendCrossEditorPaintDrop(taken, e.screenX, e.screenY)) {
+                        setDocState(active.original?.doc ?? active.base);
+                        if (active.original) setSelection(active.original.selection);
+                        break;
+                    }
+                }
                 undoStack.current.push(active.original ?? {doc: active.base, selection: latest.current.selection});
                 redoStack.current.length = 0;
             } else if (active.untoggle) {
@@ -3834,6 +3956,7 @@ export const useEditor = (initial?: Doc) => {
             setSelection([]);
             break;
         case 'move':
+            hideDragGhost();
             setDocState(active.original?.doc ?? active.base);
             if (active.original) setSelection(active.original.selection);
             break;

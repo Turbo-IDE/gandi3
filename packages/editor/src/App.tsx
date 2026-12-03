@@ -90,6 +90,7 @@ import SearchPalette, {openSearch} from '@/search/SearchPalette';
 import ReplacePanel from '@/search/replace/ReplacePanel';
 import QuickAdd from '@/quickadd/QuickAdd';
 import LayoutShortcuts from '@/dock/LayoutShortcuts';
+import {setTearOffAppReady} from '@/dock/tearOff';
 import {installKeymap, isMac} from '@/ui/keymap';
 import {isModuleName, moduleName} from '@/vm/sprites';
 import {useSettings} from '@/settings';
@@ -287,6 +288,9 @@ const App: React.FC = () => {
     // 宿主要交作品过来：第一帧就盖加载界面，直到作品装好或宿主说失败。
     const hostPhase = useSyncExternalStore(hostLoad.subscribe, hostLoad.get);
     useEffect(() => hostLoad.attach(), []);
+    useEffect(() => {
+        setTearOffAppReady(!loading && hostPhase.phase === 'idle');
+    }, [loading, hostPhase.phase]);
     // 断点标记常驻，不依赖调试面板开着。
     useEffect(() => installBreakpointMarks(), []);
     const [title, setTitle] = useState(() => clientBridge()?.initialTitle || pageTitle || i18nT('未命名作品'));

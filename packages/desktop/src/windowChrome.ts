@@ -8,6 +8,7 @@
  * 编辑器起来以后，hostBootstrap 调 {@link setWindowChromeLabels} 换成当前语言的提示文字。
  * 挂载是幂等的：多次调用只会有一份。
  */
+import {invoke} from '@tauri-apps/api/core';
 import {getCurrentWindow} from '@tauri-apps/api/window';
 
 const ICON_MINIMIZE = '<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2 6h8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>';
@@ -180,14 +181,15 @@ export const installWindowChrome = (): void => {
         if (event.clientY < 0 || event.clientY >= topBarHeight()) return;
         const target = event.target as HTMLElement | null;
         if (target?.closest(NON_DRAG_SELECTOR)) return;
-        // 不让按下穿到底下的遮罩（比如设置弹窗点背景就关）。
-        event.preventDefault();
+        // 注意：单击拖动时不要 preventDefault()，否则主窗口刚从独立子窗口切回焦点时
+        // WebView2 不会完成前台激活，会导致 Windows 上 startDragging() 静默失效。
         event.stopPropagation();
         suppressClickUntil = performance.now() + 450;
         if (event.detail === 2) {
+            event.preventDefault();
             toggleMaximize();
         } else {
-            void appWindow.startDragging().catch(() => undefined);
+            void invoke('start_window_drag').catch(() => appWindow.startDragging().catch(() => undefined));
         }
     }, true);
 

@@ -18,6 +18,9 @@ import TargetHighlight from '@/stage/TargetHighlight';
 import {StageOverlay} from '@/engine/StageOverlay';
 import {useFloatMode} from '@/dock/floatMode';
 import {useDock} from '@/dock/DockContext';
+import {
+    getDetachedSessionForPanel, setDetachedFullscreen, shouldPreserveFloatSize, useTearOffVersion
+} from '@/dock/tearOff';
 import {pointerHeld} from '@/blocks/dragState';
 import {createSpriteFrom} from '@/library/library';
 import {hasLibraryType, libEntryIdsOf, newSpriteHint, readLibraryDrop} from '@/library/dnd';
@@ -75,6 +78,9 @@ const StagePanel: React.FC = () => {
     const stage = useStageSize();
     const settings = useSettings();
     const [fullscreen, setFullscreen] = useState(false);
+    useTearOffVersion();
+    const detachedStage = getDetachedSessionForPanel('stage');
+    const isFullscreen = detachedStage ? detachedStage.fullscreen : fullscreen;
     const wasFullscreen = useRef(false);
     /*
      * 缩成小窗时只留画面，那排按钮不画（见 dock/floatMode.ts）。
@@ -84,7 +90,7 @@ const StagePanel: React.FC = () => {
      * 算在这儿而不是渲染的地方：下面量尺寸那段要拿它当依赖 —— 少了这排 47px
      * 高的按钮，画面能占的地方就变了，而这件事是 React 在这次提交里就知道的。
      */
-    const mini = useFloatMode() === 'mini' && !fullscreen;
+    const mini = useFloatMode() === 'mini' && !isFullscreen;
     const [crossfade, setCrossfade] = useState<Crossfade | null>(null);
     /** 资源库的一张图正拖在舞台上：浮标「用「X」新建角色」亮着（存的是浮标文案）。 */
     const [libOver, setLibOver] = useState<string | null>(null);
@@ -150,15 +156,16 @@ const StagePanel: React.FC = () => {
      * 量到的还是被浮窗关住的那块，画布按浮窗大小定下来，要等 ResizeObserver 再量一次才对。
      */
     useLayoutEffect(() => {
-        setStageFullscreen(fullscreen);
-        if (!fullscreen) {
+        setStageFullscreen(isFullscreen);
+        if (!isFullscreen) {
             return;
         }
         /*
          * 全屏是在玩作品，键盘归作品：进来时把焦点放回页面本身。焦点留在别处（刚点过
          * 的按钮、角色列表、搜索框）的话，按键落在那个元素上，舞台的键盘收不到。
          */
-        (document.activeElement as HTMLElement | null)?.blur?.();
+        const targetWin = detachedStage && !detachedStage.popup.closed ? detachedStage.popup : window;
+        (targetWin.document.activeElement as HTMLElement | null)?.blur?.();
         /*
          * 积木上正开着的输入框、下拉和旁边的推荐浮层挂在 document 上，会盖在全屏舞台
          * 上面。按正常路径提交并收掉。
@@ -171,18 +178,28 @@ const StagePanel: React.FC = () => {
         blockly?.DropDownDiv?.hideWithoutAnimation?.();
         const onKey = (e: KeyboardEvent): void => {
             if (e.key === 'Escape') {
-                setFullscreen(false);
+                if (detachedStage) {
+                    setDetachedFullscreen(detachedStage.windowId, false);
+                } else {
+                    setFullscreen(false);
+                }
             }
         };
-        window.addEventListener('keydown', onKey);
-        return () => window.removeEventListener('keydown', onKey);
-    }, [fullscreen]);
+        targetWin.addEventListener('keydown', onKey);
+        return () => targetWin.removeEventListener('keydown', onKey);
+    }, [isFullscreen, detachedStage]);
 
     // Leaving the mode behind on the way out matters: the stage's input asks it
     // whether a sprite may be dragged.
     useEffect(() => () => setStageFullscreen(false), []);
 
-    const toggleFullscreen = (): void => setFullscreen(on => !on);
+    const toggleFullscreen = (): void => {
+        if (detachedStage) {
+            setDetachedFullscreen(detachedStage.windowId, !detachedStage.fullscreen);
+            return;
+        }
+        setFullscreen(on => !on);
+    };
 
     /*
      * The stage's shape follows the project, and the setting follows the stage.
@@ -282,6 +299,40 @@ const StagePanel: React.FC = () => {
             engine.start();
         }
     });
+
+    // 舞台在主窗口与独立子窗口之间跨文档迁移时，canvas.parentNode 未变，mountStage 不会重绘，
+    // 但 WebView2 跨文档合成器会清空 WebGL 帧缓冲（preserveDrawingBuffer: false）。
+    // 切换后立即补画一帧，并在目标窗口下一帧再补画一次，避免暂停状态下画面消失。
+    const detachedToken = detachedStage?.token ?? null;
+    useEffect(() => {
+        if (!stack.current || inPip || leased) {
+            return undefined;
+        }
+        const redraw = (): void => {
+            try {
+                const r = engine.vm.renderer as {dirty?: boolean; draw?: () => void} | undefined;
+                if (r) {
+                    // RenderWebGL.draw() 在 dirty 为 false 时会直接早退；跨文档迁移清空了
+                    // WebGL swapchain，必须显式标脏才会真正重画这一帧。
+                    r.dirty = true;
+                    r.draw?.();
+                }
+            } catch {
+                // ignore
+            }
+        };
+        redraw();
+        const targetWin = stack.current.ownerDocument?.defaultView ?? window;
+        let raf2 = 0;
+        const raf1 = targetWin.requestAnimationFrame(() => {
+            redraw();
+            raf2 = targetWin.requestAnimationFrame(redraw);
+        });
+        return () => {
+            targetWin.cancelAnimationFrame(raf1);
+            if (raf2) targetWin.cancelAnimationFrame(raf2);
+        };
+    }, [detachedToken, inPip, leased]);
 
     /*
      * 画面的大小和窗口的大小要在**同一帧**里定下来。
@@ -482,8 +533,12 @@ const StagePanel: React.FC = () => {
             if (!frame || !win) {
                 return;
             }
-            // 小窗、收起、贴边（几何归 CSS 管）、和别的面板合成页签的窗口：都不动
-            if (frame.matches('.is-mini, .is-snapped, .is-leaving, .is-carried, .has-tabs')) {
+            // 小窗、收起、贴边（几何归 CSS 管）、独立子窗口、和别的面板合成页签的窗口：都不动；
+            // 在独立子窗口里手动改过尺寸的窗口合并回主窗口后也保留原尺寸，不自动裁掉留白。
+            if (
+                frame.matches('.is-mini, .is-snapped, .is-leaving, .is-carried, .has-tabs, .is-tearoff') ||
+                shouldPreserveFloatSize(win.id)
+            ) {
                 return;
             }
             // 手还按着（正在拖窗口边、拖标题栏），或者形态过渡还没走完（从小窗回来）：等一会儿再看
@@ -630,7 +685,7 @@ const StagePanel: React.FC = () => {
 
     return (
         <div
-            className={`stage-panel${fullscreen ? ' is-fullscreen' : ''}${mini ? ' is-mini' : ''}`}
+            className={`stage-panel${!detachedStage && fullscreen ? ' is-fullscreen' : ''}${mini ? ' is-mini' : ''}`}
             ref={panel}
         >
             {mini ? null : <div className="stage-toolbar">
@@ -647,7 +702,7 @@ const StagePanel: React.FC = () => {
                         engine.setCompiled(next);
                         setCompiled(next);
                     }}
-                    fullscreen={fullscreen}
+                    fullscreen={isFullscreen}
                     onFullscreen={toggleFullscreen}
                     mouse={settings.mousePosition}
                 />
@@ -700,7 +755,7 @@ const StagePanel: React.FC = () => {
                     }}
                 >
                     {/* 全屏是在玩作品，监视器跟原版一样不能拖、不能改列表、没有右键菜单（滑杆照样能拖）。 */}
-                    <MonitorLayer scale={scale} readOnly={fullscreen} />
+                    <MonitorLayer scale={scale} readOnly={isFullscreen} />
                     {/* 引擎扩展的辅助线（碰撞体、光照半径、挂点），运行时自动不画。 */}
                     <StageOverlay scale={scale} />
                     {/* 角色栏点选角色时，舞台上它的位置闪一下框。 */}

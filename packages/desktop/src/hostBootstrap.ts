@@ -19,6 +19,9 @@ import type {
     HostDesktopCliConnection,
     HostDesktopCliShimStatus,
     HostProjectLoadState,
+    HostTearOffDragEnd,
+    HostTearOffPlacement,
+    HostTearOffWindow,
     LeaveGuardDocument
 } from '@/client/mode';
 import {askChoice} from '@/ui/askChoice';
@@ -165,6 +168,266 @@ export const installHost = async (): Promise<void> => {
         for (const fn of [...upRequestListeners]) fn(req);
     });
 
+    // Windows 独立悬浮子窗口（Tear-off Window）宿主桥接
+    const tearOffReadyResolvers = new Map<string, () => void>();
+    const tearOffLiveMergeListeners = new Set<(payload: {token: string; relX: number; relY: number; width: number; height: number}) => void>();
+    const tearOffLiveMoveListeners = new Set<(payload: {token: string; relX: number; relY: number}) => void>();
+    const tearOffLiveDetachListeners = new Set<(payload: {token: string}) => void>();
+    const tearOffEndListeners = new Set<(payload: HostTearOffDragEnd) => void>();
+    const tearOffCloseListeners = new Set<(payload: {token: string}) => void>();
+    const tearOffResizeListeners = new Set<(payload: {token: string; width: number; height: number}) => void>();
+    const tearOffMaximizedListeners = new Set<(payload: {token: string; maximized: boolean}) => void>();
+    const tearOffFullscreenListeners = new Set<(payload: {token: string; fullscreen: boolean}) => void>();
+    const dragGhostReleaseListeners = new Set<(payload: {physX: number; physY: number}) => void>();
+    const crossEditorDropListeners = new Set<(payload: {
+        sourceLabel: string;
+        dropId: string;
+        kind: 'blocks' | 'paint';
+        payload: string;
+        screenX: number;
+        screenY: number;
+    }) => void>();
+    const crossEditorDropAckListeners = new Set<(payload: {
+        dropId: string;
+        action: 'delete';
+    }) => void>();
+    let tearOffCounter = 0;
+
+    const platform = detectPlatform();
+    let tearOffWindow: HostTearOffWindow | undefined;
+    if (platform === 'windows') {
+        void listen<{token: string}>('gandi://tearoff-ready', event => {
+            const tok = event.payload?.token;
+            if (!tok) return;
+            const resolve = tearOffReadyResolvers.get(tok);
+            if (resolve) {
+                tearOffReadyResolvers.delete(tok);
+                resolve();
+            }
+        });
+        void listen<{token: string; relX: number; relY: number; width: number; height: number}>('gandi://tearoff-live-merge', event => {
+            if (!event.payload?.token) return;
+            for (const fn of [...tearOffLiveMergeListeners]) fn(event.payload);
+        });
+        void listen<{token: string; relX: number; relY: number}>('gandi://tearoff-live-move', event => {
+            if (!event.payload?.token) return;
+            for (const fn of [...tearOffLiveMoveListeners]) fn(event.payload);
+        });
+        void listen<{token: string}>('gandi://tearoff-live-detach', event => {
+            if (!event.payload?.token) return;
+            for (const fn of [...tearOffLiveDetachListeners]) fn(event.payload);
+        });
+        void listen<HostTearOffDragEnd>('gandi://tearoff-drag-end', event => {
+            if (!event.payload?.token) return;
+            for (const fn of [...tearOffEndListeners]) fn(event.payload);
+        });
+        void listen<{token: string}>('gandi://tearoff-close-request', event => {
+            if (!event.payload?.token) return;
+            for (const fn of [...tearOffCloseListeners]) fn(event.payload);
+        });
+        void listen<{token: string; width: number; height: number}>('gandi://tearoff-resized', event => {
+            if (!event.payload?.token) return;
+            for (const fn of [...tearOffResizeListeners]) fn(event.payload);
+        });
+        void listen<{token: string; maximized: boolean}>('gandi://tearoff-maximized', event => {
+            if (!event.payload?.token) return;
+            for (const fn of [...tearOffMaximizedListeners]) fn(event.payload);
+        });
+        void listen<{token: string; fullscreen: boolean}>('gandi://tearoff-fullscreen', event => {
+            if (!event.payload?.token) return;
+            for (const fn of [...tearOffFullscreenListeners]) fn(event.payload);
+        });
+        void listen('gandi://tearoff-reload-request', () => {
+            window.location.reload();
+        });
+        void listen<{physX: number; physY: number}>('gandi://drag-ghost-release', event => {
+            if (!event.payload) return;
+            for (const fn of [...dragGhostReleaseListeners]) fn(event.payload);
+        });
+        void listen<{
+            sourceLabel: string;
+            dropId: string;
+            kind: 'blocks' | 'paint';
+            payload: string;
+            screenX: number;
+            screenY: number;
+        }>(
+            'gandi://cross-editor-drop',
+            event => {
+                if (!event.payload) return;
+                for (const fn of [...crossEditorDropListeners]) fn(event.payload);
+            }
+        );
+        void listen<{dropId: string; action: 'delete'}>(
+            'gandi://cross-editor-drop-ack',
+            event => {
+                if (!event.payload) return;
+                for (const fn of [...crossEditorDropAckListeners]) fn(event.payload);
+            }
+        );
+
+        tearOffWindow = {
+            async allocate() {
+                const token = `tw-${Date.now().toString(36)}-${++tearOffCounter}`;
+                const ready = new Promise<void>((resolve, reject) => {
+                    const timer = window.setTimeout(() => {
+                        tearOffReadyResolvers.delete(token);
+                        reject(new Error('tearoff window ready timeout'));
+                    }, 5000);
+                    tearOffReadyResolvers.set(token, () => {
+                        window.clearTimeout(timer);
+                        resolve();
+                    });
+                });
+                const popup = window.open('about:blank', `gandi-tearoff:${token}`, 'width=480,height=360');
+                if (!popup) {
+                    tearOffReadyResolvers.delete(token);
+                    throw new Error('window.open returned null for tearoff window');
+                }
+                await ready;
+                return {token, win: popup};
+            },
+            showAndDrag({token, title, width, height, grabX, grabY, alwaysOnTop}) {
+                return invoke<void>('tearoff_show_and_drag', {
+                    token,
+                    title,
+                    width,
+                    height,
+                    grabX,
+                    grabY,
+                    alwaysOnTop
+                });
+            },
+            showAt({token, title, screenX, screenY, width, height, alwaysOnTop, maximized}) {
+                return invoke<HostTearOffPlacement>('tearoff_show_at', {
+                    token,
+                    title,
+                    screenX,
+                    screenY,
+                    width,
+                    height,
+                    alwaysOnTop,
+                    maximized
+                });
+            },
+            markReloading(entries) {
+                return invoke<void>('tearoff_mark_reloading', {entries});
+            },
+            swapIntoReloading({windowId, newToken, title}) {
+                return invoke<HostTearOffPlacement | null>('tearoff_swap_into_reloading', {
+                    windowId,
+                    newToken,
+                    title
+                });
+            },
+            cleanupReloading() {
+                return invoke<void>('tearoff_cleanup_reloading');
+            },
+            destroyAll() {
+                return invoke<void>('tearoff_destroy_all');
+            },
+            beginDrag({token, grabX, grabY}) {
+                return invoke<void>('tearoff_begin_drag', {token, grabX, grabY});
+            },
+            beginResize(token, edge) {
+                return invoke<void>('tearoff_begin_resize', {token, edge});
+            },
+            minimize(token) {
+                return invoke<void>('tearoff_minimize', {token});
+            },
+            toggleMaximize(token) {
+                return invoke<boolean>('tearoff_toggle_maximize', {token});
+            },
+            setFullscreen(token, fullscreen) {
+                return invoke<void>('tearoff_set_fullscreen', {token, fullscreen});
+            },
+            setAlwaysOnTop(token, alwaysOnTop) {
+                return invoke<void>('tearoff_set_always_on_top', {token, alwaysOnTop});
+            },
+            setMergePolicy({autoMerge, noMergeWhenPinned}) {
+                return invoke<void>('tearoff_set_merge_policy', {autoMerge, noMergeWhenPinned});
+            },
+            hide(token) {
+                return invoke<void>('tearoff_hide', {token});
+            },
+            destroy(token) {
+                return invoke<void>('tearoff_destroy', {token});
+            },
+            onLiveMerge(handler) {
+                tearOffLiveMergeListeners.add(handler);
+                return () => { tearOffLiveMergeListeners.delete(handler); };
+            },
+            onLiveMove(handler) {
+                tearOffLiveMoveListeners.add(handler);
+                return () => { tearOffLiveMoveListeners.delete(handler); };
+            },
+            onLiveDetach(handler) {
+                tearOffLiveDetachListeners.add(handler);
+                return () => { tearOffLiveDetachListeners.delete(handler); };
+            },
+            onDragEnd(handler) {
+                tearOffEndListeners.add(handler);
+                return () => { tearOffEndListeners.delete(handler); };
+            },
+            onCloseRequest(handler) {
+                tearOffCloseListeners.add(handler);
+                return () => { tearOffCloseListeners.delete(handler); };
+            },
+            onResized(handler) {
+                tearOffResizeListeners.add(handler);
+                return () => { tearOffResizeListeners.delete(handler); };
+            },
+            onMaximizedChanged(handler) {
+                tearOffMaximizedListeners.add(handler);
+                return () => { tearOffMaximizedListeners.delete(handler); };
+            },
+            onFullscreenChanged(handler) {
+                tearOffFullscreenListeners.add(handler);
+                return () => { tearOffFullscreenListeners.delete(handler); };
+            },
+            showDragGhost({rgba, width, height, grabX, grabY}) {
+                return invoke<void>('drag_ghost_show', {
+                    rgba: Array.from(rgba),
+                    width,
+                    height,
+                    grabX,
+                    grabY
+                });
+            },
+            hideDragGhost() {
+                return invoke<void>('drag_ghost_hide');
+            },
+            onDragGhostRelease(handler) {
+                dragGhostReleaseListeners.add(handler);
+                return () => { dragGhostReleaseListeners.delete(handler); };
+            },
+            sendCrossEditorDrop({dropId, kind, payload, screenX, screenY}) {
+                return invoke<void>('cross_editor_drop', {
+                    dropId: dropId ?? '',
+                    kind,
+                    payload,
+                    screenX,
+                    screenY
+                });
+            },
+            onCrossEditorDrop(handler) {
+                crossEditorDropListeners.add(handler);
+                return () => { crossEditorDropListeners.delete(handler); };
+            },
+            ackCrossEditorDrop({targetLabel, dropId, action}) {
+                return invoke<void>('cross_editor_drop_ack', {
+                    targetLabel,
+                    dropId,
+                    action
+                });
+            },
+            onCrossEditorDropAck(handler) {
+                crossEditorDropAckListeners.add(handler);
+                return () => { crossEditorDropAckListeners.delete(handler); };
+            }
+        };
+    }
+
     // 拦截页面内 <a target="_blank" href="http(s)://..."> 外链，转交系统默认浏览器打开
     document.addEventListener('click', event => {
         const target = event.target as HTMLElement | null;
@@ -222,11 +485,16 @@ export const installHost = async (): Promise<void> => {
         },
 
         provideSnapshot(take) {
-            // 新建项目首次初始化完成后，自动把空白工程与首帧封面落盘到目标 .sb3，让项目管理器立即可见
+            // 新建项目首次初始化完成后，走编辑器的正式保存流程把空白工程与首帧封面落盘到目标 .sb3，
+            // 同时同步清除未保存（dirty）标记，使首次打开即为「已保存」状态。
             if (pendingNewSavePath) {
                 const target = pendingNewSavePath;
                 pendingNewSavePath = null;
                 window.setTimeout(() => {
+                    if (currentLeaveDoc) {
+                        void currentLeaveDoc.save().catch(() => undefined);
+                        return;
+                    }
                     void take().then(async snap => {
                         await invoke('write_file_atomic', {
                             path: target,
@@ -361,6 +629,7 @@ export const installHost = async (): Promise<void> => {
         },
 
         windowControls,
+        ...(tearOffWindow ? {tearOffWindow} : {}),
 
         desktopCli: {
             bundled: true,

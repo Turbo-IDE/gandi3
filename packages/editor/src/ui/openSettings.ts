@@ -6,7 +6,7 @@
  * App 听见了自己开。
  */
 
-type Section = 'general' | 'project' | 'keymap' | 'debug' | 'plugins' | 'cli' | 'about' | `plugin:${string}`;
+type Section = 'general' | 'client' | 'project' | 'keymap' | 'debug' | 'plugins' | 'cli' | 'about' | `plugin:${string}`;
 
 const listeners = new Set<(section?: Section) => void>();
 

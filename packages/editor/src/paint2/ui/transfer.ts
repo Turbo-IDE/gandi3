@@ -1,5 +1,7 @@
-import {NodeId, SceneNode} from '../model/doc';
+import {NodeId, RasterNode, SceneNode} from '../model/doc';
 import type {Vec} from '../model/geom';
+import {clientBridge} from '@/client/mode';
+import {elementsAtScreenPoint, hasActiveTearOffWindows} from '@/dock/tearOffBridge';
 
 /**
  * 跨画板拖动：把图形从一块画板拖到另一块。
@@ -33,8 +35,112 @@ export interface Station {
 }
 
 const stations = new Set<Station>();
+let crossEditorSubscribed = false;
+
+const rasterToDataUrl = (node: RasterNode): string | null => {
+    if (node.source?.dataURI) return node.source.dataURI;
+    try {
+        const c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(node.width));
+        c.height = Math.max(1, Math.round(node.height));
+        const ctx = c.getContext('2d');
+        if (!ctx) return null;
+        ctx.drawImage(node.image, 0, 0, c.width, c.height);
+        return c.toDataURL('image/png');
+    } catch {
+        return null;
+    }
+};
+
+const serializeNode = (node: SceneNode): unknown => {
+    if (node.kind === 'group') {
+        return {...node, children: node.children.map(serializeNode)};
+    }
+    if (node.kind === 'raster') {
+        const dataURI = rasterToDataUrl(node);
+        const {image: _img, media: _media, ...rest} = node;
+        return {...rest, __rasterDataUrl: dataURI};
+    }
+    return node;
+};
+
+const loadImageFromUrl = (url: string): Promise<HTMLImageElement | null> =>
+    new Promise(resolve => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => resolve(null);
+        img.src = url;
+    });
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const deserializeNode = async (raw: any): Promise<SceneNode | null> => {
+    if (!raw || typeof raw !== 'object') return null;
+    if (raw.kind === 'group' && Array.isArray(raw.children)) {
+        const children = (await Promise.all(raw.children.map(deserializeNode)))
+            .filter((n): n is SceneNode => Boolean(n));
+        return {...raw, children} as SceneNode;
+    }
+    if (raw.kind === 'raster') {
+        const url = typeof raw.__rasterDataUrl === 'string' ? raw.__rasterDataUrl : raw.source?.dataURI;
+        if (!url) return null;
+        const img = await loadImageFromUrl(url);
+        if (!img) return null;
+        const {__rasterDataUrl: _u, ...rest} = raw;
+        return {...rest, image: img, source: {dataURI: url}} as RasterNode;
+    }
+    return raw as SceneNode;
+};
+
+const ensureCrossEditorPaintReceiver = (): void => {
+    if (crossEditorSubscribed) return;
+    const host = clientBridge()?.tearOffWindow;
+    if (!host?.onCrossEditorDrop) return;
+    crossEditorSubscribed = true;
+    host.onCrossEditorDrop(({kind, payload, screenX, screenY}) => {
+        if (kind !== 'paint' || !payload || stations.size === 0) return;
+        const hit = elementsAtScreenPoint(screenX, screenY);
+        if (!hit || hit.elements.length === 0) return;
+        const top = hit.elements[0];
+        let targetStation: Station | null = null;
+        for (const station of stations) {
+            if (station.host.ownerDocument === hit.doc && station.host.contains(top)) {
+                targetStation = station;
+                break;
+            }
+        }
+        if (!targetStation) return;
+        void (async () => {
+            try {
+                const parsed = JSON.parse(payload);
+                if (!Array.isArray(parsed)) return;
+                const nodes = (await Promise.all(parsed.map(deserializeNode)))
+                    .filter((n): n is SceneNode => Boolean(n));
+                if (nodes.length === 0) return;
+                const ids = targetStation.take(nodes, {x: hit.x, y: hit.y});
+                targetStation.keep(ids);
+                hit.win.focus?.();
+            } catch (err) {
+                console.warn('[cross-editor-drop] 接收跨编辑器画板组件失败', err);
+            }
+        })();
+    });
+};
+
+/** 将选中的画板组件序列化并通过桌面宿主发送给其他独立编辑器窗口。 */
+export const sendCrossEditorPaintDrop = (nodes: SceneNode[], screenX: number, screenY: number): boolean => {
+    const host = clientBridge()?.tearOffWindow;
+    if (!host?.sendCrossEditorDrop || nodes.length === 0) return false;
+    try {
+        const payload = JSON.stringify(nodes.map(serializeNode));
+        void host.sendCrossEditorDrop({kind: 'paint', payload, screenX, screenY}).catch(() => {});
+        return true;
+    } catch {
+        return false;
+    }
+};
 
 export const register = (station: Station): (() => void) => {
+    ensureCrossEditorPaintReceiver();
     stations.add(station);
     return () => {
         stations.delete(station);
@@ -59,4 +165,27 @@ export const stationAt = (x: number, y: number): Station | null => {
         }
     }
     return null;
+};
+
+/**
+ * 跨窗口版本：按指针事件（含全局 screenX / screenY）命中任意独立子窗口或主窗口内的画板站点，
+ * 同时返回指针在目标画板所在窗口中的本地 client 坐标。
+ */
+export const stationAtEvent = (
+    e: {clientX: number; clientY: number; screenX?: number; screenY?: number}
+): {station: Station; x: number; y: number} | null => {
+    if (hasActiveTearOffWindows() && typeof e.screenX === 'number' && typeof e.screenY === 'number') {
+        const hit = elementsAtScreenPoint(e.screenX, e.screenY);
+        if (hit && hit.elements.length > 0) {
+            const top = hit.elements[0];
+            for (const station of stations) {
+                if (station.host.ownerDocument === hit.doc && station.host.contains(top)) {
+                    return {station, x: hit.x, y: hit.y};
+                }
+            }
+            return null;
+        }
+    }
+    const station = stationAt(e.clientX, e.clientY);
+    return station ? {station, x: e.clientX, y: e.clientY} : null;
 };

@@ -1,5 +1,7 @@
 mod cli;
+mod drag_ghost;
 mod projects;
+mod tearoff;
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -166,12 +168,14 @@ fn spawn_or_focus_editor(
     let win = builder
         .build()
         .map_err(|e| format!("无法打开编辑器窗口: {e}"))?;
+    tearoff::install_on_editor_window(app, &win);
     let _ = win.set_focus();
 
     let app_clone = app.clone();
     let label_clone = label.clone();
     win.on_window_event(move |event| {
         if let WindowEvent::Destroyed = event {
+            tearoff::destroy_all_for_parent(&label_clone);
             let reg = app_clone.state::<WindowRegistry>();
             if let Ok(mut map) = reg.bound_paths.lock() {
                 map.remove(&label_clone);
@@ -193,12 +197,26 @@ fn get_window_launch_spec(
     registry: State<'_, WindowRegistry>,
 ) -> WindowLaunchSpec {
     let label = window.label().to_string();
-    registry
-        .specs
+    if let Some(spec) = registry.specs.lock().ok().and_then(|mut map| map.remove(&label)) {
+        return spec;
+    }
+    // 页面刷新（F5 / Ctrl+R / HMR）时 specs 已被首次启动消费；
+    // 若当前窗口已绑定本地 .sb3 路径，则继续重新打开同一份作品，而不是退回空白新建作品。
+    if let Some(bound_path) = registry
+        .bound_paths
         .lock()
         .ok()
-        .and_then(|mut map| map.remove(&label))
-        .unwrap_or_default()
+        .and_then(|map| map.get(&label).cloned())
+    {
+        if Path::new(&bound_path).is_file() {
+            return WindowLaunchSpec {
+                path: Some(bound_path),
+                new_title: None,
+                target_save_path: None,
+            };
+        }
+    }
+    WindowLaunchSpec::default()
 }
 
 #[tauri::command]
@@ -382,6 +400,123 @@ fn cli_ensure_shim(app: AppHandle, force: bool) -> Result<cli::CliShimStatus, St
     cli::ensure_cli_shim(&app, force)
 }
 
+#[tauri::command]
+fn start_window_drag(window: WebviewWindow) -> Result<(), String> {
+    tearoff::start_native_window_drag(&window)
+}
+
+#[tauri::command]
+fn tearoff_show_and_drag(
+    app: AppHandle,
+    token: String,
+    title: String,
+    width: f64,
+    height: f64,
+    grab_x: f64,
+    grab_y: f64,
+    always_on_top: bool,
+) -> Result<(), String> {
+    tearoff::show_and_drag(&app, token, title, width, height, grab_x, grab_y, always_on_top)
+}
+
+#[tauri::command]
+fn tearoff_show_at(
+    token: String,
+    title: String,
+    screen_x: f64,
+    screen_y: f64,
+    width: f64,
+    height: f64,
+    always_on_top: bool,
+    maximized: bool,
+) -> Result<tearoff::SwappedPlacement, String> {
+    tearoff::show_at(
+        token,
+        title,
+        screen_x,
+        screen_y,
+        width,
+        height,
+        always_on_top,
+        maximized,
+    )
+}
+
+#[tauri::command]
+fn tearoff_destroy_all(window: WebviewWindow) {
+    tearoff::destroy_all_for_parent(window.label());
+}
+
+#[tauri::command]
+fn tearoff_mark_reloading(window: WebviewWindow, entries: Vec<(String, String)>) {
+    tearoff::mark_reloading(window.label(), entries);
+}
+
+#[tauri::command]
+fn tearoff_swap_into_reloading(
+    window: WebviewWindow,
+    window_id: String,
+    new_token: String,
+    title: String,
+) -> Result<Option<tearoff::SwappedPlacement>, String> {
+    tearoff::swap_into_reloading(window.label(), window_id, new_token, title)
+}
+
+#[tauri::command]
+fn tearoff_cleanup_reloading(window: WebviewWindow) {
+    tearoff::cleanup_reloading(window.label());
+}
+
+#[tauri::command]
+fn tearoff_begin_drag(
+    app: AppHandle,
+    token: String,
+    grab_x: f64,
+    grab_y: f64,
+) -> Result<(), String> {
+    tearoff::begin_drag(&app, token, grab_x, grab_y)
+}
+
+#[tauri::command]
+fn tearoff_begin_resize(token: String, edge: String) -> Result<(), String> {
+    tearoff::begin_resize(token, edge)
+}
+
+#[tauri::command]
+fn tearoff_set_always_on_top(token: String, always_on_top: bool) -> Result<(), String> {
+    tearoff::set_always_on_top(token, always_on_top)
+}
+
+#[tauri::command]
+fn tearoff_minimize(token: String) -> Result<(), String> {
+    tearoff::minimize(token)
+}
+
+#[tauri::command]
+fn tearoff_toggle_maximize(token: String) -> Result<bool, String> {
+    tearoff::toggle_maximize(token)
+}
+
+#[tauri::command]
+fn tearoff_set_fullscreen(app: AppHandle, token: String, fullscreen: bool) -> Result<(), String> {
+    tearoff::set_fullscreen(&app, token, fullscreen)
+}
+
+#[tauri::command]
+fn tearoff_set_merge_policy(auto_merge: bool, no_merge_when_pinned: bool) {
+    tearoff::set_merge_policy(auto_merge, no_merge_when_pinned);
+}
+
+#[tauri::command]
+fn tearoff_hide(token: String) -> Result<(), String> {
+    tearoff::hide(token)
+}
+
+#[tauri::command]
+fn tearoff_destroy(token: String) -> Result<(), String> {
+    tearoff::destroy(token)
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let initial_file = find_sb3_arg(std::env::args().skip(1));
@@ -455,6 +590,26 @@ pub fn run() {
             cli_dismiss_up,
             cli_shim_status,
             cli_ensure_shim,
+            start_window_drag,
+            tearoff_show_and_drag,
+            tearoff_show_at,
+            tearoff_destroy_all,
+            tearoff_mark_reloading,
+            tearoff_swap_into_reloading,
+            tearoff_cleanup_reloading,
+            tearoff_begin_drag,
+            tearoff_begin_resize,
+            tearoff_set_always_on_top,
+            tearoff_minimize,
+            tearoff_toggle_maximize,
+            tearoff_set_fullscreen,
+            tearoff_set_merge_policy,
+            tearoff_hide,
+            tearoff_destroy,
+            drag_ghost::drag_ghost_show,
+            drag_ghost::drag_ghost_hide,
+            drag_ghost::cross_editor_drop,
+            drag_ghost::cross_editor_drop_ack,
         ])
         .run(tauri::generate_context!())
         .expect("error while running Gandi 3 desktop application");

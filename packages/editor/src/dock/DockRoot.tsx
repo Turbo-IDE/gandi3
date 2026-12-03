@@ -21,6 +21,11 @@ import {t} from '@/i18n';
 import {floatingMinWidth} from './minSize';
 import {uiPx} from '@/ui/uiScale';
 import {useSettings} from '@/settings';
+import {
+    beginDetachedDrag, beginDetachedResize, cleanupDetachedWindow, getDetachedSession,
+    minimizeDetachedWindow, setTearOffCallbacks, syncTearOffWithLayout, toggleDetachedMini,
+    toggleDetachedPin, toggleMaximizeDetachedWindow, useTearOffAppReady, useTearOffVersion
+} from './tearOff';
 
 /** The eight places a window can be taken hold of to resize it. */
 const EDGES = ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw'] as const;
@@ -110,7 +115,7 @@ const useWindowResize = (
  * stroke, the same rounded corner radius as the window itself.
  */
 const FloatIcon: React.FC<{
-    name: 'dock' | 'maximise' | 'restore' | 'close' | 'pip' | 'hide' | 'expand' | 'popout';
+    name: 'dock' | 'maximise' | 'restore' | 'close' | 'pip' | 'hide' | 'expand' | 'popout' | 'pin' | 'minimize';
 }> = ({name}) => (
     <svg
         viewBox="0 0 12 12"
@@ -176,6 +181,17 @@ const FloatIcon: React.FC<{
                 <path d="M7.2 1.6h3.2v3.2" />
                 <path d="M10.4 1.6L5.8 6.2" />
             </>
+        ) : null}
+        {/* 图钉：始终置顶。 */}
+        {name === 'pin' ? (
+            <>
+                <path d="M4.2 1.8h3.6l-.5 3.1 1.7 1.7v1H3v-1l1.7-1.7-.5-3.1z" />
+                <path d="M6 7.6V11" />
+            </>
+        ) : null}
+        {/* 最小化：底部横线。 */}
+        {name === 'minimize' ? (
+            <path d="M2 6.5h8" strokeWidth="1.5" />
         ) : null}
     </svg>
 );
@@ -726,6 +742,9 @@ const useMorph = (
 const FloatingView: React.FC<{win: FloatingWindow; zRank: number}> = ({win, zRank}) => {
     const dock = useDock();
     const {lockedFloatTitlebar} = useSettings();
+    useTearOffVersion();
+    const detached = getDetachedSession(win.id);
+    const isDetached = Boolean(detached);
     // 跟随窗口预览文件时舞台浮窗按「文件」折叠（presentFloat 读它），变了要重画；装配翻页同理
     useFollowView();
     useRigView();
@@ -737,10 +756,13 @@ const FloatingView: React.FC<{win: FloatingWindow; zRank: number}> = ({win, zRan
     const inserting = dock.drag && floatTarget && floatTarget.before !== undefined
         ? floatTarget.before
         : undefined;
-    // 拖本窗口自己的标签调整顺序或经过本窗口正文时，不把整个浮窗染蓝；拖到标签条时只画插入竖线。
+    // 拖本窗口自己的标签调整顺序或经过本窗口正文时，不把整个浮窗染蓝；
+    // 若是多标签浮窗/子窗口且拖到了左/右/上/下边缘，则允许展示分屏预览。
+    const floatDropZone = floatTarget?.zone ?? 'center';
     const fromThisFloat = dock.drag?.source.kind === 'tab' &&
         dock.drag.panels.every(id => win.panels.includes(id));
-    const merging = !!floatTarget && floatTarget.before === undefined && !fromThisFloat;
+    const canSplitSelf = fromThisFloat && win.panels.length > 1 && floatDropZone !== 'center';
+    const merging = !!floatTarget && floatTarget.before === undefined && (!fromThisFloat || canSplitSelf);
     const carried = dock.drag?.source.kind === 'window' && dock.drag.source.windowId === win.id;
     // Being snapped to an edge is one fact -- the size it had before it was --
     // rather than a flag beside the geometry that could disagree with it.
@@ -753,7 +775,7 @@ const FloatingView: React.FC<{win: FloatingWindow; zRank: number}> = ({win, zRan
      * 免得按家的位置闪一下。
      */
     const shown = presentFloat(dock.layout, win);
-    const mini = shown.mode === 'mini';
+    const mini = isDetached ? Boolean(detached?.mini) : shown.mode === 'mini';
     const kind = shown.context?.kind ?? null;
     const aspect = def?.aspect?.() ?? 4 / 3;
     const corner = useMiniCorner(shown.context?.groupId ?? null, kind, aspect, mini && !shown.rect);
@@ -794,10 +816,10 @@ const FloatingView: React.FC<{win: FloatingWindow; zRank: number}> = ({win, zRan
     const [menu, setMenu] = useState<{x: number; y: number} | null>(null);
     // 搬完松手时浏览器还会补一个 click（指针还在跟着窗口走的小白条上），不能当成「点了一下」。
     const dragged = useRef(false);
-    if (shown.mode === 'hidden' && phase !== 'leave') {
+    if (!isDetached && shown.mode === 'hidden' && phase !== 'leave') {
         return null;
     }
-    const leaving = shown.mode === 'hidden';
+    const leaving = !isDetached && shown.mode === 'hidden';
     const title = def?.title ?? win.active;
     const here = kind ? kindTitle(kind) : '';
     /*
@@ -809,7 +831,7 @@ const FloatingView: React.FC<{win: FloatingWindow; zRank: number}> = ({win, zRan
      */
     const locked = dock.locked;
     const lockedBar = locked && lockedFloatTitlebar;
-    const usePill = locked && !lockedBar && win.panels.length < 2;
+    const usePill = !isDetached && locked && !lockedBar && win.panels.length < 2;
     // 停靠回布局是改摆法，锁着时不行，不列。贴边的窗没有「缩成小窗」和「收起」。
     const pillActions: PillAction[] = [
         ...(kind && !snapped ? [
@@ -872,28 +894,29 @@ const FloatingView: React.FC<{win: FloatingWindow; zRank: number}> = ({win, zRan
         }, dragged);
     };
 
-    return (
+    const view = (
         <div
             ref={frame}
-            className={`dock-float${merging ? ' is-merge-target' : ''}${
+            className={`dock-float${isDetached ? ' is-tearoff' : ''}${
+                detached?.fullscreen ? ' is-tearoff-fullscreen' : ''}${merging ? ' is-merge-target' : ''}${
                 carried ? ' is-carried' : ''}${
                 menu ? ' is-pill-open' : ''}${
-                snapped ? ` is-snapped is-snap-${win.snap ?? 'fill'}` : ''}${
+                !isDetached && snapped ? ` is-snapped is-snap-${win.snap ?? 'fill'}` : ''}${
                 mini ? ' is-mini' : ''}${
                 win.panels.length > 1 ? ' has-tabs' : ''}${
                 lockedBar && !mini ? ' has-titlebar' : ''}${
-                mini && !box ? ' is-unplaced' : ''}${
-                phase === 'morph' ? ' is-morphing' : ''}${
-                phase === 'enter' ? ' is-entering' : ''}${
+                !isDetached && mini && !box ? ' is-unplaced' : ''}${
+                !isDetached && phase === 'morph' ? ' is-morphing' : ''}${
+                !isDetached && phase === 'enter' ? ' is-entering' : ''}${
                 leaving ? ' is-leaving' : ''}`}
             data-window-id={win.id}
-            style={snapped ? {zIndex: 30 + zRank} : {
+            style={isDetached ? undefined : (snapped ? {zIndex: 30 + zRank} : {
                 left: box?.x ?? win.x,
                 top: box?.y ?? win.y,
                 width: box?.width ?? win.width,
                 height: box?.height ?? win.height,
                 zIndex: 30 + zRank
-            }}
+            })}
             /*
              * 置顶推迟到下一拍。
              *
@@ -905,10 +928,10 @@ const FloatingView: React.FC<{win: FloatingWindow; zRank: number}> = ({win, zRan
              *
              * 置顶本来也不急于这一帧，挪到微任务里，等这次事件处理完再说。
              */
-            onPointerDown={() => {
+            onPointerDown={isDetached ? undefined : () => {
                 queueMicrotask(() => dock.raiseFloating(win.id));
             }}
-            onContextMenu={locked && !mini ? e => {
+            onContextMenu={!isDetached && locked && !mini ? e => {
                 // 面板内部已处理右键（如积木工作区、角色栏等）或输入框内保留原生右键，不抢占。
                 if (e.defaultPrevented) {
                     return;
@@ -924,21 +947,14 @@ const FloatingView: React.FC<{win: FloatingWindow; zRank: number}> = ({win, zRan
             <div
                 className="dock-float-head"
                 onPointerDown={e => {
-                    /*
-                     * 这一下按在标题栏上，就只归标题栏。
-                     *
-                     * 不拦的话它会继续往下走，而且浏览器还会照例补一套合成的
-                     * mouse 事件 —— 窗口里装的东西（画布、积木工作区）自己在
-                     * window 上听 pointermove/mousemove，于是「从标题栏按下再
-                     * 划动」被它们当成了框选或者拖动画布：手指明明在标题栏上，
-                     * 动的却是窗口内容。
-                     *
-                     * preventDefault 掐掉合成的 mouse 事件，stopPropagation 挡住
-                     * 继续冒泡。按在标签、按钮上的情况它们自己会先 stopPropagation，
-                     * 走不到这里。
-                     */
                     e.preventDefault();
                     e.stopPropagation();
+                    if (isDetached) {
+                        if (e.button === 0) {
+                            beginDetachedDrag(win.id, e.clientX, e.clientY);
+                        }
+                        return;
+                    }
                     // 贴边的窗没有「搬」：搬就要先还原大小，那是改摆法。
                     if (locked && snapped) {
                         dragged.current = false;
@@ -964,6 +980,14 @@ const FloatingView: React.FC<{win: FloatingWindow; zRank: number}> = ({win, zRan
                     if ((e.target as HTMLElement).closest('.dock-float-btn, .dock-tab')) {
                         return;
                     }
+                    if (isDetached) {
+                        if (mini) {
+                            toggleDetachedMini(win.id);
+                        } else {
+                            toggleMaximizeDetachedWindow(win.id);
+                        }
+                        return;
+                    }
                     if (mini && kind) {
                         dock.setFloatMode(win.id, kind, 'normal');
                         return;
@@ -976,9 +1000,7 @@ const FloatingView: React.FC<{win: FloatingWindow; zRank: number}> = ({win, zRan
             >
                 {mini ? (
                     /*
-                     * 小窗的标题栏：名字、展开、收起。没有标签（小窗只装得下一个
-                     * 面板的画面）、没有停靠 / 最大化 / 关闭 —— 那些先展开再说，
-                     * 小窗的意思就是「只看画面」。
+                     * 小窗的标题栏：名字、展开、收起。独立子窗口小窗时额外保留图钉/最小化/关闭。
                      */
                     <>
                         <span className="dock-float-title">{title}</span>
@@ -987,8 +1009,42 @@ const FloatingView: React.FC<{win: FloatingWindow; zRank: number}> = ({win, zRan
                             className="dock-float-btn"
                             title={t('展开')}
                             onPointerDown={e => e.stopPropagation()}
-                            onClick={() => kind && dock.setFloatMode(win.id, kind, 'normal')}
+                            onClick={() => {
+                                if (isDetached) {
+                                    toggleDetachedMini(win.id);
+                                } else if (kind) {
+                                    dock.setFloatMode(win.id, kind, 'normal');
+                                }
+                            }}
                         ><FloatIcon name="expand" /></button>
+                        {isDetached ? (<>
+                        <button
+                            type="button"
+                            className={`dock-float-btn${detached?.alwaysOnTop ? ' is-pinned' : ''}`}
+                            title={detached?.alwaysOnTop ? t('取消置顶') : t('始终置顶')}
+                            onPointerDown={e => e.stopPropagation()}
+                            onClick={() => toggleDetachedPin(win.id)}
+                        ><FloatIcon name="pin" /></button>
+                        <button
+                            type="button"
+                            className="dock-float-btn"
+                            title={t('最小化')}
+                            onPointerDown={e => e.stopPropagation()}
+                            onClick={() => minimizeDetachedWindow(win.id)}
+                        ><FloatIcon name="minimize" /></button>
+                        <button
+                            type="button"
+                            className="dock-float-btn is-close"
+                            title={t('关闭')}
+                            onPointerDown={e => e.stopPropagation()}
+                            onClick={() => {
+                                cleanupDetachedWindow(win.id);
+                                for (const p of [...win.panels]) {
+                                    dock.close(p);
+                                }
+                            }}
+                        ><FloatIcon name="close" /></button>
+                        </>) : (
                         <button
                             type="button"
                             className="dock-float-btn"
@@ -996,6 +1052,7 @@ const FloatingView: React.FC<{win: FloatingWindow; zRank: number}> = ({win, zRan
                             onPointerDown={e => e.stopPropagation()}
                             onClick={() => kind && dock.setFloatMode(win.id, kind, 'hidden')}
                         ><FloatIcon name="hide" /></button>
+                        )}
                     </>
                 ) : (
                     <>
@@ -1008,6 +1065,8 @@ const FloatingView: React.FC<{win: FloatingWindow; zRank: number}> = ({win, zRan
                                 aria-label={t('窗口菜单')}
                                 aria-haspopup="menu"
                             />
+                        ) : win.layout ? (
+                            <div className="dock-float-title">{def?.title ?? win.active}</div>
                         ) : (
                             <div className="dock-float-tabs">
                                 {win.panels.map(id => (
@@ -1028,7 +1087,41 @@ const FloatingView: React.FC<{win: FloatingWindow; zRank: number}> = ({win, zRan
                           * 收起挨着关闭，两个「让它从眼前消失」的放一起；停靠是「换个地方待着」，夹在中间。
                           * 锁定态下若用户开启「锁定布局时显示浮窗标题栏」，保留小窗、收起与关闭按钮。
                           */}
-                        {!locked ? (<>
+                        {isDetached ? (<>
+                        <button
+                            type="button"
+                            className={`dock-float-btn${detached?.alwaysOnTop ? ' is-pinned' : ''}`}
+                            title={detached?.alwaysOnTop ? t('取消置顶') : t('始终置顶')}
+                            onPointerDown={e => e.stopPropagation()}
+                            onClick={() => toggleDetachedPin(win.id)}
+                        ><FloatIcon name="pin" /></button>
+                        <button
+                            type="button"
+                            className="dock-float-btn"
+                            title={t('最小化')}
+                            onPointerDown={e => e.stopPropagation()}
+                            onClick={() => minimizeDetachedWindow(win.id)}
+                        ><FloatIcon name="minimize" /></button>
+                        <button
+                            type="button"
+                            className="dock-float-btn"
+                            title={detached?.maximized ? t('还原') : t('最大化')}
+                            onPointerDown={e => e.stopPropagation()}
+                            onClick={() => toggleMaximizeDetachedWindow(win.id)}
+                        ><FloatIcon name={detached?.maximized ? 'restore' : 'maximise'} /></button>
+                        <button
+                            type="button"
+                            className="dock-float-btn is-close"
+                            title={t('关闭')}
+                            onPointerDown={e => e.stopPropagation()}
+                            onClick={() => {
+                                cleanupDetachedWindow(win.id);
+                                for (const p of [...win.panels]) {
+                                    dock.close(p);
+                                }
+                            }}
+                        ><FloatIcon name="close" /></button>
+                        </>) : !locked ? (<>
                         {win.panels.length > 1 ? (
                             <button
                                 type="button"
@@ -1132,24 +1225,32 @@ const FloatingView: React.FC<{win: FloatingWindow; zRank: number}> = ({win, zRan
             >
                 {/* 里面的面板问「我是小窗还是普通窗」，从这儿答；见 floatMode.ts。 */}
                 <FloatModeContext.Provider value={mini ? 'mini' : 'normal'}>
-                    {def ? (
+                    {win.layout ? (
+                        <NodeView node={win.layout} />
+                    ) : def ? (
                         <PanelBoundary name={def.title ?? win.active}>{def.render()}</PanelBoundary>
                     ) : <div className="dock-missing">{t('面板 {active} 不存在', {active: win.active})}</div>}
                 </FloatModeContext.Provider>
             </div>
-            {/* 贴边的时候拉不动 —— 系统窗口也是这样，而且这里的边框就是 dock 的
-                边框，拽它只会拽出一个既不是贴边也不是原尺寸的怪状态。 */}
-            {snapped ? null : EDGES.map(edge => (
+            {/* 贴边或独立窗口全屏/最大化时不画缩放热区；独立窗口普通态通过热区触发 Windows 原生 8 向缩放。 */}
+            {snapped || (isDetached && (detached?.maximized || detached?.fullscreen)) ? null : EDGES.map(edge => (
                 <div
                     key={edge}
                     className={`dock-float-grip is-${edge}`}
-                    onPointerDown={resize.from(edge)}
+                    onPointerDown={isDetached ? e => {
+                        if (e.button !== 0) return;
+                        e.preventDefault();
+                        e.stopPropagation();
+                        beginDetachedResize(win.id, edge);
+                    } : resize.from(edge)}
                 />
             ))}
             {menu ? <PillMenu at={menu} actions={pillActions} onClose={() => setMenu(null)} /> : null}
-            {merging ? <div className="dock-dropzone is-center" /> : null}
+            {merging && !win.layout ? <div className={`dock-dropzone is-${floatDropZone}`} /> : null}
         </div>
     );
+
+    return detached ? createPortal(view, detached.container) : view;
 };
 
 /** One tab in a floating window's title bar. */
@@ -1166,6 +1267,7 @@ const FloatTab: React.FC<{windowId: string; panel: PanelId; active: boolean}> =
                     e.stopPropagation();
                     dock.raiseFloating(windowId);
                     dock.activate(panel);
+                    // 拖动标签页始终只拖动标签页本身（跨主窗口与子窗口均可预览合并/分屏，落到桌面空白时再新建独立子窗口）。
                     beginDragOnMove(e, (pointer, offset) => dock.startDrag({
                         panels: [panel],
                         title: def?.title ?? panel,
@@ -1321,6 +1423,77 @@ const DockRoot: React.FC = () => {
         const timer = window.setTimeout(() => bumpAnim(n => n + 1), LOCK_ANIM_MS + 20);
         return () => window.clearTimeout(timer);
     }, [animating]);
+
+    // 独立窗口拖回主窗口内部时实时切回悬浮窗并跟随光标；窗口缩放/位置变化时同步到布局模型。
+    const dockRef = useRef(dock);
+    dockRef.current = dock;
+    const tearOffAppReady = useTearOffAppReady();
+    useEffect(() => setTearOffCallbacks({
+        onLiveMove: ({windowId, relX, relY, width, height, raise}) => {
+            const box = root.current?.getBoundingClientRect();
+            const x = Math.round(relX - (box?.left ?? 0));
+            const y = Math.max(0, Math.round(relY - (box?.top ?? 0)));
+            if (raise) {
+                // 从独立子窗口实时拖回主窗口时，若当前标签页上下文默认会把舞台等浮窗折叠到顶栏，
+                // 显式切为 normal，避免拖回瞬间窗口消失进右上角胶囊。
+                const curWin = dockRef.current.layout.floating.find(w => w.id === windowId);
+                if (curWin) {
+                    const simulated = presentFloat(dockRef.current.layout, {...curWin, external: undefined});
+                    if (simulated.context && simulated.mode === 'hidden') {
+                        dockRef.current.setFloatMode(windowId, simulated.context.kind, 'normal');
+                    }
+                }
+            }
+            dockRef.current.moveFloating(windowId, {
+                x,
+                y,
+                ...(width !== undefined ? {width: Math.round(width)} : {}),
+                ...(height !== undefined ? {height: Math.round(height)} : {})
+            });
+            if (raise) {
+                dockRef.current.raiseFloating(windowId);
+            }
+        },
+        onResize: ({windowId, width, height}) => {
+            dockRef.current.moveFloating(windowId, {
+                width: Math.round(width),
+                height: Math.round(height)
+            });
+        },
+        onExternalChange: (windowId, external) => {
+            if (external === null) {
+                const curWin = dockRef.current.layout.floating.find(w => w.id === windowId);
+                if (curWin) {
+                    const simulated = presentFloat(dockRef.current.layout, {...curWin, external: undefined});
+                    if (simulated.context && simulated.mode === 'hidden') {
+                        dockRef.current.setFloatMode(windowId, simulated.context.kind, 'normal');
+                    }
+                }
+            }
+            dockRef.current.setFloatingExternal(windowId, external);
+        },
+        onMergeIntoWindow: ({panels, targetWindowId}) => {
+            dockRef.current.mergeIntoFloating(panels, targetWindowId);
+        }
+    }), []);
+
+    const prevFloatingIds = useRef<string[]>([]);
+    useEffect(() => {
+        void syncTearOffWithLayout(
+            dock.layout.floating,
+            panel => dockRef.current.panels.get(panel)?.title ?? panel,
+            tearOffAppReady
+        );
+    }, [dock.layout.floating, tearOffAppReady]);
+    useEffect(() => {
+        const current = dock.layout.floating.map(w => w.id);
+        for (const id of prevFloatingIds.current) {
+            if (!current.includes(id)) {
+                cleanupDetachedWindow(id);
+            }
+        }
+        prevFloatingIds.current = current;
+    }, [dock.layout.floating]);
 
     // 把浮窗的 z 压缩成 1..N 排名，避免反复切换焦点后 win.z 递增超过最大化（150）或全屏（400）层（#657）。
     const floatRank = new Map<string, number>();

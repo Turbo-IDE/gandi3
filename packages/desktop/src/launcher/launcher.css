@@ -309,9 +309,16 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 }
 .search:focus-within kbd { display: none; }
 
+.sort-wrap {
+    position: relative;
+    display: inline-flex;
+}
 .sort {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     height: 30px;
-    padding: 0 8px;
+    padding: 0 9px 0 10px;
     font: inherit;
     font-size: 12px;
     color: var(--g-text-mid);
@@ -320,8 +327,63 @@ button:focus-visible, input:focus-visible, select:focus-visible {
     border-radius: 7px;
     box-shadow: inset 0 0 0 1px var(--g-line);
     cursor: pointer;
+    transition: background-color 120ms, color 120ms, box-shadow 120ms;
 }
-.sort option { color: var(--g-text); background: var(--g-panel); }
+.sort:hover,
+.sort-wrap.is-open .sort {
+    color: var(--g-text);
+    background: var(--g-hover);
+    box-shadow: inset 0 0 0 1px var(--g-line-strong, var(--g-line));
+}
+.sort-caret {
+    color: var(--g-text-dim);
+    transition: transform 140ms ease;
+}
+.sort-wrap.is-open .sort-caret {
+    transform: rotate(180deg);
+}
+.sort-menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    z-index: 60;
+    min-width: 124px;
+    padding: 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    background: var(--g-panel);
+    border: 1px solid var(--g-line-strong, var(--g-line));
+    border-radius: 9px;
+    box-shadow: 0 12px 28px rgb(0 0 0 / 32%);
+    animation: pop-in 120ms ease-out;
+}
+.sort-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    padding: 6px 9px;
+    font: inherit;
+    font-size: 12px;
+    color: var(--g-text-mid);
+    background: transparent;
+    border: 0;
+    border-radius: 6px;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 100ms, color 100ms;
+}
+.sort-item:hover {
+    color: var(--g-text);
+    background: var(--g-hover);
+}
+.sort-item.is-selected {
+    color: var(--g-accent, #ffe600);
+    background: color-mix(in srgb, var(--g-accent, #ffe600) 12%, transparent);
+    font-weight: 500;
+}
 .icon-btn {
     display: inline-flex;
     align-items: center;

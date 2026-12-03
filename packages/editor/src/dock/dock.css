@@ -621,6 +621,12 @@ body.dock-dragging .dock-tab {
     overflow: auto;
 }
 
+.dock-float-body > .dock-split,
+.dock-float-body > .dock-group {
+    width: 100%;
+    height: 100%;
+}
+
 /*
  * The eight handles round a window.
  *

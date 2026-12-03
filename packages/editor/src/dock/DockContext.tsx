@@ -10,8 +10,8 @@ import React, {
     useState
 } from 'react';
 import {
-    ANCHOR_INSET, ANCHOR_RIGHT, DockLayout, DropZone, FloatMode, FloatingWindow, PanelId, SnapEdge, panelsIn,
-    reserveIds
+    ANCHOR_INSET, ANCHOR_RIGHT, DockLayout, DropZone, ExternalWindowState, FloatMode,
+    FloatingWindow, PanelId, SnapEdge, panelsIn, reserveIds
 } from './model';
 import * as ops from './operations';
 import {idsIn, LAYOUT_STORAGE_KEY, loadLayout, saveLayout, withoutRetired} from './persist';
@@ -111,6 +111,8 @@ export type DropTarget =
     | {
         kind: 'float';
         windowId: string;
+        /** 拖到子窗口/悬浮窗边缘时按方向分屏；未指定或 center 时合并为标签页。 */
+        zone?: DropZone;
         /** For a drop on the floating window's tab strip: which tab to go in front of, or null for the end. */
         before?: PanelId | null;
     }
@@ -133,8 +135,12 @@ export interface DockApi {
      */
     endDrag: (at: {x: number; y: number}, opts?: {cancel?: boolean}) => void;
     drop: (panel: PanelId, groupId: string, zone: DropZone) => void;
-    float: (panel: PanelId, rect: Rect) => void;
+    float: (panel: PanelId, rect: Rect, windowId?: string) => string;
+    /** 将一组面板合并进指定悬浮窗（用于跨独立子窗口拖标签合并）。 */
+    mergeIntoFloating: (panels: PanelId[], windowId: string, before?: PanelId | null) => void;
     moveFloating: (windowId: string, rect: Partial<Rect>) => void;
+    /** 记录或清除悬浮窗的外置独立系统窗口位置与状态（随布局保存与切换）。 */
+    setFloatingExternal: (windowId: string, external: ExternalWindowState | null) => void;
     raiseFloating: (windowId: string) => void;
     /** Grow a window to fill the dock, or give it back the size it had. */
     maximiseFloating: (windowId: string) => void;
@@ -565,7 +571,11 @@ export const DockProvider: React.FC<{
             return;
         }
         if (target?.kind === 'float') {
-            arrange(l => ops.mergeIntoFloating(l, session.panels, target.windowId, target.before));
+            if (target.zone && target.zone !== 'center') {
+                arrange(l => ops.splitFloatingWindow(l, session.panels, target.windowId, target.zone as Exclude<DropZone, 'center'>));
+            } else {
+                arrange(l => ops.mergeIntoFloating(l, session.panels, target.windowId, target.before));
+            }
             return;
         }
         if (target?.kind === 'snap') {
@@ -631,10 +641,16 @@ export const DockProvider: React.FC<{
          * 锁着的时候，已经在布局里的面板不能浮出；不在的（从顶栏、双击角色打开一个新
          * 窗口）照常打开 —— 那是开面板，不是改摆法。
          */
-        float: (panel, rect) => setLayout(l => (l.locked && panelsIn(l).includes(panel) ? l : ops.floatPanel(l, panel, {
-            ...rect,
-            ...clampToDock(toDock(rect), rect) as {x: number; y: number}
-        }))),
+        float: (panel, rect, windowId) => {
+            const id = windowId ?? `float-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+            setLayout(l => (l.locked && panelsIn(l).includes(panel) ? l : ops.floatPanel(l, panel, {
+                ...rect,
+                ...clampToDock(toDock(rect), rect) as {x: number; y: number}
+            }, {id})));
+            return id;
+        },
+        mergeIntoFloating: (panels, windowId, before) =>
+            setLayout(l => (l.locked ? l : ops.mergeIntoFloating(l, panels, windowId, before))),
         moveFloating: (windowId, rect) => setLayout(l => {
             const current = l.floating.find(w => w.id === windowId);
             if (!current) {
@@ -647,6 +663,8 @@ export const DockProvider: React.FC<{
                 : (shown.rect ?? current);
             return ops.moveFloating(l, windowId, clampToDock(rect, box));
         }),
+        setFloatingExternal: (windowId, external) =>
+            setLayout(l => ops.setFloatingExternal(l, windowId, external)),
         setFloatMode: (windowId, kind, mode) =>
             setLayout(l => ops.setFloatMode(l, windowId, kind, mode)),
         setFloatContext: (windowId, groupId) =>

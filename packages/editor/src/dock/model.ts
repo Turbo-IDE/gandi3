@@ -62,6 +62,11 @@ export interface FloatingWindow {
     id: string;
     panels: PanelId[];
     active: PanelId;
+    /**
+     * 可选的窗口内分栏布局树：当用户把标签页拖到子窗口左/右/上/下边缘合并时启用，
+     * 支持并排或上下分屏同时展示多个面板；退化为单个组时自动收敛回普通单组形态。
+     */
+    layout?: DockNode;
     x: number;
     y: number;
     width: number;
@@ -104,6 +109,26 @@ export interface FloatingWindow {
      * 一条，从此那个页签下按他的来。默认值是起点，不是笼子。
      */
     byContext?: Partial<Record<string, FloatContextState>>;
+    /**
+     * 桌面端独立系统窗口状态（把悬浮窗拖出主窗口外后记录）。
+     *
+     * - 存在该字段时，支持外置窗口的桌面端会在关闭重开、切换布局时自动恢复为独立系统窗口；
+     * - 导出到不支持外置窗口的环境（网页版等）时直接忽略本字段，窗口自动按 `x / y / width / height`
+     *   回退显示在主窗口内拖出时的边缘位置。
+     */
+    external?: ExternalWindowState;
+}
+
+export interface ExternalWindowState {
+    /** 独立窗口左上角屏幕 CSS 坐标与宽高。 */
+    screenX: number;
+    screenY: number;
+    width: number;
+    height: number;
+    alwaysOnTop?: boolean;
+    maximized?: boolean;
+    /** 拖出时处于小窗模式（例如缩小的舞台小窗）。 */
+    mini?: boolean;
 }
 
 /**

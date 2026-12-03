@@ -50,6 +50,7 @@ import {installTernaryBlock} from './ternaryBlock';
 import {installBroadcastBlocks, refreshBroadcastButtons} from './broadcastBlocks';
 import {installInterpolationFramerate} from './interpolationFramerate';
 import {installArgumentTooltip} from './argumentTooltip';
+import {installBlocklyCrossWindowDrag} from '@/dock/tearOffBridge';
 import {t} from '@/i18n';
 import {assetUrl} from '@/embed/assetBase';
 
@@ -419,6 +420,7 @@ export const loadBlockly = (): Promise<ScratchBlocks> => {
         // There is one palette for the whole editor, so the default is cleared
         // once, here, rather than worked around at each injection.
         blockly.Blocks.defaultToolbox = null;
+        installBlocklyCrossWindowDrag();
         return blockly;
     })();
     return pending;

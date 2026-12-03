@@ -161,6 +161,15 @@ export const presentFloat = (layout: DockLayout, win: FloatingWindow): FloatPres
     if (win.restore || layout.maximised === win.active) {
         return {mode: 'normal', context: null, rect: home, pinned: false};
     }
+    // 独立外置窗口不压在主窗口页签上，切换主窗口标签页时不自动最小化/折叠到顶栏。
+    if (win.external) {
+        return {
+            mode: win.external.mini ? 'mini' : 'normal',
+            context: null,
+            rect: home,
+            pinned: true
+        };
+    }
     const group = contextGroupOf(layout, win);
     const context = group ? {groupId: group.id, kind: groupContextKind(group)} : null;
     const panelKind = kindOf(win.active);

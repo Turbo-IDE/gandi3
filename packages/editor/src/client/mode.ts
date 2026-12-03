@@ -191,6 +191,131 @@ export interface HostWindowControls {
     platform?: 'windows' | 'macos' | 'linux';
 }
 
+export interface HostTearOffPlacement {
+    screenX: number;
+    screenY: number;
+    width: number;
+    height: number;
+    alwaysOnTop: boolean;
+    maximized: boolean;
+}
+
+export interface HostTearOffDragEnd {
+    token: string;
+    /** true 表示松手时已经实时合并在主窗口内；false 表示保持为独立窗口。 */
+    merged: boolean;
+    /** 松手时窗口左上角相对主窗口客户区的 CSS 坐标、屏幕 CSS 坐标与当前宽高。 */
+    relX: number;
+    relY: number;
+    screenX: number;
+    screenY: number;
+    width: number;
+    height: number;
+}
+
+export interface HostTearOffWindow {
+    /** 打开一个由宿主托管的无边框同源原生子窗口，返回其 token 与同源 Window。 */
+    allocate: () => Promise<{token: string; win: Window}>;
+    /** 在当前光标位置立即显示独立窗口，并不中断当前按住的鼠标左键继续拖拽。 */
+    showAndDrag: (params: {
+        token: string;
+        title: string;
+        width: number;
+        height: number;
+        grabX: number;
+        grabY: number;
+        alwaysOnTop: boolean;
+    }) => Promise<void>;
+    /** 在指定屏幕位置显示独立窗口（自带多屏可见性检测，原屏不可用时自动回退主屏）。 */
+    showAt: (params: {
+        token: string;
+        title: string;
+        screenX: number;
+        screenY: number;
+        width: number;
+        height: number;
+        alwaysOnTop: boolean;
+        maximized: boolean;
+    }) => Promise<HostTearOffPlacement>;
+    /** 刷新前将活跃独立子窗口登记为占位窗（保留在屏幕上显示加载动画），其余空闲窗口销毁。 */
+    markReloading: (entries: Array<[string, string]>) => Promise<void>;
+    /** 刷新后新页面加载完毕：把新窗口精确摆到旧占位窗原位并显示，同一瞬间销毁旧占位窗。 */
+    swapIntoReloading: (params: {windowId: string; newToken: string; title: string}) => Promise<HostTearOffPlacement | null>;
+    /** 清理未被接管的刷新占位窗口。 */
+    cleanupReloading: () => Promise<void>;
+    /** 销毁当前编辑器窗口名下的全部独立子窗口。 */
+    destroyAll: () => Promise<void>;
+    /** 从独立窗口标题栏按下开始拖拽，持续跟踪跨屏移动与实时拖回主窗口。 */
+    beginDrag: (params: {token: string; grabX: number; grabY: number}) => Promise<void>;
+    /** 从独立窗口四边或四角按下触发 Windows 原生缩放。 */
+    beginResize: (token: string, edge: 'n' | 's' | 'e' | 'w' | 'ne' | 'nw' | 'se' | 'sw') => Promise<void>;
+    /** 最小化独立窗口。 */
+    minimize: (token: string) => Promise<void>;
+    /** 切换独立窗口最大化/还原，返回切换后是否处于最大化。 */
+    toggleMaximize: (token: string) => Promise<boolean>;
+    /** 切换独立窗口在当前所在显示器上的原生全屏。 */
+    setFullscreen: (token: string, fullscreen: boolean) => Promise<void>;
+    /** 切换独立窗口是否始终置顶。 */
+    setAlwaysOnTop: (token: string, alwaysOnTop: boolean) => Promise<void>;
+    /** 同步客户端多窗口自动合并策略（是否自动合并、置顶窗口是否跳过合并）。 */
+    setMergePolicy?: (params: {autoMerge: boolean; noMergeWhenPinned: boolean}) => Promise<void>;
+    /** 隐藏独立窗口以便后续零延迟复用。 */
+    hide: (token: string) => Promise<void>;
+    /** 销毁独立窗口。 */
+    destroy: (token: string) => Promise<void>;
+    /** 拖动进入主窗口内部时立即触发，无需松手即切换回主窗口悬浮窗。 */
+    onLiveMerge: (handler: (payload: {token: string; relX: number; relY: number; width: number; height: number}) => void) => () => void;
+    /** 已实时切回主窗口但左键仍按住时，随光标持续更新悬浮窗相对主窗口客户区坐标。 */
+    onLiveMove: (handler: (payload: {token: string; relX: number; relY: number}) => void) => () => void;
+    /** 已切回主窗口且左键仍按住时再次拖出主窗口边界，立即切回独立窗口。 */
+    onLiveDetach: (handler: (payload: {token: string}) => void) => () => void;
+    onDragEnd: (handler: (payload: HostTearOffDragEnd) => void) => () => void;
+    onCloseRequest: (handler: (payload: {token: string}) => void) => () => void;
+    onResized: (handler: (payload: {token: string; width: number; height: number}) => void) => () => void;
+    onMaximizedChanged: (handler: (payload: {token: string; maximized: boolean}) => void) => () => void;
+    onFullscreenChanged: (handler: (payload: {token: string; fullscreen: boolean}) => void) => () => void;
+    /** 在操作系统顶层显示跨窗口透明拖拽幽灵（离开任意窗口后仍跟随鼠标显示积木/造型）。 */
+    showDragGhost?: (params: {
+        rgba: Uint8Array;
+        width: number;
+        height: number;
+        grabX: number;
+        grabY: number;
+    }) => Promise<void>;
+    /** 隐藏跨窗口透明拖拽幽灵。 */
+    hideDragGhost?: () => Promise<void>;
+    /** 当拖拽幽灵激活期间鼠标左键在窗口外松开时触发，便于前端清理未完成的拖拽手势。 */
+    onDragGhostRelease?: (handler: (payload: {physX: number; physY: number}) => void) => () => void;
+    /** 跨多个独立编辑器窗口发送拖放数据（积木 XML 或画板组件 JSON）。 */
+    sendCrossEditorDrop?: (params: {
+        dropId?: string;
+        kind: 'blocks' | 'paint';
+        payload: string;
+        screenX: number;
+        screenY: number;
+    }) => Promise<void>;
+    /** 监听来自其他编辑器窗口的跨编辑器拖放数据。 */
+    onCrossEditorDrop?: (handler: (payload: {
+        sourceLabel: string;
+        dropId: string;
+        kind: 'blocks' | 'paint';
+        payload: string;
+        screenX: number;
+        screenY: number;
+    }) => void) => () => void;
+    /** 向源编辑器回传跨编辑器拖放结果（例如拖入目标编辑器积木栏时通知源端删除原积木）。 */
+    ackCrossEditorDrop?: (params: {
+        targetLabel: string;
+        dropId: string;
+        action: 'delete';
+    }) => Promise<void>;
+    /** 监听目标编辑器回传的跨编辑器拖放结果。 */
+    onCrossEditorDropAck?: (handler: (payload: {
+        dropId: string;
+        action: 'delete';
+    }) => void) => () => void;
+}
+
 export interface HostDesktopCliConnection {
     editorId: string;
     wsEndpoint: string;
@@ -345,6 +470,8 @@ export interface GandiClientBridge {
     openExternal?: (url: string) => Promise<void> | void;
     // 桌面宿主内置 CLI 集成（检测 gandi up 主动弹窗、免安装使用 CLI）。
     desktopCli?: HostDesktopCli;
+    // 桌面宿主原生独立子窗口（把悬浮窗拖出主窗口成为真正的系统窗口，拖回自动合并）。
+    tearOffWindow?: HostTearOffWindow;
 }
 
 type HostWindow = Window & {GandiEditorHost?: GandiClientBridge};

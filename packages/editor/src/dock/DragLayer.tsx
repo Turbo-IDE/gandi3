@@ -1,6 +1,9 @@
 import React, {useEffect, useRef} from 'react';
 import {DropTarget, DragSession, useDock} from './DockContext';
 import {DropZone, PanelId, SnapEdge} from './model';
+import {canTearOffPanels, detachFloatingWindow, openDetachedWindowAt, prewarmTearOffWindow} from './tearOff';
+import {getTrackedPopupWindows, getViewportScreenOrigin} from './tearOffBridge';
+import {hideDragGhost, isDragGhostSupported, onDesktopDragGhostRelease, rasterizeTabGhost, showDragGhostImage} from './dragGhost';
 import './dock.css';
 
 /**
@@ -62,6 +65,8 @@ interface FloatBox {
     id: string;
     rect: DOMRect;
     z: number;
+    /** 是否为独立系统子窗口（优先于主窗口命中）。 */
+    detached: boolean;
     /** The floating window's tab strip, if shown. */
     strip: DOMRect | null;
     /** Each tab in the floating window, in the order shown. */
@@ -70,49 +75,95 @@ interface FloatBox {
 
 interface Snapshot {
     root: DOMRect | null;
+    /** 主窗口内停靠组（屏幕 CSS 坐标）。 */
     groups: GroupBox[];
-    /** Back to front. */
+    /** 独立子窗口内部分屏组（屏幕 CSS 坐标，优先于主窗口命中）。 */
+    popupGroups: GroupBox[];
+    /** Back to front（独立子窗口排在最前，屏幕 CSS 坐标）。 */
     floats: FloatBox[];
 }
 
-const measure = (): Snapshot => {
+const shiftRect = (r: DOMRect, ox: number, oy: number): DOMRect =>
+    new DOMRect(r.left + ox, r.top + oy, r.width, r.height);
+
+const collectGroupsIn = (rootEl: Document | Element, ox: number, oy: number): GroupBox[] => {
     const groups: GroupBox[] = [];
-    for (const el of document.querySelectorAll<HTMLElement>('.dock-group')) {
+    for (const el of rootEl.querySelectorAll<HTMLElement>('.dock-group')) {
         const strip = el.querySelector<HTMLElement>('.dock-tabs');
         groups.push({
             id: el.dataset.groupId ?? '',
-            rect: el.getBoundingClientRect(),
-            strip: strip ? strip.getBoundingClientRect() : null,
-            tabs: [...el.querySelectorAll<HTMLElement>('.dock-tab')].map(tab => ({
+            rect: shiftRect(el.getBoundingClientRect(), ox, oy),
+            strip: strip ? shiftRect(strip.getBoundingClientRect(), ox, oy) : null,
+            tabs: [...el.querySelectorAll<HTMLElement>('.dock-tabs > .dock-tab')].map(tab => ({
                 panel: (tab.dataset.panelId ?? '') as PanelId,
-                rect: tab.getBoundingClientRect()
+                rect: shiftRect(tab.getBoundingClientRect(), ox, oy)
             }))
         });
     }
+    return groups.filter(g => g.id);
+};
+
+const measure = (): Snapshot => {
+    const mainOrigin = getViewportScreenOrigin(window);
+    const groups = collectGroupsIn(document, mainOrigin.left, mainOrigin.top);
     /*
      * Windows, back to front by the z they are actually stacked with rather
      * than by document order -- raising a window changes only its z-index, so
      * the two disagree the moment one is clicked.
      */
-    const floats: FloatBox[] = [...document.querySelectorAll<HTMLElement>('.dock-float')]
+    const mainFloats: FloatBox[] = [...document.querySelectorAll<HTMLElement>('.dock-float')]
+        .filter(el => !el.querySelector('.dock-group'))
         .map(el => {
             const strip = el.querySelector<HTMLElement>('.dock-float-tabs');
             return {
                 id: el.dataset.windowId ?? '',
-                rect: el.getBoundingClientRect(),
+                rect: shiftRect(el.getBoundingClientRect(), mainOrigin.left, mainOrigin.top),
                 z: Number(el.style.zIndex) || 0,
-                strip: strip ? strip.getBoundingClientRect() : null,
+                detached: false,
+                strip: strip ? shiftRect(strip.getBoundingClientRect(), mainOrigin.left, mainOrigin.top) : null,
                 tabs: [...el.querySelectorAll<HTMLElement>('.dock-float-tabs > .dock-tab')].map(tab => ({
                     panel: (tab.dataset.panelId ?? '') as PanelId,
-                    rect: tab.getBoundingClientRect()
+                    rect: shiftRect(tab.getBoundingClientRect(), mainOrigin.left, mainOrigin.top)
                 }))
             };
         })
         .sort((a, b) => a.z - b.z);
+
+    const popupGroups: GroupBox[] = [];
+    const popupFloats: FloatBox[] = [];
+    for (const popup of getTrackedPopupWindows()) {
+        try {
+            const po = getViewportScreenOrigin(popup);
+            const floatEl = popup.document.querySelector<HTMLElement>('.dock-float');
+            if (!floatEl) continue;
+            const innerGroups = collectGroupsIn(floatEl, po.left, po.top);
+            if (innerGroups.length > 0) {
+                popupGroups.push(...innerGroups);
+            } else {
+                const strip = floatEl.querySelector<HTMLElement>('.dock-float-tabs');
+                popupFloats.push({
+                    id: floatEl.dataset.windowId ?? '',
+                    rect: shiftRect(floatEl.getBoundingClientRect(), po.left, po.top),
+                    z: 100000 + popupFloats.length,
+                    detached: true,
+                    strip: strip ? shiftRect(strip.getBoundingClientRect(), po.left, po.top) : null,
+                    tabs: [...floatEl.querySelectorAll<HTMLElement>('.dock-float-tabs > .dock-tab')].map(tab => ({
+                        panel: (tab.dataset.panelId ?? '') as PanelId,
+                        rect: shiftRect(tab.getBoundingClientRect(), po.left, po.top)
+                    }))
+                });
+            }
+        } catch {
+            // ignore closed popup
+        }
+    }
+
+    const rootRect = document.querySelector('.dock-root')?.getBoundingClientRect() ?? null;
     return {
-        root: document.querySelector('.dock-root')?.getBoundingClientRect() ?? null,
-        groups: groups.filter(g => g.id),
-        floats
+        root: rootRect ? shiftRect(rootRect, mainOrigin.left, mainOrigin.top) : null,
+        groups,
+        popupGroups,
+        floats: [...mainFloats, ...popupFloats]
     };
 };
 
@@ -253,6 +304,14 @@ const hitTest = (
     }
     const carried = drag.panels;
 
+    // 独立子窗口优先：已分屏的子窗口按内部分组命中（支持各自左/右/上/下/中心与标签条插入）
+    for (let i = page.popupGroups.length - 1; i >= 0; i--) {
+        const group = page.popupGroups[i];
+        if (inside(group.rect, x, y)) {
+            return onGroup(group, x, y, carried);
+        }
+    }
+
     // Windows first, and the frontmost of them: they sit over the docked
     // panels, so a point inside one is over the window and not what is under
     // it.  The last in document order is the one drawn on top.
@@ -263,10 +322,12 @@ const hitTest = (
                 return {
                     kind: 'float',
                     windowId: float.id,
+                    zone: 'center',
                     before: slotIn(float, x, carried)
                 };
             }
-            return {kind: 'float', windowId: float.id};
+            const zone = edgeZone(float.rect, x, y);
+            return {kind: 'float', windowId: float.id, zone: zone ?? 'center'};
         }
     }
 
@@ -320,6 +381,7 @@ const same = (a: DropTarget | null, b: DropTarget | null): boolean => {
     }
     if (a.kind === 'float' && b.kind === 'float') {
         return a.windowId === b.windowId &&
+            (a.zone ?? 'center') === (b.zone ?? 'center') &&
             (a.before === undefined) === (b.before === undefined) &&
             (a.before ?? null) === (b.before ?? null);
     }
@@ -344,20 +406,51 @@ const DragLayer: React.FC = () => {
             return;
         }
         const page = measure();
+        const mainOrigin = getViewportScreenOrigin(window);
         // What was last published, so the comparison is against what the
         // pointer has actually been told rather than against a render.
         let published: DropTarget | null = null;
         let at = drag.at;
+        let screenAt = {x: drag.at.x + mainOrigin.left, y: drag.at.y + mainOrigin.top};
         let frame = 0;
+        let detachedTriggered = false;
+        let finished = false;
+        const tabGhost = drag.source.kind === 'tab' && isDragGhostSupported()
+            ? rasterizeTabGhost(drag.title, drag.panels.length)
+            : null;
 
-        const put = (x: number, y: number): void => {
-            if (ghost.current) {
-                ghost.current.style.transform = `translate(${
-                    Math.round(x - drag.offset.x)}px, ${
-                    Math.round(y - drag.offset.y)}px)`;
+        // 拖悬浮窗或标签页时提前预热一个隐藏的独立窗口，松手到桌面空白或拖出边界时零延迟。
+        if (canTearOffPanels(drag.panels)) {
+            prewarmTearOffWindow();
+        }
+
+        const isOverDetachedPopup = (sx: number, sy: number): boolean => {
+            for (const g of page.popupGroups) {
+                if (inside(g.rect, sx, sy)) return true;
+            }
+            for (const f of page.floats) {
+                if (f.detached && inside(f.rect, sx, sy)) return true;
+            }
+            return false;
+        };
+
+        const put = (x: number, y: number, sx: number, sy: number): void => {
+            const inMainViewport = x >= 0 && x <= window.innerWidth && y >= 0 && y <= window.innerHeight;
+            const needNativeGhost = Boolean(tabGhost) && (!inMainViewport || isOverDetachedPopup(sx, sy));
+            if (needNativeGhost && tabGhost) {
+                showDragGhostImage(tabGhost);
+                if (ghost.current) ghost.current.style.visibility = 'hidden';
+            } else {
+                hideDragGhost();
+                if (ghost.current) {
+                    ghost.current.style.visibility = '';
+                    ghost.current.style.transform = `translate(${
+                        Math.round(x - drag.offset.x)}px, ${
+                        Math.round(y - drag.offset.y)}px)`;
+                }
             }
         };
-        put(at.x, at.y);
+        put(at.x, at.y, screenAt.x, screenAt.y);
 
         /*
          * One pass a frame, and reads before writes.
@@ -370,20 +463,70 @@ const DragLayer: React.FC = () => {
         const flush = (): void => {
             frame = 0;
             if (drag.source.kind === 'window') {
+                const rootLeft = page.root ? page.root.left - mainOrigin.left : 0;
+                const rootTop = page.root ? page.root.top - mainOrigin.top : 0;
                 api.current.moveFloating(drag.source.windowId, {
-                    x: Math.round(at.x - drag.offset.x - (page.root?.left ?? 0)),
-                    y: Math.round(at.y - drag.offset.y - (page.root?.top ?? 0))
+                    x: Math.round(at.x - drag.offset.x - rootLeft),
+                    y: Math.round(at.y - drag.offset.y - rootTop)
                 });
             }
             // 锁着时搬窗口只是搬：贴边会改摆法，落地也不会生效，就别画贴边预览骗人。
             const target = drag.source.kind === 'window' && api.current.locked
                 ? ({kind: 'free'} as const)
-                : hitTest(at.x, at.y, drag, page);
+                : hitTest(screenAt.x, screenAt.y, drag, page);
             if (!same(target, published)) {
                 published = target;
                 api.current.setDropTarget(target);
             }
-            put(at.x, at.y);
+            put(at.x, at.y, screenAt.x, screenAt.y);
+        };
+
+        const updateCoordsFromEvent = (e: PointerEvent): void => {
+            const mo = getViewportScreenOrigin(window);
+            if (Number.isFinite(e.screenX) && Number.isFinite(e.screenY) && (e.screenX !== 0 || e.screenY !== 0)) {
+                screenAt = {x: e.screenX, y: e.screenY};
+                at = {x: e.screenX - mo.left, y: e.screenY - mo.top};
+            } else {
+                at = {x: e.clientX, y: e.clientY};
+                screenAt = {x: e.clientX + mo.left, y: e.clientY + mo.top};
+            }
+        };
+
+        const finishDrop = (): void => {
+            if (finished) return;
+            finished = true;
+            hideDragGhost();
+            if (frame) {
+                cancelAnimationFrame(frame);
+                frame = 0;
+            }
+            flush();
+            const target = hitTest(screenAt.x, screenAt.y, drag, page);
+            const outsideMain = at.x < 0 || at.x > window.innerWidth || at.y < 0 || at.y > window.innerHeight;
+            if (
+                drag.source.kind === 'tab' &&
+                target.kind === 'free' &&
+                outsideMain &&
+                canTearOffPanels(drag.panels)
+            ) {
+                const panel = drag.panels[0];
+                const newWinId = `float-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+                api.current.endDrag(at, {cancel: true});
+                void openDetachedWindowAt({
+                    windowId: newWinId,
+                    panels: [panel],
+                    title: drag.title,
+                    screenX: Math.round(screenAt.x - Math.min(drag.offset.x, 120)),
+                    screenY: Math.round(screenAt.y - Math.min(drag.offset.y, 28)),
+                    width: 480,
+                    height: 360,
+                    commitFloat: () => {
+                        api.current.float(panel, {x: 48, y: 48, width: 480, height: 360}, newWinId);
+                    }
+                });
+                return;
+            }
+            api.current.endDrag(at);
         };
 
         const move = (e: PointerEvent): void => {
@@ -397,21 +540,67 @@ const DragLayer: React.FC = () => {
                 cancel();
                 return;
             }
-            at = {x: e.clientX, y: e.clientY};
+            updateCoordsFromEvent(e);
+            // 桌面版（Windows）：按住悬浮窗标题栏拖动时，鼠标指针一旦越过主窗口边界，
+            // 立即转为独立的 Windows 原生窗口，并由原生拖拽循环无缝接管，不中断拖动。
+            if (
+                e.pointerType !== 'touch' &&
+                drag.source.kind === 'window' &&
+                !detachedTriggered &&
+                canTearOffPanels(drag.panels) &&
+                (at.x < 0 || at.x > window.innerWidth || at.y < 0 || at.y > window.innerHeight)
+            ) {
+                detachedTriggered = true;
+                const winId = drag.source.windowId;
+                const winModel = api.current.layout.floating.find(w => w.id === winId);
+                const el = document.querySelector<HTMLElement>(`.dock-float[data-window-id="${winId}"]`);
+                const rect = el?.getBoundingClientRect();
+                const width = rect?.width || winModel?.width || 480;
+                const height = rect?.height || winModel?.height || 360;
+                const isMini = Boolean(el?.classList.contains('is-mini'));
+                if (frame) {
+                    cancelAnimationFrame(frame);
+                    frame = 0;
+                }
+                finished = true;
+                hideDragGhost();
+                api.current.endDrag(at, {cancel: true});
+                void detachFloatingWindow({
+                    windowId: winId,
+                    panels: drag.panels,
+                    title: drag.title,
+                    width,
+                    height,
+                    grabX: Math.min(Math.max(drag.offset.x, 16), Math.max(width - 16, 16)),
+                    grabY: Math.min(Math.max(drag.offset.y, 8), 32),
+                    mini: isMini
+                });
+                return;
+            }
             if (!frame) {
                 frame = requestAnimationFrame(flush);
             }
         };
         const up = (e: PointerEvent): void => {
-            if (frame) {
-                cancelAnimationFrame(frame);
-                frame = 0;
-            }
-            at = {x: e.clientX, y: e.clientY};
-            flush();
-            api.current.endDrag(at);
+            updateCoordsFromEvent(e);
+            finishDrop();
         };
-        const cancel = (): void => api.current.endDrag(at, {cancel: true});
+        const cancel = (): void => {
+            if (finished) return;
+            finished = true;
+            hideDragGhost();
+            api.current.endDrag(at, {cancel: true});
+        };
+        const offGhostRelease = onDesktopDragGhostRelease(({physX, physY}) => {
+            if (finished) return;
+            const dpr = window.devicePixelRatio || 1;
+            const mo = getViewportScreenOrigin(window);
+            screenAt = {x: Math.round(physX / dpr), y: Math.round(physY / dpr)};
+            at = {x: screenAt.x - mo.left, y: screenAt.y - mo.top};
+            window.setTimeout(() => {
+                if (!finished) finishDrop();
+            }, 40);
+        });
         const key = (e: KeyboardEvent): void => {
             // Escape drops the idea entirely; a window stays where it is.
             if (e.key === 'Escape') {
@@ -426,9 +615,15 @@ const DragLayer: React.FC = () => {
         window.addEventListener('pointerup', up);
         window.addEventListener('pointercancel', cancel);
         window.addEventListener('keydown', key, true);
-        window.addEventListener('blur', cancel);
+        // 有活跃独立子窗口时不因主窗口 blur 取消拖拽（从子窗口拖标签时主窗口本来就不是焦点窗口）
+        const onBlur = (): void => {
+            if (getTrackedPopupWindows().length === 0) cancel();
+        };
+        window.addEventListener('blur', onBlur);
         document.body.classList.add('dock-dragging');
         return () => {
+            offGhostRelease();
+            hideDragGhost();
             if (frame) {
                 cancelAnimationFrame(frame);
             }
@@ -436,7 +631,7 @@ const DragLayer: React.FC = () => {
             window.removeEventListener('pointerup', up);
             window.removeEventListener('pointercancel', cancel);
             window.removeEventListener('keydown', key, true);
-            window.removeEventListener('blur', cancel);
+            window.removeEventListener('blur', onBlur);
             document.body.classList.remove('dock-dragging');
         };
         // Only the identity of the drag matters: a new drag re-installs these,
@@ -536,6 +731,7 @@ export const beginDragOnMove = (
      * 自动释放，不用自己收尾。
      */
     const holder = e.currentTarget as HTMLElement;
+    const ownerWin = holder.ownerDocument?.defaultView ?? window;
     try {
         holder.setPointerCapture(e.pointerId);
     } catch {
@@ -560,12 +756,16 @@ export const beginDragOnMove = (
         if (dragged) {
             dragged.current = true;
         }
-        start({x: ev.clientX, y: ev.clientY}, offset);
+        const mainOrigin = getViewportScreenOrigin(window);
+        const startAt = Number.isFinite(ev.screenX) && Number.isFinite(ev.screenY) && (ev.screenX !== 0 || ev.screenY !== 0)
+            ? {x: ev.screenX - mainOrigin.left, y: ev.screenY - mainOrigin.top}
+            : {x: ev.clientX, y: ev.clientY};
+        start(startAt, offset);
     };
     const cleanup = (): void => {
-        window.removeEventListener('pointermove', move);
-        window.removeEventListener('pointerup', done);
-        window.removeEventListener('pointercancel', done);
+        ownerWin.removeEventListener('pointermove', move);
+        ownerWin.removeEventListener('pointerup', done);
+        ownerWin.removeEventListener('pointercancel', done);
     };
     /**
      * 捕获一直留到这根手指抬起来。
@@ -586,20 +786,20 @@ export const beginDragOnMove = (
         } catch {
             // 捕获早就没了，无所谓。
         }
-        window.removeEventListener('pointerup', drop);
-        window.removeEventListener('pointercancel', drop);
+        ownerWin.removeEventListener('pointerup', drop);
+        ownerWin.removeEventListener('pointercancel', drop);
     };
-    window.addEventListener('pointerup', drop);
-    window.addEventListener('pointercancel', drop);
+    ownerWin.addEventListener('pointerup', drop);
+    ownerWin.addEventListener('pointercancel', drop);
     /** 抬手的必须是按下的那根手指，别人抬手不算数。 */
     const done = (ev: PointerEvent): void => {
         if (ev.pointerId === id) {
             cleanup();
         }
     };
-    window.addEventListener('pointermove', move);
-    window.addEventListener('pointerup', done);
-    window.addEventListener('pointercancel', done);
+    ownerWin.addEventListener('pointermove', move);
+    ownerWin.addEventListener('pointerup', done);
+    ownerWin.addEventListener('pointercancel', done);
 };
 
 export default DragLayer;
