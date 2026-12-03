@@ -1,5 +1,6 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {t, tm} from '@/i18n';
+import {clientBridge, type HostDesktopCliShimStatus} from '@/client/mode';
 import {takeSettingsAnchor} from '@/ui/openSettings';
 import {setSetting, useSettings} from '@/settings';
 import {Row, Toggle} from '@/ui/SettingsControls';
@@ -41,12 +42,30 @@ const Command: React.FC<{text: string}> = ({text}) => {
 const LocalMcpSettings: React.FC<{focus: boolean}> = ({focus}) => {
     const state = useLocalMcp();
     const [failure, setFailure] = useState('');
+    const [shim, setShim] = useState<HostDesktopCliShimStatus | null>(null);
+    const [shimBusy, setShimBusy] = useState(false);
     const box = useRef<HTMLDivElement>(null);
+    const desktopCli = clientBridge()?.desktopCli;
     const live = state.phase === 'paired' || state.phase === 'reconnecting';
     useEffect(() => {
         if (!focus) return;
         box.current?.scrollIntoView({block: 'start'});
     }, [focus]);
+    useEffect(() => {
+        if (!desktopCli?.shimStatus) return;
+        let alive = true;
+        void desktopCli.shimStatus().then(s => { if (alive) setShim(s); }).catch(() => undefined);
+        return () => { alive = false; };
+    }, [desktopCli]);
+    const repairShim = (): void => {
+        if (!desktopCli?.ensureShim || shimBusy) return;
+        setShimBusy(true);
+        setFailure('');
+        void desktopCli.ensureShim()
+            .then(s => { setShim(s); })
+            .catch(() => { setFailure(t('注册命令行工具失败')); })
+            .finally(() => { setShimBusy(false); });
+    };
     const revoke = (): void => {
         setFailure('');
         void revokeLocalDevice().catch(() => setFailure(t('撤销失败，请检查本机连接进程')));
@@ -73,25 +92,44 @@ const LocalMcpSettings: React.FC<{focus: boolean}> = ({focus}) => {
             <div className="settings-row">
                 <div className="settings-label">
                     {t('设备授权')}
-                    {/* 没连上时把要做的写全：装 CLI、起服务、回来点连接，不用再跳文档找安装方法 */}
+                    {/* 没连上时把要做的写全：桌面版已内置 CLI 无需手动安装，终端直接 gandi up 即弹窗询问 */}
                     {!live ? (
-                        <span className="settings-hint local-mcp-steps">
-                            <span>{t('1. 在本机终端安装 CLI（需要 Node.js 20 或更高版本）：')}</span>
-                            <Command text="npm install -g @kukemc/gandi-cli" />
-                            <span>{t('2. 启动 CLI：')}</span>
-                            <Command text="gandi up" />
-                            <span>
-                                {t('3. 点击「连接 CLI」，在弹出的窗口里确认授权。')}
-                                {' '}<a href={DOCS} target="_blank" rel="noopener noreferrer">{t('说明')}</a>
+                        desktopCli?.bundled ? (
+                            <span className="settings-hint local-mcp-steps">
+                                <span>{t('桌面版已内置 CLI，无需单独安装。在任意新终端直接运行：')}</span>
+                                <Command text="gandi up" />
+                                <span>
+                                    {t('运行后桌面端会自动弹窗询问是否连接，也可直接点击右侧「连接 CLI」。')}
+                                    {' '}<a href={DOCS} target="_blank" rel="noopener noreferrer">{t('说明')}</a>
+                                </span>
+                                {shim && !shim.nodeAvailable ? (
+                                    <span className="local-mcp-error">{t('未检测到 Node.js 20+，请在系统安装 Node.js 后使用 gandi 命令。')}</span>
+                                ) : null}
+                                {shim && shim.installed ? (
+                                    <span>{t('内置命令目录：{dir}', {dir: shim.binDir})}</span>
+                                ) : null}
                             </span>
-                        </span>
+                        ) : (
+                            <span className="settings-hint local-mcp-steps">
+                                <span>{t('1. 在本机终端安装 CLI（需要 Node.js 20 或更高版本）：')}</span>
+                                <Command text="npm install -g @kukemc/gandi-cli" />
+                                <span>{t('2. 启动 CLI：')}</span>
+                                <Command text="gandi up" />
+                                <span>
+                                    {t('3. 点击「连接 CLI」，在弹出的窗口里确认授权。')}
+                                    {' '}<a href={DOCS} target="_blank" rel="noopener noreferrer">{t('说明')}</a>
+                                </span>
+                            </span>
+                        )
                     ) : null}
                     <span className="settings-hint">
                         {t('授权包含作品读写与运行、扩展代码和脚本联网；协作权限与版本检查仍有效。可随时撤销。')}
                     </span>
-                    <span className="settings-hint">
-                        {t('网站授权凭据仅保存在此网站的浏览器存储中；同源脚本或 XSS 可读取它，请仅在可信网站授权。')}
-                    </span>
+                    {!desktopCli?.bundled ? (
+                        <span className="settings-hint">
+                            {t('网站授权凭据仅保存在此网站的浏览器存储中；同源脚本或 XSS 可读取它，请仅在可信网站授权。')}
+                        </span>
+                    ) : null}
                     {failure ? <span role="alert" className="settings-hint local-mcp-error">{failure}</span> : null}
                 </div>
                 <div className="settings-control">
@@ -101,6 +139,11 @@ const LocalMcpSettings: React.FC<{focus: boolean}> = ({focus}) => {
                     {state.phase === 'idle' ? <button type="button" className="settings-button" onClick={resumeLocalMcp}>
                         {t('自动连接')}
                     </button> : null}
+                    {desktopCli?.ensureShim ? (
+                        <button type="button" className="settings-button is-quiet" disabled={shimBusy} onClick={repairShim}>
+                            {shim?.installed ? t('重新注册 gandi 命令') : t('注册 gandi 命令')}
+                        </button>
+                    ) : null}
                     <button type="button" className="settings-button is-quiet" onClick={revoke}>
                         {t('撤销设备授权')}
                     </button>

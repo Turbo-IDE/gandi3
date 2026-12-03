@@ -181,6 +181,51 @@ export interface HostPreferences {
     onAccountChanged?: (handler: () => void) => () => void;
 }
 
+export interface HostWindowControls {
+    startDragging: () => void;
+    toggleMaximize: () => void;
+    minimize: () => void;
+    close: () => void;
+    isMaximized: () => Promise<boolean>;
+    onMaximizedChanged: (handler: (maximized: boolean) => void) => () => void;
+    platform?: 'windows' | 'macos' | 'linux';
+}
+
+export interface HostDesktopCliConnection {
+    editorId: string;
+    wsEndpoint: string;
+    pairingToken: string;
+    grant: {persistent: true; capabilities: Array<'project' | 'extensions' | 'network'>};
+    capabilities: Array<'project' | 'extensions' | 'network'>;
+}
+
+export interface HostDesktopCliShimStatus {
+    installed: boolean;
+    command: string;
+    binDir: string;
+    onPath: boolean;
+    nodeAvailable: boolean;
+}
+
+export interface HostDesktopCli {
+    /** 桌面版内置 CLI，不需要用户手动 npm install -g。 */
+    bundled: boolean;
+    /** 连接本机 CLI hub（仅在用户确认授权或已记住授权后调用）。 */
+    connect: (data: {editorId: string; title: string; previous?: string; prompt?: boolean}) => Promise<HostDesktopCliConnection>;
+    /** 查询桌面版是否已记住对本机 CLI 的授权。 */
+    status: () => Promise<{authorized: boolean; capabilities: Array<'project' | 'extensions' | 'network'>}>;
+    /** 撤销桌面端与本机 CLI 的授权。 */
+    revoke: () => Promise<void>;
+    /** 当终端运行 `gandi up` 等待连接时通知编辑器主动弹窗询问。 */
+    onUpRequest?: (handler: (req: {requestId: string; since?: number}) => void) => () => void;
+    /** 用户拒绝某次 `gandi up` 请求后记录，避免同一次等待重复弹窗。 */
+    dismissUpRequest?: (requestId: string) => void;
+    /** 查询内置 CLI 命令行垫片是否已注册到系统 PATH。 */
+    shimStatus?: () => Promise<HostDesktopCliShimStatus>;
+    /** 注册或修复 `gandi` 命令行垫片到用户 PATH。 */
+    ensureShim?: () => Promise<HostDesktopCliShimStatus>;
+}
+
 /** 宿主准备作品的阶段；failed 的 message 是给人看的一句话。 */
 export type HostProjectLoadState =
     | {state: 'preparing'; title?: string}
@@ -284,6 +329,22 @@ export interface GandiClientBridge {
     // 点击左上角品牌标返回首页；给了 goHome 就调它，否则跳 homeUrl（只认 http(s) 或以 / 开头的站内路径）。
     homeUrl?: string;
     goHome?: () => void;
+    // 宿主新建作品时预填的初始作品名（例如桌面端项目管理器新建作品传入）。
+    initialTitle?: string;
+    // 无边框桌面窗口的控制条（拖动、最小化、最大化、关闭），直接融进顶栏替代系统标题栏。
+    windowControls?: HostWindowControls;
+    // 宿主里用不了的功能，按钮不画。'stagePictureInPicture'：舞台画中画（桌面 WebView 里那个浮窗不好用）。
+    disabledFeatures?: Array<'stagePictureInPicture'>;
+    // 桌面宿主原生打开本地 .sb3（记住磁盘路径，后续 Ctrl+S 直接覆写）。
+    openDocument?: () => Promise<void>;
+    // 编辑器在原地新建空作品后通知宿主清空当前绑定的磁盘路径。
+    onDocumentReset?: () => void;
+    // 桌面宿主原生另存文件（用于「保存到电脑」和各类导出，避开 WKWebView/WebKitGTK 的 <a download> 失效）。
+    saveFile?: (data: {name: string; bytes: ArrayBuffer; mime?: string}) => Promise<boolean>;
+    // 桌面宿主用系统默认浏览器打开外链。
+    openExternal?: (url: string) => Promise<void> | void;
+    // 桌面宿主内置 CLI 集成（检测 gandi up 主动弹窗、免安装使用 CLI）。
+    desktopCli?: HostDesktopCli;
 }
 
 type HostWindow = Window & {GandiEditorHost?: GandiClientBridge};

@@ -35,6 +35,9 @@ const loopbackOrigin = origin => {
             url.origin === origin && !url.username && !url.password && url.pathname === '/' && !url.search && !url.hash;
     } catch { return false; }
 };
+const DESKTOP_ORIGINS = new Set(['https://tauri.localhost', 'http://tauri.localhost', 'tauri://localhost']);
+const desktopOrigin = origin => typeof origin === 'string' && (DESKTOP_ORIGINS.has(origin) || loopbackOrigin(origin));
+const WAIT_EDITOR_TTL_MS = 15000;
 const send = (res, status, value) => {
     if (res.destroyed || res.writableEnded) return;
     res.writeHead(status, {'Content-Type': 'application/json; charset=utf-8'});
@@ -80,6 +83,14 @@ export const createDeviceHub = ({code, port = 17396, stateDir = configDir(), log
     let grants = [];
     const nonces = new Map();
     const records = new Map();
+    let waitingForEditor = null;
+    const activeWaiting = () => {
+        if (!waitingForEditor || waitingForEditor.expires <= Date.now()) {
+            waitingForEditor = null;
+            return null;
+        }
+        return {active: true, requestId: waitingForEditor.requestId, since: waitingForEditor.since};
+    };
     let origin;
     let closing;
     let closed = false;
@@ -240,7 +251,7 @@ export const createDeviceHub = ({code, port = 17396, stateDir = configDir(), log
         try {
             await ready;
             if (req.headers.host !== new URL(origin).host) throw failure('E_HOST', 'Use the hub’s 127.0.0.1 loopback address', 403);
-            if (req.url === '/service/status' || req.url === '/service/stop') {
+            if (req.url === '/service/status' || req.url === '/service/stop' || req.url === '/service/wait-editor') {
                 if (req.headers.origin || !master(req)) throw failure('E_AUTH', 'CLI bearer authorization required', 401);
                 if (req.url === '/service/status' && req.method === 'GET') {
                     // Stable lifecycle protocol identity; independent of guide-only npm patch releases.
@@ -251,7 +262,39 @@ export const createDeviceHub = ({code, port = 17396, stateDir = configDir(), log
                     res.once('finish', () => {setImmediate(() => {void close();});});
                     send(res, 200, {ok: true, result: {stopped: true}}); return;
                 }
+                if (req.url === '/service/wait-editor' && req.method === 'POST') {
+                    let payload;
+                    try { payload = JSON.parse(await readBody(req)); }
+                    catch (value) { if (value instanceof SyntaxError) throw failure('E_ARGS', 'Invalid JSON'); throw value; }
+                    if (!object(payload) || typeof payload.active !== 'boolean' ||
+                        typeof payload.requestId !== 'string' || !/^[A-Za-z0-9_-]{8,64}$/.test(payload.requestId))
+                        throw failure('E_ARGS', 'Expected {active: boolean, requestId: string}');
+                    if (payload.active) {
+                        const same = waitingForEditor?.requestId === payload.requestId;
+                        waitingForEditor = {
+                            requestId: payload.requestId,
+                            since: same ? waitingForEditor.since : Date.now(),
+                            expires: Date.now() + WAIT_EDITOR_TTL_MS
+                        };
+                    } else if (!waitingForEditor || waitingForEditor.requestId === payload.requestId) {
+                        waitingForEditor = null;
+                    }
+                    send(res, 200, {ok: true, result: {waiting: activeWaiting()}}); return;
+                }
                 throw failure('E_ROUTE', 'Unsupported service method', 404);
+            }
+            if (req.url === '/desktop/connect' && req.method === 'POST') {
+                if (req.headers.origin || !master(req)) throw failure('E_AUTH', 'Local desktop CLI bearer authorization required', 401);
+                let payload;
+                try { payload = JSON.parse(await readBody(req)); }
+                catch (value) { if (value instanceof SyntaxError) throw failure('E_ARGS', 'Invalid JSON'); throw value; }
+                if (!object(payload) || !desktopOrigin(payload.editorOrigin) || payload.editorOrigin === origin)
+                    throw failure('E_ORIGIN', 'An exact desktop or loopback editorOrigin is required', 403);
+                const {editorOrigin, ...editorPayload} = payload;
+                const desktopGrant = hash(`desktop:${masterHash}`);
+                const result = await exclusive(() => connectEditor(req, editorOrigin, editorPayload, desktopGrant, () => {}));
+                waitingForEditor = null;
+                send(res, 200, {ok: true, result}); return;
             }
             if (await website.handle(req, res, {hubOrigin: origin, readBody,
                 connect: (editorOrigin, payload, grant, recheck) => exclusive(() => connectEditor(req, editorOrigin, payload, grant, recheck))})) return;
@@ -268,7 +311,8 @@ export const createDeviceHub = ({code, port = 17396, stateDir = configDir(), log
             if (req.method === 'GET' && req.url === '/info') {
                 // Read-only diagnostics for CLIs started with a different GANDI_CLI_HOME; never includes credentials.
                 if (req.headers.origin) throw failure('E_ORIGIN', 'Hub info is for local CLIs, not browser pages', 403);
-                send(res, 200, {ok: true, result: {version: cliVersion, contract: contractFingerprint, stateDir}}); return;
+                send(res, 200, {ok: true, result: {version: cliVersion, contract: contractFingerprint, stateDir,
+                    waitingForEditor: activeWaiting()}}); return;
             }
             if (req.method === 'GET' && req.url === '/editors') {
                 if (req.headers.origin || !master(req)) throw failure('E_AUTH', 'CLI bearer authorization required', 401);

@@ -9,8 +9,10 @@
   },
   "scripts": {
     "dev": "pnpm --filter @gandi3/editor dev",
+    "dev:desktop": "pnpm --filter @gandi3/desktop dev",
     "build": "pnpm --filter @gandi3/fx build && pnpm --filter @gandi3/editor build",
-    "typecheck": "pnpm --filter @gandi3/editor typecheck",
+    "build:desktop": "pnpm --filter @gandi3/fx build && pnpm --filter @gandi3/desktop build",
+    "typecheck": "pnpm --filter @gandi3/editor typecheck && pnpm --filter @gandi3/desktop typecheck",
     "test": "pnpm --filter @gandi3/vm test:unit && pnpm --filter @gandi3/cli test",
     "build:blocks": "pnpm --filter @gandi3/blocks build"
   },

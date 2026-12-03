@@ -30,6 +30,7 @@ import svgRenderer from 'scratch-svg-renderer';
 import {attachKeyboardInput, attachStageInput} from '@/stage/stageInput';
 import {attachOverlays} from '@/stage/stageOverlays';
 import {getSettings} from '@/settings';
+import {clientBridge} from '@/client/mode';
 import {toast} from '@/ui/toast';
 import {playThemeSound} from '@/themes/sounds';
 import {installGandiAssetTypes} from './gandiAssets';
@@ -1477,10 +1478,21 @@ class Engine {
         // reads it back on load; it just has to be asked to write it.  It puts
         // that comment on the stage, so there has to be one.
         const blob = await this.snapshotProject(beforeSerialize);
+        const filename = `${name || i18nT('作品')}.sb3`;
+        const hostSaveFile = clientBridge()?.saveFile;
+        if (hostSaveFile) {
+            const saved = await hostSaveFile({
+                name: filename,
+                bytes: await blob.arrayBuffer(),
+                mime: 'application/x.scratch.sb3'
+            });
+            if (saved) playThemeSound('save');
+            return;
+        }
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
         link.href = url;
-        link.download = `${name || i18nT('作品')}.sb3`;
+        link.download = filename;
         document.body.appendChild(link);
         link.click();
         playThemeSound('save');

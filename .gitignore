@@ -6,6 +6,10 @@
 packages/editor/dist/
 packages/editor/dist-editor/
 packages/editor/dist-embed/
+packages/desktop/dist/
+packages/desktop/src-tauri/target/
+packages/desktop/src-tauri/gen/
+packages/desktop/src-tauri/resources/cli/
 packages/fx/dist/
 **/.vite/
 

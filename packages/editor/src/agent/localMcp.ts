@@ -13,8 +13,10 @@
 import {useSyncExternalStore} from 'react';
 import {t, tm} from '@/i18n';
 import {toast} from '@/ui/toast';
+import {clientBridge} from '@/client/mode';
 import {isSourceReadOnly} from '@/client/sourcePolicy';
 import {openWindow} from '@/ui/openWindow';
+import {askChoice} from '@/ui/askChoice';
 import {callTool, files} from './tools';
 import {activityEnd, activityStart, activityTouched} from './activity';
 import {captureBlocks, showBlockChanges} from './blockFlash';
@@ -113,9 +115,84 @@ const openWaitingWindow = (): Window | null => {
     } catch { /* 写不进去也照常授权，只是空白。 */ }
     return popup;
 };
+const DESKTOP_EDITOR_ID_KEY = 'gandi3.device.editorId';
+let desktopEditorId = '';
+let desktopPreviousId: string | undefined;
+let desktopPromptOpen = false;
+let desktopUpWatcherInstalled = false;
+
+const getDesktopEditorIdentity = (): {editorId: string; previous?: string; title: string} => {
+    if (!desktopEditorId) {
+        const bytes = crypto.getRandomValues(new Uint8Array(16));
+        desktopEditorId = Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+        try {
+            const stored = window.sessionStorage?.getItem(DESKTOP_EDITOR_ID_KEY);
+            if (typeof stored === 'string' && /^[0-9a-f]{32}$/.test(stored) && stored !== desktopEditorId) {
+                desktopPreviousId = stored;
+            }
+            window.sessionStorage?.setItem(DESKTOP_EDITOR_ID_KEY, desktopEditorId);
+        } catch { /* ignore storage restrictions */ }
+    }
+    const rawTitle = (document.title || 'Gandi 3').replace(/[\u0000-\u001f\u007f]/g, '').slice(0, 120);
+    return {editorId: desktopEditorId, ...(desktopPreviousId ? {previous: desktopPreviousId} : {}), title: rawTitle || 'Gandi 3'};
+};
+
+const installDesktopUpPrompt = (): void => {
+    if (desktopUpWatcherInstalled) return;
+    const desktopCli = clientBridge()?.desktopCli;
+    if (!desktopCli?.onUpRequest) return;
+    desktopUpWatcherInstalled = true;
+    desktopCli.onUpRequest(({requestId}) => {
+        if (isSourceReadOnly()) return;
+        if (state.phase === 'paired' || state.phase === 'connecting' || state.phase === 'reconnecting') return;
+        if (desktopPromptOpen) return;
+        desktopPromptOpen = true;
+        void askChoice(
+            t('允许本机 CLI 连接？'),
+            t('检测到终端运行了 gandi up，正在请求连接当前编辑器。允许后 CLI 可读写当前作品、运行测试与安装扩展，随时可在设置中断开或撤销。'),
+            [
+                {key: 'allow', label: t('允许连接'), primary: true},
+                {key: 'deny', label: t('拒绝')}
+            ],
+            'deny'
+        ).then(choice => {
+            if (choice === 'allow') {
+                void authorizeLocalDevice();
+            } else {
+                desktopCli.dismissUpRequest?.(requestId);
+            }
+        }).finally(() => {
+            desktopPromptOpen = false;
+        });
+    });
+};
+
 export const authorizeLocalDevice = async (): Promise<void> => {
     if (isSourceReadOnly()) {
         refuseReadOnly();
+        return;
+    }
+    const desktopCli = clientBridge()?.desktopCli;
+    if (desktopCli) {
+        stop(); deviceMode = true; auto = true; fromUser = true;
+        const epoch = ++discoveryEpoch;
+        set({phase: 'connecting', error: ''});
+        try {
+            const connection = await desktopCli.connect({...getDesktopEditorIdentity(), prompt: true});
+            if (epoch !== discoveryEpoch || !auto) return;
+            endpoint = connection.wsEndpoint;
+            code = connection.pairingToken;
+            deviceAuthorized = connection.grant.persistent === true;
+            connect();
+        } catch (error) {
+            if (epoch !== discoveryEpoch) return;
+            deviceAuthorized = false;
+            auto = false; fromUser = false;
+            const failure = error as {code?: string};
+            const reason = failure?.code === 'E_DEVICE_AUTH_REQUIRED' ? '' : CONNECTION_FAILED;
+            set({phase: failure?.code === 'E_DEVICE_AUTH_REQUIRED' ? 'authorization' : 'error', error: reason});
+            if (reason) toast.error(t(reason));
+        }
         return;
     }
     stop(); deviceMode = true; auto = true; fromUser = true;
@@ -153,6 +230,11 @@ export const authorizeLocalDevice = async (): Promise<void> => {
 export const revokeLocalDevice = async (): Promise<void> => {
     stop(); auto = false; deviceAuthorized = false;
     set({phase: 'authorization', error: ''});
+    const desktopCli = clientBridge()?.desktopCli;
+    if (desktopCli) {
+        await desktopCli.revoke();
+        return;
+    }
     await revokeDeviceAuthorization();
 };
 async function discoverDevice(): Promise<void> {
@@ -170,6 +252,30 @@ async function discoverDevice(): Promise<void> {
     const epoch = ++discoveryEpoch;
     discovery?.abort(); const controller = new AbortController(); discovery = controller;
     set({phase: 'connecting', error: ''});
+    const desktopCli = clientBridge()?.desktopCli;
+    if (desktopCli) {
+        try {
+            const connection = await desktopCli.connect({...getDesktopEditorIdentity(), prompt: false});
+            if (epoch !== discoveryEpoch || controller.signal.aborted || !auto) return;
+            endpoint = connection.wsEndpoint; code = connection.pairingToken;
+            deviceAuthorized = connection.grant.persistent === true;
+            connect();
+        } catch (error) {
+            if (epoch !== discoveryEpoch || controller.signal.aborted || !auto) return;
+            deviceAuthorized = false;
+            const failure = error as {code?: string};
+            const required = failure?.code === 'E_DEVICE_AUTH_REQUIRED';
+            set({phase: required ? 'authorization' : 'idle', error: ''});
+            if (!required && !fromUser) {
+                // 等待用户后续运行 gandi up，或由桌面监听主动唤醒
+                const delay = WAIT_MS[Math.min(waits++, WAIT_MS.length - 1)];
+                retryTimer = window.setTimeout(() => { void discoverDevice(); }, delay);
+            } else {
+                auto = false; fromUser = false;
+            }
+        } finally { if (discovery === controller) discovery = null; }
+        return;
+    }
     try {
         const connection = await connectDeviceBridge(controller.signal);
         if (epoch !== discoveryEpoch || controller.signal.aborted || !auto) return;
@@ -470,6 +576,7 @@ export const pairLocalMcp = (pairingCode: string): void => {
 
 /** 打开编辑器时调一次：记着上次的配对码就悄悄连。 */
 export const resumeLocalMcp = (): void => {
+    installDesktopUpPrompt();
     if (state.phase !== 'idle') return;
     if (deviceMode) {auto = true; fromUser = false; void discoverDevice(); return;}
     const saved = rememberedLocalMcpCode();

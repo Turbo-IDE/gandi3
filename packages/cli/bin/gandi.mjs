@@ -252,11 +252,13 @@ const parseObject = text => {
 // --json '@file.json' reads the object from a file (PowerShell strips the quotes of inline JSON)
 const inputArgs = () => option('--json') ? parseObject(option('--json').startsWith('@') ? readUtf8(option('--json').slice(1)) : option('--json')) :
     option('--args-file') ? parseObject(readUtf8(option('--args-file'))) : {};
-const deviceRequest = async (route, method = 'GET') => {
+const deviceRequest = async (route, method = 'GET', body) => {
     const credential = pairingCode(); // a missing credential file is its own error, not "hub unreachable"
     let response;
     try {response = await fetch(deviceHubEndpoint() + route, {method,
-        headers: {Authorization: `Bearer ${credential}`}, signal: AbortSignal.timeout(5000)});}
+        headers: {Authorization: `Bearer ${credential}`, ...(body === undefined ? {} : {'Content-Type': 'application/json'})},
+        ...(body === undefined ? {} : {body: JSON.stringify(body)}),
+        signal: AbortSignal.timeout(5000)});}
     catch (cause) {fail('E_NO_DEVICE_HUB', `Device hub not reachable at ${deviceHubEndpoint()}; start gandi connect on this computer`,
         {hubEndpoint: deviceHubEndpoint(), cause: cause?.cause?.code ?? cause?.name});}
     const data = await response.json(); if (!data.ok) throw data.error; return data.result;
@@ -543,19 +545,33 @@ const up = async () => {
     const url = option('--url') ?? EDITOR_URL;
     if (flag('--open')) { openBrowser(url); steps.push(`opened ${url}`); }
     const deadline = Date.now() + waitSeconds * 1000;
+    const waitRequestId = crypto.randomUUID().replace(/-/g, '');
+    let waitingSignaled = false;
+    let lastSignalAt = 0;
     let told = false;
     let editors;
-    for (;;) {
-        editors = (await deviceEditors()).filter(item => item.paired && (!wanted || item.origin === wanted));
-        if (editors.length || Date.now() >= deadline) break;
-        if (!told) {
-            told = true;
-            const where = option('--url') ? url : onlineEditorsText;
-            console.error(`gandi: waiting for an editor (up to ${waitSeconds} s). The human opens ${where} (or a local editor) and clicks ` +
-                `${CONNECT_STEP}, then approves once. A local http://127.0.0.1 editor authorizes at ` +
-                `${service.authorizationURL}. Already-approved tabs connect by themselves.`);
+    try {
+        for (;;) {
+            editors = (await deviceEditors()).filter(item => item.paired && (!wanted || item.origin === wanted));
+            if (editors.length || Date.now() >= deadline) break;
+            if (!waitingSignaled || Date.now() - lastSignalAt >= 5000) {
+                waitingSignaled = true;
+                lastSignalAt = Date.now();
+                await deviceRequest('/service/wait-editor', 'POST', {active: true, requestId: waitRequestId}).catch(() => {});
+            }
+            if (!told) {
+                told = true;
+                const where = option('--url') ? url : onlineEditorsText;
+                console.error(`gandi: waiting for an editor (up to ${waitSeconds} s). The human opens ${where} (or a local editor) and clicks ` +
+                    `${CONNECT_STEP}, then approves once. A local http://127.0.0.1 editor authorizes at ` +
+                    `${service.authorizationURL}. Already-approved tabs connect by themselves.`);
+            }
+            await sleep(1000);
         }
-        await sleep(1000);
+    } finally {
+        if (waitingSignaled) {
+            await deviceRequest('/service/wait-editor', 'POST', {active: false, requestId: waitRequestId}).catch(() => {});
+        }
     }
     if (!editors.length) fail('E_NO_EDITOR', `No editor connected within ${waitSeconds} s`, {
         human: `Open ${option('--url') ? url : onlineEditorsText} on this computer, click ${CONNECT_STEP} and approve; a local http://127.0.0.1 editor authorizes once at ${service.authorizationURL}`,
