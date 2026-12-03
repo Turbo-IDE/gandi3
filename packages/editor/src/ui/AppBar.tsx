@@ -1,6 +1,7 @@
 import React, {createContext, useContext, useEffect, useLayoutEffect, useRef, useState} from 'react';
 import './app-bar.css';
 import {t as i18nT} from '@/i18n';
+import {clientBridge} from '@/client/mode';
 
 /**
  * 顶栏的外壳：三栏网格，外加「放不下时一级一级收」。
@@ -104,12 +105,21 @@ const solve = (bar: HTMLElement, current: number): Fit => {
     return pick ?? plain ?? levels[levels.length - 1];
 };
 
+/**
+ * 为始终置顶的桌面窗口控制条（最小化 / 最大化 / 关闭，由宿主挂在 body 最高层）在顶栏最右侧留出等宽占位，
+ * 既让 solve() 准确计入宽度不压按钮，又保证弹窗/加载遮罩永远盖不住控制按钮。
+ */
+const WindowControlsSpacer: React.FC = () => (
+    <div className="win-controls-spacer" aria-hidden="true" />
+);
+
 /** 顶栏本体。换掉原来的 `<div className="app-bar">`。 */
 export const AppBar: React.FC<{children: React.ReactNode}> = ({children}) => {
     const ref = useRef<HTMLDivElement>(null);
     const [fit, setFit] = useState<Fit>({flags: '', overflow: 0});
     const fitRef = useRef(fit);
     fitRef.current = fit;
+    const hasWindowControls = Boolean(clientBridge()?.windowControls);
 
     useLayoutEffect(() => {
         const bar = ref.current;
@@ -169,7 +179,7 @@ export const AppBar: React.FC<{children: React.ReactNode}> = ({children}) => {
     return (
         <FitContext.Provider value={fit}>
             <div
-                className="app-bar"
+                className={`app-bar${hasWindowControls ? ' has-window-controls' : ''}`}
                 ref={ref}
                 data-fit={fit.flags}
                 // 顶栏上不弹浏览器自带的右键菜单；输入框里仍要它的复制 / 粘贴。
@@ -259,6 +269,7 @@ export const BarRight: React.FC<{children: React.ReactNode}> = ({children}) => {
                     setOpen(false);
                 }}
             >{children}</div>
+            {clientBridge()?.windowControls ? <WindowControlsSpacer /> : null}
         </div>
     );
 };

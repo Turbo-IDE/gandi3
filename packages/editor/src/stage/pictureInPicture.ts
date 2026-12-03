@@ -7,6 +7,7 @@ import {attachKeyboardInput} from './stageInput';
 import {isActive, onChanged, setActive} from './pipState';
 import {getSettings, onSettingsChanged, stageSizeFrom} from '@/settings';
 import {t} from '@/i18n';
+import {clientBridge} from '@/client/mode';
 
 /**
  * 把舞台放进浏览器的画中画窗口。
@@ -37,8 +38,9 @@ interface PipApi {
 const api = (): PipApi | null =>
     ((window as Any).documentPictureInPicture as PipApi | undefined) ?? null;
 
-/** 这个浏览器支不支持。 */
-export const supported = (): boolean => Boolean(api());
+/** 这个浏览器支不支持，宿主有没有把它关掉（桌面版关了，见 client/mode.ts 的 disabledFeatures）。 */
+export const supported = (): boolean =>
+    Boolean(api()) && !clientBridge()?.disabledFeatures?.includes('stagePictureInPicture');
 
 /** 画布本来待在哪。退出画中画时搬回去。 */
 let origin: HTMLElement | null = null;

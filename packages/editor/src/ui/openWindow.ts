@@ -34,7 +34,14 @@ const pristineOpen = (): typeof window.open | null => {
     }
 };
 
+import {clientBridge} from '@/client/mode';
+
 export const openWindow = (url: string, target = '_blank', features?: string): Window | null => {
+    const openExternal = clientBridge()?.openExternal;
+    if (openExternal && /^https?:\/\//i.test(url)) {
+        void Promise.resolve(openExternal(url)).catch(() => undefined);
+        return null;
+    }
     if (!isNative(window.open)) {
         const open = pristineOpen();
         if (open) {

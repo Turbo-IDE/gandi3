@@ -289,7 +289,7 @@ const App: React.FC = () => {
     useEffect(() => hostLoad.attach(), []);
     // 断点标记常驻，不依赖调试面板开着。
     useEffect(() => installBreakpointMarks(), []);
-    const [title, setTitle] = useState(() => pageTitle ?? i18nT('未命名作品'));
+    const [title, setTitle] = useState(() => clientBridge()?.initialTitle || pageTitle || i18nT('未命名作品'));
     const [titleWidth, setTitleWidth] = useTitleWidth();
     const openFile = useRef<HTMLInputElement>(null);
     /*
@@ -826,6 +826,11 @@ const App: React.FC = () => {
                                     const host = clientBridge();
                                     const goHome = host?.goHome;
                                     const targetUrl = safeHomeUrl(host?.homeUrl) ?? '/';
+                                    // 宿主带独立首页窗口（桌面项目管理器）时直接唤起首页窗口，不销毁当前编辑页
+                                    if (goHome && host?.windowControls) {
+                                        goHome();
+                                        return;
+                                    }
                                     const ok = await ask({
                                         title: i18nT('返回首页？'),
                                         body: i18nT('未保存的更改可能会丢失。'),
@@ -868,6 +873,7 @@ const App: React.FC = () => {
                                         .then(() => {
                                             dirty.reset();
                                             setTitle(i18nT('未命名作品'));
+                                            clientBridge()?.onDocumentReset?.();
                                         })
                                         .catch((err: Error) => { toast.error(i18nT('新建失败：{message}', {message: err.message})); })
                                         .finally(() => setLoading(null));
@@ -875,7 +881,16 @@ const App: React.FC = () => {
                             },
                             {
                                 label: i18nT('从电脑中打开'),
-                                onClick: () => openFile.current?.click()
+                                onClick: () => {
+                                    const openDoc = clientBridge()?.openDocument;
+                                    if (openDoc) {
+                                        void openDoc().catch((err: Error) => {
+                                            toast.error(i18nT('打开失败：{message}', {message: err.message}));
+                                        });
+                                        return;
+                                    }
+                                    openFile.current?.click();
+                                }
                             },
                             // 嵌在宿主里时 Ctrl+S 存到宿主，「保存到电脑」只是另存一份；网页版 Ctrl+S 就是下载。
                             ...(clientBridge()?.saveDocument ? [{

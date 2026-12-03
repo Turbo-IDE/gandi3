@@ -74,7 +74,8 @@ const copyBlocks = (outDir = 'dist') => ({
     name: 'gandi-copy-blocks',
     apply: 'build' as const,
     closeBundle() {
-        const out = path.join(here, outDir, BLOCKS_DIR);
+        const baseOut = path.isAbsolute(outDir) ? outDir : path.join(here, outDir);
+        const out = path.join(baseOut, BLOCKS_DIR);
         const files = BLOCK_FILES;
         for (const file of files) {
             const from = path.join(BLOCKS, file);
@@ -135,104 +136,216 @@ const copyPublic = (outDir: string, dirs: string[]) => ({
     }
 });
 
-export default defineConfig(({command, mode}) => ({
-    plugins: [
-        webpackLoaderCompat(), react(), copyBlocks(mode === 'embed' ? EMBED_OUT : 'dist'),
-        ...(mode === 'embed' ? [copyPublic(EMBED_OUT, EMBED_PUBLIC)] : []),
-        engineStaleWarning([VM, RENDER])
-    ],
-    ...(mode === 'embed' ? {base: './', publicDir: false as const} : {}),
-    // 界面大小：样式表里的像素乘上 --g-ui，见 vite-plugin-ui-scale.ts 和 src/ui/uiScale.ts。
-    css: {postcss: {plugins: [uiScale(path.resolve(here, 'src'))]}},
-    resolve: {
-        alias: {
-            '@': path.resolve(here, 'src'),
-            // scratch-render's package.json names a main that is not in the
-            // tree, so point at the entry directly.
-            'scratch-render': path.join(RENDER, 'src', 'index.js'),
-            'scratch-vm': path.join(VM, 'src', 'index.js'),
-            'scratch-blocks': path.join(BLOCKS, 'shim', 'vertical.js'),
-            /*
-             * The editor and the VM must share one instance of these, not each
-             * load its own; the editor declares them itself (package.json) and
-             * this pins the VM's requires to the same copy.
-             */
-            'scratch-storage': path.resolve(here, 'node_modules', 'scratch-storage'),
-            'scratch-audio': path.resolve(here, 'node_modules', 'scratch-audio'),
-            'scratch-svg-renderer': path.resolve(here, 'node_modules', '@turbowarp', 'scratch-svg-renderer')
-        },
-        dedupe: ['react', 'react-dom']
-    },
-    define: {
-        // scratch-vm and friends are written for a bundler that defines these.
-        'process.env.NODE_ENV': JSON.stringify(process.env.NODE_ENV || 'development'),
-        'process.env.DEBUG': 'false',
-        global: 'globalThis',
-        /*
-         * Where the compiled blocks bundles are; they are loaded as scripts
-         * rather than imported, see src/blocks/loadBlockly.
-         *
-         * The dev server reads them straight out of packages/blocks, so
-         * rebuilding the blocks and reloading picks the new build up.  A build
-         * carries its own copy beside itself; see copyBlocks above.
-         */
-        __BLOCKS_BASE__: JSON.stringify(
-            command === 'build' ?
-                `./${BLOCKS_DIR}` :
-                `/@fs/${BLOCKS.split(path.sep).join('/')}`
-        ),
-        // 积木产物的内容指纹，见 blocksVersion。开发时是空串。
-        __BLOCKS_VERSION__: JSON.stringify(command === 'build' ? blocksVersion() : ''),
-        // 打包那天的日期，「关于」页上显示。开发时是空串，那一行不画。
-        __BUILD_DATE__: JSON.stringify(command === 'build' ? new Date().toISOString().slice(0, 10) : '')
-    },
-    optimizeDeps: {
-        // The engine is CommonJS.  In a build the commonjs plugin handles
-        // that, but the dev server does not transform files outside
-        // node_modules, so these are pre-bundled by name -- the aliases above
-        // point the optimizer at the workspace packages.
-        include: [
-            'react', 'react-dom',
-            'scratch-vm', 'scratch-render', 'scratch-storage', 'scratch-audio'
-        ],
-        esbuildOptions: {
-            define: {global: 'globalThis'},
-            plugins: [webpackLoaderCompatEsbuild()]
-        }
-    },
-    server: {
-        port: 5173,
-        fs: {
-            // Reading source out of the other workspace packages.
-            allow: [here, VM, RENDER, BLOCKS]
-        }
-    },
-    // Workers are started with {type: 'module'}, and the agent sandbox worker
-    // loads QuickJS with a dynamic import, which an iife worker cannot split.
-    worker: {
-        format: 'es'
-    },
-    build: {
-        target: 'es2020',
-        sourcemap: true,
-        ...(mode === 'embed' ? {outDir: EMBED_OUT} : {}),
-        // runner.html：AI 的后台舞台（同源 iframe 里的一台独立 VM），见 src/runner/main.ts
-        rollupOptions: mode === 'embed' ? EMBED_ROLLUP : {
-            input: {main: path.resolve(here, 'index.html'), runner: path.resolve(here, 'runner.html')}
-        },
-        commonjsOptions: {
-            // The engine is CommonJS and lives outside node_modules, so the
-            // commonjs plugin has to be told to look at it -- otherwise the
-            // build cannot find a default export in any of it.
-            include: [/node_modules/, /packages[\/](vm|render|blocks)[\/]/],
-            // Its files mix require() with the odd ES import.
-            transformMixedEsModules: true,
-            // The webpack-loader shims hand back ES modules with a single
-            // default export, and the engine reaches for them with require()
-            // expecting the value itself -- a font's base64, a shader's text.
-            // Without this, require() gives back a namespace object wrapped
-            // round the value and the font never loads.
-            requireReturnsDefault: 'auto'
+export interface EditorViteOptions {
+    /** 替换编辑器的宿主启动模块（例如桌面壳注入 window.GandiEditorHost）。 */
+    hostBootstrapPath?: string;
+    /** 独立开发端口（如桌面版用 5174，避免和网页版 5173 冲突）。 */
+    port?: number;
+    host?: string | boolean;
+    strictPort?: boolean;
+    clearScreen?: boolean;
+    /** 额外允许 Vite dev server 读取的目录（如 packages/desktop）。 */
+    extraFsAllow?: string[];
+    /** 额外路径别名（例如桌面端将 /@gandi-desktop 映射到 packages/desktop）。 */
+    extraAliases?: Record<string, string>;
+    /** 额外虚拟 HTML 入口（名称 -> 真实 HTML 文件路径，例如 launcher -> packages/desktop/launcher.html）。 */
+    extraHtmlEntries?: Record<string, string>;
+    /** 独立的预打包缓存目录，避免 Web Dev 与 Desktop Dev 并行运行时冲突。 */
+    cacheDir?: string;
+    /** 自定义生产构建输出目录（如 packages/desktop/dist）。 */
+    outDir?: string;
+    /**
+     * 塞进编辑器 index.html 的额外模块脚本，排在编辑器本体之前、没有别的依赖要等，
+     * 在启动画面阶段就跑（例如桌面壳的窗口按钮）。值是 vite 能解析的路径。
+     */
+    earlyScripts?: string[];
+}
+
+const injectEarlyScripts = (scripts: string[]) => ({
+    name: 'gandi-early-scripts',
+    transformIndexHtml: {
+        order: 'pre' as const,
+        handler(html: string, ctx: {filename: string}) {
+            if (path.basename(ctx.filename) !== 'index.html') return html;
+            const main = '<script type="module" src="/src/main.tsx"></script>';
+            const tags = scripts.map(src => `<script type="module" src="${src}"></script>`).join('');
+            return html.replace(main, `${tags}${main}`);
         }
     }
-}));
+});
+
+const virtualHtmlEntries = (entries: Record<string, string>) => {
+    const byVirtual = new Map<string, string>();
+    const byRoute = new Map<string, string>();
+    for (const [name, realPath] of Object.entries(entries)) {
+        byVirtual.set(path.resolve(here, `${name}.html`), realPath);
+        byRoute.set(`/${name}.html`, realPath);
+    }
+    return {
+        name: 'gandi-virtual-html-entries',
+        configureServer(server: {
+            middlewares: {use: (fn: (req: {url?: string}, res: {statusCode: number; setHeader: (k: string, v: string) => void; end: (s: string) => void}, next: () => void) => void) => void};
+            transformIndexHtml: (url: string, html: string) => Promise<string>;
+        }) {
+            server.middlewares.use((req, res, next) => {
+                const rawUrl = req.url ?? '';
+                const pathname = rawUrl.split('?')[0];
+                const realPath = byRoute.get(pathname);
+                if (!realPath) {
+                    next();
+                    return;
+                }
+                const html = fs.readFileSync(realPath, 'utf8');
+                void server.transformIndexHtml(rawUrl, html).then(transformed => {
+                    res.statusCode = 200;
+                    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+                    res.end(transformed);
+                }).catch(() => next());
+            });
+        },
+        resolveId(id: string) {
+            const normalized = path.resolve(id);
+            return byVirtual.has(normalized) ? normalized : null;
+        },
+        load(id: string) {
+            const realPath = byVirtual.get(path.resolve(id));
+            return realPath ? fs.readFileSync(realPath, 'utf8') : null;
+        }
+    };
+};
+
+const replaceHostBootstrap = (targetPath: string) => ({
+    name: 'gandi-host-bootstrap',
+    enforce: 'pre' as const,
+    resolveId(source: string, importer?: string) {
+        if (source === '@/client/hostBootstrap') return targetPath;
+        if (importer && (source === './client/hostBootstrap' || source === './hostBootstrap')) {
+            const resolved = path.resolve(path.dirname(importer), source);
+            if (resolved === path.resolve(here, 'src', 'client', 'hostBootstrap')) return targetPath;
+        }
+        return null;
+    }
+});
+
+export const createEditorViteConfig = (options: EditorViteOptions = {}) => defineConfig(({command, mode}) => {
+    const resolvedOutDir = mode === 'embed' ? EMBED_OUT : (options.outDir ?? 'dist');
+    return {
+        root: here,
+        ...(options.cacheDir ? {cacheDir: options.cacheDir} : {}),
+        ...(options.clearScreen === undefined ? {} : {clearScreen: options.clearScreen}),
+        plugins: [
+            ...(options.hostBootstrapPath ? [replaceHostBootstrap(options.hostBootstrapPath)] : []),
+            ...(options.extraHtmlEntries ? [virtualHtmlEntries(options.extraHtmlEntries)] : []),
+            ...(options.earlyScripts?.length ? [injectEarlyScripts(options.earlyScripts)] : []),
+            webpackLoaderCompat(), react(), copyBlocks(resolvedOutDir),
+            ...(mode === 'embed' ? [copyPublic(EMBED_OUT, EMBED_PUBLIC)] : []),
+            engineStaleWarning([VM, RENDER])
+        ],
+        ...(mode === 'embed' ? {base: './', publicDir: false as const} : {}),
+        // 界面大小：样式表里的像素乘上 --g-ui，见 vite-plugin-ui-scale.ts 和 src/ui/uiScale.ts。
+        css: {postcss: {plugins: [uiScale(path.resolve(here, 'src'))]}},
+        resolve: {
+            alias: {
+                '@': path.resolve(here, 'src'),
+                ...(options.extraAliases ?? {}),
+                // scratch-render's package.json names a main that is not in the
+                // tree, so point at the entry directly.
+                'scratch-render': path.join(RENDER, 'src', 'index.js'),
+                'scratch-vm': path.join(VM, 'src', 'index.js'),
+                'scratch-blocks': path.join(BLOCKS, 'shim', 'vertical.js'),
+                /*
+                 * The editor and the VM must share one instance of these, not each
+                 * load its own; the editor declares them itself (package.json) and
+                 * this pins the VM's requires to the same copy.
+                 */
+                'scratch-storage': path.resolve(here, 'node_modules', 'scratch-storage'),
+                'scratch-audio': path.resolve(here, 'node_modules', 'scratch-audio'),
+                'scratch-svg-renderer': path.resolve(here, 'node_modules', '@turbowarp', 'scratch-svg-renderer')
+            },
+            dedupe: ['react', 'react-dom']
+        },
+        define: {
+            // scratch-vm and friends are written for a bundler that defines these.
+            'process.env.NODE_ENV': JSON.stringify(process.env.NODE_ENV || 'development'),
+            'process.env.DEBUG': 'false',
+            global: 'globalThis',
+            /*
+             * Where the compiled blocks bundles are; they are loaded as scripts
+             * rather than imported, see src/blocks/loadBlockly.
+             *
+             * The dev server reads them straight out of packages/blocks, so
+             * rebuilding the blocks and reloading picks the new build up.  A build
+             * carries its own copy beside itself; see copyBlocks above.
+             */
+            __BLOCKS_BASE__: JSON.stringify(
+                command === 'build' ?
+                    `./${BLOCKS_DIR}` :
+                    `/@fs/${BLOCKS.split(path.sep).join('/')}`
+            ),
+            // 积木产物的内容指纹，见 blocksVersion。开发时是空串。
+            __BLOCKS_VERSION__: JSON.stringify(command === 'build' ? blocksVersion() : ''),
+            // 打包那天的日期，「关于」页上显示。开发时是空串，那一行不画。
+            __BUILD_DATE__: JSON.stringify(command === 'build' ? new Date().toISOString().slice(0, 10) : '')
+        },
+        optimizeDeps: {
+            // The engine is CommonJS.  In a build the commonjs plugin handles
+            // that, but the dev server does not transform files outside
+            // node_modules, so these are pre-bundled by name -- the aliases above
+            // point the optimizer at the workspace packages.
+            include: [
+                'react', 'react-dom',
+                'scratch-vm', 'scratch-render', 'scratch-storage', 'scratch-audio'
+            ],
+            esbuildOptions: {
+                define: {global: 'globalThis'},
+                plugins: [webpackLoaderCompatEsbuild()]
+            }
+        },
+        server: {
+            port: options.port ?? 5173,
+            ...(options.host === undefined ? {} : {host: options.host}),
+            ...(options.strictPort === undefined ? {} : {strictPort: options.strictPort}),
+            fs: {
+                // Reading source out of the other workspace packages.
+                allow: [here, VM, RENDER, BLOCKS, ...(options.extraFsAllow ?? [])]
+            }
+        },
+        // Workers are started with {type: 'module'}, and the agent sandbox worker
+        // loads QuickJS with a dynamic import, which an iife worker cannot split.
+        worker: {
+            format: 'es'
+        },
+        build: {
+            target: 'es2020',
+            sourcemap: true,
+            outDir: resolvedOutDir,
+            ...(options.outDir && mode !== 'embed' ? {emptyOutDir: true} : {}),
+            // runner.html：AI 的后台舞台（同源 iframe 里的一台独立 VM），见 src/runner/main.ts
+            rollupOptions: mode === 'embed' ? EMBED_ROLLUP : {
+                input: {
+                    main: path.resolve(here, 'index.html'),
+                    runner: path.resolve(here, 'runner.html'),
+                    ...Object.fromEntries(
+                        Object.keys(options.extraHtmlEntries ?? {}).map(name => [name, path.resolve(here, `${name}.html`)])
+                    )
+                }
+            },
+            commonjsOptions: {
+                // The engine is CommonJS and lives outside node_modules, so the
+                // commonjs plugin has to be told to look at it -- otherwise the
+                // build cannot find a default export in any of it.
+                include: [/node_modules/, /packages[\/](vm|render|blocks)[\/]/],
+                // Its files mix require() with the odd ES import.
+                transformMixedEsModules: true,
+                // The webpack-loader shims hand back ES modules with a single
+                // default export, and the engine reaches for them with require()
+                // expecting the value itself -- a font's base64, a shader's text.
+                // Without this, require() gives back a namespace object wrapped
+                // round the value and the font never loads.
+                requireReturnsDefault: 'auto'
+            }
+        }
+    };
+});
+
+export default createEditorViteConfig();
