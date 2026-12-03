@@ -2,6 +2,7 @@ mod cli;
 mod drag_ghost;
 mod projects;
 mod tearoff;
+mod updater;
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -543,9 +544,11 @@ pub fn run() {
             }
         }))
         .manage(WindowRegistry::default())
+        .manage(updater::Updater::default())
         .manage(SharedCliWatcher(Arc::clone(&watcher_state)))
         .setup(move |app| {
             let handle = app.handle().clone();
+            updater::start(handle.clone());
             cli::start_up_watcher(handle.clone(), Arc::clone(&watcher_state));
             // 后台自动注册内置 `gandi` CLI 命令垫片，不阻塞首屏启动
             thread::spawn(move || {
@@ -610,7 +613,22 @@ pub fn run() {
             drag_ghost::drag_ghost_hide,
             drag_ghost::cross_editor_drop,
             drag_ghost::cross_editor_drop_ack,
+            updater::update_get_state,
+            updater::update_check,
+            updater::update_download,
+            updater::update_cancel,
+            updater::update_install,
+            updater::update_abort_install,
+            updater::update_skip,
+            updater::update_set_auto_check,
+            updater::update_set_channel,
         ])
-        .run(tauri::generate_context!())
-        .expect("error while running Gandi 3 desktop application");
+        .build(tauri::generate_context!())
+        .expect("error while running Gandi 3 desktop application")
+        .run(|app, event| {
+            // 「立即更新」会先关掉所有窗口；窗口都关完、程序真正退出时才启动安装包（见 updater.rs）
+            if let tauri::RunEvent::Exit = event {
+                updater::on_exit(app);
+            }
+        });
 }

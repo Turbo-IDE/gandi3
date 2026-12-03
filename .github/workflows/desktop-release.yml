@@ -1,0 +1,150 @@
+name: Desktop release
+
+# 打 Windows 安装包，发到 GitHub Releases，再（配了发版服务的话）发到我们自己的更新服务。
+#
+# 触发：推 tag `desktop-v<版本>`（比如 desktop-v0.1.0、desktop-v0.2.0-beta.1），或者在 Actions 页手动跑。
+# tag 里的版本号必须和 packages/desktop/src-tauri/tauri.conf.json 的 version 一致。
+#
+# 仓库里要配的（Settings → Secrets and variables → Actions）：
+#   variables.GANDI_UPDATE_API     更新服务地址，编进客户端，比如 https://gandi.kuke.ink/api/collab。不配 = 客户端没有自动更新
+#   variables.GANDI_RELEASE_API    发版接口地址（一般和上面一样）。不配就只发 GitHub
+#   secrets.GANDI_RELEASE_TOKEN    发版令牌（服务器的 RELEASES_TOKEN）
+#   编辑器连的站点服务（可选，含义见 packages/editor/.env.example）：
+#   variables.VITE_GANDI_EXTENSION_SERVICES / VITE_GANDI_ASSET_HOST / VITE_GANDI_MARKETPLACE_LOOKUP /
+#   VITE_GANDI_MARKETPLACE_PAGE / VITE_GANDI_EXTENSION_DOCS / VITE_GANDI_CLI_TRUSTED_SITES / VITE_COLLAB_URL
+#
+# 更新日志：packages/desktop/release-notes/<版本>.md（没有就用 tag 的说明）。
+
+on:
+  push:
+    tags: ['desktop-v*']
+  # 改了桌面端的 PR：只打包（确认 Windows 上编得过），不发布
+  pull_request:
+    paths:
+      - 'packages/desktop/**'
+      - '.github/workflows/desktop-release.yml'
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: 发布（不勾只打包，安装包留在这次运行的 Artifacts 里）
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: desktop-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  windows:
+    name: Windows x64
+    runs-on: windows-latest
+    env:
+      GANDI_UPDATE_API: ${{ vars.GANDI_UPDATE_API }}
+      VITE_GANDI_EXTENSION_SERVICES: ${{ vars.VITE_GANDI_EXTENSION_SERVICES }}
+      VITE_GANDI_ASSET_HOST: ${{ vars.VITE_GANDI_ASSET_HOST }}
+      VITE_GANDI_MARKETPLACE_LOOKUP: ${{ vars.VITE_GANDI_MARKETPLACE_LOOKUP }}
+      VITE_GANDI_MARKETPLACE_PAGE: ${{ vars.VITE_GANDI_MARKETPLACE_PAGE }}
+      VITE_GANDI_EXTENSION_DOCS: ${{ vars.VITE_GANDI_EXTENSION_DOCS }}
+      VITE_GANDI_CLI_TRUSTED_SITES: ${{ vars.VITE_GANDI_CLI_TRUSTED_SITES }}
+      VITE_COLLAB_URL: ${{ vars.VITE_COLLAB_URL }}
+      NODE_OPTIONS: --max-old-space-size=8192
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Version
+        id: version
+        shell: bash
+        run: |
+          conf=$(node -p "require('./packages/desktop/src-tauri/tauri.conf.json').version")
+          if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
+            tag="${GITHUB_REF_NAME#desktop-v}"
+            if [[ "$tag" != "$conf" ]]; then
+              echo "::error::tag 是 $tag，tauri.conf.json 里是 $conf，两边要一致"
+              exit 1
+            fi
+          fi
+          cargo_ver=$(grep -m1 '^version' packages/desktop/src-tauri/Cargo.toml | cut -d'"' -f2)
+          if [[ "$cargo_ver" != "$conf" ]]; then
+            echo "::error::Cargo.toml 里是 $cargo_ver，tauri.conf.json 里是 $conf，两边要一致"
+            exit 1
+          fi
+          echo "version=$conf" >> "$GITHUB_OUTPUT"
+          if [[ "$conf" == *-* ]]; then echo "channel=beta" >> "$GITHUB_OUTPUT"; else echo "channel=stable" >> "$GITHUB_OUTPUT"; fi
+          if [[ "$GITHUB_REF_TYPE" == "tag" || "${{ inputs.publish }}" == "true" ]]; then echo "publish=1" >> "$GITHUB_OUTPUT"; fi
+          if [[ -z "$GANDI_UPDATE_API" ]]; then echo "::warning::没配 vars.GANDI_UPDATE_API：这次打出来的客户端没有自动更新"; fi
+
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: packages/desktop/src-tauri -> target
+
+      - run: pnpm install --frozen-lockfile
+      - name: Build engine extensions
+        run: pnpm --filter @gandi3/fx build
+      - name: Build installer
+        working-directory: packages/desktop
+        shell: bash
+        run: |
+          node scripts/bundle-cli.mjs
+          ./node_modules/.bin/tauri build --bundles nsis
+
+      - name: Collect installer
+        id: files
+        shell: bash
+        run: |
+          mkdir -p out
+          src=$(ls packages/desktop/src-tauri/target/release/bundle/nsis/*-setup.exe | head -1)
+          name="Gandi3_${{ steps.version.outputs.version }}_x64-setup.exe"
+          cp "$src" "out/$name"
+          echo "installer=out/$name" >> "$GITHUB_OUTPUT"
+          ls -l out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gandi3-desktop-windows-x64
+          path: out/
+          if-no-files-found: error
+
+      - name: Changelog
+        if: steps.version.outputs.publish
+        shell: bash
+        run: |
+          f="packages/desktop/release-notes/${{ steps.version.outputs.version }}.md"
+          if [[ -f "$f" ]]; then cp "$f" out/notes.md
+          elif [[ "$GITHUB_REF_TYPE" == "tag" ]]; then git tag -l --format='%(contents)' "$GITHUB_REF_NAME" > out/notes.md
+          else echo "${{ steps.version.outputs.version }}" > out/notes.md; fi
+          cat out/notes.md
+
+      - name: Publish
+        if: steps.version.outputs.publish
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GANDI_RELEASE_API: ${{ vars.GANDI_RELEASE_API }}
+          GANDI_RELEASE_TOKEN: ${{ secrets.GANDI_RELEASE_TOKEN }}
+        run: |
+          v="${{ steps.version.outputs.version }}"
+          tag="desktop-v$v"
+          title="Gandi 3 桌面版 $v"
+          pre=""; [[ "${{ steps.version.outputs.channel }}" == "beta" ]] && pre="--prerelease"
+          # GitHub 先发：官网和客户端的「从 GitHub 下载」链接一出来就能用
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" "${{ steps.files.outputs.installer }}" --clobber
+          else
+            gh release create "$tag" "${{ steps.files.outputs.installer }}" --title "$title" --notes-file out/notes.md --target "$GITHUB_SHA" $pre
+          fi
+          if [[ -n "$GANDI_RELEASE_API" && -n "$GANDI_RELEASE_TOKEN" ]]; then
+            node packages/desktop/scripts/publish-release.mjs --platform windows --channel "${{ steps.version.outputs.channel }}" \
+              --version "$v" --changelog out/notes.md \
+              --artifact "${{ steps.files.outputs.installer }}" --arch x64 --publish
+          else
+            echo "::notice::没配 GANDI_RELEASE_API / GANDI_RELEASE_TOKEN，只发了 GitHub，更新服务那边要手动发（packages/desktop/scripts/publish-release.mjs）"
+          fi

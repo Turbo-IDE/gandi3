@@ -688,3 +688,70 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ---------- 版本更新（LauncherUpdate.tsx） ---------- */
+.foot-update { gap: 6px; font-variant-numeric: tabular-nums; }
+.foot-update span { color: var(--g-text-dim); opacity: 0.8; }
+.foot-update:disabled { cursor: default; }
+.foot-update.is-new { color: var(--g-accent); font-weight: 500; }
+.foot-update.is-new i { width: 6px; height: 6px; border-radius: 50%; background: var(--g-accent); }
+.foot-update.is-new:hover { color: var(--g-accent-hover); }
+
+.update-modal { width: 480px; }
+.update-head { display: flex; flex-direction: column; gap: 4px; }
+.update-versions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--g-text-dim);
+    font-variant-numeric: tabular-nums;
+}
+.update-versions b { font-weight: 600; color: var(--g-accent); }
+.update-versions em { margin-left: 4px; font-style: normal; }
+.update-log {
+    max-height: min(300px, 44vh);
+    overflow: auto;
+    padding: 10px 12px;
+    font-size: 12.5px;
+    line-height: 19px;
+    background: var(--g-fill);
+    border-radius: 8px;
+}
+.update-log p { margin: 0 0 4px; }
+.update-log p.is-heading { font-weight: 600; }
+.update-log ul { margin: 0 0 6px; padding-left: 18px; }
+.update-log li + li { margin-top: 2px; }
+.update-log > :last-child { margin-bottom: 0; }
+.update-note { font-size: 12px; color: var(--g-text-dim); }
+.update-skip { margin-right: auto; padding-left: 0; }
+.btn:disabled { opacity: 0.5; cursor: default; }
+
+.update-progress {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 11.5px;
+    color: var(--g-text-dim);
+    font-variant-numeric: tabular-nums;
+}
+.update-bar {
+    position: relative;
+    flex: 1 1 auto;
+    height: 4px;
+    overflow: hidden;
+    background: var(--g-line-strong);
+    border-radius: 2px;
+}
+.update-bar i {
+    position: absolute;
+    inset: 0 auto 0 0;
+    background: var(--g-accent);
+    border-radius: inherit;
+    transition: width 120ms linear;
+}
+.update-bar.is-indeterminate i { width: 30%; animation: update-slide 1.1s ease-in-out infinite; }
+@keyframes update-slide {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(340%); }
+}

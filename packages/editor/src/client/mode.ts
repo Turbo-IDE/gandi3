@@ -351,6 +351,52 @@ export interface HostDesktopCli {
     ensureShim?: () => Promise<HostDesktopCliShimStatus>;
 }
 
+/**
+ * 桌面版自动更新的状态。状态只在桌面端原生那边有一份，所有窗口看到的都一样（见 packages/desktop/src-tauri/src/updater.rs）。
+ *  - disabled：这个构建没配更新服务；
+ *  - latest：查过了，已是最新；available：有新版本；ready：安装包已下好并校验过；installing：正在关窗口准备安装。
+ */
+export interface HostDesktopUpdateState {
+    phase: 'disabled' | 'idle' | 'checking' | 'latest' | 'available' | 'downloading' | 'ready' | 'installing' | 'error';
+    currentVersion: string;
+    channel: 'stable' | 'beta';
+    autoCheck: boolean;
+    skippedVersion: string | null;
+    /** 上次检查的时间（毫秒时间戳） */
+    lastChecked: number | null;
+    latest: {
+        version: string;
+        /** Markdown */
+        changelog: string;
+        publishedAt: string | null;
+        /** 当前版本太旧、必须更新才能继续用 */
+        forced: boolean;
+        fileName: string | null;
+        size: number | null;
+        url: string | null;
+    } | null;
+    progress: {downloaded: number; total: number | null} | null;
+    error: string | null;
+    /** 这个系统上能自己下载安装；不能的话界面给「去下载」 */
+    canInstall: boolean;
+}
+
+export interface HostDesktopUpdate {
+    getState: () => Promise<HostDesktopUpdateState>;
+    onState: (handler: (state: HostDesktopUpdateState) => void) => () => void;
+    /** 用户手动检查（忽略「跳过此版本」） */
+    check: () => Promise<HostDesktopUpdateState>;
+    download: () => Promise<HostDesktopUpdateState>;
+    cancel: () => void;
+    /** 关掉所有窗口后安装；有没保存的作品会先问 */
+    install: () => Promise<void>;
+    skip: (version: string) => void;
+    setAutoCheck: (on: boolean) => void;
+    setChannel: (channel: 'stable' | 'beta') => Promise<HostDesktopUpdateState>;
+    /** 后台定时检查发现了新版本（只发给一个窗口，强制更新时发给所有窗口） */
+    onAvailable?: (handler: (state: HostDesktopUpdateState) => void) => () => void;
+}
+
 /** 宿主准备作品的阶段；failed 的 message 是给人看的一句话。 */
 export type HostProjectLoadState =
     | {state: 'preparing'; title?: string}
@@ -470,6 +516,8 @@ export interface GandiClientBridge {
     openExternal?: (url: string) => Promise<void> | void;
     // 桌面宿主内置 CLI 集成（检测 gandi up 主动弹窗、免安装使用 CLI）。
     desktopCli?: HostDesktopCli;
+    // 桌面版自动更新（检查、下载、安装）。不给就没有更新相关的界面。
+    desktopUpdate?: HostDesktopUpdate;
     // 桌面宿主原生独立子窗口（把悬浮窗拖出主窗口成为真正的系统窗口，拖回自动合并）。
     tearOffWindow?: HostTearOffWindow;
 }

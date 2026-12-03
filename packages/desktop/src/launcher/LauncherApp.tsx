@@ -4,6 +4,7 @@ import {listen} from '@tauri-apps/api/event';
 import {getCurrentWindow} from '@tauri-apps/api/window';
 import {open as openDialog} from '@tauri-apps/plugin-dialog';
 import BrandLogo, {BrandVersion} from '@/ui/BrandLogo';
+import LauncherUpdate from './LauncherUpdate';
 
 interface ProjectItem {
     path: string;
@@ -753,6 +754,7 @@ const LauncherApp: React.FC = () => {
                             <i className={cliShim?.installed ? 'is-ok' : ''} />
                             {cliShim?.installed ? 'gandi CLI 已就绪' : '正在准备 CLI…'}
                         </span>
+                        <LauncherUpdate onNotice={showNotice} />
                         <button
                             type="button"
                             className="foot-link is-icon"

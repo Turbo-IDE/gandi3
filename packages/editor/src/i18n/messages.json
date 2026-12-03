@@ -44,7 +44,7 @@
     "src/debug/rules.ts:304"
   ],
   " 等": [
-    "src/App.tsx:408",
+    "src/App.tsx:413",
     "src/library/library.ts:668",
     "src/sound2/io/blocksIn.ts:549"
   ],
@@ -65,31 +65,31 @@
     "src/themes/BlockLookSections.tsx:167"
   ],
   "%1 %2 视频\u0004积木": [
-    "src/blocks/loadBlockly.ts:192"
+    "src/blocks/loadBlockly.ts:193"
   ],
   "%1 在 %2 中的数量\u0004积木": [
-    "src/blocks/loadBlockly.ts:274"
+    "src/blocks/loadBlockly.ts:275"
   ],
   "%1 数量\u0004积木": [
-    "src/blocks/loadBlockly.ts:168"
+    "src/blocks/loadBlockly.ts:169"
   ],
   "%1 特效值\u0004积木": [
-    "src/blocks/loadBlockly.ts:152"
+    "src/blocks/loadBlockly.ts:153"
   ],
   "%1 的符号\u0004积木": [
-    "src/blocks/loadBlockly.ts:255"
+    "src/blocks/loadBlockly.ts:256"
   ],
   "%1 视频正在播放？\u0004积木": [
-    "src/blocks/loadBlockly.ts:201"
+    "src/blocks/loadBlockly.ts:202"
   ],
   "%1 视频的 %2\u0004积木": [
-    "src/blocks/loadBlockly.ts:200"
+    "src/blocks/loadBlockly.ts:201"
   ],
   "%1 音效值\u0004积木": [
-    "src/blocks/loadBlockly.ts:217"
+    "src/blocks/loadBlockly.ts:218"
   ],
   "%2 的 %1 次方根\u0004积木": [
-    "src/blocks/loadBlockly.ts:259"
+    "src/blocks/loadBlockly.ts:260"
   ],
   "+ 添加选项": [
     "src/blocks/CustomBlockDialog.tsx:912"
@@ -137,7 +137,7 @@
     "src/particles/groups/Emit.tsx:168"
   ],
   "0.1 到 2 倍": [
-    "src/ui/SettingsDialog.tsx:487"
+    "src/ui/SettingsDialog.tsx:501"
   ],
   "0° 为正上方，顺时针递增；也可在画布上拖动箭头": [
     "src/particles/groups/Move.tsx:249"
@@ -158,7 +158,7 @@
     "src/particles/groups/FrameStrip.tsx:213"
   ],
   "1. 在本机终端安装 CLI（需要 Node.js 20 或更高版本）：": [
-    "src/agent/AIPane.tsx:79"
+    "src/agent/AIPane.tsx:114"
   ],
   "1. 每个作品可以有 4 个排行榜。": [
     "src/apps/LeaderboardPanel.tsx:30"
@@ -173,7 +173,7 @@
     "src/debug/f3/EditUI.tsx:413"
   ],
   "2. 启动 CLI：": [
-    "src/agent/AIPane.tsx:81"
+    "src/agent/AIPane.tsx:116"
   ],
   "2. 在编辑界面，使用「排行榜」积木上传数据。": [
     "src/apps/LeaderboardPanel.tsx:31"
@@ -192,7 +192,7 @@
     "src/sound2/ui/SynthPanel.tsx:708"
   ],
   "3. 点击「连接 CLI」，在弹出的窗口里确认授权。": [
-    "src/agent/AIPane.tsx:84"
+    "src/agent/AIPane.tsx:119"
   ],
   "360°": [
     "src/particles/groups/Look.tsx:39"
@@ -228,7 +228,7 @@
     "src/sound2/model/presets.ts:174"
   ],
   "=> 、!== 这类符号连着写；需要字体支持": [
-    "src/ui/SettingsDialog.tsx:716"
+    "src/ui/SettingsDialog.tsx:730"
   ],
   "A1 水面、A2 地面、A3 建筑、A4 墙。每种展开为一种地形及整套边角。文件名含 A1–A4 的按对应类型读取": [
     "src/tilemap/editor/NewMap.tsx:156"
@@ -265,29 +265,29 @@
     "src/tour/live.tsx:55"
   ],
   "CLI": [
-    "src/agent/AIPane.tsx:57",
+    "src/agent/AIPane.tsx:76",
     "src/agent/LocalMcpStatus.tsx:171"
   ],
   "CLI 尚未操作此作品。": [
     "src/agent/LocalMcpStatus.tsx:126"
   ],
   "CLI 尚未运行。请在终端运行 gandi start，然后返回编辑器点击「连接 CLI」。": [
-    "src/agent/localMcp.ts:112"
+    "src/agent/localMcp.ts:115"
   ],
   "CLI 已断开": [
-    "src/agent/localMcp.ts:429"
+    "src/agent/localMcp.ts:537"
   ],
   "CLI 已连接": [
-    "src/agent/AIPane.tsx:14",
-    "src/agent/localMcp.ts:376",
+    "src/agent/AIPane.tsx:15",
+    "src/agent/localMcp.ts:484",
     "src/agent/LocalMcpStatus.tsx:104",
     "src/agent/LocalMcpStatus.tsx:159"
   ],
   "CLI 授权超时，请重新连接": [
-    "src/agent/localMcp.ts:91"
+    "src/agent/localMcp.ts:94"
   ],
   "CLI 操作时": [
-    "src/agent/AIPane.tsx:118"
+    "src/agent/AIPane.tsx:161"
   ],
   "CLI 改动之前：{title}": [
     "src/agent/tools.tsx:653"
@@ -297,12 +297,18 @@
     "src/history/HistoryPanel.tsx:42"
   ],
   "CLI 正在重连…": [
-    "src/agent/AIPane.tsx:15",
+    "src/agent/AIPane.tsx:16",
     "src/agent/LocalMcpStatus.tsx:104",
     "src/agent/LocalMcpStatus.tsx:159"
   ],
   "CLI 活动": [
     "src/agent/LocalMcpStatus.tsx:100"
+  ],
+  "CLI 连接": [
+    "src/ui/SettingsDialog.tsx:978"
+  ],
+  "CLI 连接自动检测": [
+    "src/ui/SettingsDialog.tsx:980"
   ],
   "CPU 压力": [
     "src/debug/f3/sources.ts:349"
@@ -462,7 +468,7 @@
     "src/paint2/model/fonts.ts:101"
   ],
   "MCP 进程已重启，请输入新的配对码": [
-    "src/agent/localMcp.ts:57"
+    "src/agent/localMcp.ts:60"
   ],
   "MIDI 数据已损坏：变长量超过 4 字节": [
     "src/sound2/io/midiIn.ts:79"
@@ -517,7 +523,7 @@
     "src/blocks/snippetMenu.ts:142"
   ],
   "Schema 导出失败：{message}": [
-    "src/App.tsx:909"
+    "src/App.tsx:931"
   ],
   "Scratch 2020 年愚人节的彩蛋": [
     "src/themes/CatPage.tsx:106"
@@ -551,7 +557,7 @@
     "src/datapanel/ListTable.tsx:34"
   ],
   "Tab 宽度": [
-    "src/ui/SettingsDialog.tsx:703"
+    "src/ui/SettingsDialog.tsx:717"
   ],
   "Tiled / LDtk 地图…": [
     "src/tilemap/editor/NewMap.tsx:154"
@@ -571,6 +577,9 @@
   ],
   "WebM 没有录制到画面": [
     "src/paint/exportGifWebm.ts:120"
+  ],
+  "Windows 原生多窗口": [
+    "src/ui/SettingsDialog.tsx:944"
   ],
   "Wobble 低音": [
     "src/sound2/model/presets.ts:228"
@@ -597,7 +606,7 @@
     "src/codemode/messages.ts:20"
   ],
   "gandi-blocks 已加载但没有定义 Blockly": [
-    "src/blocks/loadBlockly.ts:371"
+    "src/blocks/loadBlockly.ts:372"
   ],
   "gandi-blocks 里的实现": [
     "src/plugins/builtin/block-input-editor.ts:69"
@@ -1130,7 +1139,7 @@
     "src/particles/PlayBar.tsx:82"
   ],
   "{n} 个素材因重名已自动改名": [
-    "src/vm/engine.ts:1232"
+    "src/vm/engine.ts:1233"
   ],
   "{n} 个线程": [
     "src/debug/f3/overlay.ts:766"
@@ -1164,7 +1173,7 @@
     "src/datapanel/summary.ts:42"
   ],
   "{n} 个预装扩展安装失败：{names}": [
-    "src/vm/engine.ts:1332"
+    "src/vm/engine.ts:1333"
   ],
   "{n} 人在线": [
     "src/collab/comments/ChatFloat.tsx:229"
@@ -1537,6 +1546,9 @@
   "{uses} 处": [
     "src/library/LibraryPanel.tsx:775"
   ],
+  "{version} 已下载好，可以安装了": [
+    "src/ui/DesktopUpdateDialog.tsx:160"
+  ],
   "{v} 格": [
     "src/themes/ThemePanel.tsx:116",
     "src/themes/ThemePanel.tsx:117",
@@ -1817,7 +1829,7 @@
     "src/input/InputPanel.tsx:641"
   ],
   "「原版」按列对齐顶层脚本；「升级版」按功能分区并提供更多整理选项": [
-    "src/ui/SettingsDialog.tsx:866"
+    "src/ui/SettingsDialog.tsx:880"
   ],
   "「完整」档录制时，积木按耗时描边，耗时越长越亮": [
     "src/debug/DebugSettings.tsx:40"
@@ -1933,7 +1945,7 @@
     "src/ui/keymap.ts:214"
   ],
   "上一个造型\u0004积木": [
-    "src/blocks/loadBlockly.ts:279"
+    "src/blocks/loadBlockly.ts:280"
   ],
   "上一块": [
     "src/quickadd/QuickAdd.tsx:702"
@@ -2032,6 +2044,12 @@
   "上次变化": [
     "src/datapanel/v2/VarTable.tsx:392"
   ],
+  "上次检查：{date}": [
+    "src/ui/DesktopUpdateDialog.tsx:150"
+  ],
+  "上次检查：今天 {time}": [
+    "src/ui/DesktopUpdateDialog.tsx:149"
+  ],
   "上次运行时显卡出错，已停用": [
     "src/particles/CodeDock.tsx:113"
   ],
@@ -2066,7 +2084,7 @@
     "src/debug/session.ts:652"
   ],
   "下一个造型\u0004积木": [
-    "src/blocks/loadBlockly.ts:278"
+    "src/blocks/loadBlockly.ts:279"
   ],
   "下一块": [
     "src/quickadd/QuickAdd.tsx:708"
@@ -2342,7 +2360,7 @@
   ],
   "不显示线": [
     "src/panels/sprites2/useExplorer.tsx:526",
-    "src/ui/SettingsDialog.tsx:515"
+    "src/ui/SettingsDialog.tsx:529"
   ],
   "不生成": [
     "src/particles/groups/Kids.tsx:116",
@@ -2531,7 +2549,7 @@
     "src/ui/keymap.ts:763"
   ],
   "中键\u0004积木": [
-    "src/blocks/loadBlockly.ts:244"
+    "src/blocks/loadBlockly.ts:245"
   ],
   "中音": [
     "src/sound2/audio/effects.ts:215",
@@ -2608,7 +2626,7 @@
     "src/debug/f3/EditUI.tsx:554",
     "src/debug/f3/EditUI.tsx:603",
     "src/tour/steps.ts:114",
-    "src/ui/SettingsDialog.tsx:404",
+    "src/ui/SettingsDialog.tsx:418",
     "src/ui/ThemeMenu.tsx:81",
     "src/ui/ThemeMenu.tsx:96"
   ],
@@ -2616,7 +2634,7 @@
     "src/panels/registry.tsx:215"
   ],
   "主题工作室…": [
-    "src/ui/SettingsDialog.tsx:422",
+    "src/ui/SettingsDialog.tsx:436",
     "src/ui/ThemeMenu.tsx:165"
   ],
   "主题文件库读写失败": [
@@ -2812,7 +2830,7 @@
     "src/particles/groups/Emit.tsx:189"
   ],
   "仅位置\u0004积木": [
-    "src/blocks/loadBlockly.ts:266"
+    "src/blocks/loadBlockly.ts:267"
   ],
   "仅保存在此电脑": [
     "src/trash/TrashDialog.tsx:149"
@@ -2840,7 +2858,7 @@
     "src/collab/ui/CollabPanel.tsx:552"
   ],
   "仅取消跟随\u0004积木": [
-    "src/blocks/loadBlockly.ts:272"
+    "src/blocks/loadBlockly.ts:273"
   ],
   "仅在关闭同步时生效。300 毫秒左右为典型回声。": [
     "src/sound2/audio/effects.ts:83"
@@ -2878,7 +2896,7 @@
     "src/particles/Inspector.tsx:121"
   ],
   "仅影响此电脑上的显示，不修改作品": [
-    "src/ui/SettingsDialog.tsx:442"
+    "src/ui/SettingsDialog.tsx:456"
   ],
   "仅拖动此积木，其下方相连的积木留在原处": [
     "src/ui/keymap.ts:689"
@@ -2969,10 +2987,10 @@
     "src/animation/ClipMode.tsx:149"
   ],
   "从 x: %1 y: %2 到 x: %3 y: %4 的方向\u0004积木": [
-    "src/blocks/loadBlockly.ts:262"
+    "src/blocks/loadBlockly.ts:263"
   ],
   "从 x: %1 y: %2 到 x: %3 y: %4 的距离\u0004积木": [
-    "src/blocks/loadBlockly.ts:263"
+    "src/blocks/loadBlockly.ts:264"
   ],
   "从 x: … y: … 到 x: … y: … 的方向": [
     "src/debug/session.ts:732"
@@ -3035,7 +3053,7 @@
     "src/debug/session.ts:714"
   ],
   "从头播放视频\u0004积木": [
-    "src/blocks/loadBlockly.ts:177"
+    "src/blocks/loadBlockly.ts:178"
   ],
   "从屏幕上取色": [
     "src/ui/ColourPicker.tsx:354"
@@ -3086,7 +3104,7 @@
     "src/animation/Graph.tsx:1307"
   ],
   "从电脑中打开": [
-    "src/App.tsx:877"
+    "src/App.tsx:890"
   ],
   "从示例开始": [
     "src/tilemap/editor/NewMap.tsx:121"
@@ -3139,7 +3157,7 @@
   ],
   "代码小地图": [
     "src/blocks/minimap/Minimap.tsx:857",
-    "src/ui/SettingsDialog.tsx:543"
+    "src/ui/SettingsDialog.tsx:557"
   ],
   "代码文件": [
     "src/agent/activity.ts:80",
@@ -3165,7 +3183,7 @@
     "src/codemode/pageDoc.ts:493"
   ],
   "代码模式": [
-    "src/ui/SettingsDialog.tsx:888"
+    "src/ui/SettingsDialog.tsx:902"
   ],
   "代码模式暂不支持安全迁移自制积木的签名或删除定义，原积木未改动；请切回积木，通过“编辑积木”对话框修改签名": [
     "src/codemode/applyDelta.ts:275"
@@ -3182,7 +3200,7 @@
     "src/library/bits.tsx:124"
   ],
   "代码编辑器": [
-    "src/ui/SettingsDialog.tsx:674"
+    "src/ui/SettingsDialog.tsx:688"
   ],
   "代码编辑器加载失败：{why}": [
     "src/particles/CodeEditor.tsx:215"
@@ -3191,7 +3209,7 @@
     "src/codemode/CodeView.tsx:618"
   ],
   "以 %2 为底 %1 的对数\u0004积木": [
-    "src/blocks/loadBlockly.ts:258"
+    "src/blocks/loadBlockly.ts:259"
   ],
   "以 … 为底 … 的对数": [
     "src/debug/session.ts:730"
@@ -3209,6 +3227,9 @@
   "以原格式保存": [
     "src/paint2/ui/CostumeEditor.tsx:1204"
   ],
+  "以后再说": [
+    "src/ui/DesktopUpdateDialog.tsx:112"
+  ],
   "任务": [
     "src/panels/sprites/folderIcons.tsx:52"
   ],
@@ -3216,7 +3237,7 @@
     "src/search/replace/wellDraw.ts:56"
   ],
   "任意\u0004积木": [
-    "src/blocks/loadBlockly.ts:199"
+    "src/blocks/loadBlockly.ts:200"
   ],
   "任意{p}": [
     "src/search/replace/wellDraw.ts:58"
@@ -3252,7 +3273,7 @@
     "src/debug/session.ts:751"
   ],
   "任意键\u0004积木": [
-    "src/blocks/loadBlockly.ts:245"
+    "src/blocks/loadBlockly.ts:246"
   ],
   "任意：此槽匹配任意内容": [
     "src/search/replace/BlockWell.tsx:168"
@@ -3315,7 +3336,7 @@
   ],
   "位置": [
     "src/animation/ClipMode.tsx:310",
-    "src/blocks/loadBlockly.ts:94",
+    "src/blocks/loadBlockly.ts:95",
     "src/debug/f3/EditUI.tsx:521",
     "src/debug/f3/index.ts:195",
     "src/debug/f3/layout.ts:149",
@@ -3336,13 +3357,13 @@
     "src/tilemap/editor/Inspector.tsx:302"
   ],
   "位置、方向和大小\u0004积木": [
-    "src/blocks/loadBlockly.ts:268"
+    "src/blocks/loadBlockly.ts:269"
   ],
   "位置只能写在脚本之前": [
     "src/codemode/messages.ts:32"
   ],
   "位置和方向\u0004积木": [
-    "src/blocks/loadBlockly.ts:267"
+    "src/blocks/loadBlockly.ts:268"
   ],
   "位置，相对发射口": [
     "src/particles/CodeReference.tsx:43"
@@ -3407,8 +3428,8 @@
     "src/debug/trace.ts:32",
     "src/library/exportAssets.ts:89",
     "src/library/exportAssets.ts:91",
-    "src/ui/SettingsDialog.tsx:73",
-    "src/vm/engine.ts:1483"
+    "src/ui/SettingsDialog.tsx:75",
+    "src/vm/engine.ts:1481"
   ],
   "作品中仍在使用插值积木": [
     "src/extensions/library.ts:227"
@@ -3436,13 +3457,13 @@
     "src/ui/ExportDialog.tsx:257"
   ],
   "作品名字": [
-    "src/App.tsx:939"
+    "src/App.tsx:961"
   ],
   "作品尚未加载完成时发生错误。请从下方版本中选择一个重新打开。": [
     "src/history/Recovery.tsx:126"
   ],
   "作品尚未就绪": [
-    "src/App.tsx:569"
+    "src/App.tsx:574"
   ],
   "作品已被整体替换（导入或回退），请重新进入": [
     "src/collab/ui/CollabPanel.tsx:36"
@@ -3483,14 +3504,14 @@
     "src/collab/ui/CollabPanel.tsx:23"
   ],
   "作品载入失败": [
-    "src/App.tsx:1033",
+    "src/App.tsx:1055",
     "src/client/hostLoad.ts:32"
   ],
   "作品载入失败：{message}": [
-    "src/App.tsx:448"
+    "src/App.tsx:453"
   ],
   "作品运行状态，以及最近修改积木的角色": [
-    "src/agent/AIPane.tsx:119"
+    "src/agent/AIPane.tsx:162"
   ],
   "作品里全部造型、声音和文件": [
     "src/ui/barEntries.ts:53"
@@ -3541,7 +3562,7 @@
     "src/sound2/ui/SpectrogramView.tsx:1217"
   ],
   "使用下方的尺寸，不随面板大小变化": [
-    "src/ui/SettingsDialog.tsx:174"
+    "src/ui/SettingsDialog.tsx:184"
   ],
   "使用中": [
     "src/debug/Render.tsx:33"
@@ -3638,7 +3659,7 @@
     "src/engine/pages/fx/ScenePanel.tsx:20"
   ],
   "保存": [
-    "src/App.tsx:882",
+    "src/App.tsx:904",
     "src/collab/comments/ChatFloat.tsx:154",
     "src/collab/comments/Comments.tsx:73",
     "src/collab/ui/CollabPanel.tsx:540",
@@ -3694,7 +3715,7 @@
     "src/history/HistoryPanel.tsx:406"
   ],
   "保存到电脑": [
-    "src/App.tsx:889",
+    "src/App.tsx:911",
     "src/themes/sounds.ts:34"
   ],
   "保存后返回预览": [
@@ -3707,7 +3728,7 @@
     "src/paint2/ui/CostumeEditor.tsx:1234"
   ],
   "保存在当前主题中；如需逐个更换图标，请前往主题工作室的「图标」页": [
-    "src/ui/SettingsDialog.tsx:426"
+    "src/ui/SettingsDialog.tsx:440"
   ],
   "保存在本机": [
     "src/apps/BackpackPanel.tsx:131"
@@ -3719,8 +3740,8 @@
     "src/sound2/ui/SoundEditor.tsx:1597"
   ],
   "保存失败：{message}": [
-    "src/App.tsx:556",
-    "src/App.tsx:592",
+    "src/App.tsx:561",
+    "src/App.tsx:597",
     "src/blocks/CustomBlockDialog.tsx:672",
     "src/paint2/ui/CostumeEditor.tsx:1121",
     "src/sound2/ui/SoundEditor.tsx:908"
@@ -3886,8 +3907,8 @@
     "src/themes/ThemePanel.tsx:722"
   ],
   "修改消息名": [
-    "src/blocks/loadBlockly.ts:128",
-    "src/blocks/loadBlockly.ts:129"
+    "src/blocks/loadBlockly.ts:129",
+    "src/blocks/loadBlockly.ts:130"
   ],
   "修改状态": [
     "src/animation/MachineMode.tsx:193"
@@ -4019,8 +4040,8 @@
     "src/ui/StageControls.tsx:105"
   ],
   "停止\u0004积木": [
-    "src/blocks/loadBlockly.ts:195",
-    "src/blocks/loadBlockly.ts:213"
+    "src/blocks/loadBlockly.ts:196",
+    "src/blocks/loadBlockly.ts:214"
   ],
   "停止 …": [
     "src/debug/session.ts:635"
@@ -4060,10 +4081,10 @@
     "src/ui/keymap.ts:768"
   ],
   "停靠回布局": [
-    "src/dock/DockRoot.tsx:1063"
+    "src/dock/DockRoot.tsx:1156"
   ],
   "停靠舞台随页签收起": [
-    "src/ui/SettingsDialog.tsx:636"
+    "src/ui/SettingsDialog.tsx:650"
   ],
   "像「广播」积木一样发一次": [
     "src/datapanel/v2/BroadcastView.tsx:77",
@@ -4089,10 +4110,10 @@
     "src/paint2/ui/Design.tsx:1054"
   ],
   "像素，也可拖动地图内侧的角调整": [
-    "src/ui/SettingsDialog.tsx:566"
+    "src/ui/SettingsDialog.tsx:580"
   ],
   "像素，超过此宽度的文本参数显示省略号": [
-    "src/ui/SettingsDialog.tsx:838"
+    "src/ui/SettingsDialog.tsx:852"
   ],
   "允许": [
     "src/agent/tools.tsx:307"
@@ -4100,8 +4121,17 @@
   "允许后，本次运行中读取该网站时不再询问。": [
     "src/agent/tools.tsx:305"
   ],
+  "允许将悬浮窗拖出主窗口作为独立系统窗口显示；关闭后会立即收回已打开的独立子窗口": [
+    "src/ui/SettingsDialog.tsx:945"
+  ],
   "允许斜向移动": [
     "src/tilemap/editor/Inspector.tsx:894"
+  ],
+  "允许本机 CLI 连接？": [
+    "src/agent/localMcp.ts:153"
+  ],
+  "允许连接": [
+    "src/agent/localMcp.ts:156"
   ],
   "先从这里开始": [
     "src/sound2/ui/SynthPanel.tsx:1041"
@@ -4260,10 +4290,10 @@
     "src/blocks/VariableDialog.tsx:540"
   ],
   "全局唯一，作为独立面板，可停靠或浮动": [
-    "src/ui/SettingsDialog.tsx:595"
+    "src/ui/SettingsDialog.tsx:609"
   ],
   "全局唯一，独占一栏": [
-    "src/ui/SettingsDialog.tsx:600"
+    "src/ui/SettingsDialog.tsx:614"
   ],
   "全局搜索": [
     "src/search/SearchPalette.tsx:819",
@@ -4309,7 +4339,7 @@
   ],
   "全部": [
     "src/apps/backpack/CloudBackpack.tsx:25",
-    "src/blocks/loadBlockly.ts:93",
+    "src/blocks/loadBlockly.ts:94",
     "src/collab/comments/CollabIcons.tsx:28",
     "src/debug/DebugPanel.tsx:861",
     "src/debug/DebugPanel.tsx:1350",
@@ -4438,7 +4468,7 @@
   "公告": [
     "src/announcements/AnnouncementDialog.tsx:99",
     "src/announcements/AnnouncementDialog.tsx:100",
-    "src/ui/SettingsDialog.tsx:378"
+    "src/ui/SettingsDialog.tsx:392"
   ],
   "公式": [
     "src/themes/ThemePanel.tsx:752",
@@ -4484,8 +4514,8 @@
   ],
   "关": [
     "src/animation/MachineMode.tsx:302",
-    "src/blocks/loadBlockly.ts:91",
-    "src/blocks/loadBlockly.ts:184",
+    "src/blocks/loadBlockly.ts:92",
+    "src/blocks/loadBlockly.ts:185",
     "src/engine/OverlayBar.tsx:29",
     "src/engine/pages/fx/FxRoot.tsx:976",
     "src/engine/pages/fx/parts.tsx:116",
@@ -4511,7 +4541,7 @@
     "src/engine/menus.ts:106"
   ],
   "关于": [
-    "src/ui/SettingsDialog.tsx:127"
+    "src/ui/SettingsDialog.tsx:137"
   ],
   "关卡": [
     "src/panels/sprites/folderIcons.tsx:57"
@@ -4609,9 +4639,11 @@
     "src/collab/comments/Comments.tsx:238",
     "src/collab/comments/Comments.tsx:865",
     "src/datapanel/v2/Inspector.tsx:106",
-    "src/dock/DockRoot.tsx:819",
-    "src/dock/DockRoot.tsx:1093",
-    "src/dock/DockRoot.tsx:1119",
+    "src/dock/DockRoot.tsx:841",
+    "src/dock/DockRoot.tsx:1038",
+    "src/dock/DockRoot.tsx:1115",
+    "src/dock/DockRoot.tsx:1186",
+    "src/dock/DockRoot.tsx:1212",
     "src/dock/DockView.tsx:338",
     "src/dock/DockView.tsx:387",
     "src/engine/pages/fx/FxRoot.tsx:830",
@@ -4656,7 +4688,7 @@
     "src/files/FileWindows.tsx:239"
   ],
   "关闭后与播放时一致，仅可拖动已设为可拖动的角色": [
-    "src/ui/SettingsDialog.tsx:796"
+    "src/ui/SettingsDialog.tsx:810"
   ],
   "关闭当前层，或取消当前操作": [
     "src/ui/keymap.ts:693"
@@ -4665,7 +4697,7 @@
     "src/extensions/ExtensionLibrary.tsx:422"
   ],
   "关闭扩展库卡片的入场与悬停动画": [
-    "src/ui/SettingsDialog.tsx:666"
+    "src/ui/SettingsDialog.tsx:680"
   ],
   "关闭日月光": [
     "src/engine/pages/fx/ScenePanel.tsx:157"
@@ -4674,7 +4706,7 @@
     "src/plugins/builtin/block-input-editor.ts:154"
   ],
   "关闭时锁定态浮窗顶部仅显示居中横杠，点击后弹出菜单；开启后保留标题栏与右上角关闭按钮": [
-    "src/ui/SettingsDialog.tsx:657"
+    "src/ui/SettingsDialog.tsx:671"
   ],
   "关闭时，参数在调用时计算一次": [
     "src/blocks/CustomBlockDialog.tsx:936"
@@ -4710,7 +4742,7 @@
     "src/tilemap/editor/Toolbar.tsx:259"
   ],
   "其他情况\u0004积木": [
-    "src/blocks/loadBlockly.ts:237"
+    "src/blocks/loadBlockly.ts:238"
   ],
   "其他文件": [
     "src/files/icons/glyphs.ts:131"
@@ -4811,8 +4843,11 @@
   "内置变量与函数": [
     "src/particles/CodeReference.tsx:96"
   ],
+  "内置命令目录：{dir}": [
+    "src/agent/AIPane.tsx:109"
+  ],
   "内置在工作区": [
-    "src/ui/SettingsDialog.tsx:601"
+    "src/ui/SettingsDialog.tsx:615"
   ],
   "内置多套主题，配色、圆角、字体和积木外观都会随之变化，也可以在主题工作室中自定义。": [
     "src/tour/steps.ts:115"
@@ -4824,7 +4859,7 @@
     "src/plugins/PluginSettings.tsx:177"
   ],
   "内置积木栏位置": [
-    "src/ui/SettingsDialog.tsx:607"
+    "src/ui/SettingsDialog.tsx:621"
   ],
   "内置贴图": [
     "src/particles/pops.tsx:43"
@@ -4840,20 +4875,20 @@
     "src/paint2/ui/Design.tsx:1472"
   ],
   "再加一条分支\u0004积木": [
-    "src/blocks/loadBlockly.ts:238"
+    "src/blocks/loadBlockly.ts:239"
   ],
   "再加一条否则如果\u0004积木": [
-    "src/blocks/loadBlockly.ts:286",
-    "src/blocks/loadBlockly.ts:289"
+    "src/blocks/loadBlockly.ts:287",
+    "src/blocks/loadBlockly.ts:290"
   ],
   "再次压缩 MP3 会降低音质，请选择保存方式。": [
     "src/sound2/ui/SoundEditor.tsx:876"
   ],
   "再次查看 Gandi 发布的公告": [
-    "src/ui/SettingsDialog.tsx:379"
+    "src/ui/SettingsDialog.tsx:393"
   ],
   "再次查看编辑器各主要区域的介绍": [
-    "src/ui/SettingsDialog.tsx:367"
+    "src/ui/SettingsDialog.tsx:381"
   ],
   "再添加一个": [
     "src/blocks/expandableBlocks.ts:603"
@@ -5022,7 +5057,7 @@
   ],
   "分支线": [
     "src/panels/sprites2/useExplorer.tsx:526",
-    "src/ui/SettingsDialog.tsx:514"
+    "src/ui/SettingsDialog.tsx:528"
   ],
   "分析精度": [
     "src/sound2/ui/SpectrogramView.tsx:1192"
@@ -5691,7 +5726,7 @@
     "src/debug/session.ts:634"
   ],
   "删除此克隆体\u0004积木": [
-    "src/blocks/loadBlockly.ts:270"
+    "src/blocks/loadBlockly.ts:271"
   ],
   "删除此字体": [
     "src/paint2/ui/FontPicker.tsx:436"
@@ -5774,10 +5809,10 @@
     "src/library/LibraryPanel.tsx:1039"
   ],
   "删除这一条分支\u0004积木": [
-    "src/blocks/loadBlockly.ts:240"
+    "src/blocks/loadBlockly.ts:241"
   ],
   "删除这一条否则如果\u0004积木": [
-    "src/blocks/loadBlockly.ts:291"
+    "src/blocks/loadBlockly.ts:292"
   ],
   "删除这一段": [
     "src/extensions/trackEditor.tsx:399"
@@ -5913,6 +5948,9 @@
   "前后景互换": [
     "src/ui/keymap.ts:553"
   ],
+  "前往下载": [
+    "src/ui/DesktopUpdateDialog.tsx:121"
+  ],
   "前往编辑": [
     "src/scenes/DormantPanel.tsx:54"
   ],
@@ -5981,7 +6019,7 @@
     "src/ui/numpad.tsx:267"
   ],
   "加一个参数\u0004积木": [
-    "src/blocks/loadBlockly.ts:295"
+    "src/blocks/loadBlockly.ts:296"
   ],
   "加一个点": [
     "src/animation/StatePanel.tsx:161"
@@ -6157,7 +6195,7 @@
     "src/input/InputPanel.tsx:375"
   ],
   "动态模式以此为基准：锁定的一边使用该数值": [
-    "src/ui/SettingsDialog.tsx:219"
+    "src/ui/SettingsDialog.tsx:229"
   ],
   "动态范围": [
     "src/sound2/ui/SpectrogramView.tsx:1159"
@@ -6235,7 +6273,7 @@
     "src/tilemap/editor/Inspector.tsx:1051"
   ],
   "匹配 %1\u0004积木": [
-    "src/blocks/loadBlockly.ts:235"
+    "src/blocks/loadBlockly.ts:236"
   ],
   "匹配 {length} 项": [
     "src/debug/Watch.tsx:124"
@@ -6281,7 +6319,7 @@
     "src/sound2/ui/Inspector.tsx:604"
   ],
   "升级版": [
-    "src/ui/SettingsDialog.tsx:871"
+    "src/ui/SettingsDialog.tsx:885"
   ],
   "半减七和弦": [
     "src/sound2/model/chord.ts:65"
@@ -6363,13 +6401,13 @@
     "src/sound2/ui/TrackList.tsx:187"
   ],
   "单击代码文件": [
-    "src/ui/SettingsDialog.tsx:454"
+    "src/ui/SettingsDialog.tsx:468"
   ],
   "单击取前景色；透明处不取": [
     "src/paint2/ui/BitmapTools.tsx:358"
   ],
   "单击展开": [
-    "src/ui/SettingsDialog.tsx:530"
+    "src/ui/SettingsDialog.tsx:544"
   ],
   "单击移除": [
     "src/tilemap/editor/PaintBox.tsx:845"
@@ -6423,7 +6461,7 @@
   ],
   "单色": [
     "src/particles/groups/Advanced.tsx:63",
-    "src/ui/SettingsDialog.tsx:448"
+    "src/ui/SettingsDialog.tsx:462"
   ],
   "单行文字宽度达到该值（像素）时展开为面板；含换行的文本始终展开": [
     "src/plugins/builtin/block-input-editor.ts:61"
@@ -6563,7 +6601,7 @@
     "src/themes/ThemePanel.tsx:950"
   ],
   "原版": [
-    "src/ui/SettingsDialog.tsx:870"
+    "src/ui/SettingsDialog.tsx:884"
   ],
   "原版增强": [
     "src/ui/ProjectSettings.tsx:149"
@@ -6598,7 +6636,7 @@
     "src/particles/LeftCard.tsx:198"
   ],
   "参数%1\u0004积木": [
-    "src/blocks/loadBlockly.ts:294"
+    "src/blocks/loadBlockly.ts:295"
   ],
   "参数个数不足": [
     "src/codemode/messages.ts:36"
@@ -6650,7 +6688,7 @@
     "src/sound2/ui/WaveView.tsx:1157"
   ],
   "双击展开": [
-    "src/ui/SettingsDialog.tsx:531"
+    "src/ui/SettingsDialog.tsx:545"
   ],
   "双击换一个声音": [
     "src/animation/Timeline.tsx:869"
@@ -6758,7 +6796,7 @@
     "src/particles/Inspector.tsx:48"
   ],
   "发布": [
-    "src/App.tsx:961",
+    "src/App.tsx:983",
     "src/collab/ui/CollabPanel.tsx:28",
     "src/history/HistoryPanel.tsx:35",
     "src/history/HistoryPanel.tsx:45",
@@ -6782,6 +6820,10 @@
   ],
   "发消息，@ 提到成员": [
     "src/collab/comments/ChatFloat.tsx:264"
+  ],
+  "发现新版本": [
+    "src/ui/DesktopUpdateDialog.tsx:88",
+    "src/ui/DesktopUpdateDialog.tsx:90"
   ],
   "发现神秘房间": [
     "src/apps/AchievementsPanel.tsx:18"
@@ -6821,7 +6863,7 @@
     "src/history/dialogs.tsx:127"
   ],
   "取消": [
-    "src/agent/AIPane.tsx:68",
+    "src/agent/AIPane.tsx:87",
     "src/animation/ImportDialog.tsx:403",
     "src/blocks/CustomBlockDialog.tsx:1189",
     "src/blocks/expandableBlocks.ts:261",
@@ -6868,6 +6910,9 @@
   "取消「被修改时暂停」": [
     "src/datapanel/v2/VarTable.tsx:909",
     "src/debug/Watch.tsx:281"
+  ],
+  "取消下载": [
+    "src/ui/DesktopUpdateDialog.tsx:110"
   ],
   "取消固定": [
     "src/collab/comments/ChatFloat.tsx:232",
@@ -6920,13 +6965,15 @@
     "src/ui/keymap.ts:433"
   ],
   "取消置顶": [
-    "src/debug/Watch.tsx:252"
+    "src/debug/Watch.tsx:252",
+    "src/dock/DockRoot.tsx:1024",
+    "src/dock/DockRoot.tsx:1094"
   ],
   "取消设为物体": [
     "src/engine/CostumeTree.tsx:209"
   ],
   "取消跟随\u0004积木": [
-    "src/blocks/loadBlockly.ts:269"
+    "src/blocks/loadBlockly.ts:270"
   ],
   "取消跨场景": [
     "src/panels/sprites/menus.tsx:606"
@@ -7175,7 +7222,7 @@
     "src/panels/sprites/menus.tsx:611"
   ],
   "只截断显示，参数值不变，指针悬停可查看全文": [
-    "src/ui/SettingsDialog.tsx:830"
+    "src/ui/SettingsDialog.tsx:844"
   ],
   "只放 {size} 串": [
     "src/panels/BlocksPanel.tsx:643"
@@ -7310,13 +7357,13 @@
     "src/tilemap/api.ts:412"
   ],
   "右上角": [
-    "src/ui/SettingsDialog.tsx:558"
+    "src/ui/SettingsDialog.tsx:572"
   ],
   "右上角出现红色提示时": [
     "src/themes/sounds.ts:35"
   ],
   "右下角": [
-    "src/ui/SettingsDialog.tsx:556"
+    "src/ui/SettingsDialog.tsx:570"
   ],
   "右侧": [
     "src/datapanel/v2/DataPanel2.tsx:391"
@@ -7359,7 +7406,7 @@
     "src/ui/keymap.ts:763"
   ],
   "右键\u0004积木": [
-    "src/blocks/loadBlockly.ts:243"
+    "src/blocks/loadBlockly.ts:244"
   ],
   "右键单击自制积木的调用块可跳转到其定义，支持跨角色": [
     "src/plugins/builtin/find-definition.ts:74"
@@ -7510,7 +7557,7 @@
     "src/debug/session.ts:702"
   ],
   "同时收起角色侧栏": [
-    "src/ui/SettingsDialog.tsx:646"
+    "src/ui/SettingsDialog.tsx:660"
   ],
   "同时有 {peak} 条线程，平均每帧 {p} 条在运行": [
     "src/debug/rules.ts:269"
@@ -7569,7 +7616,7 @@
     "src/particles/Inspector.tsx:83"
   ],
   "名称\u0004积木": [
-    "src/blocks/loadBlockly.ts:164"
+    "src/blocks/loadBlockly.ts:165"
   ],
   "名称不能为空": [
     "src/files/gandiFiles.ts:95",
@@ -7624,10 +7671,13 @@
     "src/debug/f3/sources.ts:457"
   ],
   "否则\u0004积木": [
-    "src/blocks/loadBlockly.ts:285"
+    "src/blocks/loadBlockly.ts:286"
   ],
   "否则如果\u0004积木": [
-    "src/blocks/loadBlockly.ts:284"
+    "src/blocks/loadBlockly.ts:285"
+  ],
+  "启动后和之后每隔几小时检查一次，有新版本时提醒": [
+    "src/ui/DesktopUpdateDialog.tsx:203"
   ],
   "启动的脚本": [
     "src/debug/DebugPanel.tsx:1325"
@@ -7837,7 +7887,7 @@
     "src/collab/comments/Comments.tsx:252"
   ],
   "回收站": [
-    "src/App.tsx:900",
+    "src/App.tsx:922",
     "src/trash/TrashDialog.tsx:110"
   ],
   "回收站为空": [
@@ -7870,7 +7920,7 @@
     "src/engine/RigEditor.tsx:2048",
     "src/engine/RigEditor.tsx:2681",
     "src/files/FileWindows.tsx:230",
-    "src/ui/SettingsDialog.tsx:174"
+    "src/ui/SettingsDialog.tsx:184"
   ],
   "固定\u0004粒子": [
     "src/particles/groups/Look.tsx:52",
@@ -7908,8 +7958,8 @@
     "src/tilemap/tiled.ts:293"
   ],
   "图层\u0004积木": [
-    "src/blocks/loadBlockly.ts:150",
-    "src/blocks/loadBlockly.ts:247"
+    "src/blocks/loadBlockly.ts:151",
+    "src/blocks/loadBlockly.ts:248"
   ],
   "图层 1": [
     "src/tilemap/ldtk.ts:344",
@@ -8081,7 +8131,7 @@
     "src/themes/ThemePanel.tsx:582"
   ],
   "圆角\u0004积木": [
-    "src/blocks/loadBlockly.ts:173"
+    "src/blocks/loadBlockly.ts:174"
   ],
   "圆角平滑度": [
     "src/paint2/ui/Design.tsx:566"
@@ -8209,7 +8259,7 @@
     "src/ui/keymap.ts:727"
   ],
   "在工作区里预览": [
-    "src/ui/SettingsDialog.tsx:460"
+    "src/ui/SettingsDialog.tsx:474"
   ],
   "在左侧选择一项": [
     "src/datapanel/Detail.tsx:622"
@@ -8283,10 +8333,10 @@
     "src/library/LibraryPanel.tsx:765"
   ],
   "在新标签中打开时，积木工作区保持不变": [
-    "src/ui/SettingsDialog.tsx:455"
+    "src/ui/SettingsDialog.tsx:469"
   ],
   "在新标签里打开": [
-    "src/ui/SettingsDialog.tsx:461"
+    "src/ui/SettingsDialog.tsx:475"
   ],
   "在新窗口打开原图": [
     "src/announcements/ImageViewer.tsx:250",
@@ -8360,7 +8410,7 @@
     "src/particles/groups/Advanced.tsx:217"
   ],
   "在积木和代码之间切换同一页脚本": [
-    "src/ui/SettingsDialog.tsx:889"
+    "src/ui/SettingsDialog.tsx:903"
   ],
   "在积木输入框中输入时，提供变量和返回值积木作为候选": [
     "src/plugins/builtin/dropdown-searchable.ts:245"
@@ -8388,7 +8438,7 @@
     "src/datapanel/v2/TargetsView.tsx:686"
   ],
   "在舞台工具栏显示鼠标指针在舞台上的实时坐标": [
-    "src/ui/SettingsDialog.tsx:788"
+    "src/ui/SettingsDialog.tsx:802"
   ],
   "在角色栏中右键单击，选择「重命名」": [
     "src/search/replace/ReplacePanel.tsx:889"
@@ -8397,7 +8447,7 @@
     "src/files/FileWindows.tsx:267"
   ],
   "在角色栏中高亮已修改的角色": [
-    "src/agent/AIPane.tsx:122"
+    "src/agent/AIPane.tsx:165"
   ],
   "在评论里提到你": [
     "src/collab/comments/CollabIcons.tsx:229"
@@ -8431,7 +8481,7 @@
     "src/ui/PluginBar.tsx:987"
   ],
   "在顶栏显示 CLI 当前操作": [
-    "src/agent/AIPane.tsx:119"
+    "src/agent/AIPane.tsx:162"
   ],
   "在预览中单击添加路径点，拖动可调整位置": [
     "src/particles/EffectEditor.tsx:739"
@@ -8605,7 +8655,7 @@
     "src/ui/AboutPane.tsx:196"
   ],
   "基准尺寸": [
-    "src/ui/SettingsDialog.tsx:217"
+    "src/ui/SettingsDialog.tsx:227"
   ],
   "基础": [
     "src/paint2/ui/FontPicker.tsx:32"
@@ -8740,7 +8790,7 @@
     "src/trash/TrashDialog.tsx:22"
   ],
   "声音 %1 的时长\u0004积木": [
-    "src/blocks/loadBlockly.ts:218"
+    "src/blocks/loadBlockly.ts:219"
   ],
   "声音 {SOUND_MENU} 的时长": [
     "src/debug/session.ts:725"
@@ -8805,7 +8855,7 @@
     "src/sound2/ui/SoundfontDialog.tsx:294"
   ],
   "复制": [
-    "src/agent/AIPane.tsx:34",
+    "src/agent/AIPane.tsx:35",
     "src/animation/Graph.tsx:839",
     "src/animation/Timeline.tsx:650",
     "src/debug/DebugPanel.tsx:1418",
@@ -8929,7 +8979,7 @@
     "src/animation/ClipMode.tsx:90"
   ],
   "复制积木时同时复制文本": [
-    "src/ui/SettingsDialog.tsx:860"
+    "src/ui/SettingsDialog.tsx:874"
   ],
   "复制路径": [
     "src/files/FileEditor.tsx:496",
@@ -9025,6 +9075,9 @@
   "多目标编辑": [
     "src/tour/Tour.tsx:154"
   ],
+  "多窗口": [
+    "src/ui/SettingsDialog.tsx:942"
+  ],
   "多莉 ID": [
     "src/datapanel/providers.ts:198",
     "src/datapanel/v2/TargetsView.tsx:679"
@@ -9069,7 +9122,7 @@
     "src/stage/MonitorLayer.tsx:48"
   ],
   "大小": [
-    "src/blocks/loadBlockly.ts:96",
+    "src/blocks/loadBlockly.ts:97",
     "src/datapanel/v2/TargetsView.tsx:84",
     "src/datapanel/v2/TargetsView.tsx:646",
     "src/debug/f3/index.ts:195",
@@ -9212,10 +9265,10 @@
     "src/sound2/ui/WaveView.tsx:1068"
   ],
   "如果\u0004积木": [
-    "src/blocks/loadBlockly.ts:282"
+    "src/blocks/loadBlockly.ts:283"
   ],
   "如果 %1 那么 %2 否则 %3\u0004积木": [
-    "src/blocks/loadBlockly.ts:280"
+    "src/blocks/loadBlockly.ts:281"
   ],
   "如果 … 那么": [
     "src/debug/session.ts:629"
@@ -9227,7 +9280,7 @@
     "src/debug/session.ts:728"
   ],
   "如编辑器页面询问是否允许访问本地网络或本机设备，请返回编辑器页面并点击「允许」。": [
-    "src/agent/localMcp.ts:111"
+    "src/agent/localMcp.ts:114"
   ],
   "如觉得过于单薄，可少量开启 OSC2 的三角波；过多会使声音浑浊，sub 的作用是铺底而非突出。": [
     "src/sound2/model/presets.ts:202"
@@ -9252,6 +9305,10 @@
   ],
   "如需调整音色，请将乐器切换为「合成器」或「自制采样」。": [
     "src/sound2/ui/SoundEditor.tsx:3137"
+  ],
+  "始终置顶": [
+    "src/dock/DockRoot.tsx:1024",
+    "src/dock/DockRoot.tsx:1094"
   ],
   "子动画机": [
     "src/animation/Graph.tsx:113",
@@ -9279,13 +9336,13 @@
     "src/themes/ThemePanel.tsx:619"
   ],
   "字体「{font}」缺少以下字符：{chars}。请更换字体后再转为轮廓": [
-    "src/paint2/ui/useEditor.ts:4109"
+    "src/paint2/ui/useEditor.ts:4232"
   ],
   "字号": [
     "src/debug/f3/EditUI.tsx:588",
     "src/paint2/ui/Design.tsx:804",
-    "src/ui/SettingsDialog.tsx:675",
-    "src/ui/SettingsDialog.tsx:678"
+    "src/ui/SettingsDialog.tsx:689",
+    "src/ui/SettingsDialog.tsx:692"
   ],
   "字母\u0004素材标签": [
     "src/libraries/LibraryPicker.tsx:27"
@@ -9420,6 +9477,12 @@
   "安装插件": [
     "src/plugins/PluginSettings.tsx:195"
   ],
+  "安装时会关闭所有窗口，未保存的作品会先询问是否保存。": [
+    "src/ui/DesktopUpdateDialog.tsx:102"
+  ],
+  "安装更新": [
+    "src/ui/DesktopUpdateDialog.tsx:192"
+  ],
   "安装物理扩展后可用": [
     "src/particles/groups/Move.tsx:288"
   ],
@@ -9495,7 +9558,7 @@
     "src/tilemap/editor/Inspector.tsx:580",
     "src/tilemap/editor/PaintBox.tsx:65",
     "src/tilemap/editor/Toolbar.tsx:241",
-    "src/ui/SettingsDialog.tsx:432"
+    "src/ui/SettingsDialog.tsx:446"
   ],
   "实心瓦片视为墙体，非实心瓦片不遮挡": [
     "src/tilemap/editor/Inspector.tsx:780"
@@ -9508,15 +9571,18 @@
     "src/ui/keymap.ts:625"
   ],
   "实际帧率": [
-    "src/blocks/loadBlockly.ts:110",
+    "src/blocks/loadBlockly.ts:111",
     "src/debug/session.ts:670",
     "src/stage/monitorLabels.ts:117"
   ],
   "实验性功能": [
-    "src/ui/SettingsDialog.tsx:886"
+    "src/ui/SettingsDialog.tsx:900"
   ],
   "实验性扩展": [
     "src/extensions/ExtensionLibrary.tsx:47"
+  ],
+  "客户端设置": [
+    "src/ui/SettingsDialog.tsx:129"
   ],
   "室内\u0004素材标签": [
     "src/libraries/LibraryPicker.tsx:39"
@@ -9543,10 +9609,10 @@
     "src/debug/session.ts:752"
   ],
   "宽度\u0004积木": [
-    "src/blocks/loadBlockly.ts:162"
+    "src/blocks/loadBlockly.ts:163"
   ],
   "宽度固定，高度随面板扩展；竖屏时上下可见范围更大": [
-    "src/ui/SettingsDialog.tsx:188"
+    "src/ui/SettingsDialog.tsx:198"
   ],
   "宽度适配，高度扩展": [
     "src/ui/ExportDialog.tsx:312"
@@ -9554,7 +9620,7 @@
   "宽松": [
     "src/datapanel/v2/DataPanel2.tsx:387",
     "src/panels/sprites2/useExplorer.tsx:519",
-    "src/ui/SettingsDialog.tsx:472"
+    "src/ui/SettingsDialog.tsx:486"
   ],
   "宽高比": [
     "src/particles/groups/Look.tsx:235"
@@ -9569,7 +9635,7 @@
     "src/particles/groups/Move.tsx:77"
   ],
   "对 %1 从 1 数到 %2 重复执行\u0004积木": [
-    "src/blocks/loadBlockly.ts:233"
+    "src/blocks/loadBlockly.ts:234"
   ],
   "对 {VARIABLE} 从 1 数到 … 重复执行": [
     "src/debug/session.ts:702"
@@ -9617,7 +9683,7 @@
     "src/debug/Watch.tsx:132"
   ],
   "对路径和组内路径使用相同规则；关闭时保留描边宽度": [
-    "src/ui/SettingsDialog.tsx:748"
+    "src/ui/SettingsDialog.tsx:762"
   ],
   "对选中区域": [
     "src/sound2/ui/WaveView.tsx:1048"
@@ -9813,7 +9879,7 @@
     "src/library/LibraryPanel.tsx:832"
   ],
   "导出积木 Schema (开发)": [
-    "src/App.tsx:904"
+    "src/App.tsx:926"
   ],
   "导出积木为 PNG": [
     "src/blocks/snippetMenu.ts:152"
@@ -9845,19 +9911,19 @@
     "src/paint2/ui/Design.tsx:673"
   ],
   "将 %1 从 %2 ~ %3 映射到 %4 ~ %5\u0004积木": [
-    "src/blocks/loadBlockly.ts:257"
+    "src/blocks/loadBlockly.ts:258"
   ],
   "将 %1 四舍五入到 %2 位小数\u0004积木": [
-    "src/blocks/loadBlockly.ts:253"
+    "src/blocks/loadBlockly.ts:254"
   ],
   "将 %1 视频的 %2 设为 %3 %\u0004积木": [
-    "src/blocks/loadBlockly.ts:197"
+    "src/blocks/loadBlockly.ts:198"
   ],
   "将 %1 视频跳到第 %2 秒\u0004积木": [
-    "src/blocks/loadBlockly.ts:196"
+    "src/blocks/loadBlockly.ts:197"
   ],
   "将 %1 限制在 %2 到 %3 之间\u0004积木": [
-    "src/blocks/loadBlockly.ts:256"
+    "src/blocks/loadBlockly.ts:257"
   ],
   "将 x 坐标增加": [
     "src/debug/session.ts:644"
@@ -9905,25 +9971,25 @@
     "src/debug/session.ts:729"
   ],
   "将x拉伸增加 %1\u0004积木": [
-    "src/blocks/loadBlockly.ts:156"
+    "src/blocks/loadBlockly.ts:157"
   ],
   "将x拉伸增加 …": [
     "src/debug/session.ts:710"
   ],
   "将x拉伸设为 %1 %\u0004积木": [
-    "src/blocks/loadBlockly.ts:157"
+    "src/blocks/loadBlockly.ts:158"
   ],
   "将x拉伸设为 …": [
     "src/debug/session.ts:710"
   ],
   "将y拉伸增加 %1\u0004积木": [
-    "src/blocks/loadBlockly.ts:158"
+    "src/blocks/loadBlockly.ts:159"
   ],
   "将y拉伸增加 …": [
     "src/debug/session.ts:711"
   ],
   "将y拉伸设为 %1 %\u0004积木": [
-    "src/blocks/loadBlockly.ts:159"
+    "src/blocks/loadBlockly.ts:160"
   ],
   "将y拉伸设为 …": [
     "src/debug/session.ts:711"
@@ -9998,13 +10064,13 @@
     "src/debug/session.ts:693"
   ],
   "将对话框 %1 颜色设为 %2\u0004积木": [
-    "src/blocks/loadBlockly.ts:206"
+    "src/blocks/loadBlockly.ts:207"
   ],
   "将对话框 {PART} 颜色设为 …": [
     "src/debug/session.ts:713"
   ],
   "将对话框样式设为 %1\u0004积木": [
-    "src/blocks/loadBlockly.ts:171"
+    "src/blocks/loadBlockly.ts:172"
   ],
   "将对话框样式设为 {STYLE}": [
     "src/debug/session.ts:713"
@@ -10028,10 +10094,10 @@
     "src/paint2/ui/BitmapTools.tsx:443"
   ],
   "将我的插值容差设为 %1": [
-    "src/blocks/loadBlockly.ts:102"
+    "src/blocks/loadBlockly.ts:103"
   ],
   "将我的插值设为 %1": [
-    "src/blocks/loadBlockly.ts:88"
+    "src/blocks/loadBlockly.ts:89"
   ],
   "将所有「{shown}」替换为…": [
     "src/search/replace/replaceMenu.ts:169"
@@ -10049,7 +10115,7 @@
     "src/blocks/replaceMenu.ts:84"
   ],
   "将拉伸增加 x: %1 y: %2\u0004积木": [
-    "src/blocks/loadBlockly.ts:154"
+    "src/blocks/loadBlockly.ts:155"
   ],
   "将拉伸增加 x: … y: …": [
     "src/debug/session.ts:709"
@@ -10058,7 +10124,7 @@
     "src/blocks/replaceMenu.ts:85"
   ],
   "将拉伸设为 x: %1 y: %2 %\u0004积木": [
-    "src/blocks/loadBlockly.ts:153"
+    "src/blocks/loadBlockly.ts:154"
   ],
   "将拉伸设为 x: … y: …": [
     "src/debug/session.ts:708"
@@ -10088,7 +10154,7 @@
     "src/paint2/ui/CostumeEditor.tsx:3516"
   ],
   "将旋转中心偏移设为 x: %1 y: %2\u0004积木": [
-    "src/blocks/loadBlockly.ts:145"
+    "src/blocks/loadBlockly.ts:146"
   ],
   "将旋转中心偏移设为 x: … y: …": [
     "src/debug/session.ts:706"
@@ -10100,10 +10166,10 @@
     "src/history/HistoryPanel.tsx:350"
   ],
   "将标签 %1 的音量增加 %2\u0004积木": [
-    "src/blocks/loadBlockly.ts:225"
+    "src/blocks/loadBlockly.ts:226"
   ],
   "将标签 %1 的音量设为 %2 %\u0004积木": [
-    "src/blocks/loadBlockly.ts:224"
+    "src/blocks/loadBlockly.ts:225"
   ],
   "将此文件作为扩展添加到当前作品": [
     "src/files/FileEditor.tsx:478"
@@ -10125,6 +10191,9 @@
   ],
   "将每轮的值传给 C 口内的积木。": [
     "src/tour/live.tsx:56"
+  ],
+  "将独立子窗口拖回主窗口区域时自动合并；关闭后在不置顶状态下也不会自动合并，需拖动子窗口标签页合并到主窗口": [
+    "src/ui/SettingsDialog.tsx:956"
   ],
   "将离调调回 0，七份声部重合为一份，即变为普通锯齿波。": [
     "src/sound2/model/presets.ts:147"
@@ -10157,19 +10226,19 @@
     "src/ui/StageControls.tsx:166"
   ],
   "将视频循环设为 %1\u0004积木": [
-    "src/blocks/loadBlockly.ts:182"
+    "src/blocks/loadBlockly.ts:183"
   ],
   "将视频循环设为 {STATE}": [
     "src/debug/session.ts:716"
   ],
   "将视频跳到第 %1 秒\u0004积木": [
-    "src/blocks/loadBlockly.ts:180"
+    "src/blocks/loadBlockly.ts:181"
   ],
   "将视频跳到第 … 秒": [
     "src/debug/session.ts:715"
   ],
   "将视频速度设为 %1 %\u0004积木": [
-    "src/blocks/loadBlockly.ts:181"
+    "src/blocks/loadBlockly.ts:182"
   ],
   "将视频速度设为 … %": [
     "src/debug/session.ts:715"
@@ -10219,13 +10288,13 @@
   ],
   "小地图": [
     "src/tour/live.tsx:66",
-    "src/ui/SettingsDialog.tsx:710"
+    "src/ui/SettingsDialog.tsx:724"
   ],
   "小地图位置": [
-    "src/ui/SettingsDialog.tsx:552"
+    "src/ui/SettingsDialog.tsx:566"
   ],
   "小地图大小": [
-    "src/ui/SettingsDialog.tsx:566"
+    "src/ui/SettingsDialog.tsx:580"
   ],
   "小妖精": [
     "src/sound2/audio/soundfont.ts:165"
@@ -10250,7 +10319,7 @@
     "src/blocks/comments/CommentBody.tsx:239"
   ],
   "小窗": [
-    "src/dock/DockRoot.tsx:816"
+    "src/dock/DockRoot.tsx:838"
   ],
   "小节:拍:细分": [
     "src/sound2/ui/Transport.tsx:657"
@@ -10266,14 +10335,14 @@
     "src/sound2/model/chord.ts:246"
   ],
   "少一个参数\u0004积木": [
-    "src/blocks/loadBlockly.ts:296"
+    "src/blocks/loadBlockly.ts:297"
   ],
   "少一条分支\u0004积木": [
-    "src/blocks/loadBlockly.ts:239"
+    "src/blocks/loadBlockly.ts:240"
   ],
   "少一条否则如果\u0004积木": [
-    "src/blocks/loadBlockly.ts:287",
-    "src/blocks/loadBlockly.ts:290"
+    "src/blocks/loadBlockly.ts:288",
+    "src/blocks/loadBlockly.ts:291"
   ],
   "少量噪声可模拟气声和打击感，鼓和风声主要依靠噪声实现。": [
     "src/sound2/ui/SynthPanel.tsx:1065"
@@ -10350,10 +10419,10 @@
     "src/library/LibraryDetails.tsx:152",
     "src/paint2/ui/bits.tsx:66",
     "src/paint2/ui/Design.tsx:525",
-    "src/ui/SettingsDialog.tsx:217"
+    "src/ui/SettingsDialog.tsx:227"
   ],
   "尺寸模式": [
-    "src/ui/SettingsDialog.tsx:203"
+    "src/ui/SettingsDialog.tsx:213"
   ],
   "尼龙弦吉他": [
     "src/sound2/audio/soundfont.ts:141",
@@ -10404,7 +10473,7 @@
   "展开": [
     "src/debug/DebugPanel.tsx:994",
     "src/debug/f3/EditUI.tsx:689",
-    "src/dock/DockRoot.tsx:988",
+    "src/dock/DockRoot.tsx:1010",
     "src/library/LibraryGrid.tsx:1012",
     "src/library/LibraryTree.tsx:248",
     "src/panels/sprites/LocationTree.tsx:44",
@@ -10488,7 +10557,7 @@
     "src/engine/RigEditor.tsx:2487"
   ],
   "属性栏中显示「路径」分组（轮廓化描边、锥化、叶形、偏移、粗糙化、封套、锯齿等）": [
-    "src/ui/SettingsDialog.tsx:757"
+    "src/ui/SettingsDialog.tsx:771"
   ],
   "属性轨道": [
     "src/animation/Timeline.tsx:949"
@@ -10540,7 +10609,7 @@
     "src/codemode/CodeModeHost.tsx:278"
   ],
   "工作区角上的缩略总览，可点击定位": [
-    "src/ui/SettingsDialog.tsx:544"
+    "src/ui/SettingsDialog.tsx:558"
   ],
   "工作区调试标记的颜色和开关": [
     "src/debug/DebugSettings.tsx:69"
@@ -10555,7 +10624,7 @@
     "src/panels/sprites/folderIcons.tsx:40"
   ],
   "工具栏中显示画布深色 / 浅色底色切换按钮": [
-    "src/ui/SettingsDialog.tsx:767"
+    "src/ui/SettingsDialog.tsx:781"
   ],
   "左": [
     "src/input/dirs.ts:5",
@@ -10572,10 +10641,10 @@
     "src/tilemap/api.ts:412"
   ],
   "左上角": [
-    "src/ui/SettingsDialog.tsx:559"
+    "src/ui/SettingsDialog.tsx:573"
   ],
   "左下角": [
-    "src/ui/SettingsDialog.tsx:557"
+    "src/ui/SettingsDialog.tsx:571"
   ],
   "左侧 3×3 为九宫格，右上 2×2 为四个内角，缺口朝向 2×2 的中心": [
     "src/tilemap/editor/terrainEdit.ts:15"
@@ -10638,7 +10707,7 @@
     "src/ui/keymap.ts:763"
   ],
   "左键\u0004积木": [
-    "src/blocks/loadBlockly.ts:242"
+    "src/blocks/loadBlockly.ts:243"
   ],
   "差值": [
     "src/paint2/ui/Design.tsx:94"
@@ -10849,7 +10918,7 @@
     "src/search/replace/blockBuild.ts:319"
   ],
   "已复制": [
-    "src/agent/AIPane.tsx:34",
+    "src/agent/AIPane.tsx:35",
     "src/datapanel/v2/VarTable.tsx:448",
     "src/datapanel/VarList.tsx:243",
     "src/datapanel/VarList.tsx:248",
@@ -10971,7 +11040,7 @@
     "src/sound2/ui/SoundEditor.tsx:2097"
   ],
   "已导出 {count} 种积木的 Schema": [
-    "src/App.tsx:908"
+    "src/App.tsx:930"
   ],
   "已导出 {length} 条分轨": [
     "src/sound2/ui/SoundEditor.tsx:2798"
@@ -11107,6 +11176,9 @@
   ],
   "已旁通，点击可恢复": [
     "src/sound2/ui/Inspector.tsx:226"
+  ],
+  "已是最新版本。": [
+    "src/ui/DesktopUpdateDialog.tsx:157"
   ],
   "已暂停": [
     "src/debug/DebugPanel.tsx:647",
@@ -11245,7 +11317,7 @@
     "src/paint2/ui/Design.tsx:650"
   ],
   "已转换 {n} 处；无法获取字体「{which}」，使用该字体的文字保持不变": [
-    "src/paint2/ui/useEditor.ts:4131"
+    "src/paint2/ui/useEditor.ts:4254"
   ],
   "已载入录制文件：{project}，{length} 帧": [
     "src/debug/DebugPanel.tsx:610"
@@ -11263,7 +11335,7 @@
     "src/history/preview.ts:165"
   ],
   "已连接本机 MCP": [
-    "src/agent/localMcp.ts:376"
+    "src/agent/localMcp.ts:484"
   ],
   "已选 {length} 项": [
     "src/library/LibraryDetails.tsx:274"
@@ -11370,14 +11442,14 @@
     "src/dock/LayoutBar.tsx:605"
   ],
   "布局已锁定": [
-    "src/dock/DockRoot.tsx:1412"
+    "src/dock/DockRoot.tsx:1585"
   ],
   "布局：{currentName}": [
     "src/dock/LayoutBar.tsx:416",
     "src/dock/LayoutBar.tsx:433"
   ],
   "带参数\u0004积木": [
-    "src/blocks/loadBlockly.ts:293"
+    "src/blocks/loadBlockly.ts:294"
   ],
   "带积木堆的积木为 C 形，必须可上下连接": [
     "src/blocks/CustomBlockDialog.tsx:700"
@@ -11449,7 +11521,7 @@
     "src/particles/groups/Look.tsx:184"
   ],
   "帧间隔（秒）": [
-    "src/blocks/loadBlockly.ts:108",
+    "src/blocks/loadBlockly.ts:109",
     "src/debug/session.ts:668",
     "src/stage/monitorLabels.ts:116"
   ],
@@ -11697,8 +11769,8 @@
   ],
   "开": [
     "src/animation/MachineMode.tsx:472",
-    "src/blocks/loadBlockly.ts:90",
-    "src/blocks/loadBlockly.ts:183",
+    "src/blocks/loadBlockly.ts:91",
+    "src/blocks/loadBlockly.ts:184",
     "src/engine/pages/fx/parts.tsx:116",
     "src/engine/Section.tsx:398",
     "src/engine/Section.tsx:465",
@@ -11745,6 +11817,9 @@
   ],
   "开启后，可通过邀请链接邀请他人加入。": [
     "src/collab/ui/CollabPanel.tsx:204"
+  ],
+  "开启后，已设为始终置顶的独立子窗口拖过主窗口时不自动合并；关闭后置顶窗口也可自动合并": [
+    "src/ui/SettingsDialog.tsx:966"
   ],
   "开启后，点击的瓦片视为此地形：相邻瓦片不朝它绘制边（斜坡接地面）。也可按住 Shift 点击": [
     "src/tilemap/editor/Toolbar.tsx:308"
@@ -11797,7 +11872,7 @@
     "src/datapanel/v2/Overview.tsx:87"
   ],
   "异步加载素材": [
-    "src/ui/SettingsDialog.tsx:877"
+    "src/ui/SettingsDialog.tsx:891"
   ],
   "异步运行": [
     "src/blocks/CustomBlockDialog.tsx:1158"
@@ -11806,11 +11881,11 @@
     "src/debug/DebugPanel.tsx:44"
   ],
   "引擎启动失败：{message}": [
-    "src/App.tsx:528"
+    "src/App.tsx:533"
   ],
   "引擎尚未就绪": [
-    "src/App.tsx:471",
-    "src/App.tsx:580"
+    "src/App.tsx:476",
+    "src/App.tsx:585"
   ],
   "引擎物体、物理、光照": [
     "src/collab/ui/CollabPanel.tsx:22"
@@ -11906,13 +11981,13 @@
     "src/animation/Rules.tsx:139"
   ],
   "当 %1 成立时重复执行\u0004积木": [
-    "src/blocks/loadBlockly.ts:127"
+    "src/blocks/loadBlockly.ts:128"
   ],
   "当 %1 时\u0004积木": [
-    "src/blocks/loadBlockly.ts:275"
+    "src/blocks/loadBlockly.ts:276"
   ],
   "当 %1 视频播放结束\u0004积木": [
-    "src/blocks/loadBlockly.ts:198"
+    "src/blocks/loadBlockly.ts:199"
   ],
   "当 {VIDEO} 视频播放结束": [
     "src/debug/session.ts:723"
@@ -11972,7 +12047,7 @@
     "src/client/publish.ts:29"
   ],
   "当前对象ID\u0004积木": [
-    "src/blocks/loadBlockly.ts:273"
+    "src/blocks/loadBlockly.ts:274"
   ],
   "当前帧": [
     "src/engine/pages/fx/FxRoot.tsx:861"
@@ -11996,7 +12071,7 @@
     "src/stage/monitorLabels.ts:132"
   ],
   "当前时间\u0004积木": [
-    "src/blocks/loadBlockly.ts:202"
+    "src/blocks/loadBlockly.ts:203"
   ],
   "当前暂停的积木": [
     "src/codemode/debugBridge.ts:106"
@@ -12005,7 +12080,7 @@
     "src/debug/Memory.tsx:76"
   ],
   "当前查看的积木页被 CLI 增删或修改脚本时播放": [
-    "src/agent/AIPane.tsx:125"
+    "src/agent/AIPane.tsx:168"
   ],
   "当前没有可靠的 {format} 原格式编码器；原文件不会被覆盖，可另存无损 WAV。": [
     "src/sound2/ui/SoundEditor.tsx:877"
@@ -12029,6 +12104,9 @@
   "当前浏览器无法解码这张图片": [
     "src/files/imageDoc.ts:30"
   ],
+  "当前版本 {version}": [
+    "src/ui/DesktopUpdateDialog.tsx:189"
+  ],
   "当前的绘制尺寸": [
     "src/ui/AboutPane.tsx:190"
   ],
@@ -12045,7 +12123,7 @@
     "src/debug/session.ts:750"
   ],
   "当前造型\u0004积木": [
-    "src/blocks/loadBlockly.ts:161"
+    "src/blocks/loadBlockly.ts:162"
   ],
   "当前造型：{name}": [
     "src/engine/pages/fx/FxRoot.tsx:930"
@@ -12069,7 +12147,7 @@
     "src/debug/session.ts:739"
   ],
   "当等于 %1 时\u0004积木": [
-    "src/blocks/loadBlockly.ts:236"
+    "src/blocks/loadBlockly.ts:237"
   ],
   "当绿旗被点击": [
     "src/debug/session.ts:739"
@@ -12084,7 +12162,7 @@
     "src/debug/session.ts:718"
   ],
   "当视频播放结束\u0004积木": [
-    "src/blocks/loadBlockly.ts:188"
+    "src/blocks/loadBlockly.ts:189"
   ],
   "当角色被点击": [
     "src/debug/session.ts:616"
@@ -12168,7 +12246,7 @@
     "src/paint2/ui/ShapeBuilderPanel.tsx:33"
   ],
   "彩色": [
-    "src/ui/SettingsDialog.tsx:447"
+    "src/ui/SettingsDialog.tsx:461"
   ],
   "彩虹": [
     "src/particles/CodeReference.tsx:121"
@@ -12274,7 +12352,7 @@
     "src/paint/Timeline.tsx:1930"
   ],
   "循环播放 %1 视频\u0004积木": [
-    "src/blocks/loadBlockly.ts:191"
+    "src/blocks/loadBlockly.ts:192"
   ],
   "循环播放 … 视频": [
     "src/debug/session.ts:720"
@@ -12315,7 +12393,7 @@
     "src/debug/f3/EditUI.tsx:234",
     "src/debug/f3/overlay.ts:531",
     "src/debug/f3/overlay.ts:535",
-    "src/ui/SettingsDialog.tsx:81"
+    "src/ui/SettingsDialog.tsx:83"
   ],
   "快照": [
     "src/datapanel/v2/DataPanel2.tsx:296",
@@ -12365,7 +12443,7 @@
     "src/sound2/io/midiOut.ts:177"
   ],
   "总时长\u0004积木": [
-    "src/blocks/loadBlockly.ts:203"
+    "src/blocks/loadBlockly.ts:204"
   ],
   "总线": [
     "src/sound2/ui/Mixer.tsx:794"
@@ -12502,7 +12580,7 @@
     "src/sound2/ui/TrackList.tsx:544"
   ],
   "我的 %1 本帧不插值": [
-    "src/blocks/loadBlockly.ts:92"
+    "src/blocks/loadBlockly.ts:93"
   ],
   "我的乐器": [
     "src/sound2/audio/instrumentLibrary.ts:183",
@@ -12543,10 +12621,10 @@
     "src/agent/LocalMcpStatus.tsx:19"
   ],
   "截断宽度": [
-    "src/ui/SettingsDialog.tsx:838"
+    "src/ui/SettingsDialog.tsx:852"
   ],
   "截断过长的文本参数": [
-    "src/ui/SettingsDialog.tsx:829"
+    "src/ui/SettingsDialog.tsx:843"
   ],
   "截止": [
     "src/sound2/ui/SynthPanel.tsx:530"
@@ -12618,7 +12696,7 @@
     "src/debug/session.ts:750"
   ],
   "所有声音\u0004积木": [
-    "src/blocks/loadBlockly.ts:210"
+    "src/blocks/loadBlockly.ts:211"
   ],
   "所有帧使用此延时": [
     "src/paint/GifTimeline.tsx:160"
@@ -12727,7 +12805,7 @@
     "src/ui/keymap.ts:192"
   ],
   "打开「{name}」之前": [
-    "src/App.tsx:434"
+    "src/App.tsx:439"
   ],
   "打开作品": [
     "src/plugins/editorContext.ts:319"
@@ -12747,7 +12825,8 @@
     "src/panels/sprites/menus.tsx:748"
   ],
   "打开失败：{message}": [
-    "src/App.tsx:446"
+    "src/App.tsx:451",
+    "src/App.tsx:895"
   ],
   "打开失败：{reason}": [
     "src/apps/backpack/CloudBackpack.tsx:805"
@@ -12955,7 +13034,7 @@
     "src/dock/LayoutBar.tsx:621"
   ],
   "把所有「%1」消息改名为：": [
-    "src/blocks/loadBlockly.ts:130"
+    "src/blocks/loadBlockly.ts:131"
   ],
   "投射阴影": [
     "src/engine/pages/fx/LightPanel.tsx:121",
@@ -13013,19 +13092,19 @@
     "src/blocks/toolboxSections.ts:16"
   ],
   "拉伸 %1\u0004积木": [
-    "src/blocks/loadBlockly.ts:155"
+    "src/blocks/loadBlockly.ts:156"
   ],
   "拉伸 x": [
     "src/stage/monitorLabels.ts:75"
   ],
   "拉伸 x\u0004积木": [
-    "src/blocks/loadBlockly.ts:249"
+    "src/blocks/loadBlockly.ts:250"
   ],
   "拉伸 y": [
     "src/stage/monitorLabels.ts:75"
   ],
   "拉伸 y\u0004积木": [
-    "src/blocks/loadBlockly.ts:250"
+    "src/blocks/loadBlockly.ts:251"
   ],
   "拉伸 {AXIS}": [
     "src/debug/session.ts:709"
@@ -13047,6 +13126,9 @@
   ],
   "拍号变化同样只能位于小节线上，中途换拍号的位置可能与原文件略有偏差。": [
     "src/sound2/io/midiIn.ts:832"
+  ],
+  "拒绝": [
+    "src/agent/localMcp.ts:157"
   ],
   "拖入工作区即可使用这段积木": [
     "src/blocks/comments/snippetDom.ts:143"
@@ -13152,7 +13234,7 @@
     "src/paint2/ui/BitmapTools.tsx:369"
   ],
   "拖动窗口，点击打开菜单": [
-    "src/dock/DockRoot.tsx:1007"
+    "src/dock/DockRoot.tsx:1064"
   ],
   "拖动结束；删除时不播放": [
     "src/themes/sounds.ts:31"
@@ -13392,7 +13474,7 @@
     "src/input/InputPanel.tsx:72"
   ],
   "按下鼠标 %1 ?\u0004积木": [
-    "src/blocks/loadBlockly.ts:241"
+    "src/blocks/loadBlockly.ts:242"
   ],
   "按下鼠标 {BUTTON}？": [
     "src/debug/session.ts:726"
@@ -13720,7 +13802,7 @@
     "src/debug/rules.ts:148"
   ],
   "授权包含作品读写与运行、扩展代码和脚本联网；协作权限与版本检查仍有效。可随时撤销。": [
-    "src/agent/AIPane.tsx:90"
+    "src/agent/AIPane.tsx:126"
   ],
   "掌击贝斯 1": [
     "src/sound2/audio/soundfont.ts:144"
@@ -13807,13 +13889,13 @@
     "src/debug/rules.ts:84"
   ],
   "控制文件夹与子项左侧的层级参考线样式": [
-    "src/ui/SettingsDialog.tsx:509"
+    "src/ui/SettingsDialog.tsx:523"
   ],
   "控制积木本身开销不大，问题在于循环次数和克隆体数量。": [
     "src/debug/rules.ts:153"
   ],
   "控制角色列表每一行的高度与间距": [
-    "src/ui/SettingsDialog.tsx:466"
+    "src/ui/SettingsDialog.tsx:480"
   ],
   "推向{dir}": [
     "src/input/InputPanel.tsx:749",
@@ -13855,7 +13937,7 @@
     "src/debug/DebugSettings.tsx:46"
   ],
   "描边随对象缩放": [
-    "src/ui/SettingsDialog.tsx:748"
+    "src/ui/SettingsDialog.tsx:762"
   ],
   "提到成员": [
     "src/collab/comments/ui.tsx:210"
@@ -13912,7 +13994,7 @@
     "src/sound2/ui/SpectrogramView.tsx:1182"
   ],
   "插件": [
-    "src/ui/SettingsDialog.tsx:106"
+    "src/ui/SettingsDialog.tsx:108"
   ],
   "插件安装并启用后，其设置将显示在这里。": [
     "src/plugins/PluginSettings.tsx:305"
@@ -13931,7 +14013,7 @@
   ],
   "插值": [
     "src/animation/ClipMode.tsx:329",
-    "src/blocks/loadBlockly.ts:87",
+    "src/blocks/loadBlockly.ts:88",
     "src/extensions/catalogue.ts:289",
     "src/themes/model.ts:56"
   ],
@@ -13939,7 +14021,7 @@
     "src/paint/TweenSettings.tsx:194"
   ],
   "插值已启用？": [
-    "src/blocks/loadBlockly.ts:105",
+    "src/blocks/loadBlockly.ts:106",
     "src/stage/monitorLabels.ts:120"
   ],
   "插入": [
@@ -13973,7 +14055,7 @@
     "src/sound2/ui/AudioBrowser.tsx:151"
   ],
   "搜索": [
-    "src/App.tsx:991",
+    "src/App.tsx:1013",
     "src/libraries/LibraryPicker.tsx:378",
     "src/library/PickDialog.tsx:368",
     "src/particles/CodeReference.tsx:141",
@@ -14050,8 +14132,8 @@
     "src/panels/sprites2/Toolbar.tsx:21"
   ],
   "搜索设置": [
-    "src/ui/SettingsDialog.tsx:330",
-    "src/ui/SettingsDialog.tsx:331"
+    "src/ui/SettingsDialog.tsx:344",
+    "src/ui/SettingsDialog.tsx:345"
   ],
   "搜索资源": [
     "src/library/LibraryPanel.tsx:1741"
@@ -14063,7 +14145,7 @@
     "src/sound2/ui/AudioBrowser.tsx:152"
   ],
   "搜索（Ctrl+F）": [
-    "src/App.tsx:990"
+    "src/App.tsx:1012"
   ],
   "搭配单音模式和 60 毫秒滑音可得到 303 的 acid 音色；将共振调回 2 则变为普通贝斯。": [
     "src/sound2/model/presets.ts:216"
@@ -14127,10 +14209,10 @@
     "src/agent/LocalMcpStatus.tsx:29"
   ],
   "撤销失败，请检查本机连接进程": [
-    "src/agent/AIPane.tsx:52"
+    "src/agent/AIPane.tsx:71"
   ],
   "撤销设备授权": [
-    "src/agent/AIPane.tsx:105"
+    "src/agent/AIPane.tsx:148"
   ],
   "撤销这一轮": [
     "src/agent/LocalMcpStatus.tsx:129"
@@ -14179,10 +14261,10 @@
     "src/particles/PlayBar.tsx:42"
   ],
   "播放 %1 视频\u0004积木": [
-    "src/blocks/loadBlockly.ts:189"
+    "src/blocks/loadBlockly.ts:190"
   ],
   "播放 %1 视频直到结束\u0004积木": [
-    "src/blocks/loadBlockly.ts:190"
+    "src/blocks/loadBlockly.ts:191"
   ],
   "播放 {name}": [
     "src/sound2/io/blocksOut.ts:366"
@@ -14210,7 +14292,7 @@
     "src/debug/session.ts:657"
   ],
   "播放声音 %1 从第 %2 秒开始\u0004积木": [
-    "src/blocks/loadBlockly.ts:216"
+    "src/blocks/loadBlockly.ts:217"
   ],
   "播放声音 {SOUND_MENU} 从第 … 秒开始": [
     "src/debug/session.ts:724"
@@ -14281,7 +14363,7 @@
     "src/collab/ui/CollabPanel.tsx:504",
     "src/debug/DebugPanel.tsx:994",
     "src/debug/f3/EditUI.tsx:702",
-    "src/dock/DockRoot.tsx:817",
+    "src/dock/DockRoot.tsx:839",
     "src/library/LibraryTree.tsx:248",
     "src/panels/sprites/LocationTree.tsx:44",
     "src/panels/sprites/SpritesPanel.tsx:943",
@@ -14307,9 +14389,9 @@
     "src/history/Recovery.tsx:162"
   ],
   "收起到「{here}」顶栏": [
-    "src/dock/DockRoot.tsx:995",
-    "src/dock/DockRoot.tsx:1078",
-    "src/dock/DockRoot.tsx:1111"
+    "src/dock/DockRoot.tsx:1051",
+    "src/dock/DockRoot.tsx:1171",
+    "src/dock/DockRoot.tsx:1204"
   ],
   "收起图层": [
     "src/paint2/ui/CostumeEditor.tsx:3430"
@@ -14704,7 +14786,7 @@
   ],
   "整理积木": [
     "src/tour/steps.ts:122",
-    "src/ui/SettingsDialog.tsx:866"
+    "src/ui/SettingsDialog.tsx:880"
   ],
   "整理背景和声音": [
     "src/panels/sprites/menus.tsx:294"
@@ -14719,7 +14801,7 @@
     "src/panels/BlocksPanel.tsx:643"
   ],
   "文件": [
-    "src/App.tsx:849",
+    "src/App.tsx:861",
     "src/debug/DebugPanel.tsx:783",
     "src/dock/LayoutBar.tsx:376",
     "src/files/FileMedia.tsx:45",
@@ -14750,10 +14832,10 @@
     "src/themes/IconPage.tsx:142"
   ],
   "文件图标样式": [
-    "src/ui/SettingsDialog.tsx:425"
+    "src/ui/SettingsDialog.tsx:439"
   ],
   "文件图标颜色": [
-    "src/ui/SettingsDialog.tsx:441"
+    "src/ui/SettingsDialog.tsx:455"
   ],
   "文件夹": [
     "src/apps/backpack/CloudBackpack.tsx:32",
@@ -14821,7 +14903,7 @@
     "src/themes/IconPage.tsx:143"
   ],
   "文件自带缩进时沿用文件的设置": [
-    "src/ui/SettingsDialog.tsx:703"
+    "src/ui/SettingsDialog.tsx:717"
   ],
   "文件路径": [
     "src/files/editor/Breadcrumb.tsx:70"
@@ -14850,13 +14932,13 @@
     "src/ui/keymap.ts:367"
   ],
   "文字\u0004积木": [
-    "src/blocks/loadBlockly.ts:208"
+    "src/blocks/loadBlockly.ts:209"
   ],
   "文字\u0004积木栏": [
     "src/blocks/toolboxSections.ts:30"
   ],
   "文字、图标和间距的大小。选择自动时将随编辑器窗口大小调整": [
-    "src/ui/SettingsDialog.tsx:393"
+    "src/ui/SettingsDialog.tsx:407"
   ],
   "文字与强调": [
     "src/themes/ThemePanel.tsx:79"
@@ -14920,7 +15002,7 @@
     "src/paint2/ui/Design.tsx:1431"
   ],
   "断开": [
-    "src/agent/AIPane.tsx:68"
+    "src/agent/AIPane.tsx:87"
   ],
   "断开距离": [
     "src/particles/groups/Look.tsx:211"
@@ -14948,15 +15030,15 @@
     "src/sound2/audio/soundfont.ts:162"
   ],
   "新作品": [
-    "src/App.tsx:852"
+    "src/App.tsx:864"
   ],
   "新作品预装扩展": [
     "src/ui/PreinstallExtensions.tsx:42",
     "src/ui/PreinstallExtensions.tsx:46",
-    "src/ui/SettingsDialog.tsx:783"
+    "src/ui/SettingsDialog.tsx:797"
   ],
   "新作品默认开启原版增强": [
-    "src/ui/SettingsDialog.tsx:776"
+    "src/ui/SettingsDialog.tsx:790"
   ],
   "新分类名，回车确定": [
     "src/datapanel/v2/actions.tsx:382"
@@ -15008,10 +15090,10 @@
     "src/plugins/editorContext.ts:325"
   ],
   "新建作品将放弃当前作品，是否继续？": [
-    "src/App.tsx:860"
+    "src/App.tsx:872"
   ],
   "新建作品时自动安装，不影响打开已有作品": [
-    "src/ui/SettingsDialog.tsx:784"
+    "src/ui/SettingsDialog.tsx:798"
   ],
   "新建动画层": [
     "src/animation/MachineMode.tsx:222",
@@ -15044,7 +15126,7 @@
     "src/files/gandiFiles.ts:458"
   ],
   "新建失败：{message}": [
-    "src/App.tsx:872"
+    "src/App.tsx:885"
   ],
   "新建子动画机": [
     "src/animation/Graph.tsx:821"
@@ -15177,7 +15259,7 @@
   ],
   "新手引导": [
     "src/tour/Tour.tsx:285",
-    "src/ui/SettingsDialog.tsx:367"
+    "src/ui/SettingsDialog.tsx:381"
   ],
   "新手推荐": [
     "src/extensions/ExtensionLibrary.tsx:41"
@@ -15210,7 +15292,7 @@
     "src/codemode/CodeView.tsx:614"
   ],
   "方向": [
-    "src/blocks/loadBlockly.ts:95",
+    "src/blocks/loadBlockly.ts:96",
     "src/datapanel/v2/TargetsView.tsx:83",
     "src/datapanel/v2/TargetsView.tsx:642",
     "src/debug/f3/layout.ts:149",
@@ -15230,8 +15312,8 @@
     "src/particles/Inspector.tsx:48"
   ],
   "方向键移动步长": [
-    "src/ui/SettingsDialog.tsx:724",
-    "src/ui/SettingsDialog.tsx:727"
+    "src/ui/SettingsDialog.tsx:738",
+    "src/ui/SettingsDialog.tsx:741"
   ],
   "方向键移动（Shift+↑↓ 移动一个八度）· 按住 Alt 拖动 = 复制拖动 · ": [
     "src/sound2/ui/PianoRoll.tsx:2509"
@@ -15289,16 +15371,16 @@
     "src/debug/session.ts:752"
   ],
   "旋转中心 x\u0004积木": [
-    "src/blocks/loadBlockly.ts:166"
+    "src/blocks/loadBlockly.ts:167"
   ],
   "旋转中心 y": [
     "src/debug/session.ts:752"
   ],
   "旋转中心 y\u0004积木": [
-    "src/blocks/loadBlockly.ts:167"
+    "src/blocks/loadBlockly.ts:168"
   ],
   "旋转中心偏移 %1\u0004积木": [
-    "src/blocks/loadBlockly.ts:146"
+    "src/blocks/loadBlockly.ts:147"
   ],
   "旋转中心偏移 x": [
     "src/stage/monitorLabels.ts:67"
@@ -15324,11 +15406,11 @@
     "src/stage/monitorLabels.ts:63"
   ],
   "旋转方式\u0004积木": [
-    "src/blocks/loadBlockly.ts:143",
-    "src/blocks/loadBlockly.ts:248"
+    "src/blocks/loadBlockly.ts:144",
+    "src/blocks/loadBlockly.ts:249"
   ],
   "旋转方式为 %1 ?\u0004积木": [
-    "src/blocks/loadBlockly.ts:144"
+    "src/blocks/loadBlockly.ts:145"
   ],
   "旋转方式为 {STYLE}？": [
     "src/debug/session.ts:705"
@@ -15442,7 +15524,7 @@
     "src/blocks/variables.ts:318"
   ],
   "无法加载 {src}": [
-    "src/blocks/loadBlockly.ts:320"
+    "src/blocks/loadBlockly.ts:321"
   ],
   "无法加载：{url}": [
     "src/plugins/loader.ts:204"
@@ -15547,7 +15629,7 @@
     "src/blocks/exportBlock.ts:298"
   ],
   "无法获取字体「{which}」，转换为轮廓失败。请改用已安装的字体后重试": [
-    "src/paint2/ui/useEditor.ts:4132"
+    "src/paint2/ui/useEditor.ts:4255"
   ],
   "无法获取示例图块": [
     "src/tilemap/api.ts:639"
@@ -15654,10 +15736,10 @@
     "src/history/preview.ts:143"
   ],
   "无法连接 CLI，请检查本机服务或浏览器网络权限": [
-    "src/agent/localMcp.ts:88"
+    "src/agent/localMcp.ts:91"
   ],
   "无法连接本机 MCP，请确认其正在运行": [
-    "src/agent/localMcp.ts:53"
+    "src/agent/localMcp.ts:56"
   ],
   "无法预览": [
     "src/extensions/ExtensionDetail.tsx:242"
@@ -15678,7 +15760,7 @@
     "src/ui/ExportDialog.tsx:439"
   ],
   "无边框\u0004积木": [
-    "src/blocks/loadBlockly.ts:175"
+    "src/blocks/loadBlockly.ts:176"
   ],
   "无错误": [
     "src/particles/CodeDock.tsx:114"
@@ -15761,7 +15843,7 @@
     "src/paint2/ui/Design.tsx:942"
   ],
   "明度\u0004积木": [
-    "src/blocks/loadBlockly.ts:148",
+    "src/blocks/loadBlockly.ts:149",
     "src/stage/monitorLabels.ts:29"
   ],
   "星形": [
@@ -15799,10 +15881,13 @@
     "src/stage/monitorLabels.ts:96"
   ],
   "是克隆体?\u0004积木": [
-    "src/blocks/loadBlockly.ts:229"
+    "src/blocks/loadBlockly.ts:230"
   ],
   "是克隆体？": [
     "src/debug/session.ts:704"
+  ],
+  "是否自动合并": [
+    "src/ui/SettingsDialog.tsx:955"
   ],
   "是否要替换为此积木：": [
     "src/search/replace/BlockWell.tsx:118"
@@ -15840,8 +15925,8 @@
     "src/stage/monitorLabels.ts:71"
   ],
   "显示?\u0004积木": [
-    "src/blocks/loadBlockly.ts:149",
-    "src/blocks/loadBlockly.ts:246"
+    "src/blocks/loadBlockly.ts:150",
+    "src/blocks/loadBlockly.ts:247"
   ],
   "显示{title}": [
     "src/dock/DockView.tsx:440"
@@ -15904,7 +15989,7 @@
     "src/tilemap/editor/Layers.tsx:271"
   ],
   "显示画布明暗底色切换": [
-    "src/ui/SettingsDialog.tsx:766"
+    "src/ui/SettingsDialog.tsx:780"
   ],
   "显示碰撞框": [
     "src/ui/keymap.ts:199"
@@ -15933,7 +16018,7 @@
     "src/engine/pages/fx/FxRoot.tsx:1019"
   ],
   "显示高级路径操作": [
-    "src/ui/SettingsDialog.tsx:756"
+    "src/ui/SettingsDialog.tsx:770"
   ],
   "显示？": [
     "src/debug/session.ts:707"
@@ -15968,8 +16053,8 @@
     "src/ui/StageControls.tsx:96"
   ],
   "暂停\u0004积木": [
-    "src/blocks/loadBlockly.ts:193",
-    "src/blocks/loadBlockly.ts:214"
+    "src/blocks/loadBlockly.ts:194",
+    "src/blocks/loadBlockly.ts:215"
   ],
   "暂停  空格": [
     "src/animation/Timeline.tsx:698",
@@ -15991,7 +16076,7 @@
     "src/debug/session.ts:714"
   ],
   "暂停视频\u0004积木": [
-    "src/blocks/loadBlockly.ts:178"
+    "src/blocks/loadBlockly.ts:179"
   ],
   "暂停（F8）": [
     "src/debug/DebugPanel.tsx:640"
@@ -16003,7 +16088,7 @@
     "src/history/HistoryPanel.tsx:593"
   ],
   "暂无公告": [
-    "src/ui/SettingsDialog.tsx:379"
+    "src/ui/SettingsDialog.tsx:393"
   ],
   "暂无内容。": [
     "src/paint2/ui/Layers.tsx:620"
@@ -16054,7 +16139,7 @@
     "src/themes/presets.ts:164"
   ],
   "暗色\u0004积木": [
-    "src/blocks/loadBlockly.ts:176"
+    "src/blocks/loadBlockly.ts:177"
   ],
   "暗角": [
     "src/engine/pages/fx/ScenePanel.tsx:188"
@@ -16109,8 +16194,8 @@
     "src/tilemap/editor/Inspector.tsx:238",
     "src/tilemap/editor/Inspector.tsx:768",
     "src/tilemap/editor/Toolbar.tsx:260",
-    "src/ui/AppBar.tsx:232",
-    "src/ui/AppBar.tsx:233"
+    "src/ui/AppBar.tsx:242",
+    "src/ui/AppBar.tsx:243"
   ],
   "更多功能": [
     "src/tour/steps.ts:140"
@@ -16176,6 +16261,9 @@
   ],
   "更新日志": [
     "src/ui/AboutPane.tsx:17"
+  ],
+  "更新渠道": [
+    "src/ui/DesktopUpdateDialog.tsx:206"
   ],
   "更轻": [
     "src/sound/audio.ts:148",
@@ -16291,7 +16379,8 @@
     "src/particles/groups/Look.tsx:204"
   ],
   "最大化": [
-    "src/dock/DockRoot.tsx:1086",
+    "src/dock/DockRoot.tsx:1108",
+    "src/dock/DockRoot.tsx:1179",
     "src/ui/ExportDialog.tsx:416"
   ],
   "最大化 / 还原此面板": [
@@ -16326,6 +16415,10 @@
   ],
   "最小值必须小于最大值": [
     "src/stage/MonitorLayer.tsx:697"
+  ],
+  "最小化": [
+    "src/dock/DockRoot.tsx:1031",
+    "src/dock/DockRoot.tsx:1101"
   ],
   "最常用的四和弦进行。《Let It Be》《告白气球》均采用此进行。": [
     "src/sound2/model/chord.ts:207"
@@ -16447,6 +16540,9 @@
   "有新日志时滚动到底部": [
     "src/debug/DebugPanel.tsx:1417"
   ],
+  "有新版本 {version}": [
+    "src/ui/DesktopUpdateDialog.tsx:158"
+  ],
   "有未保存的更改，点击保存": [
     "src/ui/SaveStatus.tsx:12"
   ],
@@ -16530,7 +16626,7 @@
     "src/paint/GifTimeline.tsx:142"
   ],
   "未保存的更改可能会丢失。": [
-    "src/App.tsx:831"
+    "src/App.tsx:843"
   ],
   "未保存：{error}": [
     "src/particles/sources.tsx:152"
@@ -16566,8 +16662,8 @@
     "src/library/exportAssets.ts:49"
   ],
   "未命名作品": [
-    "src/App.tsx:292",
-    "src/App.tsx:870",
+    "src/App.tsx:297",
+    "src/App.tsx:882",
     "src/restore/store.ts:86"
   ],
   "未命名协作": [
@@ -16626,6 +16722,9 @@
   "未收到文件": [
     "src/sound2/audio/soundfont.ts:1406"
   ],
+  "未检测到 Node.js 20+，请在系统安装 Node.js 后使用 gandi 命令。": [
+    "src/agent/AIPane.tsx:106"
+  ],
   "未检测到固定音高，按单击音处理": [
     "src/sound2/ui/InstrumentMaker.tsx:869"
   ],
@@ -16682,8 +16781,8 @@
     "src/ui/FontSelect.tsx:131"
   ],
   "未连接": [
-    "src/agent/AIPane.tsx:12",
-    "src/agent/AIPane.tsx:17"
+    "src/agent/AIPane.tsx:13",
+    "src/agent/AIPane.tsx:18"
   ],
   "未选择": [
     "src/ui/PreinstallExtensions.tsx:90"
@@ -16731,7 +16830,7 @@
     "src/engine/Outliner.tsx:242"
   ],
   "本帧不插值": [
-    "src/blocks/loadBlockly.ts:103"
+    "src/blocks/loadBlockly.ts:104"
   ],
   "本帧时长（秒）": [
     "src/particles/CodeReference.tsx:57"
@@ -16744,7 +16843,7 @@
     "src/ui/FontSelect.tsx:29"
   ],
   "本机 MCP 已断开": [
-    "src/agent/localMcp.ts:429"
+    "src/agent/localMcp.ts:537"
   ],
   "本机 {n} 个版本": [
     "src/history/HistoryPanel.tsx:615"
@@ -16943,7 +17042,7 @@
     "src/agent/LocalMcpStatus.tsx:19",
     "src/apps/LeaderboardPanel.tsx:43",
     "src/collab/comments/Comments.tsx:862",
-    "src/ui/SettingsDialog.tsx:389"
+    "src/ui/SettingsDialog.tsx:403"
   ],
   "查看 {who} 的主页": [
     "src/extensions/ExtensionLibrary.tsx:715"
@@ -16970,7 +17069,10 @@
     "src/tilemap/editor/Toolbar.tsx:438"
   ],
   "查看文档": [
-    "src/vm/engine.ts:1378"
+    "src/vm/engine.ts:1379"
+  ],
+  "查看更新": [
+    "src/ui/DesktopUpdateDialog.tsx:192"
   ],
   "查询积木用法": [
     "src/agent/LocalMcpStatus.tsx:28"
@@ -17013,7 +17115,7 @@
     "src/tilemap/editor/Toolbar.tsx:269"
   ],
   "标签 %1 的音量\u0004积木": [
-    "src/blocks/loadBlockly.ts:226"
+    "src/blocks/loadBlockly.ts:227"
   ],
   "标签最多 30 个，「{name}」未导入": [
     "src/tilemap/ldtk.ts:292"
@@ -17146,6 +17248,9 @@
   "框选：选取时间和频率范围": [
     "src/sound2/ui/SpectralTools.tsx:85"
   ],
+  "桌面版已内置 CLI，无需单独安装。在任意新终端直接运行：": [
+    "src/agent/AIPane.tsx:99"
+  ],
   "桌面程序和安卓应用的图标；网页用作页签图标": [
     "src/ui/ExportDialog.tsx:270"
   ],
@@ -17153,7 +17258,8 @@
     "src/tilemap/api.ts:421"
   ],
   "检查中…": [
-    "src/lint/LintPanel.tsx:217"
+    "src/lint/LintPanel.tsx:217",
+    "src/ui/DesktopUpdateDialog.tsx:196"
   ],
   "检查代码": [
     "src/agent/LocalMcpStatus.tsx:27"
@@ -17164,6 +17270,12 @@
   "检查整个作品：未定义的变量、缺失的扩展、无人接收的广播": [
     "src/ui/barEntries.ts:71"
   ],
+  "检查更新": [
+    "src/ui/DesktopUpdateDialog.tsx:196"
+  ],
+  "检查更新失败": [
+    "src/ui/DesktopUpdateDialog.tsx:162"
+  ],
   "检查范围": [
     "src/tilemap/editor/PaintBox.tsx:865"
   ],
@@ -17172,6 +17284,9 @@
   ],
   "检测到 {p}，根音按此设定": [
     "src/sound2/ui/InstrumentMaker.tsx:868"
+  ],
+  "检测到终端运行了 gandi up，正在请求连接当前编辑器。允许后 CLI 可读写当前作品、运行测试与安装扩展，随时可在设置中断开或撤销。": [
+    "src/agent/localMcp.ts:154"
   ],
   "棋盘格": [
     "src/particles/pops.tsx:414"
@@ -17246,7 +17361,7 @@
     "src/tilemap/editor/Inspector.tsx:731"
   ],
   "横向扩展": [
-    "src/ui/SettingsDialog.tsx:182"
+    "src/ui/SettingsDialog.tsx:192"
   ],
   "横向拉宽": [
     "src/sound2/ui/ArrangeView.tsx:2440",
@@ -17328,7 +17443,10 @@
     "src/files/FileSearchDialog.tsx:199"
   ],
   "正在上传素材 {loaded}/{total}…": [
-    "src/App.tsx:1044"
+    "src/App.tsx:1066"
+  ],
+  "正在下载 {version}…": [
+    "src/ui/DesktopUpdateDialog.tsx:159"
   ],
   "正在下载…": [
     "src/history/Recovery.tsx:152"
@@ -17349,13 +17467,19 @@
     "src/history/HistoryPanel.tsx:400"
   ],
   "正在保存到电脑…": [
-    "src/App.tsx:542"
+    "src/App.tsx:547"
   ],
   "正在修改": [
     "src/agent/LocalMcpStatus.tsx:22"
   ],
+  "正在关闭窗口，关闭后自动安装并重新打开 Gandi 3。": [
+    "src/ui/DesktopUpdateDialog.tsx:101"
+  ],
   "正在准备作品…": [
     "src/ui/ExportDialog.tsx:153"
+  ],
+  "正在准备安装…": [
+    "src/ui/DesktopUpdateDialog.tsx:161"
   ],
   "正在准备所需扩展…": [
     "src/library/snippets.ts:568",
@@ -17382,7 +17506,7 @@
     "src/particles/CodeEditor.tsx:212"
   ],
   "正在加载协作里的作品": [
-    "src/App.tsx:324"
+    "src/App.tsx:329"
   ],
   "正在加载素材 {loaded}/{total}…": [
     "src/ui/Loader.tsx:42"
@@ -17426,7 +17550,7 @@
     "src/codemode/CodeView.tsx:637"
   ],
   "正在开启协作": [
-    "src/App.tsx:324"
+    "src/App.tsx:329"
   ],
   "正在录制…": [
     "src/debug/DebugPanel.tsx:771"
@@ -17455,7 +17579,7 @@
     "src/apps/backpack/CloudBackpack.tsx:521"
   ],
   "正在打开作品": [
-    "src/App.tsx:437"
+    "src/App.tsx:442"
   ],
   "正在把作品存成一个版本…": [
     "src/history/Recovery.tsx:123"
@@ -17467,7 +17591,7 @@
     "src/files/FileSearchDialog.tsx:142"
   ],
   "正在播放 %1 ?\u0004积木": [
-    "src/blocks/loadBlockly.ts:219"
+    "src/blocks/loadBlockly.ts:220"
   ],
   "正在播放 {SOUND_MENU}？": [
     "src/debug/session.ts:726"
@@ -17476,7 +17600,7 @@
     "src/agent/LocalMcpStatus.tsx:22"
   ],
   "正在新建作品": [
-    "src/App.tsx:864"
+    "src/App.tsx:876"
   ],
   "正在查看": [
     "src/agent/LocalMcpStatus.tsx:22"
@@ -17488,7 +17612,10 @@
     "src/history/HistoryPanel.tsx:523"
   ],
   "正在检查作品": [
-    "src/App.tsx:324"
+    "src/App.tsx:329"
+  ],
+  "正在检查更新…": [
+    "src/ui/DesktopUpdateDialog.tsx:156"
   ],
   "正在添加到云背包…": [
     "src/apps/backpack/service.ts:51"
@@ -17574,11 +17701,14 @@
   "正在进入": [
     "src/collab/ui/CollabButton.tsx:43"
   ],
+  "正在连接…": [
+    "src/ui/DesktopUpdateDialog.tsx:52"
+  ],
   "正在连接协作": [
-    "src/App.tsx:324"
+    "src/App.tsx:329"
   ],
   "正在连接本机 CLI…": [
-    "src/agent/localMcp.ts:110"
+    "src/agent/localMcp.ts:113"
   ],
   "正在预览": [
     "src/history/HistoryPanel.tsx:204"
@@ -17587,10 +17717,10 @@
     "src/history/PreviewBar.tsx:31"
   ],
   "正在预览旧版本": [
-    "src/App.tsx:573"
+    "src/App.tsx:578"
   ],
   "正在预览旧版本，无法保存。请先「回到当前」或「还原到此版本」": [
-    "src/App.tsx:180"
+    "src/App.tsx:182"
   ],
   "正常": [
     "src/debug/f3/sources.ts:278",
@@ -17600,6 +17730,9 @@
   ],
   "正常显示": [
     "src/stage/MonitorLayer.tsx:47"
+  ],
+  "正式版": [
+    "src/ui/DesktopUpdateDialog.tsx:210"
   ],
   "正弦 · 最纯净的音色": [
     "src/sound2/ui/SynthPanel.tsx:703"
@@ -17618,7 +17751,7 @@
     "src/ui/numpad.tsx:268"
   ],
   "此 MCP 进程已与另一个编辑器标签页配对，请先在该标签页断开连接": [
-    "src/agent/localMcp.ts:56"
+    "src/agent/localMcp.ts:59"
   ],
   "此 SVG 不含积木数据": [
     "src/panels/BlocksPanel.tsx:3518"
@@ -17674,7 +17807,7 @@
     "src/paint2/ui/CostumeEditor.tsx:3489"
   ],
   "此图层为空": [
-    "src/paint2/ui/useEditor.ts:1425"
+    "src/paint2/ui/useEditor.ts:1506"
   ],
   "此图层当前不发射粒子": [
     "src/particles/groups/Emit.tsx:112"
@@ -17827,7 +17960,7 @@
     "src/tilemap/editor/PaintBox.tsx:377"
   ],
   "此积木仍有 %1 处被使用。是否连同这些调用一起删除？": [
-    "src/blocks/loadBlockly.ts:81"
+    "src/blocks/loadBlockly.ts:82"
   ],
   "此类网格不支持地形": [
     "src/tilemap/editor/PaintBox.tsx:372"
@@ -17949,10 +18082,10 @@
     "src/scenes/ScenesPanel.tsx:582"
   ],
   "每个工作区各有一个，半透明覆盖于一侧，拖动边缘可调整宽度；切换到造型编辑器时自动避让": [
-    "src/ui/SettingsDialog.tsx:594"
+    "src/ui/SettingsDialog.tsx:608"
   ],
   "每个工作区各有一个，节省空间": [
-    "src/ui/SettingsDialog.tsx:601"
+    "src/ui/SettingsDialog.tsx:615"
   ],
   "每个效果最多 {n} 个参数": [
     "src/particles/LeftCard.tsx:200",
@@ -18086,7 +18219,7 @@
     "src/themes/IconPage.tsx:20"
   ],
   "每秒 %1": [
-    "src/blocks/loadBlockly.ts:109"
+    "src/blocks/loadBlockly.ts:110"
   ],
   "每秒 …": [
     "src/debug/session.ts:669"
@@ -18355,7 +18488,7 @@
     "src/debug/DebugPanel.tsx:811"
   ],
   "没有找到相关的设置": [
-    "src/ui/SettingsDialog.tsx:352"
+    "src/ui/SettingsDialog.tsx:366"
   ],
   "没有描边。": [
     "src/paint2/ui/Design.tsx:996"
@@ -18582,6 +18715,12 @@
     "src/tilemap/api.ts:410",
     "src/tilemap/api.ts:520"
   ],
+  "注册 gandi 命令": [
+    "src/agent/AIPane.tsx:144"
+  ],
+  "注册命令行工具失败": [
+    "src/agent/AIPane.tsx:66"
+  ],
   "注意": [
     "src/debug/Memory.tsx:106"
   ],
@@ -18631,7 +18770,7 @@
   ],
   "浅色 · 自定义": [
     "src/themes/ThemePanel.tsx:235",
-    "src/ui/SettingsDialog.tsx:411",
+    "src/ui/SettingsDialog.tsx:425",
     "src/ui/ThemeMenu.tsx:129"
   ],
   "浅色积木、黑色文字，所有分类和扩展积木统一换色": [
@@ -18651,6 +18790,12 @@
     "src/collab/ui/CollabPanel.tsx:163",
     "src/collab/ui/CollabPanel.tsx:231"
   ],
+  "测试版": [
+    "src/ui/DesktopUpdateDialog.tsx:211"
+  ],
+  "测试版能更早用到新功能，但可能不太稳定": [
+    "src/ui/DesktopUpdateDialog.tsx:206"
+  ],
   "测试登录": [
     "src/collab/ui/CollabPanel.tsx:117"
   ],
@@ -18666,10 +18811,10 @@
     "src/files/imageFiles.ts:9"
   ],
   "浏览器回收了显卡资源，作品仍在运行。": [
-    "src/panels/StagePanel.tsx:713"
+    "src/panels/StagePanel.tsx:768"
   ],
   "浏览器拒绝了 CLI 连接权限，请检查网站权限": [
-    "src/agent/localMcp.ts:89"
+    "src/agent/localMcp.ts:92"
   ],
   "浏览器拦截了新窗口，请允许本站打开弹出窗口后重试": [
     "src/ui/workshop.ts:64"
@@ -18690,7 +18835,7 @@
     "src/vm/upload.ts:360"
   ],
   "浏览器暂时不让恢复，请保存后刷新页面": [
-    "src/panels/StagePanel.tsx:719"
+    "src/panels/StagePanel.tsx:774"
   ],
   "浏览器未允许读取剪贴板": [
     "src/files/editor/editMenu.tsx:56",
@@ -18706,7 +18851,7 @@
     "src/sound2/ui/PianoRoll.tsx:2631"
   ],
   "浮出为独立窗口": [
-    "src/dock/DockRoot.tsx:1036"
+    "src/dock/DockRoot.tsx:1129"
   ],
   "浮出为窗口": [
     "src/dock/DockView.tsx:329",
@@ -18741,7 +18886,7 @@
     "src/blocks/VariableDialog.tsx:48"
   ],
   "消息提示音": [
-    "src/ui/SettingsDialog.tsx:803"
+    "src/ui/SettingsDialog.tsx:817"
   ],
   "涡旋\u0004粒子": [
     "src/particles/pops.tsx:233"
@@ -18798,7 +18943,7 @@
   ],
   "深色 · 自定义": [
     "src/themes/ThemePanel.tsx:235",
-    "src/ui/SettingsDialog.tsx:411",
+    "src/ui/SettingsDialog.tsx:425",
     "src/ui/ThemeMenu.tsx:129"
   ],
   "深色积木、彩色描边和文字，所有分类和扩展积木统一换色": [
@@ -18865,7 +19010,7 @@
     "src/panels/BlocksPanel.tsx:3666"
   ],
   "添加\u0004积木": [
-    "src/blocks/loadBlockly.ts:222"
+    "src/blocks/loadBlockly.ts:223"
   ],
   "添加 {device} 绑定": [
     "src/input/InputPanel.tsx:836"
@@ -19225,7 +19370,7 @@
     "src/sound2/io/midiIn.ts:249"
   ],
   "滚动列表时，当前展开的文件夹或角色标题固定在顶部": [
-    "src/ui/SettingsDialog.tsx:520"
+    "src/ui/SettingsDialog.tsx:534"
   ],
   "滚动条": [
     "src/themes/ThemePanel.tsx:99"
@@ -19480,7 +19625,7 @@
     "src/animation/ClipMode.tsx:230"
   ],
   "版本历史": [
-    "src/App.tsx:895",
+    "src/App.tsx:917",
     "src/history/Recovery.tsx:142",
     "src/panels/registry.tsx:214",
     "src/tour/live.tsx:65",
@@ -19495,6 +19640,9 @@
   ],
   "版本号": [
     "src/ui/ExportDialog.tsx:285"
+  ],
+  "版本更新": [
+    "src/ui/DesktopUpdateDialog.tsx:188"
   ],
   "牛铃": [
     "src/sound2/audio/instruments.ts:110",
@@ -19541,7 +19689,7 @@
   ],
   "特效": [
     "src/animation/Pickers.tsx:37",
-    "src/blocks/loadBlockly.ts:97",
+    "src/blocks/loadBlockly.ts:98",
     "src/datapanel/v2/TargetsView.tsx:88",
     "src/panels/sprites/folderIcons.tsx:59"
   ],
@@ -19570,7 +19718,7 @@
     "src/sound2/ui/TrackList.tsx:1042"
   ],
   "独立面板": [
-    "src/ui/SettingsDialog.tsx:600"
+    "src/ui/SettingsDialog.tsx:614"
   ],
   "猫猫": [
     "src/themes/ThemePanel.tsx:54"
@@ -19946,7 +20094,7 @@
     "src/collab/comments/CollabIcons.tsx:217"
   ],
   "画面停止更新": [
-    "src/panels/StagePanel.tsx:712"
+    "src/panels/StagePanel.tsx:767"
   ],
   "画面效果": [
     "src/engine/pages/fx/ScenePanel.tsx:184"
@@ -19961,7 +20109,7 @@
     "src/themes/ThemePanel.tsx:620"
   ],
   "界面大小": [
-    "src/ui/SettingsDialog.tsx:392"
+    "src/ui/SettingsDialog.tsx:406"
   ],
   "界面字体": [
     "src/debug/f3/EditUI.tsx:591"
@@ -20047,7 +20195,7 @@
     "src/ui/keymap.ts:535"
   ],
   "直角\u0004积木": [
-    "src/blocks/loadBlockly.ts:174"
+    "src/blocks/loadBlockly.ts:175"
   ],
   "直达声与第一次反射之间的间隔。设为 20 毫秒左右，可避免人声被混响模糊。": [
     "src/sound2/audio/effects.ts:67"
@@ -20107,19 +20255,19 @@
     "src/debug/session.ts:703"
   ],
   "瞬时执行\u0004积木": [
-    "src/blocks/loadBlockly.ts:232"
+    "src/blocks/loadBlockly.ts:233"
   ],
   "瞬移到 x: %1 y: %2": [
-    "src/blocks/loadBlockly.ts:98"
+    "src/blocks/loadBlockly.ts:99"
   ],
   "瞬间将 %1 特效设定为 %2": [
-    "src/blocks/loadBlockly.ts:101"
+    "src/blocks/loadBlockly.ts:102"
   ],
   "瞬间将大小设为 %1": [
-    "src/blocks/loadBlockly.ts:100"
+    "src/blocks/loadBlockly.ts:101"
   ],
   "瞬间面向 %1 方向": [
-    "src/blocks/loadBlockly.ts:99"
+    "src/blocks/loadBlockly.ts:100"
   ],
   "矢量": [
     "src/debug/Render.tsx:62",
@@ -20129,7 +20277,7 @@
     "src/library/bits.tsx:106"
   ],
   "矢量对象的移动像素数；Shift 为十倍，位图仍按整像素移动": [
-    "src/ui/SettingsDialog.tsx:724"
+    "src/ui/SettingsDialog.tsx:738"
   ],
   "矢量造型按显示尺寸光栅化，不受大小影响；仅位图超过舞台 1.5 倍时标红。": [
     "src/debug/Render.tsx:74"
@@ -20194,7 +20342,7 @@
     "src/paint2/ui/BitmapTools.tsx:269"
   ],
   "硬度 {n}%": [
-    "src/paint2/ui/useEditor.ts:4382"
+    "src/paint2/ui/useEditor.ts:4505"
   ],
   "硬度减": [
     "src/ui/keymap.ts:583"
@@ -20418,16 +20566,16 @@
     "src/themes/sounds.ts:29"
   ],
   "积木删除时播放提示音": [
-    "src/ui/SettingsDialog.tsx:821"
+    "src/ui/SettingsDialog.tsx:835"
   ],
   "积木删除的声音": [
-    "src/ui/SettingsDialog.tsx:820"
+    "src/ui/SettingsDialog.tsx:834"
   ],
   "积木加载失败：{error}": [
     "src/panels/BlocksPanel.tsx:3465"
   ],
   "积木变化特效": [
-    "src/agent/AIPane.tsx:125"
+    "src/agent/AIPane.tsx:168"
   ],
   "积木四角": [
     "src/themes/ThemePanel.tsx:118"
@@ -20478,13 +20626,13 @@
     "src/themes/ThemePanel.tsx:116"
   ],
   "积木拼接时播放提示音": [
-    "src/ui/SettingsDialog.tsx:812"
+    "src/ui/SettingsDialog.tsx:826"
   ],
   "积木接上": [
     "src/themes/sounds.ts:28"
   ],
   "积木接上的声音": [
-    "src/ui/SettingsDialog.tsx:811"
+    "src/ui/SettingsDialog.tsx:825"
   ],
   "积木文案": [
     "src/themes/BlockLookSections.tsx:157"
@@ -20497,7 +20645,7 @@
     "src/panels/registry.tsx:193",
     "src/tour/steps.ts:52",
     "src/ui/barEntries.ts:45",
-    "src/ui/SettingsDialog.tsx:592"
+    "src/ui/SettingsDialog.tsx:606"
   ],
   "积木栏中增加「输入」分类": [
     "src/input/InputPanel.tsx:131"
@@ -20631,7 +20779,7 @@
     "src/ui/keymap.ts:415"
   ],
   "移到第 %1 层\u0004积木": [
-    "src/blocks/loadBlockly.ts:151"
+    "src/blocks/loadBlockly.ts:152"
   ],
   "移到第 … 层": [
     "src/debug/session.ts:707"
@@ -20767,7 +20915,7 @@
     "src/ui/ExportDialog.tsx:365"
   ],
   "移除\u0004积木": [
-    "src/blocks/loadBlockly.ts:223"
+    "src/blocks/loadBlockly.ts:224"
   ],
   "移除其他限制": [
     "src/ui/ExportDialog.tsx:326"
@@ -20846,13 +20994,16 @@
     "src/ui/ExportDialog.tsx:434"
   ],
   "窗口菜单": [
-    "src/dock/DockRoot.tsx:1008"
+    "src/dock/DockRoot.tsx:1065"
   ],
   "立于地面的对象，向背光一侧投影": [
     "src/tilemap/editor/Inspector.tsx:782"
   ],
   "立即": [
     "src/animation/Rules.tsx:160"
+  ],
+  "立即更新": [
+    "src/ui/DesktopUpdateDialog.tsx:121"
   ],
   "立即移除这颗粒子": [
     "src/particles/CodeReference.tsx:54"
@@ -20885,7 +21036,7 @@
   "竖线": [
     "src/datapanel/ListTable.tsx:32",
     "src/panels/sprites2/useExplorer.tsx:526",
-    "src/ui/SettingsDialog.tsx:513"
+    "src/ui/SettingsDialog.tsx:527"
   ],
   "站": [
     "src/animation/templates.ts:31"
@@ -21016,16 +21167,16 @@
   ],
   "等宽缩进": [
     "src/panels/sprites2/useExplorer.tsx:534",
-    "src/ui/SettingsDialog.tsx:481"
+    "src/ui/SettingsDialog.tsx:495"
   ],
   "等待": [
     "src/debug/f3/layout.ts:145"
   ],
   "等待 CLI 启动": [
-    "src/agent/AIPane.tsx:16"
+    "src/agent/AIPane.tsx:17"
   ],
   "等待 CLI 授权": [
-    "src/agent/AIPane.tsx:18"
+    "src/agent/AIPane.tsx:19"
   ],
   "等待 Promise": [
     "src/debug/DebugPanel.tsx:49"
@@ -21157,7 +21308,7 @@
     "src/ui/barEntries.ts:49"
   ],
   "粒子 · {name}": [
-    "src/App.tsx:773"
+    "src/App.tsx:778"
   ],
   "粒子 · {n} 层": [
     "src/library/bits.tsx:127"
@@ -21303,7 +21454,7 @@
     "src/animation/ClipMode.tsx:237"
   ],
   "精简动效": [
-    "src/ui/SettingsDialog.tsx:665"
+    "src/ui/SettingsDialog.tsx:679"
   ],
   "精细": [
     "src/engine/pages/fx/ScenePanel.tsx:28"
@@ -21346,7 +21497,7 @@
   "紧凑": [
     "src/datapanel/v2/DataPanel2.tsx:387",
     "src/panels/sprites2/useExplorer.tsx:519",
-    "src/ui/SettingsDialog.tsx:470"
+    "src/ui/SettingsDialog.tsx:484"
   ],
   "紧张": [
     "src/debug/f3/sources.ts:278"
@@ -21385,7 +21536,7 @@
     "src/themes/presets.ts:182"
   ],
   "纵向扩展": [
-    "src/ui/SettingsDialog.tsx:187"
+    "src/ui/SettingsDialog.tsx:197"
   ],
   "纵向等距": [
     "src/paint2/ui/Design.tsx:468"
@@ -21415,7 +21566,7 @@
   ],
   "线描": [
     "src/themes/IconPage.tsx:18",
-    "src/ui/SettingsDialog.tsx:431"
+    "src/ui/SettingsDialog.tsx:445"
   ],
   "线条": [
     "src/particles/pops.tsx:118",
@@ -21489,7 +21640,7 @@
     "src/dock/presets.ts:178"
   ],
   "经典等侧栏布局下，编辑造型或声音时将舞台与角色整列收起，让画布占满横向空间": [
-    "src/ui/SettingsDialog.tsx:647"
+    "src/ui/SettingsDialog.tsx:661"
   ],
   "绑定": [
     "src/input/InputPanel.tsx:600",
@@ -21545,7 +21696,7 @@
     "src/extensions/trackEditor.tsx:332"
   ],
   "给声音 %1 %2 标签 %3\u0004积木": [
-    "src/blocks/loadBlockly.ts:221"
+    "src/blocks/loadBlockly.ts:222"
   ],
   "统一命名为「补间」": [
     "src/paint/TweenSettings.tsx:240"
@@ -21571,8 +21722,8 @@
     "src/ui/StageControls.tsx:96"
   ],
   "继续\u0004积木": [
-    "src/blocks/loadBlockly.ts:194",
-    "src/blocks/loadBlockly.ts:215"
+    "src/blocks/loadBlockly.ts:195",
+    "src/blocks/loadBlockly.ts:216"
   ],
   "继续 / 暂停": [
     "src/codemode/CodeView.tsx:249"
@@ -21581,7 +21732,7 @@
     "src/debug/session.ts:714"
   ],
   "继续播放视频\u0004积木": [
-    "src/blocks/loadBlockly.ts:179"
+    "src/blocks/loadBlockly.ts:180"
   ],
   "继续（F8）": [
     "src/codemode/CodeDebugControls.tsx:27",
@@ -21611,7 +21762,7 @@
     "src/debug/session.ts:748"
   ],
   "编号\u0004积木": [
-    "src/blocks/loadBlockly.ts:165"
+    "src/blocks/loadBlockly.ts:166"
   ],
   "编曲": [
     "src/sound2/ui/SoundEditor.tsx:264"
@@ -21690,7 +21841,7 @@
   "编辑器": [
     "src/engine/registry.ts:520",
     "src/ui/keymap.ts:693",
-    "src/ui/SettingsDialog.tsx:357"
+    "src/ui/SettingsDialog.tsx:371"
   ],
   "编辑器出错了": [
     "src/history/Recovery.tsx:121"
@@ -21705,13 +21856,13 @@
     "src/files/mediaOpen.ts:174"
   ],
   "编辑器已关闭": [
-    "src/App.tsx:500"
+    "src/App.tsx:505"
   ],
   "编辑器的其余部分不受影响，作品未丢失。": [
     "src/dock/PanelBoundary.tsx:65"
   ],
   "编辑器里拖动任意角色": [
-    "src/ui/SettingsDialog.tsx:795"
+    "src/ui/SettingsDialog.tsx:809"
   ],
   "编辑帧": [
     "src/paint2/ui/CostumeEditor.tsx:1301"
@@ -21778,8 +21929,8 @@
     "src/tilemap/editor/Toolbar.tsx:429"
   ],
   "缩成小窗（「{here}」页签下）": [
-    "src/dock/DockRoot.tsx:1055",
-    "src/dock/DockRoot.tsx:1102"
+    "src/dock/DockRoot.tsx:1148",
+    "src/dock/DockRoot.tsx:1195"
   ],
   "缩放": [
     "src/animation/Timeline.tsx:715",
@@ -21839,7 +21990,7 @@
     "src/tilemap/editor/Toolbar.tsx:102"
   ],
   "网站授权凭据仅保存在此网站的浏览器存储中；同源脚本或 XSS 可读取它，请仅在可信网站授权。": [
-    "src/agent/AIPane.tsx:93"
+    "src/agent/AIPane.tsx:130"
   ],
   "网络字体": [
     "src/themes/ThemePanel.tsx:647"
@@ -21855,6 +22006,9 @@
   ],
   "置顶": [
     "src/debug/Watch.tsx:252"
+  ],
+  "置顶窗口不合并": [
+    "src/ui/SettingsDialog.tsx:965"
   ],
   "美术": [
     "src/panels/sprites/folderIcons.tsx:36"
@@ -21969,8 +22123,8 @@
     "src/themes/ThemePanel.tsx:55"
   ],
   "背景\u0004积木": [
-    "src/blocks/loadBlockly.ts:170",
-    "src/blocks/loadBlockly.ts:207"
+    "src/blocks/loadBlockly.ts:171",
+    "src/blocks/loadBlockly.ts:208"
   ],
   "背景 {NUMBER_NAME}": [
     "src/debug/session.ts:695"
@@ -22086,7 +22240,7 @@
     "src/sound2/ui/TrackList.tsx:106"
   ],
   "自动": [
-    "src/blocks/loadBlockly.ts:89",
+    "src/blocks/loadBlockly.ts:90",
     "src/datapanel/ListTable.tsx:30",
     "src/debug/f3/EditUI.tsx:609",
     "src/engine/pages/fx/SelfPanel.tsx:19",
@@ -22095,7 +22249,7 @@
     "src/history/HistoryPanel.tsx:39",
     "src/tilemap/editor/Inspector.tsx:436",
     "src/ui/InterpolationConfig.tsx:24",
-    "src/ui/SettingsDialog.tsx:398"
+    "src/ui/SettingsDialog.tsx:412"
   ],
   "自动两列": [
     "src/blocks/ToolboxSettings.tsx:441"
@@ -22119,7 +22273,7 @@
     "src/sound2/ui/SamplerPanel.tsx:800"
   ],
   "自动换行": [
-    "src/ui/SettingsDialog.tsx:697"
+    "src/ui/SettingsDialog.tsx:711"
   ],
   "自动收紧": [
     "src/blocks/ToolboxSettings.tsx:435"
@@ -22127,11 +22281,17 @@
   "自动旋转": [
     "src/ui/ExportDialog.tsx:464"
   ],
+  "自动检查更新": [
+    "src/ui/DesktopUpdateDialog.tsx:203"
+  ],
+  "自动检测本机 CLI 连接与 gandi up 请求；关闭后需在设置的「CLI」分页中手动连接": [
+    "src/ui/SettingsDialog.tsx:981"
+  ],
   "自动移动预览": [
     "src/particles/PlayBar.tsx:66"
   ],
   "自动连接": [
-    "src/agent/AIPane.tsx:102"
+    "src/agent/AIPane.tsx:140"
   ],
   "自动降低画质": [
     "src/engine/pages/fx/ScenePanel.tsx:223",
@@ -22235,11 +22395,11 @@
   ],
   "舒适": [
     "src/panels/sprites2/useExplorer.tsx:519",
-    "src/ui/SettingsDialog.tsx:471"
+    "src/ui/SettingsDialog.tsx:485"
   ],
   "舞台": [
     "src/agent/activity.ts:84",
-    "src/App.tsx:652",
+    "src/App.tsx:657",
     "src/apps/backpack/payloads.ts:243",
     "src/collab/ui/CollabButton.tsx:223",
     "src/datapanel/Detail.tsx:53",
@@ -22302,7 +22462,7 @@
     "src/search/index.ts:312",
     "src/search/replace/valueMatch.ts:209",
     "src/sound2/io/vmBridge.ts:146",
-    "src/stage/pictureInPicture.ts:233",
+    "src/stage/pictureInPicture.ts:235",
     "src/tour/steps.ts:67",
     "src/ui/AboutPane.tsx:95",
     "src/ui/AboutPane.tsx:190",
@@ -22317,16 +22477,16 @@
     "src/tour/steps.ts:68"
   ],
   "舞台位于画中画窗口": [
-    "src/panels/StagePanel.tsx:663"
+    "src/panels/StagePanel.tsx:718"
   ],
   "舞台位于编辑器中": [
-    "src/panels/StagePanel.tsx:658"
+    "src/panels/StagePanel.tsx:713"
   ],
   "舞台保持不变": [
     "src/scenes/ScenesPanel.tsx:530"
   ],
   "舞台停靠在侧边时，编辑造型缩小、编辑声音收起，回到代码恢复": [
-    "src/ui/SettingsDialog.tsx:637"
+    "src/ui/SettingsDialog.tsx:651"
   ],
   "舞台变量对所有角色可见，一并列于此。": [
     "src/debug/Watch.tsx:247"
@@ -22351,7 +22511,7 @@
     "src/stage/monitorLabels.ts:118"
   ],
   "舞台宽度\u0004积木": [
-    "src/blocks/loadBlockly.ts:276"
+    "src/blocks/loadBlockly.ts:277"
   ],
   "舞台尚未就绪": [
     "src/stage/recorder.ts:41"
@@ -22386,7 +22546,7 @@
     "src/engine/pages/fx/FxRoot.tsx:813"
   ],
   "舞台比例": [
-    "src/ui/SettingsDialog.tsx:904"
+    "src/ui/SettingsDialog.tsx:918"
   ],
   "舞台没有物体；装配适用于角色。": [
     "src/engine/RigEditor.tsx:1905"
@@ -22410,14 +22570,14 @@
     "src/scenes/SceneSwitcher.tsx:51"
   ],
   "舞台随面板形状变化，可见范围随之改变": [
-    "src/ui/SettingsDialog.tsx:178"
+    "src/ui/SettingsDialog.tsx:188"
   ],
   "舞台高度": [
     "src/debug/session.ts:735",
     "src/stage/monitorLabels.ts:119"
   ],
   "舞台高度\u0004积木": [
-    "src/blocks/loadBlockly.ts:277"
+    "src/blocks/loadBlockly.ts:278"
   ],
   "舞台（全局）": [
     "src/datapanel/VarList.tsx:30"
@@ -22827,13 +22987,13 @@
     "src/debug/session.ts:716"
   ],
   "视频当前时间\u0004积木": [
-    "src/blocks/loadBlockly.ts:185"
+    "src/blocks/loadBlockly.ts:186"
   ],
   "视频总时长": [
     "src/debug/session.ts:717"
   ],
   "视频总时长\u0004积木": [
-    "src/blocks/loadBlockly.ts:186"
+    "src/blocks/loadBlockly.ts:187"
   ],
   "视频播放或定位失败，请重试。": [
     "src/files/VideoFilePreview.tsx:527"
@@ -22842,7 +23002,7 @@
     "src/debug/session.ts:717"
   ],
   "视频正在播放？\u0004积木": [
-    "src/blocks/loadBlockly.ts:187"
+    "src/blocks/loadBlockly.ts:188"
   ],
   "视频进度": [
     "src/files/VideoFilePreview.tsx:532"
@@ -22962,26 +23122,26 @@
     "src/files/icons/glyphs.ts:150"
   ],
   "角色栏容器行吸顶": [
-    "src/ui/SettingsDialog.tsx:520"
+    "src/ui/SettingsDialog.tsx:534"
   ],
   "角色栏密度": [
-    "src/ui/SettingsDialog.tsx:466"
+    "src/ui/SettingsDialog.tsx:480"
   ],
   "角色栏导航线": [
-    "src/ui/SettingsDialog.tsx:509"
+    "src/ui/SettingsDialog.tsx:523"
   ],
   "角色栏文件夹展开方式": [
-    "src/ui/SettingsDialog.tsx:526"
+    "src/ui/SettingsDialog.tsx:540"
   ],
   "角色栏显示素材后缀": [
-    "src/ui/SettingsDialog.tsx:536"
+    "src/ui/SettingsDialog.tsx:550"
   ],
   "角色栏缩进": [
-    "src/ui/SettingsDialog.tsx:477"
+    "src/ui/SettingsDialog.tsx:491"
   ],
   "角色栏缩进倍数": [
-    "src/ui/SettingsDialog.tsx:487",
-    "src/ui/SettingsDialog.tsx:490"
+    "src/ui/SettingsDialog.tsx:501",
+    "src/ui/SettingsDialog.tsx:504"
   ],
   "角色的增删和属性": [
     "src/collab/ui/CollabPanel.tsx:18"
@@ -23015,7 +23175,7 @@
     "src/debug/DebugPanel.tsx:649"
   ],
   "解锁": [
-    "src/dock/DockRoot.tsx:1419",
+    "src/dock/DockRoot.tsx:1592",
     "src/engine/menus.ts:103",
     "src/engine/Outliner.tsx:259",
     "src/engine/Outliner.tsx:260",
@@ -23075,7 +23235,7 @@
     "src/debug/session.ts:666"
   ],
   "让 %2 %1\u0004积木": [
-    "src/blocks/loadBlockly.ts:212"
+    "src/blocks/loadBlockly.ts:213"
   ],
   "让 {SOUND_MENU} {ACTION}": [
     "src/debug/session.ts:724"
@@ -23096,7 +23256,7 @@
     "src/extensions/catalogue.ts:234"
   ],
   "让标签 %1 的声音 %2\u0004积木": [
-    "src/blocks/loadBlockly.ts:227"
+    "src/blocks/loadBlockly.ts:228"
   ],
   "记下此刻所有变量和列表的值，之后和它对比": [
     "src/datapanel/v2/DataPanel2.tsx:293"
@@ -23151,20 +23311,20 @@
     "src/datapanel/v2/actions.tsx:300"
   ],
   "设备授权": [
-    "src/agent/AIPane.tsx:75"
+    "src/agent/AIPane.tsx:94"
   ],
   "设断点": [
     "src/debug/glow.ts:548"
   ],
   "设置": [
-    "src/App.tsx:999",
-    "src/App.tsx:1000",
+    "src/App.tsx:1021",
+    "src/App.tsx:1022",
     "src/input/InputPanel.tsx:640",
     "src/input/InputPanel.tsx:940",
     "src/tilemap/editor/Layers.tsx:191",
     "src/tilemap/editor/MapStrip.tsx:94",
     "src/tilemap/editor/PaintBox.tsx:412",
-    "src/ui/SettingsDialog.tsx:318"
+    "src/ui/SettingsDialog.tsx:332"
   ],
   "设置…": [
     "src/ui/ProjectSettings.tsx:78"
@@ -23173,7 +23333,7 @@
     "src/ui/ExportDialog.tsx:189"
   ],
   "设置点击文件夹或容器行时是单击还是双击展开/收起": [
-    "src/ui/SettingsDialog.tsx:526"
+    "src/ui/SettingsDialog.tsx:540"
   ],
   "评论": [
     "src/collab/comments/CollabIcons.tsx:148",
@@ -23282,7 +23442,7 @@
     "src/search/replace/blockApply.ts:272"
   ],
   "该窗口可拖到任意位置，包括副屏": [
-    "src/panels/StagePanel.tsx:664"
+    "src/panels/StagePanel.tsx:719"
   ],
   "该编辑器所属扩展已不存在。": [
     "src/engine/EditorHost.tsx:47"
@@ -23320,7 +23480,7 @@
   ],
   "语言": [
     "src/files/editor/StatusBar.tsx:184",
-    "src/ui/SettingsDialog.tsx:358"
+    "src/ui/SettingsDialog.tsx:372"
   ],
   "说": [
     "src/debug/DebugPanel.tsx:328"
@@ -23338,7 +23498,8 @@
     "src/blocks/replaceMenu.ts:73"
   ],
   "说明": [
-    "src/agent/AIPane.tsx:85",
+    "src/agent/AIPane.tsx:103",
+    "src/agent/AIPane.tsx:120",
     "src/blocks/CustomBlockDialog.tsx:1022"
   ],
   "说明、标签、图标": [
@@ -23355,7 +23516,7 @@
     "src/debug/DebugPanel.tsx:106"
   ],
   "请允许 CLI 授权弹窗后重试": [
-    "src/agent/localMcp.ts:90"
+    "src/agent/localMcp.ts:93"
   ],
   "请先在地图上框选区域，或选择多个瓦片": [
     "src/tilemap/editor/PaintBox.tsx:526"
@@ -23599,7 +23760,7 @@
     "src/panels/registry.tsx:210",
     "src/tour/live.tsx:74",
     "src/ui/barEntries.ts:61",
-    "src/ui/SettingsDialog.tsx:96"
+    "src/ui/SettingsDialog.tsx:98"
   ],
   "调试信息": [
     "src/debug/DebugPanel.tsx:675",
@@ -23780,7 +23941,7 @@
     "src/blocks/toolboxSections.ts:12"
   ],
   "跟随 %1 偏移 x: %2 y: %3 同步 %4 目标删除时 %5\u0004积木": [
-    "src/blocks/loadBlockly.ts:265"
+    "src/blocks/loadBlockly.ts:266"
   ],
   "跟随主题": [
     "src/debug/f3/EditUI.tsx:571",
@@ -23822,7 +23983,7 @@
     "src/themes/ThemePanel.tsx:873"
   ],
   "跟随面板": [
-    "src/ui/SettingsDialog.tsx:177"
+    "src/ui/SettingsDialog.tsx:187"
   ],
   "跟随预设": [
     "src/themes/IconPage.tsx:111"
@@ -23869,7 +24030,7 @@
     "src/debug/session.ts:703"
   ],
   "跳出循环\u0004积木": [
-    "src/blocks/loadBlockly.ts:230"
+    "src/blocks/loadBlockly.ts:231"
   ],
   "跳出循环不在循环内": [
     "src/lint/rules/loopExit.ts:64"
@@ -23946,7 +24107,10 @@
     "src/debug/session.ts:703"
   ],
   "跳过本次循环\u0004积木": [
-    "src/blocks/loadBlockly.ts:231"
+    "src/blocks/loadBlockly.ts:232"
+  ],
+  "跳过此版本": [
+    "src/ui/DesktopUpdateDialog.tsx:106"
   ],
   "跳过空白格": [
     "src/animation/ImportDialog.tsx:349"
@@ -24152,7 +24316,7 @@
     "src/paint2/ui/PaintBar.tsx:228"
   ],
   "边框\u0004积木": [
-    "src/blocks/loadBlockly.ts:209"
+    "src/blocks/loadBlockly.ts:210"
   ],
   "边角自动拼接": [
     "src/tilemap/editor/Setup.tsx:197"
@@ -24238,6 +24402,9 @@
   ],
   "运行到此处时{kind}不会改变。该{kind}可能已被删除或重命名，请在积木上重新选择。": [
     "src/lint/rules/missingAssets.ts:89"
+  ],
+  "运行后桌面端会自动弹窗询问是否连接，也可直接点击右侧「连接 CLI」。": [
+    "src/agent/AIPane.tsx:102"
   ],
   "运行时": [
     "src/engine/OverlayBar.tsx:155",
@@ -24342,22 +24509,23 @@
     "src/sound2/ui/SoundEditor.tsx:3400"
   ],
   "返回首页": [
-    "src/App.tsx:821",
-    "src/App.tsx:822",
-    "src/App.tsx:832"
+    "src/App.tsx:828",
+    "src/App.tsx:829",
+    "src/App.tsx:844"
   ],
   "返回首页？": [
-    "src/App.tsx:830"
+    "src/App.tsx:842"
   ],
   "还原": [
-    "src/dock/DockRoot.tsx:1086",
+    "src/dock/DockRoot.tsx:1108",
+    "src/dock/DockRoot.tsx:1179",
     "src/history/HistoryPanel.tsx:228",
     "src/history/HistoryPanel.tsx:330",
     "src/trash/TrashDialog.tsx:134"
   ],
   "还原 (Esc)": [
-    "src/dock/DockRoot.tsx:1221",
-    "src/dock/DockRoot.tsx:1222"
+    "src/dock/DockRoot.tsx:1323",
+    "src/dock/DockRoot.tsx:1324"
   ],
   "还原为自动识别": [
     "src/animation/ClipMode.tsx:93"
@@ -24423,6 +24591,9 @@
   ],
   "还没有轨道": [
     "src/sound2/ui/TrackList.tsx:1196"
+  ],
+  "还没检查过": [
+    "src/ui/DesktopUpdateDialog.tsx:143"
   ],
   "还缺：{list}": [
     "src/animation/TemplatePick.tsx:107"
@@ -24494,7 +24665,7 @@
     "src/client/sourcePolicy.ts:24"
   ],
   "这个作品只开放查看源码，不能连接 CLI": [
-    "src/agent/localMcp.ts:345"
+    "src/agent/localMcp.ts:453"
   ],
   "这个作品有 {length} 个场景。不支持场景的编辑器（如 Scratch）打开后仅显示入口场景": [
     "src/scenes/scenes.ts:146"
@@ -24534,6 +24705,9 @@
   "这个版本和当前作品相比": [
     "src/history/PreviewBar.tsx:47"
   ],
+  "这个版本没有配置更新服务，请到官网下载新版本。": [
+    "src/ui/DesktopUpdateDialog.tsx:155"
+  ],
   "这个版本的运行时没有输入系统": [
     "src/input/InputPanel.tsx:100"
   ],
@@ -24541,7 +24715,7 @@
     "src/history/dialogs.tsx:131"
   ],
   "这个角色": [
-    "src/blocks/loadBlockly.ts:104",
+    "src/blocks/loadBlockly.ts:105",
     "src/blocks/variables.ts:612",
     "src/sound2/ui/SoundList.tsx:1424"
   ],
@@ -24559,7 +24733,7 @@
     "src/sound2/ui/SoundList.tsx:1413"
   ],
   "这个部署没有配置官方扩展服务。": [
-    "src/App.tsx:410"
+    "src/App.tsx:415"
   ],
   "这个音频无法在当前浏览器解码，可下载原文件。": [
     "src/sound2/ui/AudioFilePreview.tsx:119"
@@ -24684,14 +24858,14 @@
     "src/sound2/io/midiIn.ts:247"
   ],
   "连字": [
-    "src/ui/SettingsDialog.tsx:716"
+    "src/ui/SettingsDialog.tsx:730"
   ],
   "连接 CLI": [
-    "src/agent/AIPane.tsx:99",
-    "src/agent/localMcp.ts:99"
+    "src/agent/AIPane.tsx:137",
+    "src/agent/localMcp.ts:102"
   ],
   "连接 CLI 中…": [
-    "src/agent/AIPane.tsx:13"
+    "src/agent/AIPane.tsx:14"
   ],
   "连接 {STRING1} 和 {STRING2}": [
     "src/debug/session.ts:684"
@@ -24703,7 +24877,7 @@
     "src/collab/ui/CollabPanel.tsx:37"
   ],
   "连接已断开，重新连接失败": [
-    "src/agent/localMcp.ts:58"
+    "src/agent/localMcp.ts:61"
   ],
   "连接设置": [
     "src/agent/LocalMcpStatus.tsx:106"
@@ -24733,7 +24907,7 @@
     "src/ui/keymap.ts:636"
   ],
   "退出画中画": [
-    "src/panels/StagePanel.tsx:665"
+    "src/panels/StagePanel.tsx:720"
   ],
   "退出登录": [
     "src/collab/ui/CollabPanel.tsx:624"
@@ -24787,7 +24961,7 @@
   "选一个角色": [
     "src/animation/AnimRoot.tsx:48",
     "src/animation/importers.ts:575",
-    "src/App.tsx:683",
+    "src/App.tsx:688",
     "src/engine/EditorHost.tsx:51"
   ],
   "选一个触屏控件": [
@@ -25038,7 +25212,7 @@
     "src/debug/rules.ts:207"
   ],
   "通用": [
-    "src/ui/SettingsDialog.tsx:62"
+    "src/ui/SettingsDialog.tsx:64"
   ],
   "通过工作区缩略图快速定位脚本。": [
     "src/tour/live.tsx:66"
@@ -25058,7 +25232,7 @@
     "src/sound2/ui/Transport.tsx:744"
   ],
   "速度\u0004积木": [
-    "src/blocks/loadBlockly.ts:204"
+    "src/blocks/loadBlockly.ts:205"
   ],
   "速度\u0004粒子": [
     "src/particles/CodeEditor.tsx:70",
@@ -25135,10 +25309,10 @@
     "src/trash/TrashDialog.tsx:21"
   ],
   "造型\u0004积木": [
-    "src/blocks/loadBlockly.ts:169"
+    "src/blocks/loadBlockly.ts:170"
   ],
   "造型 %1 的 %2\u0004积木": [
-    "src/blocks/loadBlockly.ts:160"
+    "src/blocks/loadBlockly.ts:161"
   ],
   "造型 {COSTUME} 的 {PROPERTY}": [
     "src/debug/session.ts:712"
@@ -25167,7 +25341,7 @@
     "src/stage/monitorLabels.ts:83"
   ],
   "造型后台加载，声音仍立即加载": [
-    "src/ui/SettingsDialog.tsx:878"
+    "src/ui/SettingsDialog.tsx:892"
   ],
   "造型图层": [
     "src/engine/registry.ts:514"
@@ -25198,7 +25372,7 @@
   ],
   "造型编辑器": [
     "src/engine/registry.ts:596",
-    "src/ui/SettingsDialog.tsx:723"
+    "src/ui/SettingsDialog.tsx:737"
   ],
   "造型编辑器 · 位图": [
     "src/ui/keymap.ts:476",
@@ -25282,7 +25456,7 @@
     "src/collab/ui/CollabPanel.tsx:25"
   ],
   "那么\u0004积木": [
-    "src/blocks/loadBlockly.ts:283"
+    "src/blocks/loadBlockly.ts:284"
   ],
   "邦戈鼓": [
     "src/sound2/audio/instruments.ts:112"
@@ -25309,10 +25483,10 @@
     "src/sound2/io/midiIn.ts:873"
   ],
   "配对码错误，或已有其他编辑器页面连接": [
-    "src/agent/localMcp.ts:54"
+    "src/agent/localMcp.ts:57"
   ],
   "配对码错误：请输入 MCP 进程终端中显示的配对码": [
-    "src/agent/localMcp.ts:55"
+    "src/agent/localMcp.ts:58"
   ],
   "配置": [
     "src/files/icons/glyphs.ts:132",
@@ -25322,7 +25496,7 @@
     "src/themes/ThemePanel.tsx:50"
   ],
   "配色、圆角、字体和背景图请在主题工作室中修改": [
-    "src/ui/SettingsDialog.tsx:404"
+    "src/ui/SettingsDialog.tsx:418"
   ],
   "酒吧钢琴": [
     "src/sound2/audio/soundfont.ts:135"
@@ -25419,6 +25593,9 @@
   ],
   "重名": [
     "src/lint/rules/duplicateNames.ts:13"
+  ],
+  "重启并安装": [
+    "src/ui/DesktopUpdateDialog.tsx:121"
   ],
   "重命名": [
     "src/animation/ClipMode.tsx:89",
@@ -25547,10 +25724,13 @@
     "src/datapanel/v2/DataPanel2.tsx:406"
   ],
   "重新查看": [
-    "src/ui/SettingsDialog.tsx:375"
+    "src/ui/SettingsDialog.tsx:389"
   ],
   "重新检查": [
     "src/lint/LintPanel.tsx:217"
+  ],
+  "重新注册 gandi 命令": [
+    "src/agent/AIPane.tsx:144"
   ],
   "重新渲染": [
     "src/sound2/ui/SoundEditor.tsx:3667",
@@ -25567,7 +25747,7 @@
     "src/sound2/ui/TrackList.tsx:805"
   ],
   "重新载入画面": [
-    "src/panels/StagePanel.tsx:722"
+    "src/panels/StagePanel.tsx:777"
   ],
   "重新连上后，你离线时改的 {n} 处也被别人改过，保留了对方的版本：{where}。请检查一下这些地方。": [
     "src/collab/session.ts:524"
@@ -25693,7 +25873,7 @@
     "src/dock/LayoutBar.tsx:540"
   ],
   "锁定布局时显示浮窗标题栏": [
-    "src/ui/SettingsDialog.tsx:656"
+    "src/ui/SettingsDialog.tsx:670"
   ],
   "锁定文件": [
     "src/files/icons/glyphs.ts:140"
@@ -26023,7 +26203,7 @@
     "src/debug/session.ts:740"
   ],
   "隐藏并取消跟随\u0004积木": [
-    "src/blocks/loadBlockly.ts:271"
+    "src/blocks/loadBlockly.ts:272"
   ],
   "隐藏彩蛋": [
     "src/apps/AchievementsPanel.tsx:18"
@@ -26101,6 +26281,9 @@
   "需要更强的表达能力时，可以使用这些功能。": [
     "src/tour/steps.ts:129"
   ],
+  "需要更新后才能继续使用": [
+    "src/ui/DesktopUpdateDialog.tsx:90"
+  ],
   "需要联网": [
     "src/extensions/ExtensionDetail.tsx:180"
   ],
@@ -26134,21 +26317,21 @@
   ],
   "非等宽缩进": [
     "src/panels/sprites2/useExplorer.tsx:534",
-    "src/ui/SettingsDialog.tsx:482"
+    "src/ui/SettingsDialog.tsx:496"
   ],
   "非等宽缩进可在深层文件夹中节省横向空间": [
-    "src/ui/SettingsDialog.tsx:477"
+    "src/ui/SettingsDialog.tsx:491"
   ],
   "靠右": [
     "src/blocks/paletteLayout.ts:26",
-    "src/ui/SettingsDialog.tsx:612"
+    "src/ui/SettingsDialog.tsx:626"
   ],
   "靠左": [
     "src/blocks/paletteLayout.ts:25",
-    "src/ui/SettingsDialog.tsx:611"
+    "src/ui/SettingsDialog.tsx:625"
   ],
   "靠近自动展开": [
-    "src/ui/SettingsDialog.tsx:627"
+    "src/ui/SettingsDialog.tsx:641"
   ],
   "面向 {TOWARDS}": [
     "src/debug/session.ts:697"
@@ -26161,7 +26344,7 @@
     "src/themes/ThemePanel.tsx:94"
   ],
   "面板 {active} 不存在": [
-    "src/dock/DockRoot.tsx:1137"
+    "src/dock/DockRoot.tsx:1232"
   ],
   "面板 {id} 不存在": [
     "src/dock/DockView.tsx:28"
@@ -26197,7 +26380,7 @@
     "src/extensions/catalogue.ts:155"
   ],
   "音乐\u0004积木": [
-    "src/blocks/loadBlockly.ts:228"
+    "src/blocks/loadBlockly.ts:229"
   ],
   "音乐\u0004素材标签": [
     "src/libraries/LibraryPicker.tsx:37"
@@ -26320,7 +26503,7 @@
     "src/stage/monitorLabels.ts:91"
   ],
   "音量\u0004积木": [
-    "src/blocks/loadBlockly.ts:205"
+    "src/blocks/loadBlockly.ts:206"
   ],
   "音量\u0004积木栏": [
     "src/blocks/toolboxSections.ts:23"
@@ -26430,7 +26613,7 @@
     "src/debug/Memory.tsx:116"
   ],
   "项目帧率": [
-    "src/blocks/loadBlockly.ts:106",
+    "src/blocks/loadBlockly.ts:107",
     "src/debug/session.ts:671",
     "src/stage/monitorLabels.ts:121"
   ],
@@ -26629,7 +26812,7 @@
     "src/paint2/ui/Design.tsx:97"
   ],
   "饱和度\u0004积木": [
-    "src/blocks/loadBlockly.ts:147",
+    "src/blocks/loadBlockly.ts:148",
     "src/stage/monitorLabels.ts:28"
   ],
   "首尾相接将变为「先播放第一轨，再播放第二轨」。如需多轨同时播放：": [
@@ -26690,10 +26873,10 @@
     "src/engine/pages/fx/ScenePanel.tsx:171"
   ],
   "高度\u0004积木": [
-    "src/blocks/loadBlockly.ts:163"
+    "src/blocks/loadBlockly.ts:164"
   ],
   "高度固定，宽度随面板扩展；宽屏时左右可见范围更大": [
-    "src/ui/SettingsDialog.tsx:183"
+    "src/ui/SettingsDialog.tsx:193"
   ],
   "高度适配，宽度扩展": [
     "src/ui/ExportDialog.tsx:313"
@@ -26708,7 +26891,7 @@
     "src/particles/Inspector.tsx:41",
     "src/themes/ThemePanel.tsx:57",
     "src/ui/ExportDialog.tsx:32",
-    "src/ui/SettingsDialog.tsx:775"
+    "src/ui/SettingsDialog.tsx:789"
   ],
   "高质量画笔": [
     "src/ui/ExportDialog.tsx:321"
@@ -26788,7 +26971,7 @@
     "src/ui/KeymapSettings.tsx:106"
   ],
   "默认\u0004积木": [
-    "src/blocks/loadBlockly.ts:172"
+    "src/blocks/loadBlockly.ts:173"
   ],
   "默认值": [
     "src/particles/Inspector.tsx:95"
@@ -26848,7 +27031,7 @@
     "src/tour/Tour.tsx:326"
   ],
   "鼠标位置": [
-    "src/ui/SettingsDialog.tsx:788"
+    "src/ui/SettingsDialog.tsx:802"
   ],
   "鼠标停在积木上时显示": [
     "src/blocks/CustomBlockDialog.tsx:1028"
@@ -26877,7 +27060,7 @@
     "src/stage/monitorLabels.ts:111"
   ],
   "鼠标靠近时展开折叠的积木栏和侧栏": [
-    "src/ui/SettingsDialog.tsx:628"
+    "src/ui/SettingsDialog.tsx:642"
   ],
   "齐奏": [
     "src/sound2/ui/SynthPanel.tsx:764"

@@ -21,6 +21,7 @@ import DebugSettings from '@/debug/DebugSettings';
 import ProjectSettings from './ProjectSettings';
 import PreinstallExtensions from './PreinstallExtensions';
 import AboutPane from './AboutPane';
+import {DesktopUpdateSettings} from './DesktopUpdateDialog';
 import AIPane from '@/agent/AIPane';
 import {available, nameOf, t, t as i18nT, tm} from '@/i18n';
 import {Row, Select, Toggle} from './SettingsControls';
@@ -935,6 +936,7 @@ const SettingsDialog: React.FC<{onClose: () => void; initialSection?: Section}> 
                         {isDesktopClient && showing('client') ? (
                             <div data-settings-section="client">
                                 {sectionTitle('client')}
+                                {clientBridge()?.desktopUpdate ? <DesktopUpdateSettings /> : null}
                                 {clientBridge()?.tearOffWindow ? (
                                     <>
                                         <div className="settings-group">{t('多窗口')}</div>

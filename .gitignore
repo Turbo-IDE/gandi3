@@ -10,6 +10,8 @@ packages/desktop/dist/
 packages/desktop/src-tauri/target/
 packages/desktop/src-tauri/gen/
 packages/desktop/src-tauri/resources/cli/
+# 桌面版发版令牌（scripts/publish-release.mjs 读），只放在发版人自己电脑上
+packages/desktop/scripts/release-token.txt
 packages/fx/dist/
 **/.vite/
 

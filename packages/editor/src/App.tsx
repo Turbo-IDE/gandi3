@@ -71,6 +71,7 @@ import {CommentsLayer} from '@/collab/comments/Comments';
 import CollabIcons from '@/collab/comments/CollabIcons';
 import {getCollabState, onCollabState} from '@/collab/session';
 import SettingsDialog from '@/ui/SettingsDialog';
+import {DesktopUpdatePrompt} from '@/ui/DesktopUpdateDialog';
 import VariableDialog from '@/blocks/VariableDialog';
 import Toasts from '@/ui/Toasts';
 import {toast} from '@/ui/toast';
@@ -804,6 +805,8 @@ const App: React.FC = () => {
             <LayoutShortcuts />
             {/* Where everything the editor has to say appears; see ui/toast. */}
             <Toasts />
+            {/* 桌面版：后台发现新版本时弹更新窗口（只有桌面宿主给了 desktopUpdate 才会出现） */}
+            <DesktopUpdatePrompt />
             {tourOpen ? <Tour onClose={() => { markTourSeen(); setTourOpen(false); }} /> : null}
             {notice ? (
                 <AnnouncementDialog

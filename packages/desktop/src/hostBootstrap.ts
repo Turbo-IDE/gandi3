@@ -27,6 +27,7 @@ import type {
 import {askChoice} from '@/ui/askChoice';
 import {installWindowChrome, isWindowMaximized, onWindowMaximizedChanged, setWindowChromeLabels} from './windowChrome';
 import {onLocaleChanged, t} from '@/i18n';
+import {abortPendingInstall, createDesktopUpdate} from './updateBridge';
 
 /*
  * 站点服务地址（官方扩展服务、社区扩展集市、素材站）不在桌面端源码里硬编码：
@@ -602,6 +603,8 @@ export const installHost = async (): Promise<void> => {
                     );
                     if (choice === 'cancel') {
                         closing = false;
+                        // 是「立即更新」在关所有窗口的话，这个窗口不关了，那次安装也就撤销
+                        abortPendingInstall();
                         return;
                     }
                     if (choice === 'save') {
@@ -610,6 +613,7 @@ export const installHost = async (): Promise<void> => {
                         } catch {
                             // 保存取消或失败时留在窗口里，不强关
                             closing = false;
+                            abortPendingInstall();
                             return;
                         }
                     }
@@ -630,6 +634,8 @@ export const installHost = async (): Promise<void> => {
 
         windowControls,
         ...(tearOffWindow ? {tearOffWindow} : {}),
+
+        desktopUpdate: createDesktopUpdate(),
 
         desktopCli: {
             bundled: true,

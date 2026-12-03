@@ -51,6 +51,16 @@
         "mimeType": "application/x.scratch.sb3",
         "role": "Editor"
       }
-    ]
+    ],
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser",
+        "languages": ["SimpChinese", "English"],
+        "displayLanguageSelector": false
+      }
+    },
+    "publisher": "Gandi 3",
+    "copyright": "Copyright © 2026 kukemc and the Gandi 3 contributors",
+    "shortDescription": "Gandi 3 桌面版"
   }
 }
