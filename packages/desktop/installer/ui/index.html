@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>安装 Gandi 3</title>
+<script>
+  // 跟系统深浅色走（安装包有自己的 WebView 数据目录，读不到项目管理器里存的主题）。
+  document.documentElement.dataset.theme =
+    window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+</script>
+<link rel="stylesheet" href="setup.css" />
+</head>
+<body>
+<div class="setup" id="app">
+  <div class="setup-backdrop" aria-hidden="true"></div>
+  <div class="drag" data-tauri-drag-region></div>
+
+  <div class="win-chrome" role="group" aria-label="窗口控制">
+    <button type="button" class="win-btn" id="btn-min" title="最小化" aria-label="最小化">
+      <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2 6h8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+    </button>
+    <button type="button" class="win-btn is-close" id="btn-close" title="关闭" aria-label="关闭">
+      <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+
+  <main class="page">
+    <header class="hero">
+      <div class="hero-logo">
+        <svg class="app-brand-logo" viewBox="0 0 400 128" fill="none" aria-label="Gandi" role="img">
+          <defs>
+            <filter id="glow" filterUnits="userSpaceOnUse" x="-40" y="-40" width="208" height="208" color-interpolation-filters="sRGB">
+              <feGaussianBlur in="SourceGraphic" stdDeviation="8" result="w"/>
+              <feComponentTransfer in="w" result="w2"><feFuncA type="linear" slope="0.9"/></feComponentTransfer>
+              <feGaussianBlur in="SourceGraphic" stdDeviation="2.4" result="t"/>
+              <feComponentTransfer in="t" result="t2"><feFuncA type="linear" slope="0.9"/></feComponentTransfer>
+              <feMerge><feMergeNode in="w2"/><feMergeNode in="t2"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+          </defs>
+          <circle cx="64" cy="64" r="64" fill="#0F1014"/>
+          <g filter="url(#glow)" id="brand-ring">
+            <path d="M32.55 98.93A47 47 0 1 1 95.45 98.93" stroke="#FFE600" stroke-width="14" stroke-linecap="round"/>
+            <circle cx="64" cy="64" r="17" stroke="#12E8E0" stroke-width="13.5"/>
+          </g>
+          <path d="M157.2 72.1C157.2 91.3 165.9 100.8 183.4 100.8C200.7 100.8 209.4 91.6 209.4 73.2L209.4 60.9L183.3 60.9L183.3 72.1L196.0 72.1L196.0 75.6C196.0 80.0 195.1 83.2 193.2 85.4C191.3 87.5 188.2 88.6 184.0 88.6C179.6 88.6 176.3 87.3 174.2 84.7C172.1 82.1 171.0 77.8 171.0 71.9L171.0 56.4C171.0 50.2 172.0 45.7 174.0 43.0C175.9 40.3 179.1 39.0 183.5 39.0C187.4 39.0 190.4 40.0 192.5 42.2C194.7 44.3 195.7 47.1 195.7 50.3L195.7 51.1L209.4 51.1L209.4 50.3C209.4 43.0 207.1 37.3 202.4 33.2C197.7 29.0 191.5 27.0 183.6 27.0C166.0 27.0 157.2 36.5 157.2 55.7ZM254.2 50.0C250.5 46.7 245.2 45.1 238.3 45.1C232.2 45.1 227.3 46.6 223.7 49.5C220.1 52.5 218.3 56.5 218.3 61.6L218.3 62.0L230.3 62.0L230.3 61.7C230.3 59.7 231.0 58.1 232.4 56.9C233.8 55.6 235.8 55.0 238.2 55.0C244.0 55.0 246.9 57.9 246.9 63.7L246.9 68.0L235.4 68.0C229.5 68.0 225.0 69.4 221.7 72.2C218.4 75.0 216.8 78.9 216.8 83.7C216.8 89.0 218.3 93.1 221.4 96.1C224.5 99.1 228.8 100.6 234.3 100.6C237.3 100.6 239.7 100.2 241.6 99.4C243.5 98.5 245.4 97.2 247.2 95.3L247.2 100L259.7 100L259.7 64.3C259.7 58.0 257.8 53.2 254.2 50.0ZM244.6 87.8C243.1 89.4 240.7 90.2 237.3 90.2C232.0 90.2 229.3 87.9 229.3 83.4C229.3 79.0 232.0 76.8 237.5 76.8L246.9 76.8L246.9 80.7C246.9 83.9 246.1 86.3 244.6 87.8ZM271.0 45.7L271.0 100L283.9 100L283.9 66.2C283.9 63.1 284.7 60.8 286.3 59.1C288.0 57.4 290.1 56.6 292.6 56.6C295.1 56.6 297.2 57.4 298.7 59.1C300.2 60.8 301.0 63.1 301.0 66.2L301.0 100L313.9 100L313.9 64.6C313.9 58.6 312.4 53.8 309.4 50.3C306.3 46.9 302.0 45.1 296.4 45.1C294.0 45.1 291.6 45.6 289.4 46.5C287.1 47.5 285.2 48.8 283.6 50.6L283.6 45.7ZM329.3 95.0C332.7 98.8 337.0 100.6 342.2 100.6C347.7 100.6 352.0 98.7 355.0 95.0L355.0 100L367.6 100L367.6 28L354.7 28L354.7 51.3C351.8 47.2 347.5 45.1 342.1 45.1C336.8 45.1 332.5 47.0 329.2 50.6C325.9 54.3 324.3 59.9 324.3 67.4L324.3 78.2C324.3 85.7 326.0 91.3 329.3 95.0ZM352.3 86.2C350.7 88.2 348.5 89.1 345.6 89.1C340.0 89.1 337.2 85.4 337.2 77.8L337.2 68.0C337.2 60.4 340.1 56.6 345.9 56.6C348.7 56.6 350.8 57.6 352.4 59.5C354.0 61.5 354.7 64.3 354.7 68.0L354.7 77.8C354.7 81.5 353.9 84.3 352.3 86.2ZM379.4 45.7L379.4 100L392.2 100L392.2 45.7ZM379.2 28L379.2 38.3L392.3 38.3L392.3 28Z" fill="currentColor"/>
+        </svg>
+        <svg class="app-brand-ver" viewBox="0 0 130 128" fill="none" aria-label="3.0" role="img">
+          <path d="M10.3 96.3C14.0 99.5 19.2 101.1 26.0 101.1C30.1 101.1 33.8 100.3 37.0 98.6C40.3 96.9 42.9 94.5 44.7 91.3C46.5 88.2 47.4 84.5 47.4 80.3L47.4 78.3C47.4 74.3 46.6 70.8 44.9 68.0C43.3 65.1 40.9 63.0 37.8 61.7C40.5 60.2 42.6 58.3 44.0 55.8C45.5 53.3 46.2 50.5 46.2 47.4L46.2 45.8C46.2 40.1 44.4 35.5 40.8 32.0C37.2 28.6 32.2 26.9 25.9 26.9C19.4 26.9 14.3 28.5 10.7 31.9C7.0 35.3 5.2 40.0 5.2 46.1L5.2 47.8L17.7 47.8L17.7 46.1C17.7 43.7 18.4 41.8 19.7 40.5C21.0 39.1 22.9 38.4 25.4 38.4C27.7 38.4 29.6 39.2 30.9 40.7C32.3 42.2 33.0 44.2 33.0 46.9L33.0 48.5C33.0 51.2 32.2 53.3 30.8 54.8C29.3 56.3 27.3 57.1 24.6 57.1L21.1 57.1L21.1 68.7L24.7 68.7C27.8 68.7 30.1 69.5 31.7 71.2C33.3 72.9 34.1 75.3 34.1 78.4L34.1 80.3C34.1 83.1 33.4 85.4 31.9 87.1C30.4 88.7 28.3 89.6 25.8 89.6C23.1 89.6 21.0 88.9 19.6 87.6C18.1 86.3 17.4 84.5 17.4 81.9L17.4 80.4L4.7 80.4L4.7 82.6C4.7 88.5 6.6 93.1 10.3 96.3ZM56.6 85.2L56.6 100L71.1 100L71.1 85.2ZM85.5 94.9C89.0 99.1 94.4 101.1 101.7 101.1C109.0 101.1 114.5 99.1 118.0 94.9C121.5 90.7 123.2 84.5 123.2 76.3L123.2 50.9C123.2 42.9 121.5 36.9 118.0 32.9C114.5 28.9 109.0 26.9 101.7 26.9C94.7 26.9 89.4 28.9 85.7 33.0C82.1 37.0 80.2 43.0 80.2 50.9L80.2 76.3C80.2 84.6 82.0 90.8 85.5 94.9ZM107.9 86.1C106.9 88.2 104.8 89.3 101.7 89.3C98.7 89.3 96.7 88.2 95.6 86.1C94.6 83.9 94.0 80.3 94.0 75.2L94.0 52.8C94.0 47.7 94.5 44.1 95.6 42.0C96.6 39.9 98.7 38.9 101.7 38.9C104.8 38.9 106.9 39.9 107.9 42.0C109.0 44.1 109.6 47.7 109.6 52.8L109.6 75.2C109.6 80.3 109.0 83.9 107.9 86.1Z" fill="currentColor"/>
+        </svg>
+      </div>
+      <h1 class="hero-title" id="title">安装 Gandi 3</h1>
+      <p class="hero-body" id="subtitle">按游戏引擎的样子重排的 Scratch 编辑器</p>
+    </header>
+
+    <!-- 安装：选位置和选项 -->
+    <section class="step" data-step="options" hidden>
+      <label class="field-label" for="dir">安装位置</label>
+      <div class="path-row">
+        <div class="path-input">
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 6a1.8 1.8 0 0 1 1.8-1.8h3.2l1.8 1.9h5.4A1.8 1.8 0 0 1 17 7.9v6.3a1.8 1.8 0 0 1-1.8 1.8H4.8A1.8 1.8 0 0 1 3 14.2V6Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+          <input id="dir" type="text" spellcheck="false" autocomplete="off" />
+        </div>
+        <button type="button" class="btn" id="btn-browse">浏览…</button>
+      </div>
+      <p class="field-hint" id="dir-hint"></p>
+
+      <ul class="opts">
+        <li><label class="opt"><input type="checkbox" id="opt-desktop" checked /><span class="box"></span><b>桌面快捷方式</b></label></li>
+        <li><label class="opt"><input type="checkbox" id="opt-start" checked /><span class="box"></span><b>开始菜单</b></label></li>
+        <li><label class="opt"><input type="checkbox" id="opt-sb3" checked /><span class="box"></span><b>用 Gandi 3 打开 .sb3</b></label></li>
+      </ul>
+
+      <div class="actions">
+        <p class="agree">点「安装」即表示你同意 <a href="#" id="link-license">MIT 许可协议</a></p>
+        <button type="button" class="btn is-main is-big" id="btn-install">安装</button>
+      </div>
+    </section>
+
+    <!-- 许可协议 -->
+    <section class="step" data-step="license" hidden>
+      <pre class="license" id="license-text"></pre>
+      <div class="actions is-end">
+        <button type="button" class="btn" id="btn-license-back">返回</button>
+      </div>
+    </section>
+
+    <!-- 卸载：确认 -->
+    <section class="step" data-step="uninstall" hidden>
+      <div class="note">
+        <p>会从 <b id="uninstall-dir"></b> 删掉 Gandi 3，并移除快捷方式、.sb3 关联和终端里的 <code>gandi</code> 命令。</p>
+        <p class="dim">你的作品文件（.sb3）放在哪就还在哪，不会被删。</p>
+      </div>
+      <ul class="opts is-single">
+        <li><label class="opt"><input type="checkbox" id="opt-userdata" /><span class="box"></span><b>同时清掉最近打开列表、设置和缓存</b></label></li>
+      </ul>
+      <div class="actions is-end">
+        <button type="button" class="btn is-quiet" id="btn-uninstall-cancel">取消</button>
+        <button type="button" class="btn is-danger is-big" id="btn-uninstall">卸载</button>
+      </div>
+    </section>
+
+    <!-- 进行中 -->
+    <section class="step" data-step="progress" hidden>
+      <div class="progress-head">
+        <span id="progress-label">正在安装…</span>
+        <span class="progress-pct" id="progress-pct">0%</span>
+      </div>
+      <div class="bar"><i id="bar"></i></div>
+      <p class="progress-file" id="progress-file">&nbsp;</p>
+    </section>
+
+    <!-- 完成 -->
+    <section class="step" data-step="done" hidden>
+      <div class="done-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.2 4.2L19 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div class="actions is-center">
+        <button type="button" class="btn is-quiet" id="btn-done-close">关闭</button>
+        <button type="button" class="btn is-main is-big" id="btn-launch">启动 Gandi 3</button>
+      </div>
+    </section>
+
+    <!-- 出错 -->
+    <section class="step" data-step="error" hidden>
+      <p class="error" id="error-text"></p>
+      <div class="actions is-center">
+        <button type="button" class="btn is-quiet" id="btn-error-close">关闭</button>
+        <button type="button" class="btn is-main is-big" id="btn-retry">再试一次</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot" id="foot"></footer>
+</div>
+<script src="setup.js"></script>
+</body>
+</html>

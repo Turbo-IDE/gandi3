@@ -10,6 +10,7 @@
     "build": "node scripts/bundle-cli.mjs && tauri build",
     "build:web": "node --max-old-space-size=8192 ./node_modules/vite/bin/vite.js build --config vite.config.ts",
     "bundle:cli": "node scripts/bundle-cli.mjs",
+    "build:installer": "node scripts/build-installer.mjs",
     "icons:generate": "node scripts/generate-icons.mjs",
     "typecheck": "tsc --noEmit",
     "tauri": "tauri"

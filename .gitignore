@@ -12,6 +12,11 @@ packages/desktop/src-tauri/gen/
 packages/desktop/src-tauri/resources/cli/
 # 桌面版发版令牌（scripts/publish-release.mjs 读），只放在发版人自己电脑上
 packages/desktop/scripts/release-token.txt
+# 定制安装包（scripts/build-installer.mjs）：编译目录、payload（里面是编好的本体 exe）和出包目录
+packages/desktop/installer/target/
+packages/desktop/installer/gen/
+packages/desktop/installer/payload/
+packages/desktop/dist-installer/
 packages/fx/dist/
 **/.vite/
 
@@ -20,6 +25,23 @@ packages/fx/dist/
 # diff 全是噪音、合并全是冲突，而内容对谁都没用 —— 构建时按本地路径重新生成即可。
 packages/blocks/build/core.flags
 packages/blocks/build/blocks.flags
+
+# 不能开源的东西：签名证书、私钥、更新签名密钥、发布用的本地配置。
+# 生产构建会把 packages/editor/.env.local 里的服务地址编进安装包，所以安装包本身也只发 Release，不进仓库。
+*.pfx
+*.p12
+*.cer
+*.crt
+*.pem
+*.key
+*.key.pub
+*.snk
+*.keystore
+*.jks
+**/signing/
+**/secrets/
+tauri.private.*
+.tauri-signing*
 
 # 日志 / 临时 / 本地配置
 *.log
