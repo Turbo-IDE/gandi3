@@ -9,6 +9,7 @@ interface ImportMetaEnv {
     readonly VITE_GANDI_EXTENSION_DOCS?: string;
     readonly VITE_GANDI_CLI_TRUSTED_SITES?: string;
     readonly VITE_COLLAB_URL?: string;
+    readonly VITE_GANDI_COLLAB_INVITE_BASE?: string;
     readonly VITE_GANDI_WORKSHOP?: string;
 }
 

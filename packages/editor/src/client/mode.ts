@@ -418,6 +418,10 @@ export interface GandiClientBridge {
     extensionServiceURLs?: string[];
     extensionMarketplace?: {lookup: string; page?: string};
     extensionDocsURL?: string;
+    /** 宿主提供的协作服务地址（优先级高于 VITE_COLLAB_URL，低于地址栏 ?collab= 与用户自定义）。 */
+    collabUrl?: string;
+    /** 宿主提供的协作邀请链接前缀（桌面端复制邀请链接时拼在该地址后）。 */
+    collabInviteBase?: string;
     preparePublishDialog?: (data: {title: string}) => Promise<void>;
     openPublishDialog?: (data: {title: string; sb3: ArrayBuffer; cover: string | null}) => Promise<{opened: boolean}>;
     /*

@@ -291,6 +291,17 @@ button.collab-peer:hover,
 
 .collab-dev .collab-row { margin-top: 8px; }
 
+.collab-server {
+    padding-top: 8px;
+    border-top: 1px solid var(--g-line);
+}
+
+.collab-server summary {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
 .collab-banner {
     display: flex;
     align-items: center;

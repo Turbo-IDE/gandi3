@@ -11,7 +11,8 @@ name: Desktop release
 #   secrets.GANDI_RELEASE_TOKEN    发版令牌（服务器的 RELEASES_TOKEN）
 #   编辑器连的站点服务（可选，含义见 packages/editor/.env.example）：
 #   variables.VITE_GANDI_EXTENSION_SERVICES / VITE_GANDI_ASSET_HOST / VITE_GANDI_MARKETPLACE_LOOKUP /
-#   VITE_GANDI_MARKETPLACE_PAGE / VITE_GANDI_EXTENSION_DOCS / VITE_GANDI_CLI_TRUSTED_SITES / VITE_COLLAB_URL
+#   VITE_GANDI_MARKETPLACE_PAGE / VITE_GANDI_EXTENSION_DOCS / VITE_GANDI_CLI_TRUSTED_SITES /
+#   VITE_COLLAB_URL / VITE_GANDI_COLLAB_INVITE_BASE
 #
 # 更新日志：packages/desktop/release-notes/<版本>.md（没有就用 tag 的说明）。
 
@@ -50,6 +51,7 @@ jobs:
       VITE_GANDI_EXTENSION_DOCS: ${{ vars.VITE_GANDI_EXTENSION_DOCS }}
       VITE_GANDI_CLI_TRUSTED_SITES: ${{ vars.VITE_GANDI_CLI_TRUSTED_SITES }}
       VITE_COLLAB_URL: ${{ vars.VITE_COLLAB_URL }}
+      VITE_GANDI_COLLAB_INVITE_BASE: ${{ vars.VITE_GANDI_COLLAB_INVITE_BASE }}
       NODE_OPTIONS: --max-old-space-size=8192
     steps:
       - uses: actions/checkout@v4
