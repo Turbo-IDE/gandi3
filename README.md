@@ -209,7 +209,11 @@ I'm an independent developer who genuinely loves Scratch. Visual blocks remain t
 
 **Gandi 3 aims to bring a Godot- or Unity-caliber 2D game engine workflow to Scratch**—so newcomers can start in minutes and ship real games with the blocks they already know. A solid foundation is already in place, though there is still plenty left to build; that is why the entire engine and editor are open-sourced under the **MIT License** so the Scratch community can shape it together.
 
-> **Disclaimer:** Gandi 3 is an independent project. It is **not affiliated with or endorsed by** the Scratch Foundation, CCW, Gandi-IDE, or Cocrea.
+> **Note:** Gandi 3 is an independent open-source project supported and sponsored by **[Cocrea](https://www.cocrea.world)**. It is not affiliated with or endorsed by the Scratch Foundation.
+
+## Official Partner & Sponsor
+
+Gandi 3 is proudly supported and sponsored by **[Cocrea](https://www.cocrea.world)**, where it serves as a core creation tool for the community.
 
 ## Contributing
 
@@ -248,6 +252,8 @@ Directories derived from upstream projects retain their original open-source lic
 See **[COPYRIGHT.md](COPYRIGHT.md)** for full directory-level attributions and bundled asset licenses.
 
 "Scratch" is a trademark of the Scratch Foundation. Gandi 3 is not affiliated with or endorsed by the Scratch Foundation.
+
+The MIT License applies to the source code only and **does not grant any trademark or branding rights**. The **"Gandi"** name, the Gandi logo, and related visual brand assets are the copyright and trademark property of **[Cocrea](https://www.cocrea.world)**. Derivatives and third-party commercial distributions may not use these names or logos, or imply official endorsement, without prior written permission.
 
 <div align="center">
 <br>

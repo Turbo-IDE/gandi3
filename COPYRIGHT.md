@@ -37,7 +37,13 @@ public CDNs at runtime and are not part of this repository.
 ## Trademarks
 
 "Scratch", the Scratch logo and the Scratch Cat are trademarks of the Scratch Foundation / MIT
-(see [`packages/vm/TRADEMARK`](packages/vm/TRADEMARK)). Gandi 3 is an independent project. It isn't affiliated with or
-endorsed by the Scratch Foundation, CCW, Gandi-IDE or Cocrea.
+(see [`packages/vm/TRADEMARK`](packages/vm/TRADEMARK)). Gandi 3 is not affiliated with or endorsed by the Scratch
+Foundation.
+
+The MIT License applies to the source code only and **does not grant any trademark or branding rights**. The **"Gandi"**
+name, the Gandi logo, and related visual brand assets are the copyright and trademark property of
+**[CCW (共创世界)](https://www.ccw.site)** and **[Cocrea](https://www.cocrea.world)**. Gandi 3 is an independent
+open-source project supported and sponsored by CCW / Cocrea; derivatives and third-party commercial distributions may
+not use the Gandi name or logo, or imply official endorsement, without prior written permission.
 
 Characters and art used in the example projects under `examples/` were made for this project.
