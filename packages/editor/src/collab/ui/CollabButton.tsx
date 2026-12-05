@@ -15,6 +15,8 @@ import {CLOSE_UNAUTHORIZED} from '../client/provider';
 import type {Peer} from '../presence';
 import {useDock} from '@/dock/DockContext';
 import CollabPanel from './CollabPanel';
+import AvatarFace from './AvatarFace';
+import {useCollabUser} from '../identity';
 import './collab.css';
 
 /**
@@ -37,6 +39,19 @@ const usePeers = (): Peer[] => {
         return p.onChange(() => setPeers(p.getPeers()));
     }, [state.room, state.status, active]);
     return peers;
+};
+
+const PeerAvatar: React.FC<{peer: Peer; followed: boolean; onClick: (e: React.MouseEvent<HTMLButtonElement>) => void}> = ({peer, followed, onClick}) => {
+    const user = useCollabUser(peer.uid, peer.name);
+    return (
+        <button
+            type="button"
+            className={`collab-peer${followed ? ' is-followed' : ''}`}
+            style={{background: peer.colour}}
+            title={user.name || peer.name}
+            onClick={onClick}
+        ><AvatarFace avatar={user.avatar} name={user.name || peer.name} /></button>
+    );
 };
 
 const STATUS_TEXT: Record<string, string> = {
@@ -326,17 +341,15 @@ const CollabButton: React.FC = () => {
             {inRoom && peers.length ? (
                 <span className="collab-peers">
                     {peers.slice(0, 5).map(p => (
-                        <button
-                            type="button"
+                        <PeerAvatar
                             key={p.clientId}
-                            className={`collab-peer${follow?.clientId === p.clientId ? ' is-followed' : ''}`}
-                            style={{background: p.colour}}
-                            title={p.name}
+                            peer={p}
+                            followed={follow?.clientId === p.clientId}
                             onClick={e => {
                                 const r = e.currentTarget.getBoundingClientRect();
                                 setMenu({peer: p, x: r.left, y: r.bottom + 6});
                             }}
-                        >{p.name.slice(0, 1)}</button>
+                        />
                     ))}
                     {peers.length > 5 ? <span className="collab-peer is-more">+{peers.length - 5}</span> : null}
                 </span>
