@@ -348,6 +348,11 @@ export interface HostDesktopCollabAuth {
     consumeLaunchRoom?: () => HostDesktopCollabLaunch | null;
     /** 订阅宿主随后切入的协作房间（例如在同一窗口加载已绑定协作的本地 .sb3）。 */
     onLaunchRoom?: (handler: (launch: HostDesktopCollabLaunch) => void) => () => void;
+    /**
+     * 告诉宿主启动时的协作房间进没进去。打开已绑定协作的作品时宿主不先载入本地副本，
+     * 进不去（离线、未登录、协作已关闭）时由宿主改为载入本地副本。
+     */
+    settleLaunchRoom?: (joined: boolean) => Promise<void>;
     /** 开启协作前确保当前作品已绑定并保存到一个本地 .sb3 文件。 */
     ensureLocalFile?: (title: string) => Promise<void>;
     /** 开启协作后将本地 .sb3 与云端协作房间绑定。 */

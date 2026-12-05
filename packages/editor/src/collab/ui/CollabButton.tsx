@@ -124,6 +124,8 @@ const CollabButton: React.FC = () => {
         if (!desktopAuth || launchingDesktopRoom.current) return;
         if (!signedIn()) {
             pendingDesktopLaunch.current = launch;
+            // 没登录进不了协作：先让宿主载入本地副本，登录后再切进协作
+            void desktopAuth.settleLaunchRoom?.(false).catch(() => undefined);
             if (signInWarnedRoom.current !== launch.roomId) {
                 signInWarnedRoom.current = launch.roomId;
                 toast.info(t('请先在项目管理器登录账号以同步云端协作内容'), {life: 5000});
@@ -133,7 +135,14 @@ const CollabButton: React.FC = () => {
         launchingDesktopRoom.current = true;
         pendingDesktopLaunch.current = null;
         try {
-            await joinRoom(launch.roomId);
+            try {
+                await joinRoom(launch.roomId);
+            } catch (joinErr) {
+                // 进不去协作：载入本地副本，下面再按原因提示
+                await desktopAuth.settleLaunchRoom?.(false).catch(() => undefined);
+                throw joinErr;
+            }
+            await desktopAuth.settleLaunchRoom?.(true).catch(() => undefined);
             // 拉取云端最新作品后立即写回本地 .sb3
             try {
                 await prepareCollabOffline();
