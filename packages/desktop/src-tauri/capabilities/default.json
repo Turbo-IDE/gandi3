@@ -18,6 +18,6 @@
     "core:window:allow-set-focus",
     "dialog:allow-open",
     "dialog:allow-save",
-    "opener:allow-open-url"
+    "opener:default"
   ]
 }

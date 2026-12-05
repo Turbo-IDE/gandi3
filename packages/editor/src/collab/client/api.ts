@@ -1,12 +1,13 @@
 /**
  * 协作服务的 HTTP 接口。
  *
- * 服务地址优先级：地址栏 `?collab=<url>` → 用户自定义地址（localStorage）→
- * 宿主注入（`GandiEditorHost.collabUrl`）→ 构建变量 `VITE_COLLAB_URL` → 本地默认 `http://127.0.0.1:1234`。
+ * 服务地址按生产标准固定读取：宿主注入（`GandiEditorHost.collabUrl`）→ 构建变量 `VITE_COLLAB_URL`
+ * （仅本地开发期允许 `?collab=<url>` 覆盖与 `http://127.0.0.1:1234` 兜底）。
  *
  * 账号来源：
  *  1. 同源网页版：站点账号 Cookie（`siteSignIn` / `siteSession`）；
- *  2. 桌面端 / 跨源客户端：系统浏览器 OAuth 交接（`handoffSignIn`）；
+ *  2. 桌面端：由项目管理器统一通过系统浏览器 OAuth 交接完成登录（`performHandoffSignIn`），
+ *     各编辑器窗口自动共享登录态；
  *  3. 嵌在宿主里：宿主替编辑器换好协作会话（`adoptSession`）；
  *  4. 本地开发：测试账号（`signIn`）。
  */
@@ -71,16 +72,41 @@ export interface HistoryEntry {
     bytes: number;
 }
 
+export interface InvitePreview {
+    roomId: string;
+    roomName: string;
+    ownerUid: string;
+    ownerName: string;
+    ownerAvatar: string;
+    groupId: string;
+    groupName: string;
+    memberCount: number;
+    maxMembers: number;
+    initialized: boolean;
+    alreadyMember: boolean;
+    isOwner: boolean;
+}
+
 export class ApiError extends Error {
-    constructor (readonly status: number, message: string) {
+    constructor (
+        readonly status: number,
+        message: string,
+        readonly code?: string,
+        readonly limit?: number
+    ) {
         super(message);
     }
 }
 
+export const errorMessage = (e: unknown, fallback = ''): string => {
+    if (e instanceof Error && e.message) return e.message;
+    if (typeof e === 'string' && e.trim()) return e.trim();
+    return fallback || String(e ?? '');
+};
+
 const TOKEN_KEY = 'gandi3.collab.session';
 const PROFILE_KEY = 'gandi3.collab.profile';
 const SESSIONS_KEY = 'gandi3.collab.sessions';
-const SERVER_KEY = 'gandi3.collab.serverUrl';
 const DEFAULT_LOCAL_COLLAB = 'http://127.0.0.1:1234';
 
 interface StoredSession {
@@ -98,24 +124,17 @@ const envInviteBase = (): string => {
     return normalizeCollabUrl(env?.VITE_GANDI_COLLAB_INVITE_BASE);
 };
 
-/** 构建变量或宿主给出的默认协作服务地址（不含用户自定义覆盖）。 */
-export const defaultCollabBase = (): string =>
-    normalizeCollabUrl(clientBridge()?.collabUrl) || envCollabUrl() || DEFAULT_LOCAL_COLLAB;
+/** 当前构建或宿主是否配置了协作服务地址。 */
+export const collabConfigured = (): boolean =>
+    Boolean(normalizeCollabUrl(clientBridge()?.collabUrl) || envCollabUrl());
 
-/** 用户在界面里保存的自定义协作服务地址；未设置时返回空串。 */
-export const customCollabBase = (): string => {
-    try {
-        return normalizeCollabUrl(window.localStorage.getItem(SERVER_KEY));
-    } catch {
-        return '';
-    }
-};
-
-/** 当前生效的协作服务基地址（末尾无斜杠）。 */
+/** 当前生效的协作服务基地址（末尾无斜杠）。生产环境严格来自宿主或构建变量 VITE_COLLAB_URL。 */
 export const collabBase = (): string => {
-    const fromQuery = normalizeCollabUrl(new URLSearchParams(location.search).get('collab'));
-    if (fromQuery) return fromQuery;
-    return customCollabBase() || defaultCollabBase();
+    if (import.meta.env.DEV) {
+        const fromQuery = normalizeCollabUrl(new URLSearchParams(location.search).get('collab'));
+        if (fromQuery) return fromQuery;
+    }
+    return normalizeCollabUrl(clientBridge()?.collabUrl) || envCollabUrl() || DEFAULT_LOCAL_COLLAB;
 };
 
 /** 公开网页邀请链接前缀（桌面端用于拼可点击的邀请链接）；未配置时返回空串。 */
@@ -146,9 +165,11 @@ const writeStoredSessions = (map: Record<string, StoredSession>): void => {
     }
 };
 
+const isHostManagedAuth = (): boolean =>
+    Boolean(clientBridge()?.collaboration || clientBridge()?.desktopCollabAuth);
+
 const loadSessionForCurrentBase = (): StoredSession | null => {
-    const hostManaged = !!clientBridge()?.collaboration;
-    if (!hostManaged) {
+    if (!isHostManagedAuth()) {
         const saved = readStoredSessions()[collabBase()];
         if (saved?.token && saved?.profile?.uid) {
             return saved;
@@ -183,7 +204,7 @@ export const onAuthChanged = (fn: () => void): (() => void) => {
     return () => authListeners.delete(fn);
 };
 
-/** 登录状态或服务地址的版本号：每次变化加一，给 useSyncExternalStore 用 */
+/** 登录状态的版本号：每次登录 / 退出加一，给 useSyncExternalStore 用 */
 export const authRevision = (): number => authVersion;
 
 const notifyAuth = (): void => {
@@ -192,6 +213,7 @@ const notifyAuth = (): void => {
 };
 
 const syncFromStorage = (): void => {
+    if (isHostManagedAuth()) return;
     const next = loadSessionForCurrentBase();
     const nextToken = next?.token ?? null;
     const nextUid = next?.profile?.uid ?? null;
@@ -213,54 +235,23 @@ const syncFromStorage = (): void => {
 
 if (typeof window !== 'undefined') {
     window.addEventListener('storage', event => {
-        if (event.key === SESSIONS_KEY || event.key === SERVER_KEY) {
+        if (event.key === SESSIONS_KEY) {
             syncFromStorage();
         }
     });
 }
 
-/** 保存或重置自定义协作服务地址，并切换到该地址对应的已存登录态。 */
-export const setCustomCollabBase = (raw: string): void => {
-    const trimmed = raw.trim();
-    if (!trimmed) {
-        try {
-            window.localStorage.removeItem(SERVER_KEY);
-        } catch {
-            // ignore
-        }
-    } else {
-        const normalized = normalizeCollabUrl(trimmed);
-        if (!normalized) {
-            throw new Error(t('请输入有效的 http:// 或 https:// 协作服务地址。'));
-        }
-        try {
-            window.localStorage.setItem(SERVER_KEY, normalized);
-        } catch {
-            throw new Error(t('无法保存协作服务地址，请检查浏览器存储权限。'));
-        }
-    }
-    const next = loadSessionForCurrentBase();
-    token = next?.token ?? null;
-    profile = next?.profile ?? null;
-    if (token && profile) {
-        sessionStorage.setItem(TOKEN_KEY, token);
-        sessionStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
-    } else {
-        sessionStorage.removeItem(TOKEN_KEY);
-        sessionStorage.removeItem(PROFILE_KEY);
-    }
-    notifyAuth();
-};
-
 const request = async <T>(
     method: string,
     path: string,
     body?: unknown,
-    opts: {raw?: boolean; credentials?: RequestCredentials; signal?: AbortSignal} = {}
+    opts: {raw?: boolean; credentials?: RequestCredentials; signal?: AbortSignal; baseUrl?: string; authToken?: string | null} = {}
 ): Promise<T> => {
+    const base = opts.baseUrl ?? collabBase();
     const headers: Record<string, string> = {};
-    if (token) {
-        headers.authorization = `Bearer ${token}`;
+    const effectiveToken = opts.authToken !== undefined ? opts.authToken : (opts.baseUrl ? null : token);
+    if (effectiveToken) {
+        headers.authorization = `Bearer ${effectiveToken}`;
     }
     let payload: BodyInit | undefined;
     if (opts.raw) {
@@ -270,8 +261,9 @@ const request = async <T>(
         payload = JSON.stringify(body);
         headers['content-type'] = 'application/json';
     }
-    const credentials = opts.credentials ?? (sameOriginWithCollab() ? 'include' : 'omit');
-    const res = await fetch(collabBase() + path, {
+    const sameOrigin = isSameOriginUrl(base, location.href);
+    const credentials = opts.credentials ?? (sameOrigin ? 'include' : 'omit');
+    const res = await fetch(base + path, {
         method,
         headers,
         body: payload,
@@ -281,13 +273,19 @@ const request = async <T>(
     const type = res.headers.get('content-type') || '';
     if (!res.ok) {
         let message = res.statusText;
+        let code: string | undefined;
+        let limit: number | undefined;
         if (type.includes('json')) {
-            message = (await res.json()).error || message;
+            const parsed = await res.json().catch(() => null) as {error?: string; code?: string; limit?: number} | null;
+            if (parsed?.error) message = parsed.error;
+            if (typeof parsed?.code === 'string') code = parsed.code;
+            if (typeof parsed?.limit === 'number') limit = parsed.limit;
         }
-        if (res.status === 401 && path !== '/api/session' && !path.startsWith('/api/auth/handoff')) {
+        if (res.status === 401 && opts.authToken === undefined && path !== '/api/session' && !path.startsWith('/api/auth/handoff')) {
             signOut();
+            void clientBridge()?.desktopCollabAuth?.clearSession?.();
         }
-        throw new ApiError(res.status, message);
+        throw new ApiError(res.status, message, code, limit);
     }
     if (type.includes('json')) {
         return await res.json() as T;
@@ -304,9 +302,9 @@ export interface LoginOptions {
 }
 
 /** 老版本的协作服务没有这个接口（404）：按只有测试账号处理；网络不可达时抛出以便界面提示。 */
-export const loginOptions = async (): Promise<LoginOptions> => {
+export const loginOptions = async (baseUrl?: string): Promise<LoginOptions> => {
     try {
-        return await request<LoginOptions>('GET', '/api/login-options');
+        return await request<LoginOptions>('GET', '/api/login-options', undefined, {baseUrl});
     } catch (e) {
         if (e instanceof ApiError && e.status === 404) {
             return {site: false, dev: true, handoff: false};
@@ -404,28 +402,38 @@ const waitDelay = (ms: number, signal?: AbortSignal): Promise<void> => new Promi
 });
 
 /**
- * 桌面端 / 跨源客户端的浏览器 OAuth 交接登录：
- * 向协作服务申请一次性交接会话，用系统默认浏览器（或弹窗）完成 OAuth 登录，再轮询领回协作会话令牌。
- * 不依赖第三方 Cookie，也不需要在开源客户端内写入任何 OAuth 密钥。
+ * 执行一次浏览器 OAuth 交接登录并返回原始会话 `{token, profile}`（供桌面项目管理器与编辑器共用）。
  */
-export const handoffSignIn = async (opts: {signal?: AbortSignal} = {}): Promise<Profile> => {
-    const start = await request<HandoffStart>('POST', '/api/auth/handoff', undefined, {signal: opts.signal});
+export const performHandoffSignIn = async (opts: {
+    baseUrl?: string;
+    openUrl?: (url: string) => Promise<void> | void;
+    signal?: AbortSignal;
+} = {}): Promise<{token: string; profile: Profile}> => {
+    const base = opts.baseUrl ?? collabBase();
+    const start = await request<HandoffStart>('POST', '/api/auth/handoff', undefined, {
+        signal: opts.signal,
+        baseUrl: base
+    });
     if (!start?.id || !start?.pollSecret || !start?.loginUrl) {
         throw new Error(t('协作服务返回了无效的登录会话。'));
     }
     let loginUrl: URL;
     try {
-        loginUrl = new URL(start.loginUrl, collabBase() + '/');
+        loginUrl = new URL(start.loginUrl, base + '/');
     } catch {
         throw new Error(t('协作服务返回了无效的登录地址。'));
     }
     if (loginUrl.protocol !== 'http:' && loginUrl.protocol !== 'https:') {
         throw new Error(t('协作服务返回了不受支持的登录地址。'));
     }
-    const openExternal = clientBridge()?.openExternal;
+    const openExternal = opts.openUrl ?? clientBridge()?.openExternal;
     let popup: Window | null = null;
     if (openExternal) {
-        await openExternal(loginUrl.toString());
+        try {
+            await openExternal(loginUrl.toString());
+        } catch (e) {
+            throw new Error(t('无法打开系统浏览器：{message}', {message: errorMessage(e)}));
+        }
     } else {
         popup = window.open(loginUrl.toString(), 'gandi-login', 'popup,width=480,height=720');
         if (!popup) {
@@ -440,7 +448,10 @@ export const handoffSignIn = async (opts: {signal?: AbortSignal} = {}): Promise<
             await waitDelay(1200, opts.signal);
             let res: HandoffPoll;
             try {
-                res = await request<HandoffPoll>('POST', pollPath, {pollSecret: start.pollSecret}, {signal: opts.signal});
+                res = await request<HandoffPoll>('POST', pollPath, {pollSecret: start.pollSecret}, {
+                    signal: opts.signal,
+                    baseUrl: base
+                });
             } catch (e) {
                 if (opts.signal?.aborted) {
                     throw new Error(t('已取消登录。'));
@@ -456,7 +467,7 @@ export const handoffSignIn = async (opts: {signal?: AbortSignal} = {}): Promise<
             }
             if (res.status === 'ready' && res.token && res.profile) {
                 popup?.close();
-                return adoptSession({token: res.token, profile: res.profile});
+                return {token: res.token, profile: res.profile};
             }
             if (popup?.closed) {
                 throw new Error(t('登录窗口已关闭，没有完成登录。'));
@@ -467,6 +478,12 @@ export const handoffSignIn = async (opts: {signal?: AbortSignal} = {}): Promise<
         popup?.close();
         throw e;
     }
+};
+
+/** 跨源客户端的浏览器 OAuth 交接登录并写入当前编辑器会话。 */
+export const handoffSignIn = async (opts: {signal?: AbortSignal} = {}): Promise<Profile> => {
+    const session = await performHandoffSignIn(opts);
+    return adoptSession(session);
 };
 
 /*
@@ -492,7 +509,7 @@ export const adoptSession = (session: {token: string; profile: Profile}): Profil
     };
     sessionStorage.setItem(TOKEN_KEY, token);
     sessionStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
-    if (!clientBridge()?.collaboration) {
+    if (!isHostManagedAuth()) {
         const all = readStoredSessions();
         all[collabBase()] = {token, profile};
         writeStoredSessions(all);
@@ -506,7 +523,7 @@ export const signOut = (): void => {
     profile = null;
     sessionStorage.removeItem(TOKEN_KEY);
     sessionStorage.removeItem(PROFILE_KEY);
-    if (!clientBridge()?.collaboration) {
+    if (!isHostManagedAuth()) {
         const all = readStoredSessions();
         if (Object.prototype.hasOwnProperty.call(all, collabBase())) {
             delete all[collabBase()];
@@ -541,8 +558,10 @@ export const api = {
     createInvite: (id: string, group: string) =>
         request<{invite: Invite}>('POST', `/api/rooms/${id}/invites`, {group}).then(r => r.invite),
     revokeInvite: (id: string, tokenId: string) => request('DELETE', `/api/rooms/${id}/invites/${tokenId}`),
+    previewInvite: (tokenId: string) =>
+        request<InvitePreview>('GET', `/api/invites/${encodeURIComponent(tokenId)}`),
     acceptInvite: (tokenId: string) =>
-        request<{room: string}>('POST', `/api/invites/${tokenId}/accept`).then(r => r.room),
+        request<{room: string}>('POST', `/api/invites/${encodeURIComponent(tokenId)}/accept`).then(r => r.room),
     hasAsset: async (room: string, name: string): Promise<boolean> => {
         const {url, headers} = assetRequest(room, name);
         return (await fetch(url, {method: 'HEAD', headers, credentials: sameOriginWithCollab() ? 'include' : 'omit'})).ok;
@@ -552,6 +571,35 @@ export const api = {
     /** 自检修正了什么（见 SyncEngine 的 onDrift），报给协作服务 */
     diagnostic: (room: string, kind: string, detail: unknown) =>
         request('POST', `/api/rooms/${room}/diagnostics`, {kind, detail})
+};
+
+/** 供桌面项目管理器等独立窗口携带显式会话令牌调用协作服务端接口。 */
+export const desktopCollabApi = {
+    previewInvite: (baseUrl: string, tokenId: string, authToken?: string | null) =>
+        request<InvitePreview>('GET', `/api/invites/${encodeURIComponent(tokenId)}`, undefined, {
+            baseUrl,
+            authToken: authToken ?? null
+        }),
+    acceptInvite: (baseUrl: string, tokenId: string, authToken: string) =>
+        request<{room: string}>('POST', `/api/invites/${encodeURIComponent(tokenId)}/accept`, undefined, {
+            baseUrl,
+            authToken
+        }).then(r => r.room),
+    rooms: (baseUrl: string, authToken: string) =>
+        request<{rooms: RoomInfo[]; limits?: {ownedRooms?: number}}>('GET', '/api/rooms', undefined, {
+            baseUrl,
+            authToken
+        }),
+    room: (baseUrl: string, roomId: string, authToken: string) =>
+        request<RoomDetail>('GET', `/api/rooms/${encodeURIComponent(roomId)}`, undefined, {
+            baseUrl,
+            authToken
+        }),
+    deleteRoom: (baseUrl: string, roomId: string, authToken: string) =>
+        request('DELETE', `/api/rooms/${encodeURIComponent(roomId)}`, undefined, {
+            baseUrl,
+            authToken
+        })
 };
 
 /** 协作服务只把资源给本房间的成员，所以读资源也得带令牌；scratch-storage 的 web store 认这种请求配置。 */

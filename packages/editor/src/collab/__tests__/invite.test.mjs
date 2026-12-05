@@ -24,7 +24,8 @@ const {
     isSameOriginUrl,
     isShareablePageOrigin,
     formatInviteShare,
-    extractInviteToken
+    extractInviteToken,
+    extractInviteLinkToken
 } = require(out);
 
 // normalizeCollabUrl
@@ -82,5 +83,13 @@ assert.equal(extractInviteToken('  Abc_1234-xyz  '), 'Abc_1234-xyz');
 assert.equal(extractInviteToken('邀请链接：https://example.com/editor/?invite=Abc_1234-xyz 快来'), 'Abc_1234-xyz');
 assert.equal(extractInviteToken('short'), '');
 assert.equal(extractInviteToken('https://example.com/editor/'), '');
+
+// extractInviteLinkToken (strict URL match for clipboard auto-detection)
+assert.equal(extractInviteLinkToken('https://example.com/editor/?invite=Abc_1234-xyz'), 'Abc_1234-xyz');
+assert.equal(extractInviteLinkToken('gandi3://invite?token=Abc_1234-xyz'), 'Abc_1234-xyz');
+assert.equal(extractInviteLinkToken('来一起编辑 https://example.com/editor/?invite=Abc_1234-xyz'), 'Abc_1234-xyz');
+assert.equal(extractInviteLinkToken('Abc_1234-xyz'), '');
+assert.equal(extractInviteLinkToken('e5ed827a9b1c2d3e4f5a6b7c'), '');
+assert.equal(extractInviteLinkToken('https://example.com/editor/?token=Abc_1234-xyz'), '');
 
 console.log('invite compat tests passed');

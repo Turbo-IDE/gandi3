@@ -100,13 +100,43 @@ export const formatInviteShare = (
 };
 
 /**
+ * 仅从明确的协作邀请链接中提取邀请 token（用于剪贴板自动识别，避免把普通文本或哈希误判为邀请码）。
+ * 支持 http(s)://.../?invite=<token>、#...invite=<token> 与 gandi3://invite?token=<token>。
+ */
+export const extractInviteLinkToken = (raw: string): string => {
+    const text = raw.trim();
+    if (!text) return '';
+    if (/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//.test(text)) {
+        try {
+            const u = new URL(text);
+            const isGandiScheme = u.protocol.toLowerCase() === 'gandi3:';
+            const fromQuery = isGandiScheme
+                ? (u.searchParams.get('invite') || u.searchParams.get('token'))
+                : u.searchParams.get('invite');
+            if (fromQuery && /^[A-Za-z0-9_-]{8,128}$/.test(fromQuery.trim())) {
+                return fromQuery.trim();
+            }
+            const hashMatch = /[?&]invite=([A-Za-z0-9_-]{8,128})/.exec(u.hash);
+            if (hashMatch) return hashMatch[1];
+        } catch {
+            return '';
+        }
+    }
+    const urlMatch = /https?:\/\/[^\s"'<>]+?[?&#]invite=([A-Za-z0-9_-]{8,128})(?:$|[&#\s"'<>])/.exec(text);
+    if (urlMatch) return urlMatch[1];
+    return '';
+};
+
+/**
  * 从用户输入（完整邀请链接、带 ?invite= 的任意文本或纯邀请码）中提取邀请 token。
  * 返回空串表示无法识别。
  */
 export const extractInviteToken = (raw: string): string => {
+    const fromLink = extractInviteLinkToken(raw);
+    if (fromLink) return fromLink;
     const text = raw.trim();
     if (!text) return '';
-    // 1. 尝试解析为 URL（支持 http(s)://.../?invite=xxx 与 gandi3://invite?token=xxx 等）
+    // 1. 兼容 gandi3:// 或自定义 URL 带 ?token=
     if (/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//.test(text)) {
         try {
             const u = new URL(text);
@@ -114,9 +144,6 @@ export const extractInviteToken = (raw: string): string => {
             if (fromQuery && /^[A-Za-z0-9_-]{8,128}$/.test(fromQuery.trim())) {
                 return fromQuery.trim();
             }
-            // hash 里带 ?invite=
-            const hashMatch = /[?&]invite=([A-Za-z0-9_-]{8,128})/.exec(u.hash);
-            if (hashMatch) return hashMatch[1];
         } catch {
             // 继续按文本兜底
         }
