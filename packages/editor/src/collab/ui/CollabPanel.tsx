@@ -1,8 +1,18 @@
 import React, {useCallback, useEffect, useRef, useState, useSyncExternalStore} from 'react';
 import {t, tm} from '@/i18n';
-import {adoptSession, api, currentProfile, Group, Invite, LoginOptions, loginOptions, RoomDetail, RoomInfo, signedIn, signIn, signOut, siteSession, siteSignIn} from '../client/api';
-import {clientBridge, type HostCollaboration} from '@/client/mode';
-import {fatalMessageKey, getCollabState, joinRoom, leaveRoom, onCollabState, onRosterChanged, prepareCollabOffline} from '../session';
+import {toast} from '@/ui/toast';
+import {
+    adoptSession, api, ApiError, authRevision, collabBase, collabInviteBase, currentProfile, errorMessage,
+    Group, handoffSignIn, Invite, LoginOptions, loginOptions, onAuthChanged, RoomDetail,
+    sameOriginWithCollab, signedIn, signIn, signOut, siteSession, siteSignIn
+} from '../client/api';
+import {formatInviteShare} from '../client/invite';
+import {clientBridge, type HostCollaboration, type HostDesktopCollabAuth} from '@/client/mode';
+import {
+    fatalMessageKey, flushCollab, getCollabState, joinRoom, leaveRoom, onCollabState, onRosterChanged,
+    prepareCollabOffline
+} from '../session';
+import {CLOSE_UNAUTHORIZED} from '../client/provider';
 import Dropdown from './Dropdown';
 import './collab.css';
 
@@ -37,47 +47,90 @@ const FATAL_TEXT: Record<string, string> = {
     closed: tm('连接已断开')
 };
 
-const inviteLink = (token: string): string => {
-    const url = new URL(location.href);
-    url.search = '';
-    url.hash = '';
-    url.searchParams.set('invite', token);
-    const collab = new URLSearchParams(location.search).get('collab');
-    if (collab) {
-        url.searchParams.set('collab', collab);
+const copyText = async (text: string, message: string): Promise<void> => {
+    try {
+        await navigator.clipboard?.writeText(text);
+        toast.info(message, {life: 2500});
+    } catch {
+        toast.error(t('无法复制到剪贴板，请手动复制。'));
     }
-    return url.toString();
 };
 
-const confirmCloseCollaboration = (): boolean => window.confirm(
-    t('关闭协作将从云端永久移除此作品及其协作历史，并断开其他协作者的连接。请先下载本地副本。确定关闭？')
+const confirmCloseCollaboration = (hasLocalSync: boolean): boolean => window.confirm(
+    hasLocalSync
+        ? t('关闭协作将把云端最新作品拉取并保存到本地，随后从云端删除该协作数据并断开其他协作者连接。确定关闭？')
+        : t('关闭协作将从云端永久移除此作品及其协作历史，并断开其他协作者的连接。请先下载本地副本。确定关闭？')
 );
 
+/** 桌面客户端账号统一在项目管理器登录，编辑器未登录时只引导前往项目管理器。 */
+const DesktopSignInPrompt: React.FC<{auth: HostDesktopCollabAuth}> = ({auth}) => {
+    const [busy, setBusy] = useState(false);
+    const [error, setError] = useState<string | null>(null);
+    const open = async (): Promise<void> => {
+        setBusy(true);
+        setError(null);
+        try {
+            await auth.openSignIn();
+        } catch (e) {
+            setError(errorMessage(e));
+        } finally {
+            setBusy(false);
+        }
+    };
+    return (
+        <div className="collab-section">
+            <p className="collab-hint">{t('请先在项目管理器中登录账号，登录后所有编辑器窗口将自动共享登录状态。')}</p>
+            <div className="collab-row">
+                <button type="button" className="collab-btn is-primary" disabled={busy} onClick={() => void open()}>
+                    {t('前往项目管理器登录')}
+                </button>
+            </div>
+            {error ? <p className="collab-error">{error}</p> : null}
+        </div>
+    );
+};
+
 /*
- * 网页版的登录：站点账号（KukeAuth，和反馈中心、创意工坊同一个账号）。站点上已经登录着就直接进。
- * 测试账号只在协作服务开着测试登录时（本地开发）才有，正式环境里没有：自报的 uid 谁都能冒充。
+ * 网页版登录入口：
+ *  - 同源网页版：站点账号（Cookie + 弹窗，siteSignIn），站点已登录时自动续接；
+ *  - 跨源网页版：浏览器 OAuth 交接（handoffSignIn）；
+ *  - 测试账号：仅协作服务显式开启测试登录（本地开发）时显示。
  */
 const SignIn: React.FC<{onDone: () => void}> = ({onDone}) => {
+    const server = collabBase();
+    const sameOrigin = sameOriginWithCollab();
     const [options, setOptions] = useState<LoginOptions | null>(null);
+    const [loadError, setLoadError] = useState<string | null>(null);
+    const [reloadTick, setReloadTick] = useState(0);
     const [uid, setUid] = useState('');
     const [name, setName] = useState('');
     const [error, setError] = useState<string | null>(null);
     const [busy, setBusy] = useState(false);
+    const [waitingBrowser, setWaitingBrowser] = useState(false);
+    const abortRef = useRef<AbortController | null>(null);
     const done = useRef(onDone);
     done.current = onDone;
     useEffect(() => {
         let live = true;
+        setOptions(null);
+        setLoadError(null);
+        setError(null);
         void loginOptions().then(async o => {
             if (!live) return;
             setOptions(o);
-            if (o.site && await siteSession().catch(() => null) && live) {
+            if (sameOrigin && o.site && await siteSession().catch(() => null) && live) {
                 done.current();
             }
+        }, e => {
+            if (!live) return;
+            setLoadError(errorMessage(e, t('无法连接到协作服务。')));
         });
         return () => {
             live = false;
+            abortRef.current?.abort();
+            abortRef.current = null;
         };
-    }, []);
+    }, [server, sameOrigin, reloadTick]);
     const run = async (fn: () => Promise<unknown>): Promise<void> => {
         setBusy(true);
         setError(null);
@@ -85,17 +138,51 @@ const SignIn: React.FC<{onDone: () => void}> = ({onDone}) => {
             await fn();
             onDone();
         } catch (e) {
-            setError((e as Error).message);
+            setError(errorMessage(e));
         } finally {
             setBusy(false);
         }
     };
+    const runHandoff = async (): Promise<void> => {
+        abortRef.current?.abort();
+        const ctrl = new AbortController();
+        abortRef.current = ctrl;
+        setBusy(true);
+        setWaitingBrowser(true);
+        setError(null);
+        try {
+            await handoffSignIn({signal: ctrl.signal});
+            onDone();
+        } catch (e) {
+            setError(errorMessage(e));
+        } finally {
+            if (abortRef.current === ctrl) {
+                abortRef.current = null;
+            }
+            setWaitingBrowser(false);
+            setBusy(false);
+        }
+    };
+    if (loadError) {
+        return (
+            <div className="collab-section">
+                <p className="collab-error">{t('无法连接到协作服务：{message}', {message: loadError})}</p>
+                <div className="collab-row">
+                    <button type="button" className="collab-btn" onClick={() => setReloadTick(n => n + 1)}>
+                        {t('重试')}
+                    </button>
+                </div>
+            </div>
+        );
+    }
     if (!options) {
         return <div className="collab-section"><div className="collab-empty">{t('正在读取…')}</div></div>;
     }
+    const useSitePopup = sameOrigin && options.site;
+    const useHandoff = !useSitePopup && Boolean(options.handoff);
     return (
         <div className="collab-section">
-            {options.site ? (
+            {useSitePopup ? (
                 <>
                     <p className="collab-hint">{t('协作需要登录 Gandi 账号（与反馈中心、创意工坊为同一账号）。')}</p>
                     <div className="collab-row">
@@ -105,6 +192,24 @@ const SignIn: React.FC<{onDone: () => void}> = ({onDone}) => {
                         </button>
                     </div>
                 </>
+            ) : useHandoff ? (
+                <>
+                    <p className="collab-hint">{t('将打开浏览器完成账号登录，登录完成后自动返回。')}</p>
+                    <div className="collab-row">
+                        <button type="button" className="collab-btn is-primary" disabled={busy}
+                            onClick={() => void runHandoff()}>
+                            {waitingBrowser ? t('等待浏览器完成登录…') : t('在浏览器中登录')}
+                        </button>
+                        {waitingBrowser ? (
+                            <button type="button" className="collab-btn"
+                                onClick={() => abortRef.current?.abort()}>
+                                {t('取消')}
+                            </button>
+                        ) : null}
+                    </div>
+                </>
+            ) : !sameOrigin && options.site ? (
+                <p className="collab-hint">{t('当前协作服务端尚未开启跨源登录，请升级协作服务或在网页版中使用。')}</p>
             ) : null}
             {options.dev ? (
                 <>
@@ -119,7 +224,7 @@ const SignIn: React.FC<{onDone: () => void}> = ({onDone}) => {
                     </div>
                 </>
             ) : null}
-            {!options.site && !options.dev ? <p className="collab-hint">{t('此协作服务没有开放网页登录。')}</p> : null}
+            {!useSitePopup && !useHandoff && !options.site && !options.dev ? <p className="collab-hint">{t('此协作服务没有开放网页登录。')}</p> : null}
             {error ? <p className="collab-error">{error}</p> : null}
         </div>
     );
@@ -201,9 +306,9 @@ const HostEntry: React.FC<{host: HostCollaboration; onOpen: (id: string) => void
                 </>
             ) : (
                 <>
-                    <p className="collab-hint">{t('开启后，可通过邀请链接邀请他人加入。')}</p>
-                    <button type="button" className="collab-btn is-primary" disabled={busy || !gate}
-                        onClick={() => void start()}>{t('开启协作')}</button>
+                    <button type="button" className="collab-btn is-primary collab-start-btn" disabled={busy || !gate}
+                        onClick={() => void start()}>{busy ? t('正在开启…') : t('开启协作')}</button>
+                    <p className="collab-beta-note">{t('当前为测试阶段，协作服务可能不稳定，请妥善保留本地副本。')}</p>
                 </>
             )}
             {error ? <p className="collab-error">{error}</p> : null}
@@ -218,26 +323,29 @@ const documentTitle = (): string => {
     return (window.localStorage.getItem(key) || '').trim() || t('未命名协作');
 };
 
-const Rooms: React.FC<{onOpen: (id: string) => void}> = ({onOpen}) => {
-    const [rooms, setRooms] = useState<RoomInfo[] | null>(null);
-    const [name, setName] = useState('');
+/** 未进入协作时的精简入口：直接以当前作品文件名开启协作（ID 由服务端随机生成）。 */
+const StartCollab: React.FC<{desktopAuth: HostDesktopCollabAuth | null; onOpen: (id: string) => void}> = ({
+    desktopAuth, onOpen
+}) => {
     const [error, setError] = useState<string | null>(null);
+    const [limitHit, setLimitHit] = useState(false);
     const [busy, setBusy] = useState(false);
-    const reload = useCallback(() => {
-        api.rooms().then(setRooms, e => setError((e as Error).message));
-    }, []);
-    useEffect(reload, [reload]);
-    const create = async (): Promise<void> => {
-        if (!window.confirm(t('测试期间，云存仅对开启协作的作品开放。云端容量有限：达到上限时，较旧的协作作品可能被移除，请自行保留本地副本。正式版不会按此测试策略移除作品。确定开启协作吗？'))) {
-            return;
-        }
+
+    const start = async (): Promise<void> => {
         setBusy(true);
         setError(null);
+        setLimitHit(false);
         let createdRoomId: string | null = null;
         try {
-            const room = await api.createRoom(name.trim() || t('未命名协作'));
+            const roomName = documentTitle();
+            if (desktopAuth?.ensureLocalFile) {
+                await desktopAuth.ensureLocalFile(roomName);
+            }
+            const room = await api.createRoom(roomName);
             createdRoomId = room.id;
             await joinRoom(room.id);
+            await desktopAuth?.onRoomBound?.({roomId: room.id, role: 'owner', roomName: room.name});
+            await desktopAuth?.syncLocalNow?.().catch(() => undefined);
             onOpen(room.id);
         } catch (e) {
             if (createdRoomId) {
@@ -247,81 +355,43 @@ const Rooms: React.FC<{onOpen: (id: string) => void}> = ({onOpen}) => {
                     console.warn('[collab] could not remove unfinished collaboration', cleanupError);
                 }
             }
-            setError((e as Error).message);
+            if ((e as {handled?: boolean} | null)?.handled) {
+                return;
+            }
+            if (e instanceof ApiError && (e.status === 409 || e.code === 'room_limit_reached')) {
+                setLimitHit(true);
+                setError(t('每个账号最多同时开启 {n} 个协作，请先关闭旧的协作后再试。', {n: e.limit ?? 10}));
+            } else {
+                setError(errorMessage(e));
+            }
         } finally {
             setBusy(false);
         }
     };
-    const join = async (id: string): Promise<void> => {
-        setBusy(true);
-        setError(null);
-        try {
-            await joinRoom(id);
-            onOpen(id);
-        } catch (e) {
-            const msg = (e as Error).message;
-            setError(msg === 'waiting-for-owner'
-                ? t('房间暂无内容，请等待创建者先进入一次')
-                : msg === 'newer-format'
-                    ? t('此协作作品已被新版编辑器修改，请刷新页面后再进入')
-                    : msg.startsWith('load-incomplete:')
-                    // 进入过程中作品没能完整换过来：已经退回原来的作品
-                    ? t('协作作品未能完整加载（缺失 {n} 个角色），已还原为原作品', {n: msg.split(':')[1]})
-                    : t('进入协作失败：{message}，已还原为原作品', {message: msg}));
-        } finally {
-            setBusy(false);
-        }
-    };
-    const close = async (id: string): Promise<void> => {
-        if (!confirmCloseCollaboration()) return;
-        setBusy(true);
-        setError(null);
-        try {
-            await api.deleteRoom(id);
-            reload();
-        } catch (e) {
-            setError((e as Error).message);
-        } finally {
-            setBusy(false);
-        }
-    };
-    const me = currentProfile();
+
     return (
         <div className="collab-section">
-            <div className="collab-row">
-                <input
-                    className="collab-input is-grow"
-                    placeholder={t('协作名称')}
-                    value={name}
-                    onChange={e => setName(e.target.value)}
-                />
-                <button type="button" className="collab-btn is-primary" disabled={busy} onClick={() => void create()}>
-                    {t('用当前作品开启协作')}
-                </button>
-            </div>
-            <div className="collab-list">
-                {rooms === null ? <div className="collab-empty">{t('正在读取…')}</div> : null}
-                {rooms?.length === 0 ? <div className="collab-empty">{t('暂无协作')}</div> : null}
-                {rooms?.map(room => (
-                    <div className="collab-item" key={room.id}>
-                        <span className="collab-item-name">{room.name}</span>
-                        <span className="collab-item-meta">
-                            {room.owner === me?.uid ? t('我创建的') : t('被邀请')}
-                            {room.initialized ? '' : ` · ${t('未开始')}`}
-                        </span>
-                        <button type="button" className="collab-btn" disabled={busy} onClick={() => void join(room.id)}>
-                            {t('进入')}
-                        </button>
-                        {room.owner === me?.uid ? (
-                            <button type="button" className="collab-btn is-danger" disabled={busy} onClick={() => void close(room.id)}>
-                                {t('关闭协作')}
-                            </button>
-                        ) : null}
-                    </div>
-                ))}
-            </div>
-            <p className="collab-hint">{t('进入协作将用协作中的作品替换编辑器中的当前作品。')}</p>
+            <button
+                type="button"
+                className="collab-btn is-primary collab-start-btn"
+                disabled={busy}
+                onClick={() => void start()}
+            >
+                {busy ? t('正在开启…') : t('开启协作')}
+            </button>
+            <p className="collab-beta-note">
+                {t('当前为测试阶段，协作服务可能不稳定，请妥善保留本地副本。')}
+            </p>
             {error ? <p className="collab-error">{error}</p> : null}
+            {limitHit && desktopAuth ? (
+                <button
+                    type="button"
+                    className="collab-btn"
+                    onClick={() => void desktopAuth.openSignIn()}
+                >
+                    {t('前往项目列表管理旧协作')}
+                </button>
+            ) : null}
         </div>
     );
 };
@@ -417,26 +487,46 @@ const Manage: React.FC<{roomId: string}> = ({roomId}) => {
     const groupName = (id: string | null): string =>
         id ? info.groups.find(g => g.id === id)?.name ?? id : t('所有者');
     const myGroup = info.members.find(m => m.uid === me?.uid)?.group ?? null;
+    const desktopAuth = clientBridge()?.desktopCollabAuth ?? null;
     const closeCollaboration = async (): Promise<void> => {
-        if (closing || !confirmCloseCollaboration()) {
+        if (closing || !confirmCloseCollaboration(Boolean(desktopAuth?.syncLocalNow))) {
             return;
         }
         setError(null);
         setClosing(true);
         try {
+            await flushCollab().catch(() => undefined);
             try {
                 await prepareCollabOffline();
             } catch (error) {
                 if (!window.confirm(t('部分场景素材无法下载到本地：{message}。关闭后这些素材可能无法恢复。仍要从云端删除协作作品吗？', {
-                    message: (error as Error).message
+                    message: errorMessage(error)
                 }))) {
+                    return;
+                }
+            }
+            if (desktopAuth?.syncLocalNow) {
+                try {
+                    await desktopAuth.syncLocalNow();
+                } catch (saveErr) {
+                    if ((saveErr as {handled?: boolean} | null)?.handled) {
+                        return;
+                    }
+                    setError(t('未能将云端作品保存到本地，已取消关闭协作：{message}', {message: errorMessage(saveErr)}));
                     return;
                 }
             }
             await api.deleteRoom(roomId);
             leaveRoom();
+            await desktopAuth?.onRoomClosed?.(roomId);
+            toast.info(
+                desktopAuth?.syncLocalNow
+                    ? t('已将云端作品保存到本地并关闭协作')
+                    : t('已关闭协作并移除云端数据'),
+                {life: 3500}
+            );
         } catch (e) {
-            setError((e as Error).message);
+            setError(errorMessage(e));
         } finally {
             setClosing(false);
         }
@@ -554,21 +644,35 @@ const Manage: React.FC<{roomId: string}> = ({roomId}) => {
             ) : null}
             {tab === 'invites' ? (
                 <div className="collab-list">
-                    {invites.map(inv => (
-                        <div className="collab-item" key={inv.token}>
-                            <span className="collab-item-name">{groupName(inv.group)}</span>
-                            <button
-                                type="button"
-                                className="collab-btn"
-                                onClick={() => void navigator.clipboard?.writeText(inviteLink(inv.token))}
-                            >{t('复制链接')}</button>
-                            <button
-                                type="button"
-                                className="collab-btn is-danger"
-                                onClick={() => void act(() => api.revokeInvite(roomId, inv.token))}
-                            >{t('作废')}</button>
-                        </div>
-                    ))}
+                    {invites.map(inv => {
+                        const share = formatInviteShare(inv.token, {
+                            currentHref: location.href,
+                            inviteBase: collabInviteBase(),
+                            queryCollab: new URLSearchParams(location.search).get('collab')
+                        });
+                        return (
+                            <div className="collab-item" key={inv.token}>
+                                <span className="collab-item-name">{groupName(inv.group)}</span>
+                                {share.url ? (
+                                    <button
+                                        type="button"
+                                        className="collab-btn"
+                                        onClick={() => void copyText(share.url!, t('已复制邀请链接'))}
+                                    >{t('复制链接')}</button>
+                                ) : null}
+                                <button
+                                    type="button"
+                                    className="collab-btn"
+                                    onClick={() => void copyText(share.code, t('已复制邀请码'))}
+                                >{t('复制邀请码')}</button>
+                                <button
+                                    type="button"
+                                    className="collab-btn is-danger"
+                                    onClick={() => void act(() => api.revokeInvite(roomId, inv.token))}
+                                >{t('作废')}</button>
+                            </div>
+                        );
+                    })}
                     <div className="collab-row">
                         {info.groups.map(g => (
                             <button
@@ -579,11 +683,12 @@ const Manage: React.FC<{roomId: string}> = ({roomId}) => {
                             >{t('生成「{name}」邀请链接', {name: g.name})}</button>
                         ))}
                     </div>
+                    <p className="collab-hint">{t('协作者可在项目列表点击「加入协作」粘贴链接，或复制链接后切回项目列表自动加入。')}</p>
                 </div>
             ) : null}
             {info.isOwner ? (
                 <button type="button" className="collab-btn is-danger" disabled={closing} onClick={() => void closeCollaboration()}>
-                    {t('关闭协作并移除云端作品')}
+                    {closing ? t('正在拉取到本地并关闭…') : t('关闭协作并移除云端作品')}
                 </button>
             ) : null}
             {error ? <p className="collab-error">{error}</p> : null}
@@ -593,10 +698,12 @@ const Manage: React.FC<{roomId: string}> = ({roomId}) => {
 
 const CollabPanel: React.FC = () => {
     const state = useSyncExternalStore(onCollabState, getCollabState);
+    useSyncExternalStore(onAuthChanged, authRevision);
     const [, force] = useState(0);
     const [exitError, setExitError] = useState<string | null>(null);
     const me = currentProfile();
     const host = clientBridge()?.collaboration ?? null;
+    const desktopAuth = clientBridge()?.desktopCollabAuth ?? null;
     const exit = async (signOutAfter: boolean): Promise<void> => {
         setExitError(null);
         try {
@@ -607,7 +714,7 @@ const CollabPanel: React.FC = () => {
                 force(n => n + 1);
             }
         } catch (error) {
-            setExitError(t('离开前无法保存协作素材：{message}', {message: (error as Error).message}));
+            setExitError(t('离开前无法保存协作素材：{message}', {message: errorMessage(error)}));
         }
     };
     return (
@@ -619,8 +726,8 @@ const CollabPanel: React.FC = () => {
                 {me ? (
                     <span className="collab-me">
                         {me.name}
-                        {/* 宿主管账号时退出登录在宿主里做 */}
-                        {host ? null : (
+                        {/* 宿主或桌面项目管理器管账号时，退出登录在宿主/项目管理器里做 */}
+                        {host || desktopAuth ? null : (
                             <button type="button" className="collab-link" onClick={() => void exit(true)}>{t('退出登录')}</button>
                         )}
                     </span>
@@ -628,8 +735,17 @@ const CollabPanel: React.FC = () => {
             </header>
             {state.fatal ? (
                 <div className="collab-banner is-error">
-                    {t(FATAL_TEXT[fatalMessageKey(state.fatal.code)])}
-                    <button type="button" className="collab-btn" onClick={() => location.reload()}>{t('重新加载')}</button>
+                    {state.fatal.code === CLOSE_UNAUTHORIZED && state.fatal.reason === 'collaboration closed' ? (
+                        <>
+                            <span>{t('该协作作品已被所有者关闭并从云端删除')}</span>
+                            <button type="button" className="collab-btn" onClick={() => leaveRoom()}>{t('离开协作')}</button>
+                        </>
+                    ) : (
+                        <>
+                            <span>{t(FATAL_TEXT[fatalMessageKey(state.fatal.code)])}</span>
+                            <button type="button" className="collab-btn" onClick={() => location.reload()}>{t('重新加载')}</button>
+                        </>
+                    )}
                 </div>
             ) : null}
             {exitError ? <div className="collab-banner is-error">{exitError}</div> : null}
@@ -639,9 +755,9 @@ const CollabPanel: React.FC = () => {
                 ) : host ? (
                     <HostEntry host={host} onOpen={() => force(n => n + 1)} />
                 ) : !signedIn() ? (
-                    <SignIn onDone={() => force(n => n + 1)} />
+                    desktopAuth ? <DesktopSignInPrompt auth={desktopAuth} /> : <SignIn onDone={() => force(n => n + 1)} />
                 ) : (
-                    <Rooms onOpen={() => force(n => n + 1)} />
+                    <StartCollab desktopAuth={desktopAuth} onOpen={() => force(n => n + 1)} />
                 )}
             </div>
             {signedIn() && state.room ? (

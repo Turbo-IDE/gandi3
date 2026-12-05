@@ -181,6 +181,10 @@ button:focus-visible, input:focus-visible, select:focus-visible {
     padding: 0;
     list-style: none;
 }
+.hero-actions.has-collab {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    width: min(760px, 100%);
+}
 .hero-actions button {
     display: flex;
     flex-direction: column;
@@ -457,10 +461,16 @@ button:focus-visible, input:focus-visible, select:focus-visible {
     color: rgb(255 255 255 / 40%);
     user-select: none;
 }
-.tag {
+.proj-tags {
     position: absolute;
     left: 7px;
     bottom: 7px;
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    pointer-events: none;
+}
+.tag {
     padding: 0 7px;
     font-size: 11px;
     font-style: normal;
@@ -471,7 +481,10 @@ button:focus-visible, input:focus-visible, select:focus-visible {
     backdrop-filter: blur(8px);
 }
 .tag.is-live { background: color-mix(in srgb, var(--g-success) 85%, transparent); }
-.tag.is-missing { background: color-mix(in srgb, var(--g-danger) 85%, transparent); }
+.tag.is-collab { background: color-mix(in srgb, var(--g-accent) 88%, transparent); }
+.tag.is-missing,
+.tag.is-deleted { background: color-mix(in srgb, var(--g-danger) 85%, transparent); }
+.proj-text .proj-deleted-hint { color: var(--g-danger); }
 
 .proj-text { display: flex; flex-direction: column; min-width: 0; padding: 9px 2px 0; }
 .proj-text b {
@@ -754,4 +767,205 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 @keyframes update-slide {
     from { transform: translateX(-100%); }
     to { transform: translateX(340%); }
+}
+
+
+/* ---------- 左上角协作账号入口（与右上角窗口按钮对称） ---------- */
+.launcher-account {
+    position: fixed;
+    top: 8px;
+    left: 16px;
+    z-index: 35;
+    user-select: none;
+}
+.account-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 30px;
+    max-width: 220px;
+    padding: 0 11px 0 9px;
+    font-size: 12.5px;
+    color: var(--g-text-mid);
+    background: var(--g-fill);
+    border: 0;
+    box-shadow: inset 0 0 0 1px var(--g-line);
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 120ms, color 120ms, box-shadow 120ms;
+}
+.account-pill:hover,
+.launcher-account.is-open .account-pill {
+    color: var(--g-text);
+    background: var(--g-fill-hover);
+    box-shadow: inset 0 0 0 1px var(--g-line-strong);
+}
+.account-pill.is-signed {
+    padding-left: 5px;
+}
+.account-icon {
+    flex: none;
+    color: var(--g-text-dim);
+}
+.account-avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 20px;
+    height: 20px;
+    overflow: hidden;
+    font-size: 11px;
+    font-weight: 600;
+    color: #fff;
+    border-radius: 50%;
+}
+.account-avatar img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.account-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.account-caret {
+    flex: none;
+    color: var(--g-text-dim);
+    transition: transform 140ms var(--ease);
+}
+.launcher-account.is-open .account-caret {
+    transform: rotate(180deg);
+}
+.account-waiting {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 30px;
+    padding: 0 10px 0 12px;
+    font-size: 12.5px;
+    color: var(--g-text-mid);
+    background: var(--g-fill);
+    box-shadow: inset 0 0 0 1px var(--g-line);
+    border-radius: 999px;
+}
+.account-wait-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--g-accent);
+    animation: account-pulse 1.2s ease-in-out infinite;
+}
+@keyframes account-pulse {
+    0%, 100% { opacity: 0.35; }
+    50% { opacity: 1; }
+}
+.account-cancel {
+    padding: 2px 6px;
+    font-size: 12px;
+    color: var(--g-text-dim);
+    background: transparent;
+    border: 0;
+    border-radius: 4px;
+    cursor: pointer;
+}
+.account-cancel:hover {
+    color: var(--g-text);
+    background: var(--g-fill-hover);
+}
+.account-menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    min-width: 220px;
+    padding: 6px;
+    background: var(--g-panel);
+    border: 1px solid var(--g-line-strong);
+    border-radius: 10px;
+    box-shadow: 0 12px 28px -8px var(--g-shadow);
+}
+.account-menu-head {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 6px 8px 8px;
+    margin-bottom: 4px;
+    border-bottom: 1px solid var(--g-line);
+}
+.account-menu-head b {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--g-text);
+}
+.account-menu-head small {
+    font-size: 11.5px;
+    color: var(--g-text-dim);
+}
+.account-menu-item {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: 30px;
+    padding: 0 8px;
+    font-size: 12.5px;
+    text-align: left;
+    background: transparent;
+    border: 0;
+    border-radius: 6px;
+    cursor: pointer;
+}
+.account-menu-item:hover {
+    background: var(--g-fill-hover);
+}
+.account-menu-item.is-danger {
+    color: var(--g-danger);
+}
+
+
+/* ---------- 协作邀请弹窗卡片 ---------- */
+.collab-modal-desc {
+    margin: -4px 0 0;
+    font-size: 13px;
+    color: var(--g-text-mid);
+}
+.collab-invite-card {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 12px 14px;
+    background: var(--g-fill);
+    border: 1px solid var(--g-line);
+    border-radius: 8px;
+}
+.collab-invite-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+.collab-invite-title b {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--g-text);
+}
+.collab-invite-badge {
+    flex: none;
+    padding: 1px 7px;
+    font-size: 11px;
+    color: var(--g-accent);
+    background: color-mix(in srgb, var(--g-accent) 16%, transparent);
+    border-radius: 999px;
+}
+.collab-invite-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--g-text-dim);
 }

@@ -332,6 +332,34 @@ export interface HostDesktopCliShimStatus {
     nodeAvailable: boolean;
 }
 
+export interface HostDesktopCollabLaunch {
+    roomId: string;
+    role: 'owner' | 'collaborator';
+    roomName?: string;
+    autoClose?: boolean;
+}
+
+export interface HostDesktopCollabAuth {
+    /** 打开项目管理器进行登录（桌面端账号登录统一收口在项目列表）。 */
+    openSignIn: () => Promise<void> | void;
+    /** 当编辑器检测到令牌过期（401）时通知宿主清理共享登录态。 */
+    clearSession?: () => Promise<void> | void;
+    /** 读取并消费当前窗口启动时附带的协作房间信息（重新打开协作作品时立刻拉取云端最新内容）。 */
+    consumeLaunchRoom?: () => HostDesktopCollabLaunch | null;
+    /** 订阅宿主随后切入的协作房间（例如在同一窗口加载已绑定协作的本地 .sb3）。 */
+    onLaunchRoom?: (handler: (launch: HostDesktopCollabLaunch) => void) => () => void;
+    /** 开启协作前确保当前作品已绑定并保存到一个本地 .sb3 文件。 */
+    ensureLocalFile?: (title: string) => Promise<void>;
+    /** 开启协作后将本地 .sb3 与云端协作房间绑定。 */
+    onRoomBound?: (info: {roomId: string; role: 'owner' | 'collaborator'; roomName: string}) => Promise<void> | void;
+    /** 将当前编辑器中的云端最新内容立即同步写回本地 .sb3 文件。 */
+    syncLocalNow?: () => Promise<void>;
+    /** 所有者关闭协作并删除云端数据后解除本地项目的协作绑定。 */
+    onRoomClosed?: (roomId: string) => Promise<void> | void;
+    /** 检测到协作作品已被所有者关闭或删除时，在项目列表中标记为已删除。 */
+    onRoomDeleted?: (roomId: string) => Promise<void> | void;
+}
+
 export interface HostDesktopCli {
     /** 桌面版内置 CLI，不需要用户手动 npm install -g。 */
     bundled: boolean;
@@ -418,6 +446,10 @@ export interface GandiClientBridge {
     extensionServiceURLs?: string[];
     extensionMarketplace?: {lookup: string; page?: string};
     extensionDocsURL?: string;
+    /** 宿主提供的协作服务地址（优先级高于 VITE_COLLAB_URL，低于地址栏 ?collab= 与用户自定义）。 */
+    collabUrl?: string;
+    /** 宿主提供的协作邀请链接前缀（桌面端复制邀请链接时拼在该地址后）。 */
+    collabInviteBase?: string;
     preparePublishDialog?: (data: {title: string}) => Promise<void>;
     openPublishDialog?: (data: {title: string; sb3: ArrayBuffer; cover: string | null}) => Promise<{opened: boolean}>;
     /*
@@ -516,6 +548,8 @@ export interface GandiClientBridge {
     openExternal?: (url: string) => Promise<void> | void;
     // 桌面宿主内置 CLI 集成（检测 gandi up 主动弹窗、免安装使用 CLI）。
     desktopCli?: HostDesktopCli;
+    // 桌面宿主统一管理的协作账号会话（登录在项目管理器中完成，编辑器窗口自动共享）。
+    desktopCollabAuth?: HostDesktopCollabAuth;
     // 桌面版自动更新（检查、下载、安装）。不给就没有更新相关的界面。
     desktopUpdate?: HostDesktopUpdate;
     // 桌面宿主原生独立子窗口（把悬浮窗拖出主窗口成为真正的系统窗口，拖回自动合并）。

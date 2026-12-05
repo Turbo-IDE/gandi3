@@ -4,7 +4,35 @@ import {listen} from '@tauri-apps/api/event';
 import {getCurrentWindow} from '@tauri-apps/api/window';
 import {open as openDialog} from '@tauri-apps/plugin-dialog';
 import BrandLogo, {BrandVersion} from '@/ui/BrandLogo';
+import {
+    ApiError,
+    collabBase,
+    collabConfigured,
+    desktopCollabApi,
+    errorMessage,
+    type InvitePreview,
+    type Profile
+} from '@/collab/client/api';
+import {extractInviteLinkToken} from '@/collab/client/invite';
+import LauncherAccount from './LauncherAccount';
+import {ClipboardInviteModal, JoinCollabModal} from './LauncherCollab';
 import LauncherUpdate from './LauncherUpdate';
+
+interface ProjectCollabInfo {
+    roomId: string;
+    serverUrl: string;
+    role: 'owner' | 'collaborator';
+    accountUid?: string | null;
+    ownerName?: string | null;
+    roomName?: string | null;
+    deleted: boolean;
+}
+
+interface DesktopCollabSession {
+    serverUrl: string;
+    token: string;
+    profile: Profile;
+}
 
 interface ProjectItem {
     path: string;
@@ -18,6 +46,7 @@ interface ProjectItem {
     isOpen: boolean;
     source: string;
     coverDataUrl: string | null;
+    collab?: ProjectCollabInfo | null;
 }
 
 interface FolderInfo {
@@ -40,7 +69,7 @@ interface CliShimStatus {
     nodeAvailable: boolean;
 }
 
-type FilterMode = 'all' | 'recent' | 'pinned' | `folder:${string}`;
+type FilterMode = 'all' | 'recent' | 'pinned' | 'collab' | `folder:${string}`;
 type SortMode = 'smart' | 'modified' | 'name';
 
 /**
@@ -52,7 +81,7 @@ const DRAG_H = 46;
 const NON_DRAG_SELECTOR = [
     'button', 'input', 'textarea', 'select', 'option', 'a', 'label',
     '[role="button"]', '[role="menuitem"]', '[role="menu"]',
-    '.win-chrome'
+    '.win-chrome', '.launcher-account'
 ].join(', ');
 
 const formatSize = (bytes: number): string => {
@@ -125,6 +154,14 @@ const Icon = {
         <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
             <path d="M17 9.5V7.9a1.8 1.8 0 0 0-1.8-1.8H9.8L8 4.2H4.8A1.8 1.8 0 0 0 3 6v8.2A1.8 1.8 0 0 0 4.8 16h5.7" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
             <path d="M15 12v5M12.5 14.5h5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+        </svg>
+    ),
+    collab: (
+        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <circle cx="7.5" cy="7" r="2.7" stroke="currentColor" strokeWidth="1.5" />
+            <path d="M2.8 15.2c.6-2.5 2.4-3.9 4.7-3.9s4.1 1.4 4.7 3.9" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+            <circle cx="13.8" cy="7.6" r="2.1" stroke="currentColor" strokeWidth="1.4" />
+            <path d="M13.5 11.7c1.8.2 3.2 1.3 3.7 3.3" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
         </svg>
     ),
     search: (
@@ -266,8 +303,23 @@ const LauncherApp: React.FC = () => {
     const [renameInput, setRenameInput] = useState('');
     const [renameError, setRenameError] = useState('');
 
+    const collabEnabled = collabConfigured() || import.meta.env.DEV;
+    const collabServerUrl = collabBase();
+    const [collabSession, setCollabSession] = useState<DesktopCollabSession | null>(null);
+    const [joinModalOpen, setJoinModalOpen] = useState(false);
+    const [joiningCollab, setJoiningCollab] = useState(false);
+    const [clipboardInvite, setClipboardInvite] = useState<{token: string; preview: InvitePreview} | null>(null);
+    const [ownedCollabUsage, setOwnedCollabUsage] = useState<{count: number; limit: number} | null>(null);
+
     const searchRef = useRef<HTMLInputElement>(null);
     const appWindow = useMemo(() => getCurrentWindow(), []);
+    const dismissedClipboardTokens = useRef(new Set<string>());
+    const lastClipCheckAt = useRef(0);
+    const lastCloudSyncAt = useRef(0);
+    const collabSessionRef = useRef<DesktopCollabSession | null>(null);
+    collabSessionRef.current = collabSession;
+    const modalOpenRef = useRef(false);
+    modalOpenRef.current = Boolean(newModalOpen || renameTarget || joinModalOpen || clipboardInvite);
 
     const showNotice = useCallback((msg: string) => {
         setNotice(msg);
@@ -288,6 +340,62 @@ const LauncherApp: React.FC = () => {
         }
     }, [showNotice]);
 
+    const syncCloudRooms = useCallback(async (force = false) => {
+        if (!collabEnabled) return;
+        const sess = collabSessionRef.current;
+        if (!sess?.token || !sess.profile?.uid) return;
+        const now = Date.now();
+        if (!force && now - lastCloudSyncAt.current < 5000) return;
+        lastCloudSyncAt.current = now;
+        try {
+            const res = await desktopCollabApi.rooms(collabServerUrl, sess.token);
+            const activeRooms = res.rooms.map(r => ({
+                id: r.id,
+                name: r.name,
+                owner: r.owner
+            }));
+            const ownedCount = res.rooms.filter(r => r.owner === sess.profile.uid).length;
+            setOwnedCollabUsage({count: ownedCount, limit: res.limits?.ownedRooms ?? 10});
+            const changed = await invoke<boolean>('projects_sync_collab_rooms', {
+                serverUrl: collabServerUrl,
+                accountUid: sess.profile.uid,
+                activeRooms
+            });
+            if (changed) {
+                await refresh();
+            }
+        } catch (err) {
+            if (err instanceof ApiError && err.status === 401) {
+                await invoke('collab_auth_clear').catch(() => undefined);
+                setCollabSession(null);
+            }
+        }
+    }, [collabEnabled, collabServerUrl, refresh]);
+
+    const checkClipboardInvite = useCallback(async () => {
+        if (!collabEnabled || modalOpenRef.current) return;
+        const now = Date.now();
+        if (now - lastClipCheckAt.current < 600) return;
+        lastClipCheckAt.current = now;
+        try {
+            const clip = await invoke<string | null>('read_clipboard_text');
+            const token = extractInviteLinkToken(clip ?? '');
+            if (!token || dismissedClipboardTokens.current.has(token)) return;
+            const sess = collabSessionRef.current;
+            const preview = await desktopCollabApi.previewInvite(collabServerUrl, token, sess?.token ?? null);
+            // 自己已是成员（包括刚复制自己房间邀请链接的所有者）不重复打扰弹窗
+            if (preview.alreadyMember) {
+                dismissedClipboardTokens.current.add(token);
+                return;
+            }
+            if (!modalOpenRef.current) {
+                setClipboardInvite({token, preview});
+            }
+        } catch {
+            // 剪贴板非有效协作链接或网络暂不可达时静默忽略
+        }
+    }, [collabEnabled, collabServerUrl]);
+
     useEffect(() => {
         void refresh();
         void invoke<CliShimStatus>('cli_shim_status').then(setCliShim).catch(() => undefined);
@@ -298,6 +406,52 @@ const LauncherApp: React.FC = () => {
             void unlistenPromise.then(fn => fn()).catch(() => undefined);
         };
     }, [refresh]);
+
+    // 同步项目管理器账号状态并拉取云端协作房间列表
+    useEffect(() => {
+        if (!collabEnabled) return undefined;
+        let alive = true;
+        void invoke<DesktopCollabSession | null>('collab_auth_get', {serverUrl: collabServerUrl}).then(saved => {
+            if (!alive) return;
+            setCollabSession(saved);
+            collabSessionRef.current = saved;
+            if (saved) {
+                void syncCloudRooms(true);
+            }
+        }).catch(() => undefined);
+        const unlistenPromise = listen<DesktopCollabSession | null>('gandi://collab-auth-changed', event => {
+            const next = event.payload ?? null;
+            const matched = next && next.serverUrl.replace(/\/+$/, '') === collabServerUrl ? next : null;
+            setCollabSession(matched);
+            collabSessionRef.current = matched;
+            if (matched) {
+                void syncCloudRooms(true);
+            } else {
+                setOwnedCollabUsage(null);
+            }
+        });
+        return () => {
+            alive = false;
+            void unlistenPromise.then(fn => fn()).catch(() => undefined);
+        };
+    }, [collabEnabled, collabServerUrl, syncCloudRooms]);
+
+    // 重新激活项目列表窗口时：读取剪贴板自动识别协作链接，并静默同步云端协作状态
+    useEffect(() => {
+        if (!collabEnabled) return undefined;
+        const onActivated = (): void => {
+            void checkClipboardInvite();
+            void syncCloudRooms(false);
+        };
+        const unfocusPromise = appWindow.onFocusChanged(({payload: focused}) => {
+            if (focused) onActivated();
+        });
+        window.addEventListener('focus', onActivated);
+        return () => {
+            window.removeEventListener('focus', onActivated);
+            void unfocusPromise.then(fn => fn()).catch(() => undefined);
+        };
+    }, [appWindow, checkClipboardInvite, collabEnabled, syncCloudRooms]);
 
     // 顶上一条看不见的拖动区：弹窗遮罩之上也能拖、双击最大化。
     useEffect(() => {
@@ -339,6 +493,11 @@ const LauncherApp: React.FC = () => {
                 setMenuPath(null);
                 setNewModalOpen(false);
                 setRenameTarget(null);
+                setJoinModalOpen(false);
+                setClipboardInvite(curr => {
+                    if (curr) dismissedClipboardTokens.current.add(curr.token);
+                    return null;
+                });
             }
         };
         const onCloseMenu = (e: MouseEvent): void => {
@@ -370,20 +529,122 @@ const LauncherApp: React.FC = () => {
         } catch { /* ignore */ }
     };
 
-    const openEditor = async (path: string | null, failMsg: string): Promise<void> => {
+    const openEditor = async (
+        path: string | null,
+        failMsg: string,
+        extra?: {
+            newTitle?: string | null;
+            targetSavePath?: string | null;
+            collabRoomId?: string | null;
+            collabRole?: string | null;
+            collabRoomName?: string | null;
+            collabAutoClose?: boolean | null;
+        }
+    ): Promise<void> => {
         try {
-            await invoke('open_editor_window', {path, newTitle: null, targetSavePath: null});
+            await invoke('open_editor_window', {
+                path,
+                newTitle: extra?.newTitle ?? null,
+                targetSavePath: extra?.targetSavePath ?? null,
+                collabRoomId: extra?.collabRoomId ?? null,
+                collabRole: extra?.collabRole ?? null,
+                collabRoomName: extra?.collabRoomName ?? null,
+                collabAutoClose: extra?.collabAutoClose ?? null
+            });
         } catch (err) {
             showNotice(`${failMsg}：${String(err)}`);
         }
     };
 
     const openProject = (item: ProjectItem): void => {
+        if (item.collab?.deleted) {
+            if (window.confirm(`协作作品「${item.name}」已被所有者关闭或删除，是否从列表中删除？`)) {
+                void invoke('projects_remove_from_list', {path: item.path}).then(
+                    () => showNotice('已从列表中删除'),
+                    err => showNotice(`删除失败：${String(err)}`)
+                );
+            }
+            return;
+        }
+        if (item.collab) {
+            void openEditor(item.exists ? item.path : null, '打开协作作品失败', {
+                targetSavePath: item.exists ? null : item.path,
+                newTitle: item.exists ? null : item.name,
+                collabRoomId: item.collab.roomId,
+                collabRole: item.collab.role,
+                collabRoomName: item.collab.roomName || item.name
+            });
+            return;
+        }
         if (!item.exists) {
             showNotice('原 .sb3 文件不存在或已被移动');
             return;
         }
         void openEditor(item.path, '打开失败');
+    };
+
+    const closeOwnerCollab = (item: ProjectItem): void => {
+        if (!item.collab || item.collab.role !== 'owner' || item.collab.deleted) return;
+        const ok = window.confirm(
+            `关闭「${item.name}」的协作将先拉取云端最新作品保存到本地，随后删除云端协作数据以释放空间。是否继续？`
+        );
+        if (!ok) return;
+        void openEditor(item.exists ? item.path : null, '打开协作作品失败', {
+            targetSavePath: item.exists ? null : item.path,
+            newTitle: item.exists ? null : item.name,
+            collabRoomId: item.collab.roomId,
+            collabRole: item.collab.role,
+            collabRoomName: item.collab.roomName || item.name,
+            collabAutoClose: true
+        });
+    };
+
+    const joinByInviteToken = async (token: string, preview: InvitePreview | null): Promise<void> => {
+        const sess = collabSessionRef.current;
+        if (!sess?.token || !sess.profile?.uid) {
+            throw new Error('请先在左上角登录账号');
+        }
+        setJoiningCollab(true);
+        try {
+            const roomId = await desktopCollabApi.acceptInvite(collabServerUrl, token, sess.token);
+            let roomName = preview?.roomName || '未命名协作';
+            let role: 'owner' | 'collaborator' = preview?.isOwner ? 'owner' : 'collaborator';
+            let ownerName = preview?.ownerName ?? null;
+            try {
+                const detail = await desktopCollabApi.room(collabServerUrl, roomId, sess.token);
+                roomName = detail.room.name || roomName;
+                role = detail.isOwner ? 'owner' : 'collaborator';
+                const ownerMember = detail.members.find(m => m.owner);
+                if (ownerMember?.name) ownerName = ownerMember.name;
+            } catch {
+                // 使用 preview 信息兜底
+            }
+            const localPath = await invoke<string>('projects_register_collab_room', {
+                roomId,
+                serverUrl: collabServerUrl,
+                role,
+                accountUid: sess.profile.uid,
+                roomName,
+                ownerName
+            });
+            dismissedClipboardTokens.current.add(token);
+            setJoinModalOpen(false);
+            setClipboardInvite(null);
+            const refreshed = await invoke<ProjectListResponse>('projects_list').catch(() => null);
+            const matched = refreshed?.projects.find(p => p.collab?.roomId === roomId);
+            if (refreshed) setData(refreshed);
+            await openEditor(matched?.exists ? localPath : null, '打开协作作品失败', {
+                targetSavePath: matched?.exists ? null : localPath,
+                newTitle: matched?.exists ? null : roomName,
+                collabRoomId: roomId,
+                collabRole: role,
+                collabRoomName: roomName
+            });
+            showNotice(`已加入协作：${roomName}`);
+            void syncCloudRooms(true);
+        } finally {
+            setJoiningCollab(false);
+        }
     };
 
     const pickAndOpenLocalFile = async (): Promise<void> => {
@@ -496,7 +757,8 @@ const LauncherApp: React.FC = () => {
     const counts = useMemo(() => ({
         all: data.projects.length,
         recent: data.projects.filter(p => p.lastOpened > 0).length,
-        pinned: data.projects.filter(p => p.pinned).length
+        pinned: data.projects.filter(p => p.pinned).length,
+        collab: data.projects.filter(p => Boolean(p.collab)).length
     }), [data.projects]);
 
     const visibleProjects = useMemo(() => {
@@ -504,6 +766,7 @@ const LauncherApp: React.FC = () => {
         const list = data.projects.filter(item => {
             if (filter === 'recent' && item.lastOpened <= 0) return false;
             if (filter === 'pinned' && !item.pinned) return false;
+            if (filter === 'collab' && !item.collab) return false;
             if (filter.startsWith('folder:')) {
                 const folderPrefix = filter.slice('folder:'.length).replace(/[/\\]+$/, '').toLowerCase();
                 if (!item.path.toLowerCase().startsWith(folderPrefix)) return false;
@@ -525,6 +788,9 @@ const LauncherApp: React.FC = () => {
     return (
         <div className="launcher">
             <div className="launcher-backdrop" aria-hidden="true" />
+
+            {/* 左上角账号登录入口，登录后自动同步给所有打开的编辑器窗口。 */}
+            <LauncherAccount onNotice={showNotice} />
 
             {/* 没有标题栏：只有三个窗口按钮浮在右上角，永远在弹窗遮罩之上。 */}
             <div className="win-chrome" role="group" aria-label="窗口控制">
@@ -571,7 +837,7 @@ const LauncherApp: React.FC = () => {
                                 ? '继续上次的作品，或者开始一个新的创作。'
                                 : '新建一个作品，或者打开电脑上已有的 .sb3 文件。'}
                         </p>
-                        <ul className="hero-actions">
+                        <ul className={`hero-actions${collabEnabled ? ' has-collab' : ''}`}>
                             <li>
                                 <button type="button" className="is-main" onClick={openNewModal}>
                                     {Icon.plus}
@@ -593,6 +859,15 @@ const LauncherApp: React.FC = () => {
                                     <span>自动找出里面的作品</span>
                                 </button>
                             </li>
+                            {collabEnabled ? (
+                                <li>
+                                    <button type="button" onClick={() => setJoinModalOpen(true)}>
+                                        {Icon.collab}
+                                        <b>加入协作</b>
+                                        <span>输入链接加入协作</span>
+                                    </button>
+                                </li>
+                            ) : null}
                         </ul>
                     </header>
 
@@ -602,13 +877,17 @@ const LauncherApp: React.FC = () => {
                                 {([
                                     ['all', '全部', counts.all],
                                     ['recent', '最近打开', counts.recent],
-                                    ['pinned', '已置顶', counts.pinned]
+                                    ['pinned', '已置顶', counts.pinned],
+                                    ...(collabEnabled || counts.collab > 0 ? [['collab', '协作', counts.collab] as const] : [])
                                 ] as const).map(([key, label, n]) => (
                                     <button
                                         key={key}
                                         type="button"
                                         role="tab"
                                         aria-selected={filter === key}
+                                        title={key === 'collab' && ownedCollabUsage
+                                            ? `我已开启 ${ownedCollabUsage.count}/${ownedCollabUsage.limit} 个协作`
+                                            : undefined}
                                         className={`chip${filter === key ? ' is-on' : ''}`}
                                         onClick={() => setFilter(key)}
                                     >
@@ -647,7 +926,16 @@ const LauncherApp: React.FC = () => {
                                     <kbd>Ctrl K</kbd>
                                 </label>
                                 <SortDropdown value={sort} onChange={setSort} />
-                                <button type="button" className="icon-btn" title="重新扫描" aria-label="重新扫描" onClick={() => { void refresh(); }}>
+                                <button
+                                    type="button"
+                                    className="icon-btn"
+                                    title="重新扫描"
+                                    aria-label="重新扫描"
+                                    onClick={() => {
+                                        void refresh();
+                                        void syncCloudRooms(true);
+                                    }}
+                                >
                                     {Icon.refresh}
                                 </button>
                             </div>
@@ -667,27 +955,55 @@ const LauncherApp: React.FC = () => {
                             <ul className="proj-grid">
                                 {visibleProjects.map(item => {
                                     const menuOpen = menuPath === item.path;
+                                    const collab = item.collab ?? null;
+                                    const isCollabDeleted = Boolean(collab?.deleted);
+                                    const isUnavailable = isCollabDeleted || (!collab && !item.exists);
                                     return (
                                         <li
                                             key={item.path}
-                                            className={`proj${!item.exists ? ' is-missing' : ''}${menuOpen ? ' is-menu' : ''}`}
+                                            className={`proj${isUnavailable ? ' is-missing' : ''}${menuOpen ? ' is-menu' : ''}`}
                                         >
-                                            <button type="button" className="proj-open" title={item.path} onClick={() => openProject(item)}>
+                                            <button type="button" className="proj-open" title={collab ? (collab.roomName || item.name) : item.path} onClick={() => openProject(item)}>
                                                 <span className="proj-cover" style={item.coverDataUrl ? undefined : coverStyle(item.name)}>
                                                     {item.coverDataUrl
                                                         ? <img src={item.coverDataUrl} alt="" />
                                                         : <i>{item.name.slice(0, 2).toUpperCase()}</i>}
-                                                    {item.isOpen ? <em className="tag is-live">编辑中</em> : null}
-                                                    {!item.exists ? <em className="tag is-missing">文件缺失</em> : null}
+                                                    <span className="proj-tags">
+                                                        {item.isOpen ? <em className="tag is-live">编辑中</em> : null}
+                                                        {isCollabDeleted ? (
+                                                            <em className="tag is-deleted">已删除</em>
+                                                        ) : collab ? (
+                                                            <em className="tag is-collab">{collab.role === 'owner' ? '协作中' : '协作'}</em>
+                                                        ) : !item.exists ? (
+                                                            <em className="tag is-missing">文件缺失</em>
+                                                        ) : null}
+                                                    </span>
                                                 </span>
                                                 <span className="proj-text">
                                                     <b>{item.name}</b>
-                                                    <small>
-                                                        {formatTime(item.modifiedAt || item.lastOpened)}
-                                                        <span aria-hidden="true"> · </span>
-                                                        {item.exists ? formatSize(item.sizeBytes) : '不可用'}
-                                                    </small>
-                                                    <small className="proj-path">{shortenPath(item.folder)}</small>
+                                                    {isCollabDeleted ? (
+                                                        <>
+                                                            <small className="proj-deleted-hint">该协作作品已被所有者关闭或删除</small>
+                                                            <small className="proj-path">点击可从列表中删除</small>
+                                                        </>
+                                                    ) : (
+                                                        <>
+                                                            <small>
+                                                                {item.modifiedAt || item.lastOpened
+                                                                    ? formatTime(item.modifiedAt || item.lastOpened)
+                                                                    : (collab ? '云端待同步' : '未知时间')}
+                                                                <span aria-hidden="true"> · </span>
+                                                                {item.exists ? formatSize(item.sizeBytes) : (collab ? '打开时拉取最新' : '不可用')}
+                                                            </small>
+                                                            <small className="proj-path">
+                                                                {collab
+                                                                    ? (collab.role === 'owner'
+                                                                        ? (item.exists ? `云端同步 · ${shortenPath(item.folder)}` : '我开启的云端协作')
+                                                                        : (collab.ownerName ? `来自 ${collab.ownerName} 的协作` : '加入的云端协作'))
+                                                                    : shortenPath(item.folder)}
+                                                            </small>
+                                                        </>
+                                                    )}
                                                 </span>
                                             </button>
                                             <button
@@ -708,15 +1024,17 @@ const LauncherApp: React.FC = () => {
                                             >{Icon.more}</button>
                                             {menuOpen ? (
                                                 <div className="proj-menu" role="menu">
-                                                    <button
-                                                        type="button"
-                                                        role="menuitem"
-                                                        onClick={() => {
-                                                            setMenuPath(null);
-                                                            void invoke('projects_reveal_in_explorer', {path: item.path});
-                                                        }}
-                                                    >在文件管理器中显示</button>
-                                                    {item.exists ? (
+                                                    {item.exists && !isCollabDeleted ? (
+                                                        <button
+                                                            type="button"
+                                                            role="menuitem"
+                                                            onClick={() => {
+                                                                setMenuPath(null);
+                                                                void invoke('projects_reveal_in_explorer', {path: item.path});
+                                                            }}
+                                                        >在文件管理器中显示</button>
+                                                    ) : null}
+                                                    {item.exists && !collab ? (
                                                         <button
                                                             type="button"
                                                             role="menuitem"
@@ -728,15 +1046,29 @@ const LauncherApp: React.FC = () => {
                                                             }}
                                                         >重命名</button>
                                                     ) : null}
+                                                    {collab && collab.role === 'owner' && !isCollabDeleted ? (
+                                                        <button
+                                                            type="button"
+                                                            role="menuitem"
+                                                            className="is-danger"
+                                                            onClick={() => {
+                                                                setMenuPath(null);
+                                                                closeOwnerCollab(item);
+                                                            }}
+                                                        >关闭协作</button>
+                                                    ) : null}
                                                     <button
                                                         type="button"
                                                         role="menuitem"
                                                         className="is-danger"
                                                         onClick={() => {
                                                             setMenuPath(null);
-                                                            void invoke('projects_remove_from_list', {path: item.path});
+                                                            void invoke('projects_remove_from_list', {path: item.path}).then(
+                                                                () => showNotice(isCollabDeleted ? '已删除该协作作品' : '已从列表移除'),
+                                                                err => showNotice(`移除失败：${String(err)}`)
+                                                            );
                                                         }}
-                                                    >从列表移除</button>
+                                                    >{isCollabDeleted ? '从列表删除' : '从列表移除'}</button>
                                                 </div>
                                             ) : null}
                                         </li>
@@ -821,6 +1153,30 @@ const LauncherApp: React.FC = () => {
                         </div>
                     </form>
                 </div>
+            ) : null}
+
+            {joinModalOpen ? (
+                <JoinCollabModal
+                    serverUrl={collabServerUrl}
+                    sessionToken={collabSession?.token ?? null}
+                    joining={joiningCollab}
+                    onClose={() => setJoinModalOpen(false)}
+                    onJoin={joinByInviteToken}
+                />
+            ) : null}
+
+            {clipboardInvite ? (
+                <ClipboardInviteModal
+                    token={clipboardInvite.token}
+                    preview={clipboardInvite.preview}
+                    signedIn={Boolean(collabSession?.token)}
+                    joining={joiningCollab}
+                    onDismiss={() => {
+                        dismissedClipboardTokens.current.add(clipboardInvite.token);
+                        setClipboardInvite(null);
+                    }}
+                    onJoin={joinByInviteToken}
+                />
             ) : null}
         </div>
     );

@@ -18,6 +18,7 @@ import type {
     GandiClientBridge,
     HostDesktopCliConnection,
     HostDesktopCliShimStatus,
+    HostDesktopCollabLaunch,
     HostProjectLoadState,
     HostTearOffDragEnd,
     HostTearOffPlacement,
@@ -27,6 +28,7 @@ import type {
 import {askChoice} from '@/ui/askChoice';
 import {installWindowChrome, isWindowMaximized, onWindowMaximizedChanged, setWindowChromeLabels} from './windowChrome';
 import {onLocaleChanged, t} from '@/i18n';
+import {adoptSession, collabBase, currentProfile, signOut as collabSignOut} from '@/collab/client/api';
 import {abortPendingInstall, createDesktopUpdate} from './updateBridge';
 
 /*
@@ -45,11 +47,21 @@ interface WindowLaunchSpec {
     path?: string | null;
     newTitle?: string | null;
     targetSavePath?: string | null;
+    collabRoomId?: string | null;
+    collabRole?: string | null;
+    collabRoomName?: string | null;
+    collabAutoClose?: boolean | null;
 }
 
 interface DesktopCliStatusResult {
     authorized: boolean;
     capabilities: Array<'project' | 'extensions' | 'network'>;
+}
+
+interface DesktopCollabSession {
+    serverUrl: string;
+    token: string;
+    profile: {uid: string; name: string; avatar: string};
 }
 
 const isTauriRuntime = (): boolean =>
@@ -78,14 +90,26 @@ export const installHost = async (): Promise<void> => {
     const appWindow = getCurrentWindow();
     let currentFilePath: string | null = null;
     let currentLeaveDoc: LeaveGuardDocument | null = null;
+    let snapshotTaker: (() => Promise<{title: string; bytes: ArrayBuffer; cover: string | null}>) | null = null;
     let revisionCounter = 0;
     let projectReceiver: ((file: File) => Promise<void> | void) | null = null;
     const loadStateListeners = new Set<(state: HostProjectLoadState) => void>();
     const upRequestListeners = new Set<(req: {requestId: string; since?: number}) => void>();
+    const launchRoomListeners = new Set<(launch: HostDesktopCollabLaunch) => void>();
     const pendingUpRequests: Array<{requestId: string; since?: number}> = [];
     let pendingLaunchPath: string | null = null;
     let pendingNewSavePath: string | null = null;
+    let deferredCollabLaunch: HostDesktopCollabLaunch | null = null;
+    let readyCollabLaunch: HostDesktopCollabLaunch | null = null;
     let initialTitle: string | undefined;
+
+    const releaseCollabLaunch = (launch: HostDesktopCollabLaunch): void => {
+        if (launchRoomListeners.size > 0) {
+            for (const fn of [...launchRoomListeners]) fn(launch);
+        } else {
+            readyCollabLaunch = launch;
+        }
+    };
 
     const syncBoundProject = (path: string | null, title?: string | null, coverDataUrl?: string | null): void => {
         void invoke('set_window_bound_project', {
@@ -133,16 +157,39 @@ export const installHost = async (): Promise<void> => {
         }
     };
 
-    // 读取当前编辑器窗口的启动参数（从项目管理器打开已有 .sb3、新建项目，或空白编辑器）
+    // 读取当前编辑器窗口的启动参数（从项目管理器打开已有 .sb3、新建项目、协作项目，或空白编辑器）
     try {
         const spec = await invoke<WindowLaunchSpec>('get_window_launch_spec');
+        const specCollab: HostDesktopCollabLaunch | null = spec?.collabRoomId
+            ? {
+                roomId: spec.collabRoomId,
+                role: spec.collabRole === 'collaborator' ? 'collaborator' : 'owner',
+                roomName: spec.collabRoomName ?? undefined,
+                autoClose: Boolean(spec.collabAutoClose)
+            }
+            : null;
         if (spec?.path) {
             pendingLaunchPath = spec.path;
+            if (specCollab) {
+                deferredCollabLaunch = specCollab;
+            }
         } else if (spec?.targetSavePath) {
             currentFilePath = spec.targetSavePath;
-            pendingNewSavePath = spec.targetSavePath;
             if (spec.newTitle?.trim()) {
                 initialTitle = spec.newTitle.trim();
+            } else if (specCollab?.roomName?.trim()) {
+                initialTitle = specCollab.roomName.trim();
+            }
+            if (specCollab) {
+                // 首次加入协作的本地缓存文件尚不存在：不要把空作品先落盘，等拉取云端完成后再写入
+                deferredCollabLaunch = specCollab;
+            } else {
+                pendingNewSavePath = spec.targetSavePath;
+            }
+        } else if (specCollab) {
+            deferredCollabLaunch = specCollab;
+            if (specCollab.roomName?.trim()) {
+                initialTitle = specCollab.roomName.trim();
             }
         }
     } catch {
@@ -486,6 +533,7 @@ export const installHost = async (): Promise<void> => {
         },
 
         provideSnapshot(take) {
+            snapshotTaker = take;
             // 新建项目首次初始化完成后，走编辑器的正式保存流程把空白工程与首帧封面落盘到目标 .sb3，
             // 同时同步清除未保存（dirty）标记，使首次打开即为「已保存」状态。
             if (pendingNewSavePath) {
@@ -504,8 +552,17 @@ export const installHost = async (): Promise<void> => {
                         syncBoundProject(target, snap.title, snap.cover);
                     }).catch(() => undefined);
                 }, 400);
+            } else if (!pendingLaunchPath && deferredCollabLaunch) {
+                // 首次加入协作（尚无本地 .sb3）：等编辑器引擎初始化完成即刻拉取云端作品
+                const launch = deferredCollabLaunch;
+                deferredCollabLaunch = null;
+                window.setTimeout(() => {
+                    releaseCollabLaunch(launch);
+                }, 250);
             }
-            return () => undefined;
+            return () => {
+                if (snapshotTaker === take) snapshotTaker = null;
+            };
         },
 
         onProjectLoadState(handler) {
@@ -517,8 +574,16 @@ export const installHost = async (): Promise<void> => {
             projectReceiver = handler;
             if (pendingLaunchPath) {
                 const pathToOpen = pendingLaunchPath;
+                const launchAfter = deferredCollabLaunch;
                 pendingLaunchPath = null;
-                void loadLocalPath(pathToOpen, false).catch(() => undefined);
+                deferredCollabLaunch = null;
+                void loadLocalPath(pathToOpen, false)
+                    .catch(() => undefined)
+                    .finally(() => {
+                        if (launchAfter) {
+                            releaseCollabLaunch(launchAfter);
+                        }
+                    });
             }
             return () => {
                 if (projectReceiver === handler) projectReceiver = null;
@@ -637,6 +702,77 @@ export const installHost = async (): Promise<void> => {
 
         desktopUpdate: createDesktopUpdate(),
 
+        desktopCollabAuth: {
+            async openSignIn() {
+                await invoke('open_launcher_window');
+            },
+            async clearSession() {
+                await invoke('collab_auth_clear').catch(() => undefined);
+            },
+            consumeLaunchRoom() {
+                const next = readyCollabLaunch;
+                readyCollabLaunch = null;
+                return next;
+            },
+            onLaunchRoom(handler) {
+                launchRoomListeners.add(handler);
+                if (readyCollabLaunch) {
+                    const next = readyCollabLaunch;
+                    readyCollabLaunch = null;
+                    handler(next);
+                }
+                return () => { launchRoomListeners.delete(handler); };
+            },
+            async ensureLocalFile() {
+                if (currentFilePath) return;
+                if (currentLeaveDoc) {
+                    await currentLeaveDoc.save();
+                    if (!currentFilePath) {
+                        throw Object.assign(new Error(t('已取消保存')), {handled: true});
+                    }
+                    return;
+                }
+                throw new Error(t('请先将作品保存到本地后再开启协作'));
+            },
+            async onRoomBound({roomId, role, roomName}) {
+                if (!currentFilePath) return;
+                const me = currentProfile();
+                await invoke('projects_bind_collab', {
+                    path: currentFilePath,
+                    collab: {
+                        roomId,
+                        serverUrl: collabBase(),
+                        role,
+                        accountUid: me?.uid ?? null,
+                        ownerName: role === 'owner' ? (me?.name ?? null) : null,
+                        roomName,
+                        deleted: false
+                    }
+                });
+            },
+            async syncLocalNow() {
+                if (!currentFilePath) return;
+                if (currentLeaveDoc) {
+                    await currentLeaveDoc.save();
+                    return;
+                }
+                if (snapshotTaker) {
+                    const snap = await snapshotTaker();
+                    await invoke('write_file_atomic', {
+                        path: currentFilePath,
+                        bytes: Array.from(new Uint8Array(snap.bytes))
+                    });
+                    syncBoundProject(currentFilePath, snap.title, snap.cover);
+                }
+            },
+            async onRoomClosed(roomId) {
+                await invoke('projects_clear_collab', {roomId}).catch(() => undefined);
+            },
+            async onRoomDeleted(roomId) {
+                await invoke('projects_mark_collab_deleted', {roomId}).catch(() => undefined);
+            }
+        },
+
         desktopCli: {
             bundled: true,
             async connect({editorId, title, previous, prompt}) {
@@ -681,4 +817,25 @@ export const installHost = async (): Promise<void> => {
     };
 
     (window as Window & {GandiEditorHost?: GandiClientBridge}).GandiEditorHost = host;
+
+    // 同步项目管理器中已登录的协作账号，并监听跨窗口登录/退出广播
+    const expectedServer = collabBase();
+    const applySharedSession = (session: DesktopCollabSession | null): void => {
+        if (session && session.serverUrl.replace(/\/+$/, '') === expectedServer && session.token && session.profile?.uid) {
+            adoptSession({token: session.token, profile: session.profile});
+        } else {
+            collabSignOut();
+        }
+    };
+    try {
+        const initial = await invoke<DesktopCollabSession | null>('collab_auth_get', {serverUrl: expectedServer});
+        if (initial) {
+            applySharedSession(initial);
+        }
+    } catch {
+        // 忽略读取失败，编辑器可照常打开
+    }
+    void listen<DesktopCollabSession | null>('gandi://collab-auth-changed', event => {
+        applySharedSession(event.payload ?? null);
+    });
 };

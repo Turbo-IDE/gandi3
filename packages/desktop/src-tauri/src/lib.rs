@@ -1,4 +1,6 @@
 mod cli;
+mod clipboard;
+mod collab_auth;
 mod drag_ghost;
 mod projects;
 mod tearoff;
@@ -20,6 +22,10 @@ struct WindowLaunchSpec {
     path: Option<String>,
     new_title: Option<String>,
     target_save_path: Option<String>,
+    collab_room_id: Option<String>,
+    collab_role: Option<String>,
+    collab_room_name: Option<String>,
+    collab_auto_close: Option<bool>,
 }
 
 struct WindowRegistry {
@@ -115,10 +121,10 @@ fn spawn_or_focus_launcher(app: &AppHandle) -> Result<(), String> {
 fn spawn_or_focus_editor(
     app: &AppHandle,
     registry: &WindowRegistry,
-    spec: WindowLaunchSpec,
+    mut spec: WindowLaunchSpec,
 ) -> Result<String, String> {
-    // 若该 .sb3 已在某个编辑器窗口打开，直接聚焦该窗口避免双开写冲突
-    if let Some(ref target_path) = spec.path {
+    // 若该 .sb3（含协作缓存文件）已在某个编辑器窗口打开，直接聚焦该窗口避免双开写冲突
+    if let Some(target_path) = spec.path.as_ref().or(spec.target_save_path.as_ref()) {
         let target_key = projects::normalize_path_key(target_path);
         let existing_label = registry.bound_paths.lock().ok().and_then(|map| {
             map.iter()
@@ -131,6 +137,19 @@ fn spawn_or_focus_editor(
                 let _ = win.unminimize();
                 let _ = win.set_focus();
                 return Ok(label);
+            }
+        }
+    }
+
+    // 若打开的是已绑定活跃协作的本地 .sb3，自动补齐协作房间信息以便启动后立刻同步云端最新版本
+    if spec.collab_room_id.is_none() {
+        if let Some(ref p) = spec.path {
+            if let Some(collab) = projects::get_collab_for_path(app, p) {
+                if !collab.deleted {
+                    spec.collab_room_id = Some(collab.room_id);
+                    spec.collab_role = Some(collab.role);
+                    spec.collab_room_name = collab.room_name;
+                }
             }
         }
     }
@@ -194,6 +213,7 @@ fn spawn_or_focus_editor(
 
 #[tauri::command]
 fn get_window_launch_spec(
+    app: AppHandle,
     window: WebviewWindow,
     registry: State<'_, WindowRegistry>,
 ) -> WindowLaunchSpec {
@@ -202,18 +222,33 @@ fn get_window_launch_spec(
         return spec;
     }
     // 页面刷新（F5 / Ctrl+R / HMR）时 specs 已被首次启动消费；
-    // 若当前窗口已绑定本地 .sb3 路径，则继续重新打开同一份作品，而不是退回空白新建作品。
+    // 若当前窗口已绑定本地 .sb3 路径，则继续重新打开同一份作品并恢复协作绑定，而不是退回空白新建作品。
     if let Some(bound_path) = registry
         .bound_paths
         .lock()
         .ok()
         .and_then(|map| map.get(&label).cloned())
     {
+        let collab = projects::get_collab_for_path(&app, &bound_path).filter(|c| !c.deleted);
         if Path::new(&bound_path).is_file() {
             return WindowLaunchSpec {
                 path: Some(bound_path),
                 new_title: None,
                 target_save_path: None,
+                collab_room_id: collab.as_ref().map(|c| c.room_id.clone()),
+                collab_role: collab.as_ref().map(|c| c.role.clone()),
+                collab_room_name: collab.and_then(|c| c.room_name),
+                collab_auto_close: None,
+            };
+        } else if let Some(c) = collab {
+            return WindowLaunchSpec {
+                path: None,
+                new_title: c.room_name.clone(),
+                target_save_path: Some(bound_path),
+                collab_room_id: Some(c.room_id),
+                collab_role: Some(c.role),
+                collab_room_name: c.room_name,
+                collab_auto_close: None,
             };
         }
     }
@@ -255,6 +290,10 @@ async fn open_editor_window(
     path: Option<String>,
     new_title: Option<String>,
     target_save_path: Option<String>,
+    collab_room_id: Option<String>,
+    collab_role: Option<String>,
+    collab_room_name: Option<String>,
+    collab_auto_close: Option<bool>,
 ) -> Result<String, String> {
     spawn_or_focus_editor(
         &app,
@@ -263,6 +302,10 @@ async fn open_editor_window(
             path,
             new_title,
             target_save_path,
+            collab_room_id,
+            collab_role,
+            collab_room_name,
+            collab_auto_close,
         },
     )
 }
@@ -319,6 +362,68 @@ fn projects_rename_file(app: AppHandle, path: String, new_name: String) -> Resul
 #[tauri::command]
 fn projects_reveal_in_explorer(path: String) -> Result<(), String> {
     projects::reveal_in_explorer(&path)
+}
+
+#[tauri::command]
+fn projects_bind_collab(
+    app: AppHandle,
+    path: String,
+    collab: projects::CollabBinding,
+) -> Result<(), String> {
+    projects::bind_collab(&app, &path, collab)?;
+    emit_projects_changed(&app);
+    Ok(())
+}
+
+#[tauri::command]
+fn projects_clear_collab(app: AppHandle, room_id: String) -> Result<(), String> {
+    projects::clear_collab_by_room(&app, &room_id)?;
+    emit_projects_changed(&app);
+    Ok(())
+}
+
+#[tauri::command]
+fn projects_mark_collab_deleted(app: AppHandle, room_id: String) -> Result<(), String> {
+    projects::mark_collab_deleted(&app, &room_id)?;
+    emit_projects_changed(&app);
+    Ok(())
+}
+
+#[tauri::command]
+fn projects_register_collab_room(
+    app: AppHandle,
+    room_id: String,
+    server_url: String,
+    role: String,
+    account_uid: Option<String>,
+    room_name: String,
+    owner_name: Option<String>,
+) -> Result<String, String> {
+    let path = projects::register_collab_room(
+        &app,
+        &room_id,
+        &server_url,
+        &role,
+        account_uid,
+        room_name,
+        owner_name,
+    )?;
+    emit_projects_changed(&app);
+    Ok(path)
+}
+
+#[tauri::command]
+fn projects_sync_collab_rooms(
+    app: AppHandle,
+    server_url: String,
+    account_uid: String,
+    active_rooms: Vec<projects::ServerCollabRoomInput>,
+) -> Result<bool, String> {
+    let changed = projects::sync_server_collab_rooms(&app, &server_url, &account_uid, active_rooms)?;
+    if changed {
+        emit_projects_changed(&app);
+    }
+    Ok(changed)
 }
 
 #[tauri::command]
@@ -535,8 +640,7 @@ pub fn run() {
                     &registry,
                     WindowLaunchSpec {
                         path: Some(file_path),
-                        new_title: None,
-                        target_save_path: None,
+                        ..Default::default()
                     },
                 );
             } else {
@@ -544,6 +648,7 @@ pub fn run() {
             }
         }))
         .manage(WindowRegistry::default())
+        .manage(collab_auth::CollabAuthState::default())
         .manage(updater::Updater::default())
         .manage(SharedCliWatcher(Arc::clone(&watcher_state)))
         .setup(move |app| {
@@ -563,8 +668,7 @@ pub fn run() {
                     &registry,
                     WindowLaunchSpec {
                         path: Some(file_path),
-                        new_title: None,
-                        target_save_path: None,
+                        ..Default::default()
                     },
                 );
                 if let Some(launcher) = app.get_webview_window("launcher") {
@@ -585,6 +689,12 @@ pub fn run() {
             projects_remove_folder,
             projects_rename_file,
             projects_reveal_in_explorer,
+            projects_bind_collab,
+            projects_clear_collab,
+            projects_mark_collab_deleted,
+            projects_register_collab_room,
+            projects_sync_collab_rooms,
+            clipboard::read_clipboard_text,
             read_project_file,
             write_file_atomic,
             cli_get_status,
@@ -593,6 +703,9 @@ pub fn run() {
             cli_dismiss_up,
             cli_shim_status,
             cli_ensure_shim,
+            collab_auth::collab_auth_get,
+            collab_auth::collab_auth_save,
+            collab_auth::collab_auth_clear,
             start_window_drag,
             tearoff_show_and_drag,
             tearoff_show_at,
