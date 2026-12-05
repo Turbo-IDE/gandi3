@@ -1,4 +1,4 @@
-import {defineConfig, type BuildOptions} from 'vite';
+import {defineConfig, type BuildOptions, type ProxyOptions} from 'vite';
 import react from '@vitejs/plugin-react';
 import {webpackLoaderCompat, webpackLoaderCompatEsbuild} from './vite-plugin-webpack-loaders';
 import {engineStaleWarning} from './vite-plugin-engine-stale';
@@ -159,6 +159,8 @@ export interface EditorViteOptions {
      * 在启动画面阶段就跑（例如桌面壳的窗口按钮）。值是 vite 能解析的路径。
      */
     earlyScripts?: string[];
+    /** 开发服务器的反向代理（例如桌面端 dev 把 /api/collab 转到线上协作服务）。 */
+    proxy?: Record<string, ProxyOptions>;
 }
 
 const injectEarlyScripts = (scripts: string[]) => ({
@@ -305,6 +307,7 @@ export const createEditorViteConfig = (options: EditorViteOptions = {}) => defin
             port: options.port ?? 5173,
             ...(options.host === undefined ? {} : {host: options.host}),
             ...(options.strictPort === undefined ? {} : {strictPort: options.strictPort}),
+            ...(options.proxy ? {proxy: options.proxy} : {}),
             fs: {
                 // Reading source out of the other workspace packages.
                 allow: [here, VM, RENDER, BLOCKS, ...(options.extraFsAllow ?? [])]
