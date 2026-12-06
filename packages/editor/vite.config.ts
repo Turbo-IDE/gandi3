@@ -102,7 +102,7 @@ const copyBlocks = (outDir = 'dist') => ({
  *  - public 里只带运行要的几样。音色库两百多兆不带：默认那套走 CDN，本地那几套宿主要的话自己放。
  */
 const EMBED_OUT = 'dist-embed';
-const EMBED_PUBLIC = ['engine', 'tilemap', 'examples'];
+const EMBED_PUBLIC = ['engine', 'tilemap', 'examples', 'brand'];
 const EMBED_ROLLUP: NonNullable<BuildOptions['rollupOptions']> = {
     /*
      * 编辑器本体（boot.tsx）也是一个入口，而不只是 gandi3.js 动态 import 出来的 chunk：
@@ -116,7 +116,9 @@ const EMBED_ROLLUP: NonNullable<BuildOptions['rollupOptions']> = {
         // 播放器同理：gandi3-player.js 是给宿主 import 的固定名字，本体 player/mount.tsx 也是入口。
         'gandi3-player': path.resolve(here, 'src/player/index.ts'),
         player: path.resolve(here, 'src/player/mount.tsx'),
-        runner: path.resolve(here, 'runner.html')
+        runner: path.resolve(here, 'runner.html'),
+        // 播放器嵌入页：TurboShare 的 /gandi 路由指向它，见 src/player/embedPage.ts
+        gandi: path.resolve(here, 'gandi.html')
     },
     // 应用构建默认不保留入口的导出，嵌入包的入口就是给人 import 的。
     preserveEntrySignatures: 'exports-only',

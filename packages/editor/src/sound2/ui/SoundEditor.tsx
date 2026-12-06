@@ -89,6 +89,7 @@ import {
 } from '@/files/assets';
 import {createFolder, joinPath, moveFolder, parentOf, renameFolder, SEP as FOLDER_SEP} from '@/vm/tree';
 import LibraryPicker from '@/libraries/LibraryPicker';
+import AssetStoreModal from '@/ui/AssetStoreModal';
 import SoundfontDialog from './SoundfontDialog';
 import {addSoundFromLibrary, SOUNDS, type LibraryItem} from '@/libraries';
 import RecordModal from '@/sound/RecordModal';
@@ -454,6 +455,8 @@ const SoundEditor: React.FC<{targetId: string | null; followMedia?: boolean}> = 
 
     /* 添加声音的六条路：资源库、Scratch 素材库、上传、录音、新建乐曲、导入 MIDI。 */
     const [picking, setPicking] = useState(false);
+    /** TurboShare 素材商店。 */
+    const [storing, setStoring] = useState(false);
     /** 从**这个作品的**资源库里挑一条（`picking` 是 Scratch 官方素材库，两码事）。 */
     const [pickingLibrary, setPickingLibrary] = useState(false);
     /** 刚从资源库加进来的那一条，递给列表让它选中。 */
@@ -3165,6 +3168,7 @@ const SoundEditor: React.FC<{targetId: string | null; followMedia?: boolean}> = 
         },
         library: () => setPicking(true),
         fromLibrary: () => setPickingLibrary(true),
+        store: () => setStoring(true),
         upload: () => filePick.current?.click(),
         record: () => setRecording(true),
         newScore: onNewScore,
@@ -3261,6 +3265,14 @@ const SoundEditor: React.FC<{targetId: string | null; followMedia?: boolean}> = 
                 showThumbnails={false}
                 onPick={onPickLibrary}
                 onClose={() => setPicking(false)}
+            />
+        ) : null}
+
+        {storing && targetId ? (
+            <AssetStoreModal
+                kind="sound"
+                targetId={targetId}
+                onClose={() => setStoring(false)}
             />
         ) : null}
 

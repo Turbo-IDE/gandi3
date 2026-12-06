@@ -460,6 +460,9 @@ html .blocklyDropDownDiv .blocklyDropdownInput {
 /* 字标跟文字色走 —— 深色纯白，浅色近黑，自定义主题按它的文字色；图形颜色定死。 */
 .app-brand-logo {
     display: block;
+    /* Tshare.png 是 1251×272（约 4.6:1），按高度定宽高比，别拉变形 */
+    height: 26px;
+    width: auto;
     /* 辉光要越出圆底一点 */
     overflow: visible;
     color: var(--g-text);

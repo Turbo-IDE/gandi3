@@ -117,6 +117,8 @@ export interface MenuCtx {
     /** 弹出「移动到…」的位置选择器（也是触屏上拖不动文件时的路）。 */
     moveCodesTo: (ids: string[]) => void;
     setPickingAsset: (spot: AssetSpot | null) => void;
+    /** 打开 TurboShare 素材商店（可选：老面板不传就不显示这一项）。 */
+    setStoringAsset?: (spot: AssetSpot | null) => void;
     setScoping: (targetId: string | null) => void;
     setFoldering: (what: {id: string; name: string; ids?: string[]} | null) => void;
     /** 开文件夹对话框：`path` 空串是在 `parent` 里新建，不然是编辑它。 */
@@ -152,7 +154,7 @@ export const createMenus = (ctx: MenuCtx) => {
         dock, stage, scenes, currentSceneId, editingSceneId, code, displayName, isShared,
         askForName, reveal, openCodeFile, openInNewPanel, openPanel, openAsset,
         paste, openRow, startRename, deleteKeys, keysFor, moveCodesTo, setPickingAsset, setScoping,
-        setFoldering, setEditingFolder, setPicking, setNamingModule
+        setFoldering, setEditingFolder, setPicking, setNamingModule, setStoringAsset
     } = ctx;
 
     /**
@@ -260,7 +262,11 @@ export const createMenus = (ctx: MenuCtx) => {
                 onClick: () => into(() => (kind === 'sound' ?
                     addRandomSound(targetId) :
                     (isStage ? addRandomBackdrop(targetId) : addRandomCostume(targetId))))
-            }
+            },
+            ...(setStoringAsset ? [{
+                label: i18nT('Assets 商店'),
+                onClick: () => setStoringAsset({targetId, kind, folder})
+            }] : [])
         ];
     };
 

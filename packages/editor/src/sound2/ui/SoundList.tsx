@@ -84,6 +84,8 @@ export interface AddActions {
     importMidi: () => void;
     /** 拿声音编辑器里最近复制的那一段新建一条（反馈 #280）。 */
     fromClipboard: () => void;
+    /** TurboShare 素材商店。 */
+    store: () => void;
 }
 
 export interface SoundListProps {
@@ -783,6 +785,7 @@ const SoundList: React.FC<SoundListProps> = ({
         {icon: 'upload', label: t('导入 MIDI'), run: add.importMidi},
         {icon: 'grid', label: t('从资源库'), run: add.fromLibrary},
         {icon: 'search', label: t('Scratch 素材库'), run: add.library},
+        {icon: 'grid', label: t('Assets 商店'), run: add.store},
         {icon: 'upload', label: t('上传音频'), run: add.upload},
         {icon: 'mic', label: t('录制'), run: add.record},
         {icon: 'paste', label: t('从剪贴板新建声音'), run: add.fromClipboard, disabled: !clipboardPiece}

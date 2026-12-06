@@ -10,7 +10,7 @@
     "src/debug/DebugPanel.tsx:886"
   ],
   " · 尚未渲染为音频": [
-    "src/sound2/ui/SoundList.tsx:1571"
+    "src/sound2/ui/SoundList.tsx:1574"
   ],
   " · 已找到循环点，按住可持续发声": [
     "src/sound2/ui/InstrumentMaker.tsx:874"
@@ -44,7 +44,7 @@
     "src/debug/rules.ts:304"
   ],
   " 等": [
-    "src/App.tsx:414",
+    "src/App.tsx:415",
     "src/library/library.ts:668",
     "src/sound2/io/blocksIn.ts:549"
   ],
@@ -53,7 +53,7 @@
   ],
   " 等 {others} 处": [
     "src/paint2/ui/CostumeEditor.tsx:3496",
-    "src/sound2/ui/SoundEditor.tsx:3187"
+    "src/sound2/ui/SoundEditor.tsx:3191"
   ],
   " 这是扩展积木，耗时发生在扩展内部。": [
     "src/debug/rules.ts:312"
@@ -259,9 +259,10 @@
     "src/animation/aseFile.ts:207"
   ],
   "Assets 商店": [
-    "src/panels/AssetStrip.tsx:267",
-    "src/ui/AssetStoreModal.tsx:152",
-    "src/ui/AssetStoreModal.tsx:156"
+    "src/panels/sprites/menus.tsx:267",
+    "src/sound2/ui/SoundList.tsx:788",
+    "src/ui/AssetStoreModal.tsx:168",
+    "src/ui/AssetStoreModal.tsx:172"
   ],
   "Boss 战": [
     "src/tour/live.tsx:262"
@@ -482,7 +483,7 @@
     "src/sound2/io/midiIn.ts:350"
   ],
   "MIDI 文件只能保存乐谱": [
-    "src/sound2/ui/SoundEditor.tsx:855"
+    "src/sound2/ui/SoundEditor.tsx:858"
   ],
   "MIDI 文件在读取完成前已结束": [
     "src/sound2/io/midiIn.ts:53"
@@ -492,7 +493,7 @@
   ],
   "MIDI 文件已被删除": [
     "src/files/audioFiles.ts:26",
-    "src/sound2/ui/SoundEditor.tsx:617"
+    "src/sound2/ui/SoundEditor.tsx:620"
   ],
   "MIT（MuseScore_General 的一部分）": [
     "src/sound2/audio/soundfont.ts:1560"
@@ -528,7 +529,7 @@
     "src/blocks/snippetMenu.ts:142"
   ],
   "Schema 导出失败：{message}": [
-    "src/App.tsx:940"
+    "src/App.tsx:941"
   ],
   "Scratch 2020 年愚人节的彩蛋": [
     "src/themes/CatPage.tsx:106"
@@ -541,7 +542,7 @@
     "src/library/LibraryPanel.tsx:865",
     "src/library/LibraryPanel.tsx:897",
     "src/paint/Timeline.tsx:1472",
-    "src/sound2/ui/SoundList.tsx:785"
+    "src/sound2/ui/SoundList.tsx:787"
   ],
   "Scratch 音乐扩展": [
     "src/sound2/audio/soundfont.ts:435"
@@ -697,7 +698,7 @@
     "src/engine/pages/fx/FxRoot.tsx:769"
   ],
   "{base}（点击重命名）": [
-    "src/sound2/ui/SoundList.tsx:1563"
+    "src/sound2/ui/SoundList.tsx:1566"
   ],
   "{brief}  ⟨{count} 段积木⟩": [
     "src/blocks/comments/content.ts:128"
@@ -846,7 +847,7 @@
     "src/paint2/ui/Design.tsx:331"
   ],
   "{length} 个场景": [
-    "src/panels/sprites/menus.tsx:569"
+    "src/panels/sprites/menus.tsx:575"
   ],
   "{length} 个积木页": [
     "src/panels/sprites/SpritesPanel.tsx:972"
@@ -1087,8 +1088,8 @@
   ],
   "{noun}名字": [
     "src/paint/Timeline.tsx:1035",
-    "src/panels/AssetStrip.tsx:313",
-    "src/panels/AssetStrip.tsx:317"
+    "src/panels/AssetStrip.tsx:297",
+    "src/panels/AssetStrip.tsx:301"
   ],
   "{noun}名称": [
     "src/blocks/VariableDialog.tsx:309",
@@ -1266,7 +1267,7 @@
     "src/datapanel/v2/VarTable.tsx:180"
   ],
   "{n} 条": [
-    "src/sound2/ui/SoundList.tsx:1200"
+    "src/sound2/ui/SoundList.tsx:1203"
   ],
   "{n} 条回复": [
     "src/collab/comments/CollabIcons.tsx:192"
@@ -1386,7 +1387,7 @@
     "src/sound2/ui/Inspector.tsx:571"
   ],
   "{p} 条": [
-    "src/sound2/ui/SoundList.tsx:815"
+    "src/sound2/ui/SoundList.tsx:818"
   ],
   "{p} 没有 message0，按普通积木注册": [
     "src/blocks/expandableBlocks.ts:455"
@@ -1431,7 +1432,7 @@
     "src/blocks/expandableBlocks.ts:1482"
   ],
   "{p}已完成，可撤销": [
-    "src/sound2/ui/SoundEditor.tsx:1338"
+    "src/sound2/ui/SoundEditor.tsx:1341"
   ],
   "{p}时暂停": [
     "src/debug/DebugPanel.tsx:1272"
@@ -1467,7 +1468,7 @@
   ],
   "{sceneName}的": [
     "src/paint2/ui/CostumeEditor.tsx:1569",
-    "src/sound2/ui/SoundEditor.tsx:1632"
+    "src/sound2/ui/SoundEditor.tsx:1635"
   ],
   "{seconds} 秒": [
     "src/sound/SoundEditor.tsx:280"
@@ -1779,7 +1780,7 @@
     "src/paint2/ui/CostumeEditor.tsx:3492"
   ],
   "「{entry}」也被 {who}{rest} 使用": [
-    "src/sound2/ui/SoundEditor.tsx:3183"
+    "src/sound2/ui/SoundEditor.tsx:3187"
   ],
   "「{name}」{why}，没有删除。先在积木区移除这些积木再删。": [
     "src/datapanel/v2/actions.tsx:177"
@@ -1822,7 +1823,7 @@
     "src/engine/pages/fx/SelfPanel.tsx:221"
   ],
   "「{p}」不在当前场景了": [
-    "src/panels/sprites/menus.tsx:543"
+    "src/panels/sprites/menus.tsx:549"
   ],
   "「{p}」中已存在 {file}": [
     "src/panels/sprites/useCodeFiles.ts:159"
@@ -2019,13 +2020,15 @@
   ],
   "上传{noun}": [
     "src/paint/Timeline.tsx:1482",
-    "src/panels/AssetStrip.tsx:239"
+    "src/panels/AssetStrip.tsx:236"
   ],
   "上传…": [
-    "src/panels/sprites/menus.tsx:163"
+    "src/panels/sprites/menus.tsx:165"
   ],
   "上传到 TurboShare": [
-    "src/App.tsx:919"
+    "src/App.tsx:920",
+    "src/App.tsx:989",
+    "src/App.tsx:995"
   ],
   "上传到这里": [
     "src/panels/sprites/treeDnd.ts:363"
@@ -2034,10 +2037,10 @@
     "src/themes/IconPage.tsx:124"
   ],
   "上传素材": [
-    "src/ui/AssetStoreModal.tsx:171"
+    "src/ui/AssetStoreModal.tsx:187"
   ],
   "上传音频": [
-    "src/sound2/ui/SoundList.tsx:786"
+    "src/sound2/ui/SoundList.tsx:789"
   ],
   "上低音萨克斯": [
     "src/sound2/audio/soundfont.ts:154"
@@ -2184,7 +2187,7 @@
     "src/sound2/ui/SoundfontDialog.tsx:196"
   ],
   "下载中 {p} / {p2} MB": [
-    "src/sound2/ui/SoundEditor.tsx:1095"
+    "src/sound2/ui/SoundEditor.tsx:1098"
   ],
   "下载中 {p}%": [
     "src/sound2/ui/SoundfontDialog.tsx:222"
@@ -2370,7 +2373,7 @@
     "src/themes/ThemePanel.tsx:615"
   ],
   "不显示线": [
-    "src/panels/sprites2/useExplorer.tsx:526",
+    "src/panels/sprites2/useExplorer.tsx:527",
     "src/ui/SettingsDialog.tsx:529"
   ],
   "不生成": [
@@ -2456,7 +2459,7 @@
   ],
   "与已选文件比较": [
     "src/files/FileWindows.tsx:277",
-    "src/panels/sprites/menus.tsx:896"
+    "src/panels/sprites/menus.tsx:902"
   ],
   "与快照不同": [
     "src/datapanel/v2/DataPanel2.tsx:320",
@@ -2665,15 +2668,15 @@
   ],
   "乐曲": [
     "src/files/icons/glyphs.ts:125",
-    "src/sound2/ui/SoundEditor.tsx:1487",
-    "src/sound2/ui/SoundEditor.tsx:2052",
-    "src/sound2/ui/SoundEditor.tsx:2092",
-    "src/sound2/ui/SoundEditor.tsx:2774",
-    "src/sound2/ui/SoundEditor.tsx:3396",
-    "src/sound2/ui/SoundList.tsx:165"
+    "src/sound2/ui/SoundEditor.tsx:1490",
+    "src/sound2/ui/SoundEditor.tsx:2055",
+    "src/sound2/ui/SoundEditor.tsx:2095",
+    "src/sound2/ui/SoundEditor.tsx:2777",
+    "src/sound2/ui/SoundEditor.tsx:3408",
+    "src/sound2/ui/SoundList.tsx:167"
   ],
   "乐曲的音符已保存在作品中，但尚未渲染为音频。如需在 Scratch 中播放，请先渲染。": [
-    "src/sound2/ui/SoundEditor.tsx:3664"
+    "src/sound2/ui/SoundEditor.tsx:3676"
   ],
   "乐谱中没有可生成的音符。": [
     "src/sound2/io/blocksOut.ts:382"
@@ -2850,7 +2853,7 @@
     "src/paint2/ui/Design.tsx:53"
   ],
   "仅保留在当前场景": [
-    "src/panels/sprites/menus.tsx:607"
+    "src/panels/sprites/menus.tsx:613"
   ],
   "仅保留最上层形状内的部分": [
     "src/paint2/ui/Design.tsx:59"
@@ -2860,7 +2863,7 @@
   ],
   "仅修改此角色": [
     "src/paint2/ui/CostumeEditor.tsx:3501",
-    "src/sound2/ui/SoundEditor.tsx:3193"
+    "src/sound2/ui/SoundEditor.tsx:3197"
   ],
   "仅协作创建者可修改权限组。": [
     "src/collab/ui/CollabPanel.tsx:668"
@@ -3035,7 +3038,7 @@
     "src/paint/Timeline.tsx:1498"
   ],
   "从剪贴板新建声音": [
-    "src/sound2/ui/SoundList.tsx:788"
+    "src/sound2/ui/SoundList.tsx:791"
   ],
   "从原版或 Gandi 2 导入的作品": [
     "src/ui/ProjectSettings.tsx:103"
@@ -3073,15 +3076,15 @@
     "src/sound2/ui/SamplerPanel.tsx:904"
   ],
   "从库中选择{noun}": [
-    "src/panels/AssetStrip.tsx:235",
-    "src/panels/AssetStrip.tsx:262"
+    "src/panels/AssetStrip.tsx:232",
+    "src/panels/AssetStrip.tsx:259"
   ],
   "从库中选择{what}": [
-    "src/panels/sprites/menus.tsx:255"
+    "src/panels/sprites/menus.tsx:257"
   ],
   "从库中选择角色": [
-    "src/panels/sprites/menus.tsx:987",
-    "src/panels/sprites/menus.tsx:1006",
+    "src/panels/sprites/menus.tsx:993",
+    "src/panels/sprites/menus.tsx:1012",
     "src/panels/sprites/SpritesPanel.tsx:1166",
     "src/panels/sprites/SpritesPanel.tsx:1167",
     "src/panels/sprites2/Toolbar.tsx:53",
@@ -3115,7 +3118,7 @@
     "src/animation/Graph.tsx:1307"
   ],
   "从电脑中打开": [
-    "src/App.tsx:891"
+    "src/App.tsx:892"
   ],
   "从示例开始": [
     "src/tilemap/editor/NewMap.tsx:121"
@@ -3131,7 +3134,7 @@
   ],
   "从资源库": [
     "src/paint/Timeline.tsx:1477",
-    "src/sound2/ui/SoundList.tsx:784"
+    "src/sound2/ui/SoundList.tsx:786"
   ],
   "从资源库选择{p}": [
     "src/library/PickDialog.tsx:358",
@@ -3322,11 +3325,11 @@
     "src/particles/groups/Advanced.tsx:217"
   ],
   "位于 {folder} 中，存放此角色的一部分脚本": [
-    "src/panels/sprites/menus.tsx:199"
+    "src/panels/sprites/menus.tsx:201"
   ],
   "位于 {parent} 中": [
-    "src/panels/sprites/menus.tsx:227",
-    "src/panels/sprites2/Dialogs.tsx:155"
+    "src/panels/sprites/menus.tsx:229",
+    "src/panels/sprites2/Dialogs.tsx:156"
   ],
   "位图": [
     "src/debug/Render.tsx:62",
@@ -3468,13 +3471,13 @@
     "src/ui/ExportDialog.tsx:257"
   ],
   "作品名字": [
-    "src/App.tsx:970"
+    "src/App.tsx:971"
   ],
   "作品尚未加载完成时发生错误。请从下方版本中选择一个重新打开。": [
     "src/history/Recovery.tsx:126"
   ],
   "作品尚未就绪": [
-    "src/App.tsx:575"
+    "src/App.tsx:576"
   ],
   "作品已被整体替换（导入或回退），请重新进入": [
     "src/collab/ui/CollabPanel.tsx:48"
@@ -3515,11 +3518,11 @@
     "src/collab/ui/CollabPanel.tsx:35"
   ],
   "作品载入失败": [
-    "src/App.tsx:1064",
+    "src/App.tsx:1077",
     "src/client/hostLoad.ts:32"
   ],
   "作品载入失败：{message}": [
-    "src/App.tsx:454"
+    "src/App.tsx:455"
   ],
   "作品运行状态，以及最近修改积木的角色": [
     "src/agent/AIPane.tsx:162"
@@ -3670,7 +3673,7 @@
     "src/engine/pages/fx/ScenePanel.tsx:20"
   ],
   "保存": [
-    "src/App.tsx:905",
+    "src/App.tsx:906",
     "src/collab/comments/ChatFloat.tsx:154",
     "src/collab/comments/Comments.tsx:73",
     "src/collab/ui/CollabPanel.tsx:656",
@@ -3686,7 +3689,7 @@
     "src/paint2/ui/CostumeEditor.tsx:1162"
   ],
   "保存 MIDI 时可能丢失信息": [
-    "src/sound2/ui/SoundEditor.tsx:858"
+    "src/sound2/ui/SoundEditor.tsx:861"
   ],
   "保存中…": [
     "src/files/editor/StatusBar.tsx:143",
@@ -3699,10 +3702,10 @@
     "src/paint/GifTimeline.tsx:93"
   ],
   "保存为原格式 MP3": [
-    "src/sound2/ui/SoundEditor.tsx:880"
+    "src/sound2/ui/SoundEditor.tsx:883"
   ],
   "保存为原格式 {format}": [
-    "src/sound2/ui/SoundEditor.tsx:880"
+    "src/sound2/ui/SoundEditor.tsx:883"
   ],
   "保存为图案": [
     "src/tilemap/editor/Toolbar.tsx:393"
@@ -3726,11 +3729,11 @@
     "src/history/HistoryPanel.tsx:406"
   ],
   "保存到电脑": [
-    "src/App.tsx:912",
+    "src/App.tsx:913",
     "src/themes/sounds.ts:34"
   ],
   "保存后返回预览": [
-    "src/sound2/ui/SoundEditor.tsx:923"
+    "src/sound2/ui/SoundEditor.tsx:926"
   ],
   "保存图片中的图层": [
     "src/paint2/ui/CostumeEditor.tsx:1203"
@@ -3748,20 +3751,20 @@
     "src/apps/BackpackPanel.tsx:130"
   ],
   "保存失败": [
-    "src/sound2/ui/SoundEditor.tsx:1597"
+    "src/sound2/ui/SoundEditor.tsx:1600"
   ],
   "保存失败：{message}": [
-    "src/App.tsx:562",
-    "src/App.tsx:598",
+    "src/App.tsx:563",
+    "src/App.tsx:599",
     "src/blocks/CustomBlockDialog.tsx:672",
     "src/paint2/ui/CostumeEditor.tsx:1121",
-    "src/sound2/ui/SoundEditor.tsx:908"
+    "src/sound2/ui/SoundEditor.tsx:911"
   ],
   "保存失败：{msg}": [
     "src/files/fileSession.ts:160"
   ],
   "保存失败：{p}": [
-    "src/sound2/ui/SoundEditor.tsx:1597"
+    "src/sound2/ui/SoundEditor.tsx:1600"
   ],
   "保存当前布局": [
     "src/dock/LayoutBar.tsx:550"
@@ -3771,13 +3774,13 @@
   ],
   "保存文件": [
     "src/paint/PaintPanel.tsx:716",
-    "src/sound2/ui/SoundEditor.tsx:3656"
+    "src/sound2/ui/SoundEditor.tsx:3668"
   ],
   "保存时": [
     "src/history/HistoryPanel.tsx:41"
   ],
   "保存有损音频": [
-    "src/sound2/ui/SoundEditor.tsx:875"
+    "src/sound2/ui/SoundEditor.tsx:878"
   ],
   "保存此次录制，修改作品后再次录制即可对比性能": [
     "src/debug/DebugPanel.tsx:763"
@@ -3820,7 +3823,7 @@
     "src/ui/ExportDialog.tsx:530"
   ],
   "保留原文件；生成一个更大的新 WAV 文件。": [
-    "src/sound2/ui/SoundEditor.tsx:882"
+    "src/sound2/ui/SoundEditor.tsx:885"
   ],
   "保留少量底噪的效果优于完全消除，完全消除会产生类似水下的咕噜声。力度不宜过大，若声音发闷，请适当调低。": [
     "src/sound2/ui/SpectralTools.tsx:378"
@@ -3928,7 +3931,7 @@
     "src/animation/MachineMode.tsx:421"
   ],
   "修改音符后重新渲染": [
-    "src/sound2/ui/SoundList.tsx:1613"
+    "src/sound2/ui/SoundList.tsx:1616"
   ],
   "修改颜色": [
     "src/tilemap/editor/PaintBox.tsx:611"
@@ -4018,7 +4021,7 @@
     "src/sound2/ui/InstrumentMaker.tsx:787"
   ],
   "做成乐器": [
-    "src/sound2/ui/SoundList.tsx:1114"
+    "src/sound2/ui/SoundList.tsx:1117"
   ],
   "停下的积木": [
     "src/debug/DebugSettings.tsx:63",
@@ -4046,8 +4049,8 @@
     "src/scenes/ScenesPanel.tsx:502",
     "src/sound/RecordModal.tsx:188",
     "src/sound/SoundEditor.tsx:291",
-    "src/sound2/ui/SoundList.tsx:957",
-    "src/sound2/ui/SoundList.tsx:1527",
+    "src/sound2/ui/SoundList.tsx:960",
+    "src/sound2/ui/SoundList.tsx:1530",
     "src/ui/StageControls.tsx:105"
   ],
   "停止\u0004积木": [
@@ -4073,7 +4076,7 @@
     "src/tour/live.tsx:65"
   ],
   "停止试听": [
-    "src/sound2/ui/SoundList.tsx:1080"
+    "src/sound2/ui/SoundList.tsx:1083"
   ],
   "停止跟随": [
     "src/collab/ui/CollabButton.tsx:360",
@@ -4265,7 +4268,7 @@
     "src/animation/Graph.tsx:1202",
     "src/animation/MachineMode.tsx:331",
     "src/animation/StatePanel.tsx:193",
-    "src/panels/sprites/menus.tsx:517",
+    "src/panels/sprites/menus.tsx:523",
     "src/panels/sprites/SceneScopeDialog.tsx:149",
     "src/scenes/ScenesPanel.tsx:280",
     "src/scenes/SceneSwitcher.tsx:51"
@@ -4362,7 +4365,7 @@
     "src/paint/Timeline.tsx:417",
     "src/particles/groups/Move.tsx:125",
     "src/search/SearchPalette.tsx:67",
-    "src/sound2/ui/SoundList.tsx:1005",
+    "src/sound2/ui/SoundList.tsx:1008",
     "src/ui/AssetStoreModal.tsx:25",
     "src/ui/AssetStoreModal.tsx:35",
     "src/ui/KeymapSettings.tsx:267"
@@ -4391,7 +4394,7 @@
     "src/library/PickDialog.tsx:42"
   ],
   "全部场景": [
-    "src/panels/sprites/menus.tsx:568"
+    "src/panels/sprites/menus.tsx:574"
   ],
   "全部声音": [
     "src/library/PickDialog.tsx:42"
@@ -4418,7 +4421,7 @@
   ],
   "全部更新": [
     "src/paint2/ui/CostumeEditor.tsx:3502",
-    "src/sound2/ui/SoundEditor.tsx:3194"
+    "src/sound2/ui/SoundEditor.tsx:3198"
   ],
   "全部清除": [
     "src/datapanel/v2/DataPanel2.tsx:329",
@@ -4509,15 +4512,15 @@
     "src/paint/Timeline.tsx:2055"
   ],
   "共用 {p} 处": [
-    "src/sound2/ui/SoundList.tsx:1146"
+    "src/sound2/ui/SoundList.tsx:1149"
   ],
   "共用 {uses} 处": [
     "src/paint/Timeline.tsx:162",
     "src/paint/Timeline.tsx:162",
     "src/paint/Timeline.tsx:1621",
-    "src/panels/sprites/menus.tsx:456",
-    "src/sound2/ui/SoundList.tsx:151",
-    "src/sound2/ui/SoundList.tsx:151"
+    "src/panels/sprites/menus.tsx:462",
+    "src/sound2/ui/SoundList.tsx:153",
+    "src/sound2/ui/SoundList.tsx:153"
   ],
   "共计：{length}": [
     "src/apps/AchievementsPanel.tsx:38"
@@ -4678,7 +4681,7 @@
     "src/sound2/ui/Mixer.tsx:723",
     "src/sound2/ui/SoundfontDialog.tsx:174",
     "src/trash/TrashDialog.tsx:111",
-    "src/ui/AssetStoreModal.tsx:176",
+    "src/ui/AssetStoreModal.tsx:192",
     "src/ui/ExportDialog.tsx:219",
     "src/ui/Toasts.tsx:181"
   ],
@@ -4896,7 +4899,7 @@
     "src/blocks/loadBlockly.ts:290"
   ],
   "再次压缩 MP3 会降低音质，请选择保存方式。": [
-    "src/sound2/ui/SoundEditor.tsx:876"
+    "src/sound2/ui/SoundEditor.tsx:879"
   ],
   "再次查看 Gandi 发布的公告": [
     "src/ui/SettingsDialog.tsx:393"
@@ -4983,7 +4986,7 @@
     "src/sound2/ui/Inspector.tsx:520"
   ],
   "出厂乐器和 GM 音色基于采样，没有可调参数；": [
-    "src/sound2/ui/SoundEditor.tsx:3596"
+    "src/sound2/ui/SoundEditor.tsx:3608"
   ],
   "出厂打击乐（18 件）": [
     "src/sound2/audio/instruments.ts:479"
@@ -5070,7 +5073,7 @@
     "src/particles/CodeReference.tsx:102"
   ],
   "分支线": [
-    "src/panels/sprites2/useExplorer.tsx:526",
+    "src/panels/sprites2/useExplorer.tsx:527",
     "src/ui/SettingsDialog.tsx:528"
   ],
   "分析精度": [
@@ -5153,7 +5156,7 @@
     "src/particles/LeftCard.tsx:97"
   ],
   "切换为「合成器」或「自制采样」后可用": [
-    "src/sound2/ui/SoundEditor.tsx:3597"
+    "src/sound2/ui/SoundEditor.tsx:3609"
   ],
   "切换分类": [
     "src/search/SearchPalette.tsx:896"
@@ -5168,7 +5171,7 @@
     "src/panels/sprites/SpritesPanel.tsx:1286"
   ],
   "切换到旧版界面": [
-    "src/panels/sprites2/useExplorer.tsx:547"
+    "src/panels/sprites2/useExplorer.tsx:548"
   ],
   "切换到此场景": [
     "src/scenes/ScenesPanel.tsx:523"
@@ -5262,7 +5265,7 @@
     "src/lint/rules/duplicateNames.ts:9",
     "src/lint/rules/undefinedVariables.ts:12",
     "src/search/index.ts:31",
-    "src/sound2/ui/SoundList.tsx:1319",
+    "src/sound2/ui/SoundList.tsx:1322",
     "src/themes/model.ts:60"
   ],
   "列表\u0004积木分类": [
@@ -5293,7 +5296,7 @@
     "src/debug/rules.ts:54"
   ],
   "列表显示": [
-    "src/panels/sprites2/useExplorer.tsx:546"
+    "src/panels/sprites2/useExplorer.tsx:547"
   ],
   "列表的内容": [
     "src/datapanel/refs.ts:41"
@@ -5329,8 +5332,8 @@
   ],
   "创建": [
     "src/panels/sprites/SpritesPanel.tsx:1430",
-    "src/panels/sprites2/Dialogs.tsx:159",
-    "src/panels/sprites2/Dialogs.tsx:184",
+    "src/panels/sprites2/Dialogs.tsx:160",
+    "src/panels/sprites2/Dialogs.tsx:185",
     "src/tilemap/editor/NewMap.tsx:169"
   ],
   "创建 {n} 张图片": [
@@ -5352,15 +5355,15 @@
     "src/paint/Timeline.tsx:1250",
     "src/paint/Timeline.tsx:1566",
     "src/paint2/ui/ContextMenu.tsx:102",
-    "src/panels/sprites/menus.tsx:212",
-    "src/panels/sprites/menus.tsx:419",
-    "src/panels/sprites/menus.tsx:673",
-    "src/panels/sprites/menus.tsx:861",
+    "src/panels/sprites/menus.tsx:214",
+    "src/panels/sprites/menus.tsx:425",
+    "src/panels/sprites/menus.tsx:679",
+    "src/panels/sprites/menus.tsx:867",
     "src/particles/groups/FrameStrip.tsx:159",
     "src/scenes/ScenesPanel.tsx:550",
     "src/sound2/ui/ArrangeView.tsx:421",
-    "src/sound2/ui/SoundList.tsx:1131",
-    "src/sound2/ui/SoundList.tsx:1666",
+    "src/sound2/ui/SoundList.tsx:1134",
+    "src/sound2/ui/SoundList.tsx:1669",
     "src/ui/keymap.ts:421",
     "src/ui/keymap.ts:620"
   ],
@@ -5396,7 +5399,7 @@
   "删掉": [
     "src/sound2/ui/Inspector.tsx:229",
     "src/sound2/ui/Mixer.tsx:688",
-    "src/sound2/ui/SoundList.tsx:1693"
+    "src/sound2/ui/SoundList.tsx:1696"
   ],
   "删掉文件夹「{p}」和里面的 {n} 张{noun}？": [
     "src/paint/Timeline.tsx:1417"
@@ -5467,14 +5470,14 @@
     "src/paint/Timeline.tsx:1627",
     "src/paint2/ui/ComponentsPanel.tsx:85",
     "src/paint2/ui/ContextMenu.tsx:155",
-    "src/panels/AssetStrip.tsx:209",
-    "src/panels/AssetStrip.tsx:210",
-    "src/panels/sprites/menus.tsx:478",
-    "src/panels/sprites/menus.tsx:724",
-    "src/panels/sprites/menus.tsx:811",
-    "src/panels/sprites/menus.tsx:901",
+    "src/panels/AssetStrip.tsx:206",
+    "src/panels/AssetStrip.tsx:207",
+    "src/panels/sprites/menus.tsx:484",
+    "src/panels/sprites/menus.tsx:730",
+    "src/panels/sprites/menus.tsx:817",
+    "src/panels/sprites/menus.tsx:907",
     "src/panels/sprites/SpritesPanel.tsx:804",
-    "src/panels/sprites2/useExplorer.tsx:556",
+    "src/panels/sprites2/useExplorer.tsx:557",
     "src/particles/EffectEditor.tsx:158",
     "src/particles/EffectEditor.tsx:831",
     "src/particles/Gallery.tsx:45",
@@ -5491,9 +5494,9 @@
     "src/search/replace/ReplacePanel.tsx:629",
     "src/search/replace/ReplacePanel.tsx:953",
     "src/sound2/ui/AutomationLane.tsx:1059",
-    "src/sound2/ui/SoundEditor.tsx:1297",
+    "src/sound2/ui/SoundEditor.tsx:1300",
     "src/sound2/ui/SoundfontDialog.tsx:275",
-    "src/sound2/ui/SoundList.tsx:1183",
+    "src/sound2/ui/SoundList.tsx:1186",
     "src/sound2/ui/WaveView.tsx:1028",
     "src/themes/useThemeActions.tsx:92",
     "src/themes/useThemeActions.tsx:127",
@@ -5565,7 +5568,7 @@
     "src/library/LibraryPanel.tsx:1959"
   ],
   "删除{noun}「{name}」？": [
-    "src/panels/AssetStrip.tsx:133"
+    "src/panels/AssetStrip.tsx:130"
   ],
   "删除{what}「{base}」？": [
     "src/panels/sprites/treeOps.ts:465"
@@ -5600,7 +5603,7 @@
   ],
   "删除「{p}」": [
     "src/paint/Timeline.tsx:1717",
-    "src/sound2/ui/SoundList.tsx:1264"
+    "src/sound2/ui/SoundList.tsx:1267"
   ],
   "删除全部项目": [
     "src/blocks/replaceMenu.ts:119"
@@ -5708,21 +5711,21 @@
     "src/engine/CostumeTree.tsx:213",
     "src/paint/Timeline.tsx:1408",
     "src/paint/Timeline.tsx:1672",
-    "src/panels/sprites/menus.tsx:941",
-    "src/sound2/ui/SoundList.tsx:1223"
+    "src/panels/sprites/menus.tsx:947",
+    "src/sound2/ui/SoundList.tsx:1226"
   ],
   "删除文件夹「{name}」": [
     "src/vm/tree.ts:1039"
   ],
   "删除文件夹「{p}」及其中的 {n} 条声音？": [
-    "src/sound2/ui/SoundList.tsx:1229",
-    "src/sound2/ui/SoundList.tsx:1270"
+    "src/sound2/ui/SoundList.tsx:1232",
+    "src/sound2/ui/SoundList.tsx:1273"
   ],
   "删除文件夹「{p}」？": [
     "src/library/LibraryPanel.tsx:1932"
   ],
   "删除文件夹及其中的 {n} 条": [
-    "src/sound2/ui/SoundList.tsx:1223"
+    "src/sound2/ui/SoundList.tsx:1226"
   ],
   "删除本页": [
     "src/debug/f3/EditUI.tsx:631"
@@ -5800,7 +5803,7 @@
   "删除角色「{p}」？": [
     "src/panels/sprites/SpritesPanel.tsx:809",
     "src/panels/sprites/treeOps.ts:463",
-    "src/panels/sprites2/useExplorer.tsx:561"
+    "src/panels/sprites2/useExplorer.tsx:562"
   ],
   "删除该挂点": [
     "src/engine/RigEditor.tsx:2740"
@@ -5992,7 +5995,7 @@
   "剪切": [
     "src/files/editor/editMenu.tsx:80",
     "src/paint2/ui/ContextMenu.tsx:99",
-    "src/panels/sprites/menus.tsx:179",
+    "src/panels/sprites/menus.tsx:181",
     "src/sound2/model/doc.ts:123",
     "src/sound2/ui/WaveView.tsx:1019"
   ],
@@ -6085,7 +6088,7 @@
   ],
   "加入当前场景": [
     "src/panels/sprites/SpritesPanel.tsx:796",
-    "src/panels/sprites2/useExplorer.tsx:552"
+    "src/panels/sprites2/useExplorer.tsx:553"
   ],
   "加入所持瓦片；有多个时随机选用其一": [
     "src/tilemap/editor/PaintBox.tsx:852"
@@ -6094,7 +6097,7 @@
     "src/sound2/ui/SynthPanel.tsx:1063"
   ],
   "加到": [
-    "src/sound2/ui/SoundList.tsx:1424"
+    "src/sound2/ui/SoundList.tsx:1427"
   ],
   "加到 {who}": [
     "src/panels/sprites/treeDnd.ts:383"
@@ -6160,7 +6163,7 @@
     "src/sound2/ui/TrackList.tsx:574"
   ],
   "加载失败，正在使用出厂采样": [
-    "src/sound2/ui/SoundEditor.tsx:1099"
+    "src/sound2/ui/SoundEditor.tsx:1102"
   ],
   "加载封面": [
     "src/ui/ExportDialog.tsx:359"
@@ -6439,7 +6442,7 @@
     "src/tilemap/editor/PaintBox.tsx:845"
   ],
   "单击试听，双击编辑，右键查看更多操作，拖到文件夹上可归类": [
-    "src/sound2/ui/SoundList.tsx:1469"
+    "src/sound2/ui/SoundList.tsx:1472"
   ],
   "单击：插入到光标处　拖动：拖入代码": [
     "src/codemode/paletteHover.ts:15"
@@ -6642,7 +6645,7 @@
     "src/trash/bin.ts:205"
   ],
   "去嗡嗡": [
-    "src/sound2/ui/SoundEditor.tsx:1388",
+    "src/sound2/ui/SoundEditor.tsx:1391",
     "src/sound2/ui/SpectralTools.tsx:394",
     "src/sound2/ui/SpectralTools.tsx:409"
   ],
@@ -6696,11 +6699,11 @@
     "src/animation/Graph.tsx:835",
     "src/input/InputPanel.tsx:69",
     "src/paint2/ui/CostumeEditor.tsx:1301",
-    "src/panels/sprites/menus.tsx:638",
+    "src/panels/sprites/menus.tsx:644",
     "src/sound2/ui/ArrangeView.tsx:1357",
     "src/sound2/ui/ArrangeView.tsx:1389",
     "src/sound2/ui/PianoRoll.tsx:1873",
-    "src/sound2/ui/SoundList.tsx:1089",
+    "src/sound2/ui/SoundList.tsx:1092",
     "src/tilemap/editor/PaintBox.tsx:611",
     "src/ui/keymap.ts:774"
   ],
@@ -6822,7 +6825,7 @@
     "src/particles/Inspector.tsx:48"
   ],
   "发布": [
-    "src/App.tsx:992",
+    "src/App.tsx:1005",
     "src/collab/ui/CollabPanel.tsx:40",
     "src/history/HistoryPanel.tsx:35",
     "src/history/HistoryPanel.tsx:45",
@@ -6916,16 +6919,16 @@
     "src/paint2/ui/CostumeEditor.tsx:1163",
     "src/paint2/ui/CostumeEditor.tsx:1206",
     "src/paint2/ui/FreeTransformPanel.tsx:158",
-    "src/panels/AssetStrip.tsx:330",
+    "src/panels/AssetStrip.tsx:314",
     "src/panels/sprites/FolderDialog.tsx:108",
     "src/panels/sprites/SceneScopeDialog.tsx:162",
     "src/search/replace/ReplacePanel.tsx:970",
     "src/sound/RecordModal.tsx:256",
     "src/sound2/ui/ArrangeView.tsx:323",
     "src/sound2/ui/InstrumentMaker.tsx:1013",
-    "src/sound2/ui/SoundEditor.tsx:861",
-    "src/sound2/ui/SoundEditor.tsx:883",
-    "src/sound2/ui/SoundEditor.tsx:925",
+    "src/sound2/ui/SoundEditor.tsx:864",
+    "src/sound2/ui/SoundEditor.tsx:886",
+    "src/sound2/ui/SoundEditor.tsx:928",
     "src/sound2/ui/SoundfontDialog.tsx:349",
     "src/stage/MonitorLayer.tsx:744",
     "src/tilemap/editor/NewMap.tsx:85",
@@ -7003,7 +7006,7 @@
     "src/blocks/loadBlockly.ts:270"
   ],
   "取消跨场景": [
-    "src/panels/sprites/menus.tsx:606"
+    "src/panels/sprites/menus.tsx:612"
   ],
   "取消这个筛选": [
     "src/datapanel/v2/DataPanel2.tsx:324"
@@ -7188,7 +7191,7 @@
     "src/themes/useThemeActions.tsx:101"
   ],
   "另存为 MIDI": [
-    "src/sound2/ui/SoundEditor.tsx:860"
+    "src/sound2/ui/SoundEditor.tsx:863"
   ],
   "另存为 SVG": [
     "src/paint2/ui/CostumeEditor.tsx:1205"
@@ -7204,10 +7207,10 @@
     "src/dock/LayoutBar.tsx:553"
   ],
   "另存为无损 WAV": [
-    "src/sound2/ui/SoundEditor.tsx:882"
+    "src/sound2/ui/SoundEditor.tsx:885"
   ],
   "另存无损音频": [
-    "src/sound2/ui/SoundEditor.tsx:875"
+    "src/sound2/ui/SoundEditor.tsx:878"
   ],
   "另有 {count} 条": [
     "src/quickadd/pasteDsl.ts:63"
@@ -7246,7 +7249,7 @@
     "src/debug/f3/EditUI.tsx:459"
   ],
   "只在部分场景出现…": [
-    "src/panels/sprites/menus.tsx:611"
+    "src/panels/sprites/menus.tsx:617"
   ],
   "只截断显示，参数值不变，指针悬停可查看全文": [
     "src/ui/SettingsDialog.tsx:844"
@@ -7324,10 +7327,10 @@
     "src/sound2/model/presets.ts:350"
   ],
   "可在此新建，或从其他位置拖入声音。": [
-    "src/sound2/ui/SoundList.tsx:1409"
+    "src/sound2/ui/SoundList.tsx:1412"
   ],
   "可录制音频、从素材库选择，或直接编写乐曲。": [
-    "src/sound2/ui/SoundEditor.tsx:2930"
+    "src/sound2/ui/SoundEditor.tsx:2933"
   ],
   "可循环\u0004素材标签": [
     "src/libraries/LibraryPicker.tsx:46"
@@ -7356,7 +7359,7 @@
     "src/debug/Render.tsx:31"
   ],
   "可编写乐曲、导入 MIDI，或拖入音频文件。": [
-    "src/sound2/ui/SoundList.tsx:1414"
+    "src/sound2/ui/SoundList.tsx:1417"
   ],
   "可能有所改善。": [
     "src/sound2/ui/SpectrogramView.tsx:1143"
@@ -7497,7 +7500,7 @@
   ],
   "合成器": [
     "src/sound2/ui/Inspector.tsx:524",
-    "src/sound2/ui/SoundEditor.tsx:2161",
+    "src/sound2/ui/SoundEditor.tsx:2164",
     "src/sound2/ui/TrackList.tsx:104"
   ],
   "合成大瓦片：框住几格合成一块，或者按宽高一块块切开  G": [
@@ -7775,7 +7778,7 @@
     "src/history/HistoryPanel.tsx:219"
   ],
   "和弦": [
-    "src/sound2/ui/SoundEditor.tsx:273",
+    "src/sound2/ui/SoundEditor.tsx:274",
     "src/sound2/ui/SynthPanel.tsx:1145"
   ],
   "和弦 · {keyLabel}": [
@@ -7914,7 +7917,7 @@
     "src/collab/comments/Comments.tsx:252"
   ],
   "回收站": [
-    "src/App.tsx:931",
+    "src/App.tsx:932",
     "src/trash/TrashDialog.tsx:110"
   ],
   "回收站为空": [
@@ -8024,7 +8027,7 @@
     "src/themes/ThemePanel.tsx:53"
   ],
   "图标和颜色…": [
-    "src/panels/sprites/menus.tsx:936"
+    "src/panels/sprites/menus.tsx:942"
   ],
   "图标大小": [
     "src/themes/ThemePanel.tsx:610"
@@ -8232,9 +8235,9 @@
     "src/panels/sprites/SceneScopeDialog.tsx:121"
   ],
   "在哪些场景出现…": [
-    "src/panels/sprites/menus.tsx:595",
+    "src/panels/sprites/menus.tsx:601",
     "src/panels/sprites/SpritesPanel.tsx:799",
-    "src/panels/sprites2/useExplorer.tsx:554"
+    "src/panels/sprites2/useExplorer.tsx:555"
   ],
   "在四方向之上加斜向的片段（右上、右下），没有的斜向用最近的方向。": [
     "src/animation/templates.ts:221"
@@ -8299,7 +8302,7 @@
     "src/paint/Timeline.tsx:1960"
   ],
   "在当前文件夹中新建文件夹": [
-    "src/sound2/ui/SoundList.tsx:1326"
+    "src/sound2/ui/SoundList.tsx:1329"
   ],
   "在当前粒子位置生成另一层的粒子": [
     "src/particles/CodeReference.tsx:66"
@@ -8370,10 +8373,10 @@
     "src/announcements/ImageViewer.tsx:251"
   ],
   "在新面板打开": [
-    "src/panels/sprites/menus.tsx:637",
-    "src/panels/sprites/menus.tsx:744",
-    "src/panels/sprites/menus.tsx:784",
-    "src/panels/sprites/menus.tsx:854"
+    "src/panels/sprites/menus.tsx:643",
+    "src/panels/sprites/menus.tsx:750",
+    "src/panels/sprites/menus.tsx:790",
+    "src/panels/sprites/menus.tsx:860"
   ],
   "在标尺上横向拖动可重新选定一段": [
     "src/sound2/ui/PianoRoll.tsx:2586"
@@ -8798,23 +8801,23 @@
     "src/library/PickDialog.tsx:41",
     "src/lint/rules/missingAssets.ts:26",
     "src/lint/rules/unusedAssets.ts:30",
-    "src/panels/AssetStrip.tsx:95",
+    "src/panels/AssetStrip.tsx:92",
     "src/panels/registry.tsx:198",
     "src/panels/sprites/folderIcons.tsx:28",
-    "src/panels/sprites/menus.tsx:232",
-    "src/panels/sprites/menus.tsx:652",
+    "src/panels/sprites/menus.tsx:234",
+    "src/panels/sprites/menus.tsx:658",
     "src/panels/sprites/TreeRows.tsx:17",
     "src/search/index.ts:30",
     "src/search/index.ts:363",
-    "src/sound2/ui/SoundEditor.tsx:2644",
-    "src/sound2/ui/SoundEditor.tsx:3162",
-    "src/sound2/ui/SoundList.tsx:1288",
+    "src/sound2/ui/SoundEditor.tsx:2647",
+    "src/sound2/ui/SoundEditor.tsx:3165",
+    "src/sound2/ui/SoundList.tsx:1291",
     "src/themes/BlockLookSections.tsx:29",
     "src/themes/model.ts:52",
     "src/tour/live.tsx:45",
     "src/tour/live.tsx:72",
     "src/trash/bin.ts:126",
-    "src/ui/AssetStoreModal.tsx:104",
+    "src/ui/AssetStoreModal.tsx:113",
     "src/ui/barEntries.ts:47"
   ],
   "声音\u0004回收站": [
@@ -8830,7 +8833,7 @@
     "src/sound2/io/vmBridge.ts:91"
   ],
   "声音为空，无法显示频谱": [
-    "src/sound2/ui/SoundEditor.tsx:2970"
+    "src/sound2/ui/SoundEditor.tsx:2973"
   ],
   "声音位于左侧还是右侧，需佩戴耳机才能分辨。": [
     "src/sound2/ui/SamplerPanel.tsx:842"
@@ -8845,11 +8848,11 @@
     "src/sound2/io/vmBridge.ts:240",
     "src/sound2/io/vmBridge.ts:243",
     "src/sound2/io/vmBridge.ts:253",
-    "src/sound2/ui/SoundEditor.tsx:1446",
-    "src/sound2/ui/SoundEditor.tsx:1583"
+    "src/sound2/ui/SoundEditor.tsx:1449",
+    "src/sound2/ui/SoundEditor.tsx:1586"
   ],
   "声音库": [
-    "src/sound2/ui/SoundEditor.tsx:3374"
+    "src/sound2/ui/SoundEditor.tsx:3386"
   ],
   "声音库名称": [
     "src/sound2/ui/SoundfontDialog.tsx:334"
@@ -8900,7 +8903,7 @@
     "src/paint/Timeline.tsx:1170",
     "src/paint/Timeline.tsx:1569",
     "src/paint2/ui/ContextMenu.tsx:96",
-    "src/panels/sprites/menus.tsx:176",
+    "src/panels/sprites/menus.tsx:178",
     "src/particles/Gallery.tsx:44",
     "src/particles/pops.tsx:404",
     "src/sound/SoundEditor.tsx:322",
@@ -8944,7 +8947,7 @@
     "src/ui/keymap.ts:205"
   ],
   "复制到": [
-    "src/sound2/ui/SoundList.tsx:1424"
+    "src/sound2/ui/SoundList.tsx:1427"
   ],
   "复制到 {targetName}": [
     "src/paint/Timeline.tsx:2335"
@@ -8956,7 +8959,7 @@
     "src/panels/sprites/treeDnd.ts:1165"
   ],
   "复制到场景": [
-    "src/panels/sprites/menus.tsx:586"
+    "src/panels/sprites/menus.tsx:592"
   ],
   "复制到所有帧": [
     "src/engine/menus.ts:123",
@@ -8988,7 +8991,7 @@
     "src/files/FileEditor.tsx:426",
     "src/files/FileMedia.tsx:134",
     "src/files/FileWindows.tsx:263",
-    "src/panels/sprites/menus.tsx:882"
+    "src/panels/sprites/menus.tsx:888"
   ],
   "复制当前{noun}": [
     "src/paint/Timeline.tsx:1945"
@@ -9016,7 +9019,7 @@
     "src/files/FileEditor.tsx:496",
     "src/files/FileMedia.tsx:151",
     "src/files/FileWindows.tsx:258",
-    "src/panels/sprites/menus.tsx:878",
+    "src/panels/sprites/menus.tsx:884",
     "src/sound2/ui/AudioFilePreview.tsx:95"
   ],
   "复制路径，旧版扩展可以用它读这个文件": [
@@ -9229,7 +9232,7 @@
   ],
   "大钢琴": [
     "src/sound2/audio/soundfont.ts:135",
-    "src/sound2/ui/SoundEditor.tsx:175"
+    "src/sound2/ui/SoundEditor.tsx:176"
   ],
   "大键琴": [
     "src/sound2/audio/soundfont.ts:135"
@@ -9262,7 +9265,7 @@
   ],
   "失真电吉他": [
     "src/sound2/audio/soundfont.ts:142",
-    "src/sound2/ui/SoundEditor.tsx:177"
+    "src/sound2/ui/SoundEditor.tsx:178"
   ],
   "失败": [
     "src/agent/LocalMcpStatus.tsx:119"
@@ -9332,13 +9335,13 @@
     "src/sound2/io/blocksIn.ts:535"
   ],
   "如需编谱，请新建乐曲。": [
-    "src/sound2/ui/SoundEditor.tsx:3015"
+    "src/sound2/ui/SoundEditor.tsx:3018"
   ],
   "如需自制音色，请将乐器切换为「合成器」或「自制采样」。": [
-    "src/sound2/ui/SoundEditor.tsx:3144"
+    "src/sound2/ui/SoundEditor.tsx:3147"
   ],
   "如需调整音色，请将乐器切换为「合成器」或「自制采样」。": [
-    "src/sound2/ui/SoundEditor.tsx:3137"
+    "src/sound2/ui/SoundEditor.tsx:3140"
   ],
   "始终置顶": [
     "src/dock/DockRoot.tsx:1024",
@@ -9351,7 +9354,7 @@
     "src/animation/StatePanel.tsx:168"
   ],
   "子文件夹": [
-    "src/sound2/ui/SoundList.tsx:1402"
+    "src/sound2/ui/SoundList.tsx:1405"
   ],
   "子粒子": [
     "src/particles/EffectEditor.tsx:463",
@@ -9653,7 +9656,7 @@
   ],
   "宽松": [
     "src/datapanel/v2/DataPanel2.tsx:387",
-    "src/panels/sprites2/useExplorer.tsx:519",
+    "src/panels/sprites2/useExplorer.tsx:520",
     "src/ui/SettingsDialog.tsx:486"
   ],
   "宽高比": [
@@ -9767,7 +9770,7 @@
     "src/animation/ImportDialog.tsx:36"
   ],
   "导入 MIDI": [
-    "src/sound2/ui/SoundList.tsx:783"
+    "src/sound2/ui/SoundList.tsx:785"
   ],
   "导入 Tiled / LDtk 地图…": [
     "src/tilemap/editor/MapStrip.tsx:253"
@@ -9840,23 +9843,23 @@
     "src/paint/Timeline.tsx:1986",
     "src/paint2/ui/bits.tsx:67",
     "src/paint2/ui/Design.tsx:1162",
-    "src/panels/sprites/menus.tsx:472",
-    "src/panels/sprites/menus.tsx:684",
-    "src/panels/sprites/menus.tsx:887",
+    "src/panels/sprites/menus.tsx:478",
+    "src/panels/sprites/menus.tsx:690",
+    "src/panels/sprites/menus.tsx:893",
     "src/stage/MonitorLayer.tsx:377"
   ],
   "导出 MIDI": [
-    "src/sound2/ui/SoundEditor.tsx:3647",
-    "src/sound2/ui/SoundList.tsx:1683"
+    "src/sound2/ui/SoundEditor.tsx:3659",
+    "src/sound2/ui/SoundList.tsx:1686"
   ],
   "导出 MIDI…": [
-    "src/sound2/ui/SoundList.tsx:1167"
+    "src/sound2/ui/SoundList.tsx:1170"
   ],
   "导出 WAV": [
-    "src/sound2/ui/SoundList.tsx:1674"
+    "src/sound2/ui/SoundList.tsx:1677"
   ],
   "导出 WAV…": [
-    "src/sound2/ui/SoundList.tsx:1160"
+    "src/sound2/ui/SoundList.tsx:1163"
   ],
   "导出 {length} 项": [
     "src/library/LibraryDetails.tsx:298"
@@ -9887,7 +9890,7 @@
     "src/library/LibraryPanel.tsx:867"
   ],
   "导出分轨…": [
-    "src/sound2/ui/SoundList.tsx:1177"
+    "src/sound2/ui/SoundList.tsx:1180"
   ],
   "导出失败": [
     "src/ui/ExportDialog.tsx:163"
@@ -9913,7 +9916,7 @@
     "src/library/LibraryPanel.tsx:832"
   ],
   "导出积木 Schema (开发)": [
-    "src/App.tsx:935"
+    "src/App.tsx:936"
   ],
   "导出积木为 PNG": [
     "src/blocks/snippetMenu.ts:152"
@@ -10047,7 +10050,7 @@
     "src/search/replace/BlockReplace.tsx:43"
   ],
   "将乐曲渲染为音频，之后才能在 Scratch 中播放": [
-    "src/sound2/ui/SoundList.tsx:1612"
+    "src/sound2/ui/SoundList.tsx:1615"
   ],
   "将以上所有快捷键恢复为默认": [
     "src/ui/KeymapSettings.tsx:271"
@@ -10059,7 +10062,7 @@
     "src/extensions/catalogue.ts:210"
   ],
   "将修改应用到当前声音并保存在作品中，不会下载文件": [
-    "src/sound2/ui/SoundEditor.tsx:3673"
+    "src/sound2/ui/SoundEditor.tsx:3685"
   ],
   "将内容移至上一层": [
     "src/library/LibraryPanel.tsx:1942"
@@ -10257,7 +10260,7 @@
     "src/debug/session.ts:690"
   ],
   "将背景和声音整理到默认文件夹": [
-    "src/panels/sprites/menus.tsx:290"
+    "src/panels/sprites/menus.tsx:296"
   ],
   "将舞台移至画中画": [
     "src/ui/StageControls.tsx:166"
@@ -10287,7 +10290,7 @@
     "src/tilemap/editor/PaintBox.tsx:526"
   ],
   "将造型和声音整理到默认文件夹": [
-    "src/panels/sprites/menus.tsx:290"
+    "src/panels/sprites/menus.tsx:296"
   ],
   "将重叠的闭合形状切分为区域，拖过可合并或删除": [
     "src/paint2/ui/ShapeBuilderPanel.tsx:43"
@@ -10296,7 +10299,7 @@
     "src/ui/ExportDialog.tsx:501"
   ],
   "将音符导出为标准 MIDI 文件，可在其他软件中编辑": [
-    "src/sound2/ui/SoundEditor.tsx:3645"
+    "src/sound2/ui/SoundEditor.tsx:3657"
   ],
   "将音量增加": [
     "src/debug/session.ts:700"
@@ -10321,7 +10324,7 @@
   ],
   "小号": [
     "src/sound2/audio/soundfont.ts:152",
-    "src/sound2/ui/SoundEditor.tsx:181"
+    "src/sound2/ui/SoundEditor.tsx:182"
   ],
   "小地图": [
     "src/tour/live.tsx:66",
@@ -10338,7 +10341,7 @@
   ],
   "小提琴": [
     "src/sound2/audio/soundfont.ts:147",
-    "src/sound2/ui/SoundEditor.tsx:179"
+    "src/sound2/ui/SoundEditor.tsx:180"
   ],
   "小改动": [
     "src/history/HistoryPanel.tsx:199",
@@ -10463,7 +10466,7 @@
   ],
   "尼龙弦吉他": [
     "src/sound2/audio/soundfont.ts:141",
-    "src/sound2/ui/SoundEditor.tsx:176"
+    "src/sound2/ui/SoundEditor.tsx:177"
   ],
   "局部": [
     "src/particles/groups/Emit.tsx:34"
@@ -10584,7 +10587,7 @@
   ],
   "属性": [
     "src/datapanel/v2/TargetsView.tsx:541",
-    "src/sound2/ui/SoundEditor.tsx:272",
+    "src/sound2/ui/SoundEditor.tsx:273",
     "src/tilemap/editor/Inspector.tsx:133",
     "src/tilemap/editor/Inspector.tsx:135",
     "src/tilemap/editor/Inspector.tsx:339",
@@ -10770,7 +10773,7 @@
     "src/paint/PaintPanel.tsx:682"
   ],
   "已保存为新声音": [
-    "src/sound2/ui/SoundEditor.tsx:1501"
+    "src/sound2/ui/SoundEditor.tsx:1504"
   ],
   "已保存到「{currentName}」": [
     "src/dock/LayoutBar.tsx:225"
@@ -10781,10 +10784,10 @@
     "src/history/HistoryPanel.tsx:417"
   ],
   "已保存到声音": [
-    "src/sound2/ui/SoundEditor.tsx:1581"
+    "src/sound2/ui/SoundEditor.tsx:1584"
   ],
   "已保存回原文件": [
-    "src/sound2/ui/SoundEditor.tsx:906"
+    "src/sound2/ui/SoundEditor.tsx:909"
   ],
   "已保存布局「{name}」": [
     "src/dock/LayoutBar.tsx:231"
@@ -10832,7 +10835,7 @@
     "src/paint/PaintPanel.tsx:640"
   ],
   "已创建副本": [
-    "src/sound2/ui/SoundEditor.tsx:2484"
+    "src/sound2/ui/SoundEditor.tsx:2487"
   ],
   "已删除": [
     "src/datapanel/v2/TargetsView.tsx:290",
@@ -10921,10 +10924,10 @@
     "src/paint2/ui/CostumeEditor.tsx:1215"
   ],
   "已另存为 {path}": [
-    "src/sound2/ui/SoundEditor.tsx:866"
+    "src/sound2/ui/SoundEditor.tsx:869"
   ],
   "已另存为 {path}（原文件保留）": [
-    "src/sound2/ui/SoundEditor.tsx:892"
+    "src/sound2/ui/SoundEditor.tsx:895"
   ],
   "已另存为「{name}」": [
     "src/dock/LayoutBar.tsx:243",
@@ -10980,13 +10983,13 @@
     "src/files/FileEditor.tsx:425",
     "src/files/FileMedia.tsx:133",
     "src/files/FileWindows.tsx:262",
-    "src/panels/sprites/menus.tsx:881"
+    "src/panels/sprites/menus.tsx:887"
   ],
   "已复制为 SVG": [
     "src/blocks/exportBlock.ts:499"
   ],
   "已复制到": [
-    "src/panels/sprites/menus.tsx:524"
+    "src/panels/sprites/menus.tsx:530"
   ],
   "已复制成 CSS 变量": [
     "src/themes/ThemePanel.tsx:461"
@@ -11064,7 +11067,7 @@
     "src/library/library.ts:673"
   ],
   "已导入 {length} 条轨道、{notes} 个音符": [
-    "src/sound2/ui/SoundEditor.tsx:2065"
+    "src/sound2/ui/SoundEditor.tsx:2068"
   ],
   "已导入 {n} 个片段": [
     "src/animation/ImportDialog.tsx:259"
@@ -11082,19 +11085,19 @@
     "src/animation/ImportDialog.tsx:259"
   ],
   "已导出": [
-    "src/sound2/ui/SoundEditor.tsx:2661"
+    "src/sound2/ui/SoundEditor.tsx:2664"
   ],
   "已导出 1 项": [
     "src/library/exportAssets.ts:233"
   ],
   "已导出 MIDI": [
-    "src/sound2/ui/SoundEditor.tsx:2097"
+    "src/sound2/ui/SoundEditor.tsx:2100"
   ],
   "已导出 {count} 种积木的 Schema": [
-    "src/App.tsx:939"
+    "src/App.tsx:940"
   ],
   "已导出 {length} 条分轨": [
-    "src/sound2/ui/SoundEditor.tsx:2798"
+    "src/sound2/ui/SoundEditor.tsx:2801"
   ],
   "已导出 {n} 项": [
     "src/library/exportAssets.ts:214"
@@ -11143,7 +11146,7 @@
     "src/debug/DebugPanel.tsx:789"
   ],
   "已录制 {length} 个音符": [
-    "src/sound2/ui/SoundEditor.tsx:2709"
+    "src/sound2/ui/SoundEditor.tsx:2712"
   ],
   "已恢复 {n} 处未应用的修改": [
     "src/codemode/pageDoc.ts:3337"
@@ -11181,7 +11184,7 @@
     "src/paint2/ui/CostumeEditor.tsx:1307"
   ],
   "已提取，可在声音列表中查看": [
-    "src/sound2/ui/SoundEditor.tsx:1410"
+    "src/sound2/ui/SoundEditor.tsx:1413"
   ],
   "已插入 {n} 项": [
     "src/datapanel/ListText.tsx:221"
@@ -11224,10 +11227,10 @@
     "src/library/library.ts:726"
   ],
   "已放置": [
-    "src/sound2/ui/SoundEditor.tsx:2435"
+    "src/sound2/ui/SoundEditor.tsx:2438"
   ],
   "已放置 {added} 段音频": [
-    "src/sound2/ui/SoundEditor.tsx:2435"
+    "src/sound2/ui/SoundEditor.tsx:2438"
   ],
   "已断开": [
     "src/collab/ui/CollabButton.tsx:62"
@@ -11273,11 +11276,11 @@
     "src/lint/LintPanel.tsx:218"
   ],
   "已添加": [
-    "src/sound2/ui/SoundEditor.tsx:2377",
-    "src/sound2/ui/SoundEditor.tsx:2445"
+    "src/sound2/ui/SoundEditor.tsx:2380",
+    "src/sound2/ui/SoundEditor.tsx:2448"
   ],
   "已添加 {length} 段音频": [
-    "src/sound2/ui/SoundEditor.tsx:2377"
+    "src/sound2/ui/SoundEditor.tsx:2380"
   ],
   "已添加 {n} 项到「{label}」": [
     "src/library/LibraryPanel.tsx:648"
@@ -11298,13 +11301,13 @@
     "src/engine/registry.ts:592"
   ],
   "已添加「{name}」": [
-    "src/ui/AssetStoreModal.tsx:136"
+    "src/ui/AssetStoreModal.tsx:145"
   ],
   "已添加「{name}」，共 {presets} 个音色": [
     "src/sound2/ui/SoundfontDialog.tsx:98"
   ],
   "已添加到{target}": [
-    "src/ui/AssetStoreModal.tsx:137"
+    "src/ui/AssetStoreModal.tsx:149"
   ],
   "已添加到资源库": [
     "src/libraries/LibraryPicker.tsx:315",
@@ -11317,10 +11320,10 @@
     "src/history/dialogs.tsx:218"
   ],
   "已渲染并保存为新声音": [
-    "src/sound2/ui/SoundEditor.tsx:1501"
+    "src/sound2/ui/SoundEditor.tsx:1504"
   ],
   "已渲染，可播放": [
-    "src/sound2/ui/SoundEditor.tsx:2616"
+    "src/sound2/ui/SoundEditor.tsx:2619"
   ],
   "已生成 {length} 个自定义积木，每轨一个。积木按顺序依次执行，": [
     "src/sound2/io/blocksOut.ts:385"
@@ -11335,7 +11338,7 @@
     "src/collab/ui/CollabButton.tsx:61"
   ],
   "已移到": [
-    "src/panels/sprites/menus.tsx:524"
+    "src/panels/sprites/menus.tsx:530"
   ],
   "已简化 {before} → {after} 节点": [
     "src/paint2/ui/Design.tsx:639"
@@ -11782,7 +11785,7 @@
     "src/ui/ExportDialog.tsx:270"
   ],
   "应用并保存修改": [
-    "src/sound2/ui/SoundEditor.tsx:3675"
+    "src/sound2/ui/SoundEditor.tsx:3687"
   ],
   "应用设置": [
     "src/ui/ExportDialog.tsx:31",
@@ -11943,11 +11946,11 @@
     "src/debug/DebugPanel.tsx:44"
   ],
   "引擎启动失败：{message}": [
-    "src/App.tsx:534"
+    "src/App.tsx:535"
   ],
   "引擎尚未就绪": [
-    "src/App.tsx:477",
-    "src/App.tsx:586"
+    "src/App.tsx:478",
+    "src/App.tsx:587"
   ],
   "引擎物体、物理、光照": [
     "src/collab/ui/CollabPanel.tsx:34"
@@ -11974,7 +11977,7 @@
     "src/sound2/audio/soundfont.ts:129"
   ],
   "弦乐合奏": [
-    "src/sound2/ui/SoundEditor.tsx:180"
+    "src/sound2/ui/SoundEditor.tsx:181"
   ],
   "弦乐合奏 1": [
     "src/sound2/audio/soundfont.ts:149"
@@ -12152,7 +12155,7 @@
     "src/agent/AIPane.tsx:168"
   ],
   "当前没有可靠的 {format} 原格式编码器；原文件不会被覆盖，可另存无损 WAV。": [
-    "src/sound2/ui/SoundEditor.tsx:877"
+    "src/sound2/ui/SoundEditor.tsx:880"
   ],
   "当前浏览器不允许使用 IndexedDB（可能处于隐私模式），无法保存自有音色库": [
     "src/sound2/audio/soundfont.ts:824"
@@ -12186,7 +12189,7 @@
     "src/input/InputPanel.tsx:1058"
   ],
   "当前轨道": [
-    "src/sound2/ui/SoundEditor.tsx:174"
+    "src/sound2/ui/SoundEditor.tsx:175"
   ],
   "当前造型": [
     "src/debug/session.ts:750"
@@ -12245,7 +12248,7 @@
   "录制": [
     "src/debug/DebugPanel.tsx:627",
     "src/input/InputPanel.tsx:838",
-    "src/sound2/ui/SoundList.tsx:787",
+    "src/sound2/ui/SoundList.tsx:790",
     "src/stage/recorder.ts:110"
   ],
   "录制 5 秒后自动停止": [
@@ -12258,7 +12261,7 @@
     "src/debug/DebugPanel.tsx:1025"
   ],
   "录制声音": [
-    "src/panels/AssetStrip.tsx:257",
+    "src/panels/AssetStrip.tsx:254",
     "src/sound/RecordModal.tsx:165"
   ],
   "录制声音或拖入音频，即可快速制作为可演奏的乐器。": [
@@ -12660,8 +12663,8 @@
   ],
   "我的音色": [
     "src/sound2/ui/SamplerPanel.tsx:193",
-    "src/sound2/ui/SoundEditor.tsx:1521",
-    "src/sound2/ui/SoundEditor.tsx:3109",
+    "src/sound2/ui/SoundEditor.tsx:1524",
+    "src/sound2/ui/SoundEditor.tsx:3112",
     "src/sound2/ui/SynthPanel.tsx:952"
   ],
   "我的风格": [
@@ -12740,10 +12743,10 @@
   ],
   "所有场景": [
     "src/blocks/CustomBlockDialog.tsx:1178",
-    "src/panels/sprites/menus.tsx:602",
+    "src/panels/sprites/menus.tsx:608",
     "src/panels/sprites/SceneScopeDialog.tsx:130",
     "src/panels/sprites/SpritesPanel.tsx:797",
-    "src/panels/sprites2/useExplorer.tsx:553"
+    "src/panels/sprites2/useExplorer.tsx:554"
   ],
   "所有场景共用": [
     "src/blocks/VariableDialog.tsx:283",
@@ -12831,7 +12834,7 @@
   ],
   "打击乐": [
     "src/sound2/ui/Inspector.tsx:522",
-    "src/sound2/ui/SoundEditor.tsx:2160"
+    "src/sound2/ui/SoundEditor.tsx:2163"
   ],
   "打击乐\u0004素材标签": [
     "src/libraries/LibraryPicker.tsx:48"
@@ -12851,13 +12854,13 @@
     "src/engine/Outliner.tsx:250",
     "src/files/FileSearchDialog.tsx:244",
     "src/paint/Timeline.tsx:1648",
-    "src/panels/sprites/menus.tsx:410",
-    "src/panels/sprites/menus.tsx:644",
-    "src/panels/sprites/menus.tsx:776",
-    "src/panels/sprites/menus.tsx:853",
+    "src/panels/sprites/menus.tsx:416",
+    "src/panels/sprites/menus.tsx:650",
+    "src/panels/sprites/menus.tsx:782",
+    "src/panels/sprites/menus.tsx:859",
     "src/particles/Gallery.tsx:43",
     "src/particles/ParticleEditor.tsx:13",
-    "src/sound2/ui/SoundList.tsx:1198",
+    "src/sound2/ui/SoundList.tsx:1201",
     "src/ui/ProjectSettings.tsx:78"
   ],
   "打开 .gtrace": [
@@ -12868,7 +12871,7 @@
     "src/ui/keymap.ts:192"
   ],
   "打开「{name}」之前": [
-    "src/App.tsx:440"
+    "src/App.tsx:441"
   ],
   "打开作品": [
     "src/plugins/editorContext.ts:319"
@@ -12885,11 +12888,11 @@
     "src/ui/ExportDialog.tsx:328"
   ],
   "打开声音": [
-    "src/panels/sprites/menus.tsx:748"
+    "src/panels/sprites/menus.tsx:754"
   ],
   "打开失败：{message}": [
-    "src/App.tsx:452",
-    "src/App.tsx:896"
+    "src/App.tsx:453",
+    "src/App.tsx:897"
   ],
   "打开失败：{reason}": [
     "src/apps/backpack/CloudBackpack.tsx:805"
@@ -12905,10 +12908,10 @@
     "src/files/icons/glyphs.ts:88"
   ],
   "打开编辑器": [
-    "src/sound2/ui/SoundList.tsx:1087"
+    "src/sound2/ui/SoundList.tsx:1090"
   ],
   "打开背景": [
-    "src/panels/sprites/menus.tsx:747"
+    "src/panels/sprites/menus.tsx:753"
   ],
   "打开装配": [
     "src/engine/Section.tsx:901"
@@ -13486,7 +13489,7 @@
   ],
   "指弹电贝斯": [
     "src/sound2/audio/soundfont.ts:144",
-    "src/sound2/ui/SoundEditor.tsx:178"
+    "src/sound2/ui/SoundEditor.tsx:179"
   ],
   "按": [
     "src/collab/comments/CollabIcons.tsx:213"
@@ -13632,7 +13635,7 @@
   ],
   "按名称": [
     "src/library/LibraryPanel.tsx:71",
-    "src/sound2/ui/SoundList.tsx:173"
+    "src/sound2/ui/SoundList.tsx:175"
   ],
   "按图层": [
     "src/particles/groups/Move.tsx:111"
@@ -13675,7 +13678,7 @@
     "src/paint2/ui/Design.tsx:607"
   ],
   "按时长": [
-    "src/sound2/ui/SoundList.tsx:174"
+    "src/sound2/ui/SoundList.tsx:176"
   ],
   "按时间": [
     "src/particles/groups/Kids.tsx:128"
@@ -13708,7 +13711,7 @@
   ],
   "按类型": [
     "src/library/LibraryPanel.tsx:71",
-    "src/sound2/ui/SoundList.tsx:175"
+    "src/sound2/ui/SoundList.tsx:177"
   ],
   "按粒子大小": [
     "src/particles/groups/Move.tsx:110"
@@ -13801,7 +13804,7 @@
     "src/paint2/ui/Design.tsx:772"
   ],
   "按默认顺序排列": [
-    "src/panels/sprites/menus.tsx:205",
+    "src/panels/sprites/menus.tsx:207",
     "src/vm/tree.ts:1312"
   ],
   "挡光": [
@@ -13882,7 +13885,7 @@
   ],
   "排序": [
     "src/library/LibraryGrid.tsx:936",
-    "src/sound2/ui/SoundList.tsx:1307"
+    "src/sound2/ui/SoundList.tsx:1310"
   ],
   "排法": [
     "src/tilemap/editor/Inspector.tsx:1085"
@@ -14031,11 +14034,11 @@
     "src/sound2/audio/effects.ts:232"
   ],
   "提取为新声音": [
-    "src/sound2/ui/SoundEditor.tsx:1409",
+    "src/sound2/ui/SoundEditor.tsx:1412",
     "src/sound2/ui/SpectralTools.tsx:499"
   ],
   "提取的声音": [
-    "src/sound2/ui/SoundEditor.tsx:1408"
+    "src/sound2/ui/SoundEditor.tsx:1411"
   ],
   "提示": [
     "src/debug/DebugPanel.tsx:106",
@@ -14118,7 +14121,7 @@
     "src/sound2/ui/AudioBrowser.tsx:151"
   ],
   "搜索": [
-    "src/App.tsx:1022",
+    "src/App.tsx:1035",
     "src/libraries/LibraryPicker.tsx:378",
     "src/library/PickDialog.tsx:368",
     "src/particles/CodeReference.tsx:141",
@@ -14146,7 +14149,7 @@
     "src/agent/LocalMcpStatus.tsx:26"
   ],
   "搜索全部文件夹": [
-    "src/sound2/ui/SoundList.tsx:1296"
+    "src/sound2/ui/SoundList.tsx:1299"
   ],
   "搜索列表": [
     "src/datapanel/v2/DataPanel2.tsx:257"
@@ -14191,7 +14194,7 @@
     "src/themes/BlockLookSections.tsx:164"
   ],
   "搜索素材": [
-    "src/ui/AssetStoreModal.tsx:159"
+    "src/ui/AssetStoreModal.tsx:175"
   ],
   "搜索角色或文件": [
     "src/panels/sprites/SpritesPanel.tsx:1133",
@@ -14211,7 +14214,7 @@
     "src/sound2/ui/AudioBrowser.tsx:152"
   ],
   "搜索（Ctrl+F）": [
-    "src/App.tsx:1021"
+    "src/App.tsx:1034"
   ],
   "搭配单音模式和 60 毫秒滑音可得到 303 的 acid 音色；将共振调回 2 则变为普通贝斯。": [
     "src/sound2/model/presets.ts:216"
@@ -14441,7 +14444,7 @@
     "src/search/replace/WellDemo.tsx:49",
     "src/search/SearchPalette.tsx:806",
     "src/sound2/ui/Inspector.tsx:218",
-    "src/sound2/ui/SoundEditor.tsx:3562",
+    "src/sound2/ui/SoundEditor.tsx:3574",
     "src/tilemap/editor/Inspector.tsx:1240",
     "src/tilemap/editor/MapStrip.tsx:125"
   ],
@@ -14517,8 +14520,8 @@
   ],
   "改为独立副本": [
     "src/paint/Timeline.tsx:1619",
-    "src/panels/sprites/menus.tsx:455",
-    "src/sound2/ui/SoundList.tsx:1144"
+    "src/panels/sprites/menus.tsx:461",
+    "src/sound2/ui/SoundList.tsx:1147"
   ],
   "改了全部积木重排": [
     "src/themes/ThemePanel.tsx:697"
@@ -14612,7 +14615,7 @@
     "src/tilemap/editor/Setup.tsx:184"
   ],
   "放弃修改并返回预览": [
-    "src/sound2/ui/SoundEditor.tsx:924"
+    "src/sound2/ui/SoundEditor.tsx:927"
   ],
   "放当前角色进去": [
     "src/apps/BackpackPanel.tsx:140"
@@ -14855,10 +14858,10 @@
     "src/ui/SettingsDialog.tsx:880"
   ],
   "整理背景和声音": [
-    "src/panels/sprites/menus.tsx:294"
+    "src/panels/sprites/menus.tsx:300"
   ],
   "整理造型和声音": [
-    "src/panels/sprites/menus.tsx:294"
+    "src/panels/sprites/menus.tsx:300"
   ],
   "整组": [
     "src/engine/pages/fx/FxRoot.tsx:861"
@@ -14867,7 +14870,7 @@
     "src/panels/BlocksPanel.tsx:643"
   ],
   "文件": [
-    "src/App.tsx:862",
+    "src/App.tsx:863",
     "src/debug/DebugPanel.tsx:783",
     "src/dock/LayoutBar.tsx:376",
     "src/files/FileMedia.tsx:45",
@@ -14911,14 +14914,14 @@
     "src/library/LibraryTree.tsx:268",
     "src/panels/sprites/FolderDialog.tsx:65",
     "src/panels/sprites/FolderDialog.tsx:66",
-    "src/panels/sprites/menus.tsx:698"
+    "src/panels/sprites/menus.tsx:704"
   ],
   "文件夹 · {p} 条": [
-    "src/sound2/ui/SoundList.tsx:851"
+    "src/sound2/ui/SoundList.tsx:854"
   ],
   "文件夹不存在时将自动新建。": [
     "src/panels/sprites/SpritesPanel.tsx:1395",
-    "src/panels/sprites2/Dialogs.tsx:122"
+    "src/panels/sprites2/Dialogs.tsx:123"
   ],
   "文件夹内容的处理方式": [
     "src/library/LibraryPanel.tsx:1934"
@@ -14931,7 +14934,7 @@
     "src/paint/Timeline.tsx:1381",
     "src/panels/sprites/FolderDialog.tsx:52",
     "src/panels/sprites/SpritesPanel.tsx:1396",
-    "src/panels/sprites2/Dialogs.tsx:123"
+    "src/panels/sprites2/Dialogs.tsx:124"
   ],
   "文件夹已不存在": [
     "src/paint/GifCostumeDestinationDialog.tsx:35",
@@ -14955,12 +14958,12 @@
   ],
   "文件已在别处更新。确定用本地修改覆盖远端版本吗？": [
     "src/paint2/ui/CostumeEditor.tsx:1147",
-    "src/sound2/ui/SoundEditor.tsx:853"
+    "src/sound2/ui/SoundEditor.tsx:856"
   ],
   "文件已在别处更新；本地修改保留，保存将覆盖远端版本。": [
     "src/paint/GifTimeline.tsx:141",
     "src/paint/PaintPanel.tsx:713",
-    "src/sound2/ui/SoundEditor.tsx:3397"
+    "src/sound2/ui/SoundEditor.tsx:3409"
   ],
   "文件指定的变体为 {p}，": [
     "src/sound2/ui/ArrangeView.tsx:2155"
@@ -15096,7 +15099,7 @@
     "src/sound2/audio/soundfont.ts:162"
   ],
   "新作品": [
-    "src/App.tsx:865"
+    "src/App.tsx:866"
   ],
   "新作品预装扩展": [
     "src/ui/PreinstallExtensions.tsx:42",
@@ -15125,7 +15128,7 @@
     "src/history/local.ts:337"
   ],
   "新建": [
-    "src/panels/sprites/menus.tsx:343",
+    "src/panels/sprites/menus.tsx:349",
     "src/panels/sprites/SpritesPanel.tsx:1146",
     "src/panels/sprites/SpritesPanel.tsx:1161",
     "src/panels/sprites/StageRoot.tsx:89",
@@ -15148,15 +15151,15 @@
     "src/debug/f3/EditUI.tsx:226"
   ],
   "新建乐曲": [
-    "src/sound2/ui/SoundEditor.tsx:2927",
-    "src/sound2/ui/SoundEditor.tsx:3012",
-    "src/sound2/ui/SoundList.tsx:782"
+    "src/sound2/ui/SoundEditor.tsx:2930",
+    "src/sound2/ui/SoundEditor.tsx:3015",
+    "src/sound2/ui/SoundList.tsx:784"
   ],
   "新建作品": [
     "src/plugins/editorContext.ts:325"
   ],
   "新建作品将放弃当前作品，是否继续？": [
-    "src/App.tsx:873"
+    "src/App.tsx:874"
   ],
   "新建作品时自动安装，不影响打开已有作品": [
     "src/ui/SettingsDialog.tsx:798"
@@ -15192,7 +15195,7 @@
     "src/files/gandiFiles.ts:458"
   ],
   "新建失败：{message}": [
-    "src/App.tsx:886"
+    "src/App.tsx:887"
   ],
   "新建子动画机": [
     "src/animation/Graph.tsx:821"
@@ -15202,7 +15205,7 @@
     "src/library/LibraryGrid.tsx:1041",
     "src/library/LibraryPanel.tsx:824",
     "src/paint/Timeline.tsx:1659",
-    "src/sound2/ui/SoundList.tsx:1211"
+    "src/sound2/ui/SoundList.tsx:1214"
   ],
   "新建子文件夹…": [
     "src/engine/CostumeTree.tsx:211"
@@ -15211,7 +15214,7 @@
     "src/input/InputPanel.tsx:261"
   ],
   "新建文件": [
-    "src/panels/sprites/menus.tsx:829"
+    "src/panels/sprites/menus.tsx:835"
   ],
   "新建文件夹": [
     "src/apps/backpack/CloudBackpack.tsx:642",
@@ -15229,13 +15232,13 @@
     "src/paint/Timeline.tsx:1692",
     "src/paint/Timeline.tsx:2061",
     "src/paint2/ui/Layers.tsx:642",
-    "src/panels/sprites/menus.tsx:224",
-    "src/panels/sprites/menus.tsx:333",
-    "src/panels/sprites/menus.tsx:1004",
-    "src/panels/sprites2/Dialogs.tsx:153",
-    "src/sound2/ui/SoundList.tsx:1242",
-    "src/sound2/ui/SoundList.tsx:1328",
-    "src/sound2/ui/SoundList.tsx:1402"
+    "src/panels/sprites/menus.tsx:226",
+    "src/panels/sprites/menus.tsx:339",
+    "src/panels/sprites/menus.tsx:1010",
+    "src/panels/sprites2/Dialogs.tsx:154",
+    "src/sound2/ui/SoundList.tsx:1245",
+    "src/sound2/ui/SoundList.tsx:1331",
+    "src/sound2/ui/SoundList.tsx:1405"
   ],
   "新建文件夹{n}": [
     "src/library/library.ts:309"
@@ -15256,11 +15259,11 @@
     "src/collab/ui/CollabPanel.tsx:666"
   ],
   "新建模块": [
-    "src/panels/sprites/menus.tsx:973",
-    "src/panels/sprites/menus.tsx:986",
-    "src/panels/sprites/menus.tsx:1005",
+    "src/panels/sprites/menus.tsx:979",
+    "src/panels/sprites/menus.tsx:992",
+    "src/panels/sprites/menus.tsx:1011",
     "src/panels/sprites/SpritesPanel.tsx:1427",
-    "src/panels/sprites2/Dialogs.tsx:181"
+    "src/panels/sprites2/Dialogs.tsx:182"
   ],
   "新建混合空间": [
     "src/animation/Graph.tsx:817"
@@ -15282,9 +15285,9 @@
     "src/animation/Graph.tsx:1321"
   ],
   "新建积木页": [
-    "src/panels/sprites/menus.tsx:193",
-    "src/panels/sprites/menus.tsx:332",
-    "src/panels/sprites/menus.tsx:1003"
+    "src/panels/sprites/menus.tsx:195",
+    "src/panels/sprites/menus.tsx:338",
+    "src/panels/sprites/menus.tsx:1009"
   ],
   "新建空白": [
     "src/engine/pages/fx/Picker.tsx:121"
@@ -15306,8 +15309,8 @@
   "新建角色": [
     "src/library/dnd.ts:55",
     "src/library/dnd.ts:61",
-    "src/panels/sprites/menus.tsx:338",
-    "src/panels/sprites/menus.tsx:963"
+    "src/panels/sprites/menus.tsx:344",
+    "src/panels/sprites/menus.tsx:969"
   ],
   "新建轨道": [
     "src/sound2/ui/ArrangeView.tsx:1239"
@@ -15342,8 +15345,8 @@
   "新文件夹": [
     "src/engine/CostumeTree.tsx:147",
     "src/paint/Timeline.tsx:1364",
-    "src/sound2/ui/SoundList.tsx:1017",
-    "src/sound2/ui/SoundList.tsx:1017"
+    "src/sound2/ui/SoundList.tsx:1020",
+    "src/sound2/ui/SoundList.tsx:1020"
   ],
   "新权限组": [
     "src/collab/ui/CollabPanel.tsx:665"
@@ -15502,7 +15505,7 @@
     "src/debug/f3/EditUI.tsx:585",
     "src/engine/pages/fx/LightPanel.tsx:17",
     "src/engine/pages/fx/ListCard.tsx:182",
-    "src/panels/sprites/menus.tsx:397",
+    "src/panels/sprites/menus.tsx:403",
     "src/particles/groups/Emit.tsx:195",
     "src/particles/groups/Look.tsx:47",
     "src/particles/groups/Look.tsx:254",
@@ -15553,7 +15556,7 @@
     "src/files/editor/StatusBar.tsx:116"
   ],
   "无法从剪贴板新建声音": [
-    "src/sound2/ui/SoundEditor.tsx:3164"
+    "src/sound2/ui/SoundEditor.tsx:3167"
   ],
   "无法以原格式编码此音频": [
     "src/files/audioFiles.ts:52",
@@ -15593,7 +15596,7 @@
     "src/blocks/loadBlockly.ts:321"
   ],
   "无法加载素材商店。": [
-    "src/ui/AssetStoreModal.tsx:199"
+    "src/ui/AssetStoreModal.tsx:215"
   ],
   "无法加载：{url}": [
     "src/plugins/loader.ts:204"
@@ -15635,7 +15638,7 @@
     "src/codemode/messages.ts:41"
   ],
   "无法打包作品：{message}": [
-    "src/ui/turboshare-upload.ts:125"
+    "src/ui/turboshare-upload.ts:148"
   ],
   "无法打开主题文件库": [
     "src/themes/assets.ts:56"
@@ -15651,8 +15654,8 @@
     "src/paint2/ui/CostumeEditor.tsx:1029"
   ],
   "无法打开此文件：{message}": [
-    "src/sound2/ui/SoundEditor.tsx:645",
-    "src/sound2/ui/SoundEditor.tsx:951"
+    "src/sound2/ui/SoundEditor.tsx:648",
+    "src/sound2/ui/SoundEditor.tsx:954"
   ],
   "无法打开此文件：{name}": [
     "src/paint2/ui/CostumeEditor.tsx:3009"
@@ -15758,7 +15761,7 @@
     "src/datapanel/Detail.tsx:529"
   ],
   "无法读取「{name}」": [
-    "src/sound2/ui/SoundEditor.tsx:2408"
+    "src/sound2/ui/SoundEditor.tsx:2411"
   ],
   "无法读取「{name}」（{p}），已改用基础音色": [
     "src/sound2/audio/soundfont.ts:1231"
@@ -15798,8 +15801,8 @@
     "src/files/mediaOpen.ts:192",
     "src/paint/PaintPanel.tsx:490",
     "src/sound2/ui/AudioFilePreview.tsx:113",
-    "src/sound2/ui/SoundEditor.tsx:607",
-    "src/sound2/ui/SoundEditor.tsx:2379",
+    "src/sound2/ui/SoundEditor.tsx:610",
+    "src/sound2/ui/SoundEditor.tsx:2382",
     "src/stage/MonitorLayer.tsx:105",
     "src/themes/BlockLookSections.tsx:21",
     "src/themes/CatPage.tsx:25",
@@ -16275,7 +16278,7 @@
     "src/panels/sprites2/StageHeader.tsx:101",
     "src/sound2/ui/AudioFilePreview.tsx:117",
     "src/sound2/ui/PianoRoll.tsx:2456",
-    "src/sound2/ui/SoundList.tsx:1619",
+    "src/sound2/ui/SoundList.tsx:1622",
     "src/sound2/ui/Transport.tsx:715",
     "src/themes/ThemePanel.tsx:1105",
     "src/tilemap/editor/Inspector.tsx:238",
@@ -16713,7 +16716,7 @@
     "src/paint/GifTimeline.tsx:142"
   ],
   "未保存的更改可能会丢失。": [
-    "src/App.tsx:844"
+    "src/App.tsx:845"
   ],
   "未保存：{error}": [
     "src/particles/sources.tsx:152"
@@ -16723,7 +16726,7 @@
   ],
   "未加载": [
     "src/scenes/useScenes.ts:24",
-    "src/sound2/ui/SoundEditor.tsx:1100",
+    "src/sound2/ui/SoundEditor.tsx:1103",
     "src/sound2/ui/SoundfontDialog.tsx:201"
   ],
   "未加载的场景中仍有积木使用它。": [
@@ -16749,10 +16752,10 @@
     "src/library/exportAssets.ts:49"
   ],
   "未命名作品": [
-    "src/App.tsx:298",
-    "src/App.tsx:883",
+    "src/App.tsx:299",
+    "src/App.tsx:884",
     "src/restore/store.ts:86",
-    "src/ui/turboshare-upload.ts:87"
+    "src/ui/turboshare-upload.ts:96"
   ],
   "未命名协作": [
     "src/collab/ui/CollabPanel.tsx:348"
@@ -16813,8 +16816,8 @@
     "src/sound2/ui/InstrumentMaker.tsx:869"
   ],
   "未渲染": [
-    "src/sound2/ui/SoundList.tsx:947",
-    "src/sound2/ui/SoundList.tsx:990"
+    "src/sound2/ui/SoundList.tsx:950",
+    "src/sound2/ui/SoundList.tsx:993"
   ],
   "未知的变量、列表或广播": [
     "src/codemode/messages.ts:10"
@@ -17016,7 +17019,7 @@
     "src/particles/groups/Emit.tsx:96"
   ],
   "来自 GM 音色库，参数包含在采样中。": [
-    "src/sound2/ui/SoundEditor.tsx:3136"
+    "src/sound2/ui/SoundEditor.tsx:3139"
   ],
   "来自 {name}": [
     "src/ui/InterpolationConfig.tsx:172"
@@ -17224,7 +17227,7 @@
     "src/sound2/ui/ArrangeView.tsx:308"
   ],
   "标记颜色": [
-    "src/panels/sprites/menus.tsx:393",
+    "src/panels/sprites/menus.tsx:399",
     "src/vm/tree.ts:898"
   ],
   "标题": [
@@ -17302,7 +17305,7 @@
     "src/paint2/ui/Design.tsx:1163"
   ],
   "格式不正确": [
-    "src/sound2/ui/SoundEditor.tsx:2070"
+    "src/sound2/ui/SoundEditor.tsx:2073"
   ],
   "格式化代码": [
     "src/codemode/CodeView.tsx:260",
@@ -17410,14 +17413,14 @@
   ],
   "模块名字": [
     "src/panels/sprites/SpritesPanel.tsx:1429",
-    "src/panels/sprites2/Dialogs.tsx:183"
+    "src/panels/sprites2/Dialogs.tsx:184"
   ],
   "模块名称不能为空": [
     "src/vm/sprites.ts:189"
   ],
   "模块是只放代码的角色，只有模块能定义全局积木。": [
     "src/panels/sprites/SpritesPanel.tsx:1428",
-    "src/panels/sprites2/Dialogs.tsx:182"
+    "src/panels/sprites2/Dialogs.tsx:183"
   ],
   "模块里只放代码": [
     "src/panels/sprites/treeMove.ts:158"
@@ -17530,7 +17533,7 @@
     "src/files/FileSearchDialog.tsx:199"
   ],
   "正在上传素材 {loaded}/{total}…": [
-    "src/App.tsx:1075"
+    "src/App.tsx:1088"
   ],
   "正在下载 {version}…": [
     "src/ui/DesktopUpdateDialog.tsx:159"
@@ -17548,13 +17551,13 @@
     "src/sound2/audio/soundfont.ts:1114"
   ],
   "正在保存…": [
-    "src/sound2/ui/SoundEditor.tsx:3656"
+    "src/sound2/ui/SoundEditor.tsx:3668"
   ],
   "正在保存到云端…": [
     "src/history/HistoryPanel.tsx:400"
   ],
   "正在保存到电脑…": [
-    "src/App.tsx:548"
+    "src/App.tsx:549"
   ],
   "正在修改": [
     "src/agent/LocalMcpStatus.tsx:22"
@@ -17593,13 +17596,13 @@
     "src/particles/CodeEditor.tsx:212"
   ],
   "正在加载协作里的作品": [
-    "src/App.tsx:330"
+    "src/App.tsx:331"
   ],
   "正在加载素材 {loaded}/{total}…": [
     "src/ui/Loader.tsx:42"
   ],
   "正在加载素材…": [
-    "src/ui/AssetStoreModal.tsx:196"
+    "src/ui/AssetStoreModal.tsx:212"
   ],
   "正在加载终端…": [
     "src/apps/TerminalPanel.tsx:296"
@@ -17614,7 +17617,7 @@
     "src/sound2/ui/TrackList.tsx:753"
   ],
   "正在加载音色库 {name}": [
-    "src/sound2/ui/SoundEditor.tsx:3441"
+    "src/sound2/ui/SoundEditor.tsx:3453"
   ],
   "正在变化": [
     "src/datapanel/v2/DataPanel2.tsx:48",
@@ -17644,7 +17647,7 @@
     "src/collab/ui/CollabPanel.tsx:405"
   ],
   "正在开启协作": [
-    "src/App.tsx:330"
+    "src/App.tsx:331"
   ],
   "正在录制…": [
     "src/debug/DebugPanel.tsx:771"
@@ -17666,14 +17669,14 @@
   "正在打开…": [
     "src/history/Recovery.tsx:155",
     "src/paint2/ui/CostumeEditor.tsx:515",
-    "src/sound2/ui/SoundEditor.tsx:2921",
-    "src/sound2/ui/SoundEditor.tsx:2923"
+    "src/sound2/ui/SoundEditor.tsx:2924",
+    "src/sound2/ui/SoundEditor.tsx:2926"
   ],
   "正在打开云背包…": [
     "src/apps/backpack/CloudBackpack.tsx:521"
   ],
   "正在打开作品": [
-    "src/App.tsx:443"
+    "src/App.tsx:444"
   ],
   "正在把作品存成一个版本…": [
     "src/history/Recovery.tsx:123"
@@ -17697,7 +17700,7 @@
     "src/agent/LocalMcpStatus.tsx:22"
   ],
   "正在新建作品": [
-    "src/App.tsx:877"
+    "src/App.tsx:878"
   ],
   "正在查看": [
     "src/agent/LocalMcpStatus.tsx:22"
@@ -17709,7 +17712,7 @@
     "src/history/HistoryPanel.tsx:523"
   ],
   "正在检查作品": [
-    "src/App.tsx:330"
+    "src/App.tsx:331"
   ],
   "正在检查更新…": [
     "src/ui/DesktopUpdateDialog.tsx:156"
@@ -17721,10 +17724,10 @@
     "src/apps/backpack/service.ts:72"
   ],
   "正在渲染": [
-    "src/sound2/ui/SoundEditor.tsx:1458",
-    "src/sound2/ui/SoundEditor.tsx:1478",
-    "src/sound2/ui/SoundEditor.tsx:1560",
-    "src/sound2/ui/SoundEditor.tsx:1566"
+    "src/sound2/ui/SoundEditor.tsx:1461",
+    "src/sound2/ui/SoundEditor.tsx:1481",
+    "src/sound2/ui/SoundEditor.tsx:1563",
+    "src/sound2/ui/SoundEditor.tsx:1569"
   ],
   "正在生成…": [
     "src/engine/pages/fx/SelfPanel.tsx:147"
@@ -17736,7 +17739,7 @@
     "src/collab/ui/CollabPanel.tsx:216"
   ],
   "正在算…": [
-    "src/sound2/ui/SoundEditor.tsx:3693"
+    "src/sound2/ui/SoundEditor.tsx:3705"
   ],
   "正在统计…": [
     "src/history/dialogs.tsx:190"
@@ -17801,7 +17804,7 @@
     "src/ui/DesktopUpdateDialog.tsx:52"
   ],
   "正在连接协作": [
-    "src/App.tsx:330"
+    "src/App.tsx:331"
   ],
   "正在连接本机 CLI…": [
     "src/agent/localMcp.ts:113"
@@ -17813,10 +17816,10 @@
     "src/history/PreviewBar.tsx:31"
   ],
   "正在预览旧版本": [
-    "src/App.tsx:579"
+    "src/App.tsx:580"
   ],
   "正在预览旧版本，无法保存。请先「回到当前」或「还原到此版本」": [
-    "src/App.tsx:183"
+    "src/App.tsx:184"
   ],
   "正常": [
     "src/debug/f3/sources.ts:278",
@@ -18542,10 +18545,10 @@
     "src/files/imageFiles.ts:41"
   ],
   "没有可靠的原格式编码器，此选项不可用。": [
-    "src/sound2/ui/SoundEditor.tsx:881"
+    "src/sound2/ui/SoundEditor.tsx:884"
   ],
   "没有名称包含「{query}」的声音。": [
-    "src/sound2/ui/SoundList.tsx:1384"
+    "src/sound2/ui/SoundList.tsx:1387"
   ],
   "没有名称匹配的字体": [
     "src/paint2/ui/FontPicker.tsx:386"
@@ -18587,7 +18590,7 @@
     "src/ui/SettingsDialog.tsx:366"
   ],
   "没有找到素材。": [
-    "src/ui/AssetStoreModal.tsx:205"
+    "src/ui/AssetStoreModal.tsx:221"
   ],
   "没有描边。": [
     "src/paint2/ui/Design.tsx:996"
@@ -18664,7 +18667,7 @@
   "没有编辑代码文件的权限": [
     "src/files/gandiFiles.ts:254",
     "src/files/gandiFiles.ts:270",
-    "src/sound2/ui/SoundEditor.tsx:843"
+    "src/sound2/ui/SoundEditor.tsx:846"
   ],
   "没有编辑文件的权限": [
     "src/panels/sprites/treeDnd.ts:819",
@@ -18798,8 +18801,8 @@
     "src/particles/CodeReference.tsx:122"
   ],
   "波形": [
-    "src/sound2/ui/SoundEditor.tsx:260",
-    "src/sound2/ui/SoundEditor.tsx:265",
+    "src/sound2/ui/SoundEditor.tsx:261",
+    "src/sound2/ui/SoundEditor.tsx:266",
     "src/sound2/ui/SynthPanel.tsx:724",
     "src/sound2/ui/Transport.tsx:54"
   ],
@@ -18915,7 +18918,7 @@
     "src/agent/localMcp.ts:92"
   ],
   "浏览器拦截了新窗口，请允许本站打开弹出窗口后重试": [
-    "src/ui/turboshare-upload.ts:82",
+    "src/ui/turboshare-upload.ts:91",
     "src/ui/workshop.ts:64"
   ],
   "浏览器拦截了登录窗口。请允许此网站打开弹出窗口后再试。": [
@@ -19125,7 +19128,7 @@
     "src/stage/MonitorLayer.tsx:644"
   ],
   "添加中…": [
-    "src/ui/AssetStoreModal.tsx:269"
+    "src/ui/AssetStoreModal.tsx:285"
   ],
   "添加为声音": [
     "src/panels/sprites/treeDnd.ts:360"
@@ -19152,7 +19155,7 @@
     "src/paint/Timeline.tsx:2335"
   ],
   "添加到{target}": [
-    "src/ui/AssetStoreModal.tsx:269"
+    "src/ui/AssetStoreModal.tsx:285"
   ],
   "添加到「常用」": [
     "src/blocks/ToolboxSettings.tsx:522"
@@ -19160,9 +19163,9 @@
   "添加到云背包": [
     "src/apps/backpack/blockMenu.ts:45",
     "src/paint/Timeline.tsx:1615",
-    "src/panels/sprites/menus.tsx:434",
-    "src/panels/sprites/menus.tsx:691",
-    "src/sound2/ui/SoundList.tsx:1136"
+    "src/panels/sprites/menus.tsx:440",
+    "src/panels/sprites/menus.tsx:697",
+    "src/sound2/ui/SoundList.tsx:1139"
   ],
   "添加到作品": [
     "src/apps/backpack/CloudBackpack.tsx:422",
@@ -19212,10 +19215,10 @@
     "src/paint2/ui/Design.tsx:1320"
   ],
   "添加声音": [
-    "src/sound2/ui/SoundList.tsx:283"
+    "src/sound2/ui/SoundList.tsx:285"
   ],
   "添加失败：{message}": [
-    "src/ui/AssetStoreModal.tsx:140"
+    "src/ui/AssetStoreModal.tsx:153"
   ],
   "添加失败：{reason}": [
     "src/apps/backpack/service.ts:65",
@@ -19355,7 +19358,7 @@
     "src/sound2/ui/SamplerPanel.tsx:1047"
   ],
   "清除搜索": [
-    "src/sound2/ui/SoundList.tsx:1300"
+    "src/sound2/ui/SoundList.tsx:1303"
   ],
   "清除此条曲线": [
     "src/sound2/ui/AutomationLane.tsx:1064"
@@ -19405,7 +19408,7 @@
   ],
   "渲染": [
     "src/debug/DebugPanel.tsx:42",
-    "src/sound2/ui/SoundList.tsx:1615",
+    "src/sound2/ui/SoundList.tsx:1618",
     "src/ui/AboutPane.tsx:97",
     "src/ui/AboutPane.tsx:192"
   ],
@@ -19413,7 +19416,7 @@
     "src/ui/ProjectSettings.tsx:183"
   ],
   "渲染中…": [
-    "src/sound2/ui/SoundList.tsx:957"
+    "src/sound2/ui/SoundList.tsx:960"
   ],
   "渲染出错：{message}": [
     "src/engine/Section.tsx:580"
@@ -19422,14 +19425,14 @@
     "src/debug/f3/sources.ts:358"
   ],
   "渲染成音频": [
-    "src/sound2/ui/SoundList.tsx:1093",
-    "src/sound2/ui/SoundList.tsx:1527"
+    "src/sound2/ui/SoundList.tsx:1096",
+    "src/sound2/ui/SoundList.tsx:1530"
   ],
   "渲染过重": [
     "src/debug/rules.ts:374"
   ],
   "渲染音频": [
-    "src/sound2/ui/SoundEditor.tsx:3667"
+    "src/sound2/ui/SoundEditor.tsx:3679"
   ],
   "游戏": [
     "src/panels/sprites/folderIcons.tsx:31"
@@ -19734,7 +19737,7 @@
     "src/animation/ClipMode.tsx:230"
   ],
   "版本历史": [
-    "src/App.tsx:926",
+    "src/App.tsx:927",
     "src/history/Recovery.tsx:142",
     "src/panels/registry.tsx:214",
     "src/tour/live.tsx:65",
@@ -19992,7 +19995,7 @@
     "src/codemode/CodeView.tsx:611"
   ],
   "生成新文件，保留原文件。": [
-    "src/sound2/ui/SoundEditor.tsx:860"
+    "src/sound2/ui/SoundEditor.tsx:863"
   ],
   "生成法线贴图": [
     "src/engine/pages/fx/SelfPanel.tsx:147"
@@ -20042,7 +20045,7 @@
   "用声音打开": [
     "src/files/FileMedia.tsx:154",
     "src/files/FileMedia.tsx:219",
-    "src/panels/sprites/menus.tsx:856"
+    "src/panels/sprites/menus.tsx:862"
   ],
   "用我的": [
     "src/codemode/CodeView.tsx:603"
@@ -20081,7 +20084,7 @@
   ],
   "用造型打开": [
     "src/files/FileMedia.tsx:179",
-    "src/panels/sprites/menus.tsx:856"
+    "src/panels/sprites/menus.tsx:862"
   ],
   "用键盘测试": [
     "src/input/InputPanel.tsx:1054"
@@ -20137,7 +20140,7 @@
   ],
   "画一个{noun}": [
     "src/paint/Timeline.tsx:1493",
-    "src/panels/AssetStrip.tsx:253"
+    "src/panels/AssetStrip.tsx:250"
   ],
   "画布": [
     "src/paint2/ui/BitmapTools.tsx:112",
@@ -20234,8 +20237,8 @@
     "src/tilemap/editor/SliceDialog.tsx:201"
   ],
   "留空则移至最外层": [
-    "src/panels/sprites/menus.tsx:468",
-    "src/panels/sprites/menus.tsx:808"
+    "src/panels/sprites/menus.tsx:474",
+    "src/panels/sprites/menus.tsx:814"
   ],
   "留空的项由配色页推算": [
     "src/themes/ThemePanel.tsx:745"
@@ -20469,9 +20472,9 @@
     "src/blocks/VariableDialog.tsx:642",
     "src/dock/LayoutBar.tsx:629",
     "src/paint2/ui/ComponentsPanel.tsx:73",
-    "src/panels/AssetStrip.tsx:332",
+    "src/panels/AssetStrip.tsx:316",
     "src/panels/sprites/SceneScopeDialog.tsx:168",
-    "src/panels/sprites2/Dialogs.tsx:159",
+    "src/panels/sprites2/Dialogs.tsx:160",
     "src/sound2/ui/ArrangeView.tsx:324",
     "src/sound2/ui/SoundfontDialog.tsx:351",
     "src/stage/MonitorLayer.tsx:749",
@@ -20825,7 +20828,7 @@
     "src/panels/sprites/SpritesPanel.tsx:258",
     "src/panels/sprites/TreeRows.tsx:96",
     "src/panels/sprites2/Row.tsx:301",
-    "src/panels/sprites2/useExplorer.tsx:146",
+    "src/panels/sprites2/useExplorer.tsx:147",
     "src/search/index.ts:30",
     "src/search/SearchPalette.tsx:70",
     "src/tour/live.tsx:50"
@@ -20834,7 +20837,7 @@
     "src/codemode/procedureLease.ts:68"
   ],
   "积木页用于存放此角色的一部分脚本，可随时切换": [
-    "src/panels/sprites/menus.tsx:200"
+    "src/panels/sprites/menus.tsx:202"
   ],
   "积木预览": [
     "src/extensions/BlockShelf.tsx:119"
@@ -20846,13 +20849,13 @@
   ],
   "移出到上一层": [
     "src/paint/Timeline.tsx:1664",
-    "src/sound2/ui/SoundList.tsx:1216"
+    "src/sound2/ui/SoundList.tsx:1219"
   ],
   "移出并删除文件夹": [
     "src/library/LibraryPanel.tsx:1959"
   ],
   "移出文件夹": [
-    "src/panels/sprites/menus.tsx:712",
+    "src/panels/sprites/menus.tsx:718",
     "src/panels/sprites/treeDnd.ts:858"
   ],
   "移到": [
@@ -20880,7 +20883,7 @@
     "src/datapanel/v2/VarTable.tsx:931"
   ],
   "移到场景": [
-    "src/panels/sprites/menus.tsx:587"
+    "src/panels/sprites/menus.tsx:593"
   ],
   "移到最前": [
     "src/paint2/ui/ContextMenu.tsx:139",
@@ -20904,7 +20907,7 @@
   ],
   "移到角色文件夹": [
     "src/panels/sprites/SpritesPanel.tsx:1394",
-    "src/panels/sprites2/Dialogs.tsx:121"
+    "src/panels/sprites2/Dialogs.tsx:122"
   ],
   "移动": [
     "src/engine/pages/fx/Canvas.tsx:792",
@@ -20924,7 +20927,7 @@
     "src/paint/Timeline.tsx:1535",
     "src/paint2/ui/BitmapRail.tsx:42",
     "src/panels/sprites/SpritesPanel.tsx:1398",
-    "src/panels/sprites2/Dialogs.tsx:125",
+    "src/panels/sprites2/Dialogs.tsx:126",
     "src/scenes/ScenesPanel.tsx:562",
     "src/ui/keymap.ts:541"
   ],
@@ -20947,7 +20950,7 @@
     "src/panels/sprites/MoveToDialog.tsx:85"
   ],
   "移动到": [
-    "src/sound2/ui/SoundList.tsx:1636"
+    "src/sound2/ui/SoundList.tsx:1639"
   ],
   "移动到{where}": [
     "src/engine/pages/fx/FxRoot.tsx:492",
@@ -20956,8 +20959,8 @@
   "移动到…": [
     "src/apps/backpack/CloudBackpack.tsx:425",
     "src/apps/backpack/CloudBackpack.tsx:860",
-    "src/panels/sprites/menus.tsx:868",
-    "src/sound2/ui/SoundList.tsx:1150"
+    "src/panels/sprites/menus.tsx:874",
+    "src/sound2/ui/SoundList.tsx:1153"
   ],
   "移动到哪个积木页": [
     "src/panels/BlocksPanel.tsx:3643"
@@ -20967,8 +20970,8 @@
     "src/engine/pages/fx/FxRoot.tsx:573"
   ],
   "移动到文件夹": [
-    "src/panels/sprites/menus.tsx:462",
-    "src/panels/sprites/menus.tsx:796"
+    "src/panels/sprites/menus.tsx:468",
+    "src/panels/sprites/menus.tsx:802"
   ],
   "移动到文件夹…": [
     "src/library/LibraryDetails.tsx:295",
@@ -20977,9 +20980,9 @@
     "src/library/LibraryPanel.tsx:827",
     "src/paint/Timeline.tsx:1258",
     "src/paint/Timeline.tsx:1585",
-    "src/panels/sprites/menus.tsx:461",
-    "src/panels/sprites/menus.tsx:702",
-    "src/panels/sprites/menus.tsx:794"
+    "src/panels/sprites/menus.tsx:467",
+    "src/panels/sprites/menus.tsx:708",
+    "src/panels/sprites/menus.tsx:800"
   ],
   "移动到积木页…": [
     "src/blocks/menus.ts:473"
@@ -21059,7 +21062,7 @@
   ],
   "空格": [
     "src/datapanel/ListTable.tsx:33",
-    "src/sound2/ui/SoundList.tsx:1082",
+    "src/sound2/ui/SoundList.tsx:1085",
     "src/ui/keymap.ts:129"
   ],
   "空格 {n}": [
@@ -21149,7 +21152,7 @@
   ],
   "竖线": [
     "src/datapanel/ListTable.tsx:32",
-    "src/panels/sprites2/useExplorer.tsx:526",
+    "src/panels/sprites2/useExplorer.tsx:527",
     "src/ui/SettingsDialog.tsx:527"
   ],
   "站": [
@@ -21280,7 +21283,7 @@
     "src/themes/ThemePanel.tsx:639"
   ],
   "等宽缩进": [
-    "src/panels/sprites2/useExplorer.tsx:534",
+    "src/panels/sprites2/useExplorer.tsx:535",
     "src/ui/SettingsDialog.tsx:495"
   ],
   "等待": [
@@ -21425,7 +21428,7 @@
     "src/ui/barEntries.ts:49"
   ],
   "粒子 · {name}": [
-    "src/App.tsx:779"
+    "src/App.tsx:780"
   ],
   "粒子 · {n} 层": [
     "src/library/bits.tsx:127"
@@ -21531,7 +21534,7 @@
     "src/quickadd/pasteDsl.ts:78"
   ],
   "粘贴「{p}」": [
-    "src/panels/sprites/menus.tsx:183"
+    "src/panels/sprites/menus.tsx:185"
   ],
   "粘贴到每一项": [
     "src/paint/Timeline.tsx:1274"
@@ -21612,11 +21615,11 @@
     "src/library/LibraryPanel.tsx:583"
   ],
   "素材超过 20 MB": [
-    "src/ui/AssetStoreModal.tsx:124"
+    "src/ui/AssetStoreModal.tsx:133"
   ],
   "紧凑": [
     "src/datapanel/v2/DataPanel2.tsx:387",
-    "src/panels/sprites2/useExplorer.tsx:519",
+    "src/panels/sprites2/useExplorer.tsx:520",
     "src/ui/SettingsDialog.tsx:484"
   ],
   "紧张": [
@@ -21885,7 +21888,7 @@
     "src/blocks/loadBlockly.ts:166"
   ],
   "编曲": [
-    "src/sound2/ui/SoundEditor.tsx:264"
+    "src/sound2/ui/SoundEditor.tsx:265"
   ],
   "编曲台": [
     "src/sound2/ui/PianoRoll.tsx:2679"
@@ -21932,7 +21935,7 @@
     "src/library/LibraryGrid.tsx:391",
     "src/particles/groups/Advanced.tsx:258",
     "src/particles/groups/Look.tsx:273",
-    "src/sound2/ui/SoundList.tsx:1606"
+    "src/sound2/ui/SoundList.tsx:1609"
   ],
   "编辑「{name}」": [
     "src/engine/pages/fx/FxRoot.tsx:577",
@@ -21950,7 +21953,7 @@
     "src/debug/f3/sources.ts:710"
   ],
   "编辑乐谱": [
-    "src/sound2/ui/SoundEditor.tsx:1252"
+    "src/sound2/ui/SoundEditor.tsx:1255"
   ],
   "编辑作品后，版本将自动显示在此处": [
     "src/history/HistoryPanel.tsx:595"
@@ -21976,7 +21979,7 @@
     "src/files/mediaOpen.ts:174"
   ],
   "编辑器已关闭": [
-    "src/App.tsx:506"
+    "src/App.tsx:507"
   ],
   "编辑器的其余部分不受影响，作品未丢失。": [
     "src/dock/PanelBoundary.tsx:65"
@@ -21991,7 +21994,7 @@
     "src/engine/pages/fx/FxRoot.tsx:582"
   ],
   "编辑文件夹": [
-    "src/panels/sprites2/Dialogs.tsx:153"
+    "src/panels/sprites2/Dialogs.tsx:154"
   ],
   "编辑权限组": [
     "src/collab/ui/CollabPanel.tsx:38"
@@ -22026,7 +22029,7 @@
   ],
   "编辑音色": [
     "src/sound2/ui/Inspector.tsx:455",
-    "src/sound2/ui/SoundEditor.tsx:1264",
+    "src/sound2/ui/SoundEditor.tsx:1267",
     "src/sound2/ui/TrackList.tsx:884"
   ],
   "编辑音色…": [
@@ -22103,7 +22106,7 @@
     "src/library/LibraryPanel.tsx:938",
     "src/library/LibraryPanel.tsx:1808",
     "src/library/LibraryPanel.tsx:1809",
-    "src/sound2/ui/SoundList.tsx:1315",
+    "src/sound2/ui/SoundList.tsx:1318",
     "src/themes/ThemePanel.tsx:97"
   ],
   "网格  #": [
@@ -22237,13 +22240,13 @@
     "src/paint/PaintPanel.tsx:515",
     "src/paint/Timeline.tsx:291",
     "src/paint/Timeline.tsx:640",
-    "src/panels/AssetStrip.tsx:95",
-    "src/panels/sprites/menus.tsx:234",
+    "src/panels/AssetStrip.tsx:92",
+    "src/panels/sprites/menus.tsx:236",
     "src/panels/sprites/TreeRows.tsx:17",
     "src/themes/ThemePanel.tsx:55",
     "src/ui/AssetStoreModal.tsx:27",
     "src/ui/AssetStoreModal.tsx:37",
-    "src/ui/AssetStoreModal.tsx:104"
+    "src/ui/AssetStoreModal.tsx:113"
   ],
   "背景\u0004积木": [
     "src/blocks/loadBlockly.ts:171",
@@ -22356,7 +22359,7 @@
     "src/debug/rules.ts:151"
   ],
   "自制采样": [
-    "src/sound2/ui/SoundEditor.tsx:2162"
+    "src/sound2/ui/SoundEditor.tsx:2165"
   ],
   "自制鼓组": [
     "src/sound2/ui/SamplerPanel.tsx:950",
@@ -22517,12 +22520,12 @@
     "src/input/InputPanel.tsx:249"
   ],
   "舒适": [
-    "src/panels/sprites2/useExplorer.tsx:519",
+    "src/panels/sprites2/useExplorer.tsx:520",
     "src/ui/SettingsDialog.tsx:485"
   ],
   "舞台": [
     "src/agent/activity.ts:84",
-    "src/App.tsx:658",
+    "src/App.tsx:659",
     "src/apps/backpack/payloads.ts:243",
     "src/collab/ui/CollabButton.tsx:401",
     "src/datapanel/Detail.tsx:53",
@@ -22973,7 +22976,7 @@
     "src/collab/comments/Comments.tsx:566",
     "src/engine/keys.ts:50",
     "src/panels/registry.tsx:200",
-    "src/panels/sprites/menus.tsx:654",
+    "src/panels/sprites/menus.tsx:660",
     "src/ui/barEntries.ts:48",
     "src/ui/keymap.ts:615",
     "src/ui/keymap.ts:616",
@@ -23042,16 +23045,16 @@
     "src/engine/pages/fx/EmitterPanel.tsx:166"
   ],
   "覆盖原 MIDI": [
-    "src/sound2/ui/SoundEditor.tsx:859"
+    "src/sound2/ui/SoundEditor.tsx:862"
   ],
   "覆盖原图；矢量和图层会栅格化。": [
     "src/paint2/ui/CostumeEditor.tsx:1204"
   ],
   "覆盖原文件，所列信息无法保留。": [
-    "src/sound2/ui/SoundEditor.tsx:859"
+    "src/sound2/ui/SoundEditor.tsx:862"
   ],
   "覆盖原文件，重新编码可能降低音质。": [
-    "src/sound2/ui/SoundEditor.tsx:881"
+    "src/sound2/ui/SoundEditor.tsx:884"
   ],
   "覆盖原文件；矢量和图层将栅格化。": [
     "src/paint2/ui/CostumeEditor.tsx:1162"
@@ -23419,9 +23422,9 @@
     "src/engine/CostumeTree.tsx:345"
   ],
   "设为跨场景": [
-    "src/panels/sprites/menus.tsx:600",
+    "src/panels/sprites/menus.tsx:606",
     "src/panels/sprites/SpritesPanel.tsx:797",
-    "src/panels/sprites2/useExplorer.tsx:553"
+    "src/panels/sprites2/useExplorer.tsx:554"
   ],
   "设为这个值": [
     "src/datapanel/v2/actions.tsx:273"
@@ -23439,8 +23442,8 @@
     "src/debug/glow.ts:548"
   ],
   "设置": [
-    "src/App.tsx:1030",
-    "src/App.tsx:1031",
+    "src/App.tsx:1043",
+    "src/App.tsx:1044",
     "src/input/InputPanel.tsx:640",
     "src/input/InputPanel.tsx:940",
     "src/tilemap/editor/Layers.tsx:191",
@@ -23476,17 +23479,17 @@
     "src/library/LibraryDetails.tsx:122",
     "src/library/LibraryDetails.tsx:123",
     "src/sound/RecordModal.tsx:248",
-    "src/sound2/ui/SoundEditor.tsx:1103",
-    "src/sound2/ui/SoundList.tsx:957",
-    "src/sound2/ui/SoundList.tsx:1080",
-    "src/sound2/ui/SoundList.tsx:1527",
+    "src/sound2/ui/SoundEditor.tsx:1106",
+    "src/sound2/ui/SoundList.tsx:960",
+    "src/sound2/ui/SoundList.tsx:1083",
+    "src/sound2/ui/SoundList.tsx:1530",
     "src/themes/ThemePanel.tsx:1019"
   ],
   "试听一个和弦": [
-    "src/sound2/ui/SoundEditor.tsx:1112"
+    "src/sound2/ui/SoundEditor.tsx:1115"
   ],
   "试听乐器": [
-    "src/sound2/ui/SoundEditor.tsx:1109"
+    "src/sound2/ui/SoundEditor.tsx:1112"
   ],
   "试听音量": [
     "src/sound2/ui/AudioFilePreview.tsx:133"
@@ -23544,7 +23547,7 @@
     "src/sound2/ui/SpectrogramView.tsx:1137"
   ],
   "该声音还在其他 {others} 处使用": [
-    "src/sound2/ui/SoundEditor.tsx:3180"
+    "src/sound2/ui/SoundEditor.tsx:3184"
   ],
   "该效果未被使用。": [
     "src/particles/EffectEditor.tsx:123"
@@ -23684,7 +23687,7 @@
     "src/sound2/ui/SamplerPanel.tsx:895"
   ],
   "请先选择一个角色或舞台": [
-    "src/ui/AssetStoreModal.tsx:111"
+    "src/ui/AssetStoreModal.tsx:120"
   ],
   "请先选择瓦片": [
     "src/tilemap/editor/PaintBox.tsx:852"
@@ -23692,10 +23695,10 @@
   "请先选择角色": [
     "src/apps/backpack/payloads.ts:241",
     "src/apps/BackpackPanel.tsx:138",
-    "src/sound2/ui/SoundEditor.tsx:2873"
+    "src/sound2/ui/SoundEditor.tsx:2876"
   ],
   "请先选择轨道，或新建音色": [
-    "src/sound2/ui/SoundEditor.tsx:3111"
+    "src/sound2/ui/SoundEditor.tsx:3114"
   ],
   "请在「换成」中放入积木": [
     "src/search/replace/ReplacePanel.tsx:691"
@@ -24591,7 +24594,7 @@
   "返回": [
     "src/datapanel/v2/DataPanel2.tsx:429",
     "src/datapanel/v2/DataPanel2.tsx:447",
-    "src/sound2/ui/SoundList.tsx:1059"
+    "src/sound2/ui/SoundList.tsx:1062"
   ],
   "返回上一层": [
     "src/paint/Timeline.tsx:1698"
@@ -24615,7 +24618,7 @@
     "src/engine/pages/fx/ListCard.tsx:199"
   ],
   "返回声音库": [
-    "src/sound2/ui/SoundEditor.tsx:3370"
+    "src/sound2/ui/SoundEditor.tsx:3382"
   ],
   "返回文件": [
     "src/files/VideoFilePreview.tsx:509",
@@ -24631,8 +24634,8 @@
     "src/tilemap/editor/PaintBox.tsx:908"
   ],
   "返回角色声音": [
-    "src/sound2/ui/SoundEditor.tsx:3370",
-    "src/sound2/ui/SoundEditor.tsx:3374"
+    "src/sound2/ui/SoundEditor.tsx:3382",
+    "src/sound2/ui/SoundEditor.tsx:3386"
   ],
   "返回角色造型": [
     "src/paint/PaintPanel.tsx:801"
@@ -24646,16 +24649,16 @@
     "src/paint/PaintPanel.tsx:801"
   ],
   "返回音频预览": [
-    "src/sound2/ui/SoundEditor.tsx:922",
-    "src/sound2/ui/SoundEditor.tsx:3400"
+    "src/sound2/ui/SoundEditor.tsx:925",
+    "src/sound2/ui/SoundEditor.tsx:3412"
   ],
   "返回首页": [
-    "src/App.tsx:829",
     "src/App.tsx:830",
-    "src/App.tsx:845"
+    "src/App.tsx:831",
+    "src/App.tsx:846"
   ],
   "返回首页？": [
-    "src/App.tsx:843"
+    "src/App.tsx:844"
   ],
   "还原": [
     "src/dock/DockRoot.tsx:1108",
@@ -24768,7 +24771,7 @@
     "src/debug/f3/EditUI.tsx:698"
   ],
   "这一轨用的是出厂乐器，没有可调的参数。": [
-    "src/sound2/ui/SoundEditor.tsx:3143"
+    "src/sound2/ui/SoundEditor.tsx:3146"
   ],
   "这一轮 {n} 项": [
     "src/agent/LocalMcpStatus.tsx:128"
@@ -24815,10 +24818,10 @@
     "src/datapanel/v2/TargetsView.tsx:631"
   ],
   "这个声音是一段采样，不是乐曲。": [
-    "src/sound2/ui/SoundEditor.tsx:3014"
+    "src/sound2/ui/SoundEditor.tsx:3017"
   ],
   "这个声音是空的": [
-    "src/sound2/ui/SoundEditor.tsx:2937",
+    "src/sound2/ui/SoundEditor.tsx:2940",
     "src/sound2/ui/SpectrogramView.tsx:1136",
     "src/sound2/ui/WaveView.tsx:976"
   ],
@@ -24829,19 +24832,19 @@
     "src/sound2/ui/TrackList.tsx:770"
   ],
   "这个文件夹是空的。": [
-    "src/sound2/ui/SoundList.tsx:1408"
+    "src/sound2/ui/SoundList.tsx:1411"
   ],
   "这个文件有未保存的声音修改。确定放弃修改并关闭吗？": [
-    "src/sound2/ui/SoundEditor.tsx:833"
+    "src/sound2/ui/SoundEditor.tsx:836"
   ],
   "这个文件有未保存的声音修改。确定放弃修改并切换文件吗？": [
-    "src/sound2/ui/SoundEditor.tsx:834"
+    "src/sound2/ui/SoundEditor.tsx:837"
   ],
   "这个格式无法保留矢量及图层。": [
     "src/paint2/ui/CostumeEditor.tsx:1203"
   ],
   "这个格式暂不能编码；请选择支持的文件格式": [
-    "src/sound2/ui/SoundEditor.tsx:900"
+    "src/sound2/ui/SoundEditor.tsx:903"
   ],
   "这个版本和当前作品相比": [
     "src/history/PreviewBar.tsx:47"
@@ -24858,7 +24861,7 @@
   "这个角色": [
     "src/blocks/loadBlockly.ts:105",
     "src/blocks/variables.ts:612",
-    "src/sound2/ui/SoundList.tsx:1424"
+    "src/sound2/ui/SoundList.tsx:1427"
   ],
   "这个角色没有变量": [
     "src/debug/Watch.tsx:247"
@@ -24870,11 +24873,11 @@
     "src/animation/Timeline.tsx:840"
   ],
   "这个角色还没有声音。": [
-    "src/sound2/ui/SoundEditor.tsx:2929",
-    "src/sound2/ui/SoundList.tsx:1413"
+    "src/sound2/ui/SoundEditor.tsx:2932",
+    "src/sound2/ui/SoundList.tsx:1416"
   ],
   "这个部署没有配置官方扩展服务。": [
-    "src/App.tsx:416"
+    "src/App.tsx:417"
   ],
   "这个音频无法在当前浏览器解码，可下载原文件。": [
     "src/sound2/ui/AudioFilePreview.tsx:119"
@@ -24908,7 +24911,7 @@
     "src/quickadd/dslInsert.ts:92"
   ],
   "这份音频有未保存的修改。": [
-    "src/sound2/ui/SoundEditor.tsx:922"
+    "src/sound2/ui/SoundEditor.tsx:925"
   ],
   "这几段代码转换回积木后，与原积木不完全一致": [
     "src/codemode/CodeView.tsx:642"
@@ -25093,7 +25096,7 @@
   "选一个角色": [
     "src/animation/AnimRoot.tsx:48",
     "src/animation/importers.ts:575",
-    "src/App.tsx:689",
+    "src/App.tsx:690",
     "src/engine/EditorHost.tsx:51"
   ],
   "选一个触屏控件": [
@@ -25201,14 +25204,14 @@
   ],
   "选择一个{noun}": [
     "src/paint/Timeline.tsx:2423",
-    "src/panels/AssetStrip.tsx:342"
+    "src/panels/AssetStrip.tsx:326"
   ],
   "选择一个{p}": [
     "src/panels/sprites/SpritesPanel.tsx:1441",
-    "src/panels/sprites2/Dialogs.tsx:195"
+    "src/panels/sprites2/Dialogs.tsx:196"
   ],
   "选择一个声音": [
-    "src/sound2/ui/SoundEditor.tsx:3259"
+    "src/sound2/ui/SoundEditor.tsx:3263"
   ],
   "选择一个视频文件以预览": [
     "src/files/VideoEditor.tsx:11",
@@ -25216,7 +25219,7 @@
   ],
   "选择一个角色": [
     "src/panels/sprites/SpritesPanel.tsx:1464",
-    "src/panels/sprites2/Dialogs.tsx:214"
+    "src/panels/sprites2/Dialogs.tsx:224"
   ],
   "选择一只": [
     "src/themes/CatPage.tsx:159"
@@ -25225,11 +25228,11 @@
     "src/library/LibraryPanel.tsx:1886"
   ],
   "选择一项素材以预览。": [
-    "src/ui/AssetStoreModal.tsx:273"
+    "src/ui/AssetStoreModal.tsx:289"
   ],
   "选择以比较": [
     "src/files/FileWindows.tsx:271",
-    "src/panels/sprites/menus.tsx:894"
+    "src/panels/sprites/menus.tsx:900"
   ],
   "选择变量": [
     "src/debug/DebugPanel.tsx:1284"
@@ -25426,11 +25429,11 @@
     "src/paint/Timeline.tsx:291",
     "src/paint/Timeline.tsx:640",
     "src/paint2/ui/Design.tsx:1192",
-    "src/panels/AssetStrip.tsx:95",
+    "src/panels/AssetStrip.tsx:92",
     "src/panels/registry.tsx:197",
     "src/panels/sprites/folderIcons.tsx:27",
-    "src/panels/sprites/menus.tsx:234",
-    "src/panels/sprites/menus.tsx:648",
+    "src/panels/sprites/menus.tsx:236",
+    "src/panels/sprites/menus.tsx:654",
     "src/panels/sprites/TreeRows.tsx:17",
     "src/particles/groups/Emit.tsx:29",
     "src/search/index.ts:30",
@@ -25438,7 +25441,7 @@
     "src/tour/live.tsx:44",
     "src/tour/live.tsx:73",
     "src/trash/bin.ts:126",
-    "src/ui/AssetStoreModal.tsx:104",
+    "src/ui/AssetStoreModal.tsx:113",
     "src/ui/barEntries.ts:46"
   ],
   "造型\u0004回收站": [
@@ -25752,17 +25755,17 @@
     "src/library/LibraryPanel.tsx:777",
     "src/library/LibraryPanel.tsx:825",
     "src/paint2/ui/Layers.tsx:585",
-    "src/panels/sprites/menus.tsx:427",
-    "src/panels/sprites/menus.tsx:675",
-    "src/panels/sprites/menus.tsx:788",
-    "src/panels/sprites/menus.tsx:873",
-    "src/panels/sprites/menus.tsx:929",
+    "src/panels/sprites/menus.tsx:433",
+    "src/panels/sprites/menus.tsx:681",
+    "src/panels/sprites/menus.tsx:794",
+    "src/panels/sprites/menus.tsx:879",
+    "src/panels/sprites/menus.tsx:935",
     "src/particles/LeftCard.tsx:45",
     "src/particles/pops.tsx:403",
     "src/scenes/ScenesPanel.tsx:548",
     "src/sound2/ui/ArrangeView.tsx:1271",
-    "src/sound2/ui/SoundList.tsx:1121",
-    "src/sound2/ui/SoundList.tsx:1204",
+    "src/sound2/ui/SoundList.tsx:1124",
+    "src/sound2/ui/SoundList.tsx:1207",
     "src/themes/ThemePanel.tsx:1111",
     "src/themes/useThemeActions.tsx:81",
     "src/tilemap/editor/Layers.tsx:192",
@@ -25784,7 +25787,7 @@
   ],
   "重命名「{p}」": [
     "src/paint/Timeline.tsx:1711",
-    "src/sound2/ui/SoundList.tsx:1255"
+    "src/sound2/ui/SoundList.tsx:1258"
   ],
   "重命名主题": [
     "src/themes/useThemeActions.tsx:101"
@@ -25869,12 +25872,12 @@
     "src/agent/AIPane.tsx:144"
   ],
   "重新渲染": [
-    "src/sound2/ui/SoundEditor.tsx:3667",
-    "src/sound2/ui/SoundList.tsx:1093",
-    "src/sound2/ui/SoundList.tsx:1615"
+    "src/sound2/ui/SoundEditor.tsx:3679",
+    "src/sound2/ui/SoundList.tsx:1096",
+    "src/sound2/ui/SoundList.tsx:1618"
   ],
   "重新渲染音频（修改音符后）": [
-    "src/sound2/ui/SoundEditor.tsx:3665"
+    "src/sound2/ui/SoundEditor.tsx:3677"
   ],
   "重新生成": [
     "src/engine/pages/fx/SelfPanel.tsx:148"
@@ -25910,8 +25913,8 @@
     "src/extensions/ExtensionDetail.tsx:248",
     "src/particles/CodeDock.tsx:143",
     "src/particles/CodeEditor.tsx:219",
-    "src/sound2/ui/SoundEditor.tsx:3458",
-    "src/ui/AssetStoreModal.tsx:201"
+    "src/sound2/ui/SoundEditor.tsx:3470",
+    "src/ui/AssetStoreModal.tsx:217"
   ],
   "量化": [
     "src/sound2/ui/Transport.tsx:747"
@@ -26040,7 +26043,7 @@
     "src/input/KeySettings.tsx:182"
   ],
   "键盘": [
-    "src/sound2/ui/SoundEditor.tsx:274"
+    "src/sound2/ui/SoundEditor.tsx:275"
   ],
   "键盘测试区": [
     "src/input/InputPanel.tsx:1028"
@@ -26098,7 +26101,7 @@
   "长笛": [
     "src/sound2/audio/instruments.ts:80",
     "src/sound2/audio/soundfont.ts:157",
-    "src/sound2/ui/SoundEditor.tsx:182"
+    "src/sound2/ui/SoundEditor.tsx:183"
   ],
   "长音、嗡嗡声": [
     "src/sound2/ui/SpectrogramView.tsx:175"
@@ -26210,7 +26213,7 @@
     "src/sound2/ui/Inspector.tsx:596"
   ],
   "降噪": [
-    "src/sound2/ui/SoundEditor.tsx:1384",
+    "src/sound2/ui/SoundEditor.tsx:1387",
     "src/sound2/ui/SpectralTools.tsx:354",
     "src/sound2/ui/SpectralTools.tsx:391"
   ],
@@ -26257,14 +26260,14 @@
   ],
   "随机{noun}": [
     "src/paint/Timeline.tsx:1487",
-    "src/panels/AssetStrip.tsx:244"
+    "src/panels/AssetStrip.tsx:241"
   ],
   "随机一个{what}": [
-    "src/panels/sprites/menus.tsx:259"
+    "src/panels/sprites/menus.tsx:261"
   ],
   "随机一个角色": [
-    "src/panels/sprites/menus.tsx:989",
-    "src/panels/sprites/menus.tsx:1008",
+    "src/panels/sprites/menus.tsx:995",
+    "src/panels/sprites/menus.tsx:1014",
     "src/panels/sprites/SpritesPanel.tsx:1184",
     "src/panels/sprites/SpritesPanel.tsx:1185",
     "src/panels/sprites2/Toolbar.tsx:67",
@@ -26454,7 +26457,7 @@
     "src/tilemap/editor/PaintBox.tsx:824"
   ],
   "非等宽缩进": [
-    "src/panels/sprites2/useExplorer.tsx:534",
+    "src/panels/sprites2/useExplorer.tsx:535",
     "src/ui/SettingsDialog.tsx:496"
   ],
   "非等宽缩进可在深层文件夹中节省横向空间": [
@@ -26550,7 +26553,7 @@
     "src/sound2/ui/SoundfontDialog.tsx:173"
   ],
   "音源设置": [
-    "src/sound2/ui/SoundEditor.tsx:1092",
+    "src/sound2/ui/SoundEditor.tsx:1095",
     "src/sound2/ui/SoundfontDialog.tsx:169"
   ],
   "音符": [
@@ -26567,9 +26570,9 @@
   "音色": [
     "src/files/icons/glyphs.ts:126",
     "src/sound2/ui/InstrumentMaker.tsx:956",
-    "src/sound2/ui/SoundEditor.tsx:255",
-    "src/sound2/ui/SoundEditor.tsx:3109",
-    "src/sound2/ui/SoundList.tsx:166",
+    "src/sound2/ui/SoundEditor.tsx:256",
+    "src/sound2/ui/SoundEditor.tsx:3112",
+    "src/sound2/ui/SoundList.tsx:168",
     "src/sound2/ui/SynthPanel.tsx:1041",
     "src/sound2/ui/TrackList.tsx:108",
     "src/sound2/ui/Transport.tsx:57"
@@ -26593,7 +26596,7 @@
     "src/sound2/ui/SynthPanel.tsx:1022"
   ],
   "音色已保存到声音列表，可在乐器选择器中选用": [
-    "src/sound2/ui/SoundEditor.tsx:1534"
+    "src/sound2/ui/SoundEditor.tsx:1537"
   ],
   "音色库": [
     "src/sound2/ui/TrackList.tsx:566"
@@ -26608,7 +26611,7 @@
     "src/sound2/ui/InstrumentMaker.tsx:963"
   ],
   "音色面板已打开": [
-    "src/sound2/ui/SoundEditor.tsx:3593"
+    "src/sound2/ui/SoundEditor.tsx:3605"
   ],
   "音色：{name}": [
     "src/sound2/ui/ArrangeView.tsx:472"
@@ -26675,7 +26678,7 @@
   "音频": [
     "src/sound2/ui/ArrangeView.tsx:2467",
     "src/sound2/ui/AudioClipPanel.tsx:84",
-    "src/sound2/ui/SoundList.tsx:164"
+    "src/sound2/ui/SoundList.tsx:166"
   ],
   "音频与造型": [
     "src/ui/ExportDialog.tsx:484"
@@ -26736,8 +26739,8 @@
     "src/paint2/ui/Design.tsx:341"
   ],
   "顶层": [
-    "src/sound2/ui/SoundList.tsx:1064",
-    "src/sound2/ui/SoundList.tsx:1646"
+    "src/sound2/ui/SoundList.tsx:1067",
+    "src/sound2/ui/SoundList.tsx:1649"
   ],
   "顶层脚本不是从帽子积木开始的，永远不会运行": [
     "src/lint/rules/noHat.ts:25"
@@ -26812,8 +26815,8 @@
     "src/sound2/ui/SpectralTools.tsx:90"
   ],
   "频谱": [
-    "src/sound2/ui/SoundEditor.tsx:261",
-    "src/sound2/ui/SoundEditor.tsx:266",
+    "src/sound2/ui/SoundEditor.tsx:262",
+    "src/sound2/ui/SoundEditor.tsx:267",
     "src/sound2/ui/Transport.tsx:55"
   ],
   "频谱 Worker 出错": [
@@ -26827,7 +26830,7 @@
   ],
   "频谱编辑": [
     "src/sound2/model/doc.ts:282",
-    "src/sound2/ui/SoundEditor.tsx:1380"
+    "src/sound2/ui/SoundEditor.tsx:1383"
   ],
   "颗粒": [
     "src/particles/groups/Move.tsx:110"
@@ -27128,7 +27131,7 @@
     "src/sound2/ui/SoundfontDialog.tsx:185"
   ],
   "默认顺序": [
-    "src/sound2/ui/SoundList.tsx:172"
+    "src/sound2/ui/SoundList.tsx:174"
   ],
   "默认颜色": [
     "src/blocks/CustomBlockDialog.tsx:1060"

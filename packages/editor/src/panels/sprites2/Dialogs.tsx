@@ -9,6 +9,7 @@ import {
     BACKDROPS, COSTUMES, SOUNDS, SPRITES, type LibraryItem
 } from '@/libraries';
 import LibraryPicker from '@/libraries/LibraryPicker';
+import AssetStoreModal, {StoreKind} from '@/ui/AssetStoreModal';
 import {addAssetInto} from '@/files/assets';
 import ContextMenu from '@/ui/ContextMenu';
 import NameDialog from '@/ui/NameDialog';
@@ -47,7 +48,7 @@ const FileInput: React.FC<{
 );
 
 const Dialogs: React.FC<{x: Explorer}> = ({x}) => {
-    const {moving, scopingTarget, asking, foldering, editingFolder, pickingAsset} = x;
+    const {moving, scopingTarget, asking, foldering, editingFolder, pickingAsset, storingAsset} = x;
     const stageId = (): string => x.stageRef.current?.id ?? '';
     return (
         <>
@@ -206,6 +207,15 @@ const Dialogs: React.FC<{x: Explorer}> = ({x}) => {
                             .catch((e: Error) => toast.error(e.message));
                     }}
                     onClose={() => x.setPickingAsset(null)}
+                />
+            ) : null}
+
+            {storingAsset ? (
+                <AssetStoreModal
+                    kind={(storingAsset.kind === 'sound' ? 'sound' :
+                        (engine.vm.runtime.getTargetById(storingAsset.targetId)?.isStage ? 'backdrop' : 'costume')) as StoreKind}
+                    targetId={storingAsset.targetId}
+                    onClose={() => x.setStoringAsset(null)}
                 />
             ) : null}
 

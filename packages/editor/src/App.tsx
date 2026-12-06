@@ -55,6 +55,7 @@ import ThemePanel from '@/themes/ThemePanel';
 import ThemeMenu from '@/ui/ThemeMenu';
 import FileMenu from '@/ui/FileMenu';
 import {uploadProjectToWorkshop} from '@/ui/turboshare-upload';
+import uploadIcon from '@/ui/icons/upload.svg';
 import TrashDialog from '@/trash/TrashDialog';
 import {noteSaved, saveRestorePoint, setProjectNameSource, startAutoRestorePoints} from '@/restore/store';
 import {TitleResizeHandle, useTitleWidth} from '@/ui/TitleResize';
@@ -981,6 +982,18 @@ const App: React.FC = () => {
                         </div>
                         {/* 现在在作品的哪一幕；点开能直接切。 */}
                         <SceneSwitcher />
+                        {/* 发布到 TurboShare：打包当前作品并交给 turboshare.org.uk。 */}
+                        <button
+                            className="app-publish"
+                            type="button"
+                            title={i18nT('上传到 TurboShare')}
+                            onClick={() => {
+                                void uploadProjectToWorkshop({projectTitle: titleRef.current});
+                            }}
+                        >
+                            <img src={uploadIcon} alt="" width={16} height={16} />
+                            <span>{i18nT('上传到 TurboShare')}</span>
+                        </button>
                         {/* 作品相关的排成一条，发布收尾；整条顶栏只有它铺强调色。 */}
                         {hostCanPublish ? (
                             <button className="app-publish" type="button" onClick={publish}>

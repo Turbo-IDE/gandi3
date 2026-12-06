@@ -5,7 +5,6 @@ import {deleteCostume, deleteSound, renameCostume, renameSound} from '@/vm/sprit
 import {uploadCostume, uploadSound} from '@/vm/upload';
 import ActionMenu from '@/ui/ActionMenu';
 import LibraryPicker from '@/libraries/LibraryPicker';
-import AssetStoreModal, {StoreKind} from '@/ui/AssetStoreModal';
 import RecordModal from '@/sound/RecordModal';
 import {
     addBackdropFromLibrary,
@@ -27,7 +26,6 @@ import backdropIcon from '@/ui/icons/am-backdrop.svg';
 import recordIcon from '@/ui/icons/am-record.svg';
 import deleteBadge from '@/ui/icons/delete-badge.svg';
 import soundIcon from '@/ui/icons/sound.svg';
-import storeIcon from '@/ui/icons/am-store.svg';
 import {toast} from '@/ui/toast';
 import './panels.css';
 import {t} from '@/i18n';
@@ -80,7 +78,6 @@ const AssetStrip: React.FC<{
     const [dropping, setDropping] = useState(false);
     const [picking, setPicking] = useState(false);
     const [recording, setRecording] = useState(false);
-    const [storing, setStoring] = useState(false);
     const [renaming, setRenaming] = useState<{index: number; current: string} | null>(null);
     const renameInput = useRef<HTMLInputElement>(null);
 
@@ -262,11 +259,6 @@ const AssetStrip: React.FC<{
                             title: t('从库中选择{noun}', {noun}),
                             icon: searchIcon,
                             onClick: () => setPicking(true)
-                        },
-                        {
-                            title: t('Assets 商店'),
-                            icon: storeIcon,
-                            onClick: () => setStoring(true)
                         }
                     ]}
                 />
@@ -286,14 +278,6 @@ const AssetStrip: React.FC<{
 
             {recording ? (
                 <RecordModal targetId={targetId} onClose={() => setRecording(false)} />
-            ) : null}
-
-            {storing ? (
-                <AssetStoreModal
-                    kind={(kind === 'sound' ? 'sound' : isStage ? 'backdrop' : 'costume') as StoreKind}
-                    targetId={targetId}
-                    onClose={() => setStoring(false)}
-                />
             ) : null}
 
             {renaming ? createPortal(

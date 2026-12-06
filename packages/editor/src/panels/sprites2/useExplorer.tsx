@@ -109,6 +109,7 @@ export const useExplorer = () => {
     const [asking, setAsking] = useState<AskName | null>(null);
     const [scoping, setScoping] = useState<string | null>(null);
     const [pickingAsset, setPickingAsset] = useState<AssetSpot | null>(null);
+    const [storingAsset, setStoringAsset] = useState<AssetSpot | null>(null);
     const [renaming, setRenaming] = useState<{key: RowKey; problem: string | null} | null>(null);
     const [moving, setMoving] = useState<string[] | null>(null);
 
@@ -485,7 +486,7 @@ export const useExplorer = () => {
                 setMoving(ids);
             }
         },
-        setPickingAsset, setScoping, setFoldering, setEditingFolder, setPicking, setNamingModule
+        setPickingAsset, setStoringAsset, setScoping, setFoldering, setEditingFolder, setPicking, setNamingModule
     });
 
     /** 一行的右键菜单（ContextMenu 键 / Shift+F10 也弹它）。 */
@@ -677,6 +678,7 @@ export const useExplorer = () => {
         // 对话框和文件选择框（Dialogs.tsx）
         picking, setPicking, namingModule, setNamingModule, foldering, setFoldering, editingFolder, setEditingFolder, asking, setAsking,
         scoping, setScoping, scopingTarget, pickingAsset, setPickingAsset, moving, setMoving,
+        storingAsset, setStoringAsset,
         stageRef
     };
 };
