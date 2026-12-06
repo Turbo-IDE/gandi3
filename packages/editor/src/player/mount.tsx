@@ -140,6 +140,7 @@ export const startPlayer = async (el: HTMLElement): Promise<PlayerHandle> => {
         },
         start: () => {
             engine.start();
+            if (engine.isPaused()) engine.setPaused(false);
             vm.greenFlag();
             unlock();
         },

@@ -40,21 +40,6 @@
         display: block;
       }
       #logo[hidden] { display: none; }
-      #play {
-        appearance: none;
-        border: none;
-        cursor: pointer;
-        padding: 14px 34px;
-        border-radius: 999px;
-        font-size: 18px;
-        font-weight: 600;
-        color: #0f1014;
-        background: #ffe600;
-        transition: transform 0.08s ease, filter 0.12s ease;
-      }
-      #play:hover { filter: brightness(1.05); }
-      #play:active { transform: scale(0.97); }
-      #play[hidden] { display: none; }
       #status {
         min-height: 20px;
         font-size: 14px;
@@ -82,6 +67,12 @@
         font-size: 13px;
       }
       #bar button:hover { background: #232634; }
+      #bar .flag { color: #22c55e; }
+      #bar .pause { color: #e7e9ee; }
+      #bar .play-icon { display: none; }
+      #bar .pause[aria-pressed="true"] .pause-icon { display: none; }
+      #bar .pause[aria-pressed="true"] .play-icon { display: block; }
+      #bar .stop { color: #ef4444; }
     </style>
   </head>
   <body>
@@ -89,19 +80,31 @@
       <div id="stage">
         <div id="overlay">
           <img id="logo" src="./brand/Tshare.png" alt="Turbo-IDE G3 Advanced Studio" />
-          <button id="play" type="button">▶ Phát</button>
           <div id="status"></div>
         </div>
       </div>
       <div id="bar">
-        <span>Turbo-IDE G3 Advanced Studio</span>
-        <span class="spacer"></span>
-        <button id="reload" type="button">Tải lại</button>
+        <button id="flag" class="flag" type="button" aria-label="Cờ xanh" title="Cờ xanh">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 3v18" fill="none" stroke="currentColor" stroke-width="2" />
+            <path d="M6 4c5-3 8 3 13 0v11c-5 3-8-3-13 0z" fill="currentColor" />
+          </svg>
+        </button>
+        <button id="pause" class="pause" type="button" aria-label="Tạm dừng" title="Tạm dừng" aria-pressed="false">
+          <svg class="pause-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M8 5v14M16 5v14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+          </svg>
+          <svg class="play-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m8 5 12 7-12 7z" fill="currentColor" />
+          </svg>
+        </button>
+        <button id="stop" class="stop" type="button" aria-label="Dừng" title="Dừng">
+          <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor" />
+          </svg>
+        </button>
       </div>
     </div>
     <script type="module" src="/src/player/embedPage.ts"></script>
-    <script>
-      document.getElementById('reload')?.addEventListener('click', () => location.reload());
-    </script>
   </body>
 </html>
