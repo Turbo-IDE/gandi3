@@ -54,6 +54,7 @@ import {findAsset, useCurrentParticleAsset, useParticles} from '@/particles/stor
 import ThemePanel from '@/themes/ThemePanel';
 import ThemeMenu from '@/ui/ThemeMenu';
 import FileMenu from '@/ui/FileMenu';
+import {uploadProjectToWorkshop} from '@/ui/turboshare-upload';
 import TrashDialog from '@/trash/TrashDialog';
 import {noteSaved, saveRestorePoint, setProjectNameSource, startAutoRestorePoints} from '@/restore/store';
 import {TitleResizeHandle, useTitleWidth} from '@/ui/TitleResize';
@@ -912,6 +913,14 @@ const App: React.FC = () => {
                                 shortcut: clientBridge()?.saveDocument ? undefined : saveKey,
                                 group: !clientBridge()?.saveDocument,
                                 onClick: saveToComputer
+                            }]),
+                            // 发布到 TurboShare：打包当前作品，递进 turboshare.org.uk 的发布页。
+                            ...(isSourceReadOnly() ? [] : [{
+                                label: i18nT('上传到 TurboShare'),
+                                group: true,
+                                onClick: () => {
+                                    void uploadProjectToWorkshop({projectTitle: titleRef.current});
+                                }
                             }]),
                             {
                                 label: i18nT('版本历史'),

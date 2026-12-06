@@ -44,7 +44,7 @@
     "src/debug/rules.ts:304"
   ],
   " 等": [
-    "src/App.tsx:413",
+    "src/App.tsx:414",
     "src/library/library.ts:668",
     "src/sound2/io/blocksIn.ts:549"
   ],
@@ -257,6 +257,11 @@
   "Aseprite 文件已损坏（第 {n} 帧）": [
     "src/animation/aseFile.ts:193",
     "src/animation/aseFile.ts:207"
+  ],
+  "Assets 商店": [
+    "src/panels/AssetStrip.tsx:267",
+    "src/ui/AssetStoreModal.tsx:152",
+    "src/ui/AssetStoreModal.tsx:156"
   ],
   "Boss 战": [
     "src/tour/live.tsx:262"
@@ -523,7 +528,7 @@
     "src/blocks/snippetMenu.ts:142"
   ],
   "Schema 导出失败：{message}": [
-    "src/App.tsx:931"
+    "src/App.tsx:940"
   ],
   "Scratch 2020 年愚人节的彩蛋": [
     "src/themes/CatPage.tsx:106"
@@ -1004,7 +1009,7 @@
     "src/codemode/procedureLease.ts:100"
   ],
   "{name} 正在跟随你，无法同时跟随对方。": [
-    "src/collab/ui/CollabButton.tsx:414"
+    "src/collab/ui/CollabButton.tsx:436"
   ],
   "{name} 的 GitHub 主页": [
     "src/ui/AboutPane.tsx:170"
@@ -1082,8 +1087,8 @@
   ],
   "{noun}名字": [
     "src/paint/Timeline.tsx:1035",
-    "src/panels/AssetStrip.tsx:297",
-    "src/panels/AssetStrip.tsx:301"
+    "src/panels/AssetStrip.tsx:313",
+    "src/panels/AssetStrip.tsx:317"
   ],
   "{noun}名称": [
     "src/blocks/VariableDialog.tsx:309",
@@ -1187,7 +1192,7 @@
   ],
   "{n} 分钟前": [
     "src/agent/LocalMcpStatus.tsx:43",
-    "src/collab/comments/ui.tsx:113",
+    "src/collab/comments/ui.tsx:121",
     "src/trash/TrashDialog.tsx:42"
   ],
   "{n} 只": [
@@ -1225,7 +1230,7 @@
     "src/trash/TrashDialog.tsx:32"
   ],
   "{n} 小时前": [
-    "src/collab/comments/ui.tsx:116",
+    "src/collab/comments/ui.tsx:124",
     "src/trash/TrashDialog.tsx:46"
   ],
   "{n} 层": [
@@ -1324,7 +1329,7 @@
     "src/panels/sprites/treeOps.ts:183"
   ],
   "{n} 项权限": [
-    "src/collab/ui/CollabPanel.tsx:588"
+    "src/collab/ui/CollabPanel.tsx:614"
   ],
   "{n} 项移动失败：{names}": [
     "src/panels/sprites/treeDnd.ts:764",
@@ -2014,16 +2019,22 @@
   ],
   "上传{noun}": [
     "src/paint/Timeline.tsx:1482",
-    "src/panels/AssetStrip.tsx:236"
+    "src/panels/AssetStrip.tsx:239"
   ],
   "上传…": [
     "src/panels/sprites/menus.tsx:163"
+  ],
+  "上传到 TurboShare": [
+    "src/App.tsx:919"
   ],
   "上传到这里": [
     "src/panels/sprites/treeDnd.ts:363"
   ],
   "上传图片…": [
     "src/themes/IconPage.tsx:124"
+  ],
+  "上传素材": [
+    "src/ui/AssetStoreModal.tsx:171"
   ],
   "上传音频": [
     "src/sound2/ui/SoundList.tsx:786"
@@ -2852,10 +2863,10 @@
     "src/sound2/ui/SoundEditor.tsx:3193"
   ],
   "仅协作创建者可修改权限组。": [
-    "src/collab/ui/CollabPanel.tsx:642"
+    "src/collab/ui/CollabPanel.tsx:668"
   ],
   "仅协作创建者可修改权限组，此处仅可查看。": [
-    "src/collab/ui/CollabPanel.tsx:642"
+    "src/collab/ui/CollabPanel.tsx:668"
   ],
   "仅取消跟随\u0004积木": [
     "src/blocks/loadBlockly.ts:273"
@@ -3062,8 +3073,8 @@
     "src/sound2/ui/SamplerPanel.tsx:904"
   ],
   "从库中选择{noun}": [
-    "src/panels/AssetStrip.tsx:232",
-    "src/panels/AssetStrip.tsx:259"
+    "src/panels/AssetStrip.tsx:235",
+    "src/panels/AssetStrip.tsx:262"
   ],
   "从库中选择{what}": [
     "src/panels/sprites/menus.tsx:255"
@@ -3104,7 +3115,7 @@
     "src/animation/Graph.tsx:1307"
   ],
   "从电脑中打开": [
-    "src/App.tsx:890"
+    "src/App.tsx:891"
   ],
   "从示例开始": [
     "src/tilemap/editor/NewMap.tsx:121"
@@ -3162,7 +3173,7 @@
   "代码文件": [
     "src/agent/activity.ts:80",
     "src/collab/session.ts:521",
-    "src/collab/ui/CollabPanel.tsx:31",
+    "src/collab/ui/CollabPanel.tsx:33",
     "src/tour/live.tsx:59"
   ],
   "代码有 {n} 段未应用，积木保留上次版本": [
@@ -3457,16 +3468,16 @@
     "src/ui/ExportDialog.tsx:257"
   ],
   "作品名字": [
-    "src/App.tsx:961"
+    "src/App.tsx:970"
   ],
   "作品尚未加载完成时发生错误。请从下方版本中选择一个重新打开。": [
     "src/history/Recovery.tsx:126"
   ],
   "作品尚未就绪": [
-    "src/App.tsx:574"
+    "src/App.tsx:575"
   ],
   "作品已被整体替换（导入或回退），请重新进入": [
-    "src/collab/ui/CollabPanel.tsx:46"
+    "src/collab/ui/CollabPanel.tsx:48"
   ],
   "作品帧率 · 点击修改": [
     "src/ui/StageControls.tsx:136"
@@ -3501,14 +3512,14 @@
     "src/input/InputPanel.tsx:263"
   ],
   "作品设置、扩展、监视器": [
-    "src/collab/ui/CollabPanel.tsx:33"
+    "src/collab/ui/CollabPanel.tsx:35"
   ],
   "作品载入失败": [
-    "src/App.tsx:1055",
+    "src/App.tsx:1064",
     "src/client/hostLoad.ts:32"
   ],
   "作品载入失败：{message}": [
-    "src/App.tsx:453"
+    "src/App.tsx:454"
   ],
   "作品运行状态，以及最近修改积木的角色": [
     "src/agent/AIPane.tsx:162"
@@ -3532,13 +3543,13 @@
     "src/ui/InterpolationConfig.tsx:135"
   ],
   "作废": [
-    "src/collab/ui/CollabPanel.tsx:672"
+    "src/collab/ui/CollabPanel.tsx:698"
   ],
   "作者": [
     "src/extensions/ExtensionDetail.tsx:186"
   ],
   "你已被移出这个协作，或登录已失效": [
-    "src/collab/ui/CollabPanel.tsx:43"
+    "src/collab/ui/CollabPanel.tsx:45"
   ],
   "你没有编辑代码文件的权限": [
     "src/panels/sprites/treeKeys.ts:299",
@@ -3599,7 +3610,7 @@
     "src/history/Recovery.tsx:155"
   ],
   "使用测试账号登录协作。测试账号仅在此协作服务中有效。": [
-    "src/collab/ui/CollabPanel.tsx:216"
+    "src/collab/ui/CollabPanel.tsx:241"
   ],
   "使用特效的角色": [
     "src/debug/Render.tsx:47"
@@ -3659,10 +3670,10 @@
     "src/engine/pages/fx/ScenePanel.tsx:20"
   ],
   "保存": [
-    "src/App.tsx:904",
+    "src/App.tsx:905",
     "src/collab/comments/ChatFloat.tsx:154",
     "src/collab/comments/Comments.tsx:73",
-    "src/collab/ui/CollabPanel.tsx:630",
+    "src/collab/ui/CollabPanel.tsx:656",
     "src/engine/pages/fx/ScenePanel.tsx:252",
     "src/extensions/trackEditor.tsx:416",
     "src/paint/GifTimeline.tsx:144",
@@ -3715,7 +3726,7 @@
     "src/history/HistoryPanel.tsx:406"
   ],
   "保存到电脑": [
-    "src/App.tsx:911",
+    "src/App.tsx:912",
     "src/themes/sounds.ts:34"
   ],
   "保存后返回预览": [
@@ -3740,8 +3751,8 @@
     "src/sound2/ui/SoundEditor.tsx:1597"
   ],
   "保存失败：{message}": [
-    "src/App.tsx:561",
-    "src/App.tsx:597",
+    "src/App.tsx:562",
+    "src/App.tsx:598",
     "src/blocks/CustomBlockDialog.tsx:672",
     "src/paint2/ui/CostumeEditor.tsx:1121",
     "src/sound2/ui/SoundEditor.tsx:908"
@@ -4065,8 +4076,8 @@
     "src/sound2/ui/SoundList.tsx:1080"
   ],
   "停止跟随": [
-    "src/collab/ui/CollabButton.tsx:338",
-    "src/collab/ui/CollabButton.tsx:411"
+    "src/collab/ui/CollabButton.tsx:360",
+    "src/collab/ui/CollabButton.tsx:433"
   ],
   "停止，回来编辑": [
     "src/tilemap/MapView.tsx:1505"
@@ -4352,6 +4363,8 @@
     "src/particles/groups/Move.tsx:125",
     "src/search/SearchPalette.tsx:67",
     "src/sound2/ui/SoundList.tsx:1005",
+    "src/ui/AssetStoreModal.tsx:25",
+    "src/ui/AssetStoreModal.tsx:35",
     "src/ui/KeymapSettings.tsx:267"
   ],
   "全部 {n} 张": [
@@ -4665,6 +4678,7 @@
     "src/sound2/ui/Mixer.tsx:723",
     "src/sound2/ui/SoundfontDialog.tsx:174",
     "src/trash/TrashDialog.tsx:111",
+    "src/ui/AssetStoreModal.tsx:176",
     "src/ui/ExportDialog.tsx:219",
     "src/ui/Toasts.tsx:181"
   ],
@@ -4676,13 +4690,13 @@
     "src/files/FileWindows.tsx:238"
   ],
   "关闭协作将从云端永久移除此作品及其协作历史，并断开其他协作者的连接。请先下载本地副本。确定关闭？": [
-    "src/collab/ui/CollabPanel.tsx:62"
+    "src/collab/ui/CollabPanel.tsx:64"
   ],
   "关闭协作将把云端最新作品拉取并保存到本地，随后从云端删除该协作数据并断开其他协作者连接。确定关闭？": [
-    "src/collab/ui/CollabPanel.tsx:61"
+    "src/collab/ui/CollabPanel.tsx:63"
   ],
   "关闭协作并移除云端作品": [
-    "src/collab/ui/CollabPanel.tsx:691"
+    "src/collab/ui/CollabPanel.tsx:717"
   ],
   "关闭右侧": [
     "src/files/FileWindows.tsx:239"
@@ -5301,14 +5315,14 @@
   ],
   "刚刚": [
     "src/agent/LocalMcpStatus.tsx:40",
-    "src/collab/comments/ui.tsx:110",
+    "src/collab/comments/ui.tsx:118",
     "src/datapanel/v2/BroadcastView.tsx:27",
     "src/datapanel/v2/VarTable.tsx:172",
     "src/datapanel/v2/VarTable.tsx:363",
     "src/trash/TrashDialog.tsx:39"
   ],
   "刚才的修改超出了你的权限，已被撤回。请重新进入": [
-    "src/collab/ui/CollabPanel.tsx:44"
+    "src/collab/ui/CollabPanel.tsx:46"
   ],
   "创作者": [
     "src/ui/AboutPane.tsx:163"
@@ -5407,7 +5421,7 @@
     "src/blocks/CustomBlockDialog.tsx:872",
     "src/collab/comments/MessageActions.tsx:42",
     "src/collab/comments/MessageActions.tsx:42",
-    "src/collab/ui/CollabPanel.tsx:597",
+    "src/collab/ui/CollabPanel.tsx:623",
     "src/datapanel/ListText.tsx:172",
     "src/datapanel/v2/actions.tsx:190",
     "src/datapanel/v2/actions.tsx:316",
@@ -5453,8 +5467,8 @@
     "src/paint/Timeline.tsx:1627",
     "src/paint2/ui/ComponentsPanel.tsx:85",
     "src/paint2/ui/ContextMenu.tsx:155",
-    "src/panels/AssetStrip.tsx:206",
-    "src/panels/AssetStrip.tsx:207",
+    "src/panels/AssetStrip.tsx:209",
+    "src/panels/AssetStrip.tsx:210",
     "src/panels/sprites/menus.tsx:478",
     "src/panels/sprites/menus.tsx:724",
     "src/panels/sprites/menus.tsx:811",
@@ -5551,7 +5565,7 @@
     "src/library/LibraryPanel.tsx:1959"
   ],
   "删除{noun}「{name}」？": [
-    "src/panels/AssetStrip.tsx:130"
+    "src/panels/AssetStrip.tsx:133"
   ],
   "删除{what}「{base}」？": [
     "src/panels/sprites/treeOps.ts:465"
@@ -5958,10 +5972,10 @@
     "src/search/replace/ReplacePanel.tsx:887"
   ],
   "前往项目列表管理旧协作": [
-    "src/collab/ui/CollabPanel.tsx:392"
+    "src/collab/ui/CollabPanel.tsx:417"
   ],
   "前往项目管理器登录": [
-    "src/collab/ui/CollabPanel.tsx:85"
+    "src/collab/ui/CollabPanel.tsx:110"
   ],
   "前景色": [
     "src/paint2/ui/BitmapControls.tsx:53"
@@ -6345,10 +6359,10 @@
     "src/sound2/ui/SynthPanel.tsx:744"
   ],
   "协作": [
-    "src/collab/ui/CollabButton.tsx:286",
-    "src/collab/ui/CollabButton.tsx:286",
-    "src/collab/ui/CollabButton.tsx:312",
-    "src/collab/ui/CollabPanel.tsx:724"
+    "src/collab/ui/CollabButton.tsx:310",
+    "src/collab/ui/CollabButton.tsx:310",
+    "src/collab/ui/CollabButton.tsx:336",
+    "src/collab/ui/CollabPanel.tsx:750"
   ],
   "协作中无法还原整个作品：将替换房间内所有人的作品": [
     "src/agent/tools.tsx:662"
@@ -6385,7 +6399,7 @@
     "src/collab/client/api.ts:424"
   ],
   "协作者可在项目列表点击「加入协作」粘贴链接，或复制链接后切回项目列表自动加入。": [
-    "src/collab/ui/CollabPanel.tsx:686"
+    "src/collab/ui/CollabPanel.tsx:712"
   ],
   "协作者添加了以下扩展，这些扩展将在你的浏览器中运行。是否加载？\n\n{list}": [
     "src/collab/session.ts:418"
@@ -6394,10 +6408,10 @@
     "src/collab/session.ts:346"
   ],
   "协作需要使用已登录的账号。": [
-    "src/collab/ui/CollabPanel.tsx:288"
+    "src/collab/ui/CollabPanel.tsx:313"
   ],
   "协作需要登录 Gandi 账号（与反馈中心、创意工坊为同一账号）。": [
-    "src/collab/ui/CollabPanel.tsx:187"
+    "src/collab/ui/CollabPanel.tsx:212"
   ],
   "单个图标": [
     "src/themes/IconPage.tsx:166"
@@ -6808,8 +6822,8 @@
     "src/particles/Inspector.tsx:48"
   ],
   "发布": [
-    "src/App.tsx:983",
-    "src/collab/ui/CollabPanel.tsx:38",
+    "src/App.tsx:992",
+    "src/collab/ui/CollabPanel.tsx:40",
     "src/history/HistoryPanel.tsx:35",
     "src/history/HistoryPanel.tsx:45",
     "src/history/Recovery.tsx:116"
@@ -6882,7 +6896,7 @@
     "src/blocks/VariableDialog.tsx:375",
     "src/blocks/VariableDialog.tsx:636",
     "src/client/publish.ts:36",
-    "src/collab/ui/CollabPanel.tsx:206",
+    "src/collab/ui/CollabPanel.tsx:231",
     "src/datapanel/v2/actions.tsx:275",
     "src/datapanel/v2/actions.tsx:296",
     "src/debug/f3/EditUI.tsx:243",
@@ -6902,7 +6916,7 @@
     "src/paint2/ui/CostumeEditor.tsx:1163",
     "src/paint2/ui/CostumeEditor.tsx:1206",
     "src/paint2/ui/FreeTransformPanel.tsx:158",
-    "src/panels/AssetStrip.tsx:314",
+    "src/panels/AssetStrip.tsx:330",
     "src/panels/sprites/FolderDialog.tsx:108",
     "src/panels/sprites/SceneScopeDialog.tsx:162",
     "src/search/replace/ReplacePanel.tsx:970",
@@ -6941,8 +6955,8 @@
     "src/paint/GifTimeline.tsx:91"
   ],
   "取消引用": [
-    "src/collab/comments/ui.tsx:103",
-    "src/collab/comments/ui.tsx:103"
+    "src/collab/comments/ui.tsx:111",
+    "src/collab/comments/ui.tsx:111"
   ],
   "取消收藏": [
     "src/extensions/ExtensionLibrary.tsx:649",
@@ -7271,13 +7285,13 @@
     "src/paint2/ui/CostumeEditor.tsx:2992"
   ],
   "只能查看": [
-    "src/collab/ui/CollabPanel.tsx:606"
+    "src/collab/ui/CollabPanel.tsx:632"
   ],
   "只读": [
     "src/codemode/CodeView.tsx:591",
     "src/codemode/CodeView.tsx:637",
     "src/codemode/CodeView.tsx:640",
-    "src/collab/ui/CollabButton.tsx:296",
+    "src/collab/ui/CollabButton.tsx:320",
     "src/datapanel/Detail.tsx:608",
     "src/datapanel/v2/Inspector.tsx:327",
     "src/files/editor/StatusBar.tsx:165"
@@ -7582,7 +7596,7 @@
     "src/tilemap/editor/Inspector.tsx:751"
   ],
   "同步中": [
-    "src/collab/ui/CollabButton.tsx:44"
+    "src/collab/ui/CollabButton.tsx:59"
   ],
   "同步速度": [
     "src/sound2/audio/effects.ts:78"
@@ -7596,7 +7610,7 @@
     "src/animation/MachineMode.tsx:470",
     "src/animation/StatePanel.tsx:114",
     "src/apps/DataPanel.tsx:173",
-    "src/collab/ui/CollabPanel.tsx:219",
+    "src/collab/ui/CollabPanel.tsx:244",
     "src/datapanel/v2/VarTable.tsx:1076",
     "src/debug/DebugPanel.tsx:1325",
     "src/debug/f3/sources.ts:412",
@@ -7891,7 +7905,7 @@
     "src/collab/comments/MessageActions.tsx:34"
   ],
   "回复 {name}": [
-    "src/collab/comments/ui.tsx:100"
+    "src/collab/comments/ui.tsx:108"
   ],
   "回复了评论": [
     "src/collab/comments/CollabIcons.tsx:230"
@@ -7900,7 +7914,7 @@
     "src/collab/comments/Comments.tsx:252"
   ],
   "回收站": [
-    "src/App.tsx:922",
+    "src/App.tsx:931",
     "src/trash/TrashDialog.tsx:110"
   ],
   "回收站为空": [
@@ -8159,7 +8173,7 @@
     "src/debug/session.ts:676"
   ],
   "在 {place}": [
-    "src/collab/ui/CollabButton.tsx:385"
+    "src/collab/ui/CollabButton.tsx:407"
   ],
   "在 {p} 中新建": [
     "src/panels/sprites/TreeRows.tsx:166",
@@ -8386,7 +8400,7 @@
     "src/sound/SoundEditor.tsx:344"
   ],
   "在浏览器中登录": [
-    "src/collab/ui/CollabPanel.tsx:201"
+    "src/collab/ui/CollabPanel.tsx:226"
   ],
   "在浮窗中打开": [
     "src/files/FileWindows.tsx:243"
@@ -8570,7 +8584,7 @@
   ],
   "场景": [
     "src/collab/session.ts:521",
-    "src/collab/ui/CollabPanel.tsx:29",
+    "src/collab/ui/CollabPanel.tsx:31",
     "src/debug/f3/sources.ts:380",
     "src/engine/pages/fx/FxRoot.tsx:885",
     "src/engine/pages/fx/FxRoot.tsx:903",
@@ -8767,7 +8781,7 @@
     "src/blocks/procedureAppearance.ts:41",
     "src/collab/comments/Comments.tsx:572",
     "src/collab/comments/Comments.tsx:575",
-    "src/collab/ui/CollabPanel.tsx:27",
+    "src/collab/ui/CollabPanel.tsx:29",
     "src/datapanel/v2/TargetsView.tsx:708",
     "src/debug/rules.ts:75",
     "src/files/icons/glyphs.ts:99",
@@ -8784,7 +8798,7 @@
     "src/library/PickDialog.tsx:41",
     "src/lint/rules/missingAssets.ts:26",
     "src/lint/rules/unusedAssets.ts:30",
-    "src/panels/AssetStrip.tsx:92",
+    "src/panels/AssetStrip.tsx:95",
     "src/panels/registry.tsx:198",
     "src/panels/sprites/folderIcons.tsx:28",
     "src/panels/sprites/menus.tsx:232",
@@ -8800,6 +8814,7 @@
     "src/tour/live.tsx:45",
     "src/tour/live.tsx:72",
     "src/trash/bin.ts:126",
+    "src/ui/AssetStoreModal.tsx:104",
     "src/ui/barEntries.ts:47"
   ],
   "声音\u0004回收站": [
@@ -9024,10 +9039,10 @@
     "src/ui/keymap.ts:245"
   ],
   "复制邀请码": [
-    "src/collab/ui/CollabPanel.tsx:667"
+    "src/collab/ui/CollabPanel.tsx:693"
   ],
   "复制链接": [
-    "src/collab/ui/CollabPanel.tsx:661"
+    "src/collab/ui/CollabPanel.tsx:687"
   ],
   "复合路径": [
     "src/paint2/model/doc.ts:906",
@@ -9743,7 +9758,7 @@
     "src/tilemap/editor/NewMap.tsx:147"
   ],
   "导入 / 回退整个作品": [
-    "src/collab/ui/CollabPanel.tsx:37"
+    "src/collab/ui/CollabPanel.tsx:39"
   ],
   "导入 Aseprite 动画": [
     "src/animation/ImportDialog.tsx:36"
@@ -9898,7 +9913,7 @@
     "src/library/LibraryPanel.tsx:832"
   ],
   "导出积木 Schema (开发)": [
-    "src/App.tsx:926"
+    "src/App.tsx:935"
   ],
   "导出积木为 PNG": [
     "src/blocks/snippetMenu.ts:152"
@@ -10131,7 +10146,7 @@
     "src/paint2/ui/Design.tsx:366"
   ],
   "将打开浏览器完成账号登录，登录完成后自动返回。": [
-    "src/collab/ui/CollabPanel.tsx:197"
+    "src/collab/ui/CollabPanel.tsx:222"
   ],
   "将拉伸增加": [
     "src/blocks/replaceMenu.ts:84"
@@ -10805,7 +10820,7 @@
     "src/blocks/trace.ts:45"
   ],
   "已关闭协作并移除云端数据": [
-    "src/collab/ui/CollabPanel.tsx:525"
+    "src/collab/ui/CollabPanel.tsx:551"
   ],
   "已关闭：无法匹配的图形各自出现或消失": [
     "src/paint/TweenSettings.tsx:186"
@@ -10919,7 +10934,7 @@
     "src/themes/useThemeActions.tsx:117"
   ],
   "已同步": [
-    "src/collab/ui/CollabButton.tsx:45"
+    "src/collab/ui/CollabButton.tsx:60"
   ],
   "已同步到积木": [
     "src/codemode/CodeView.tsx:638"
@@ -10980,10 +10995,10 @@
     "src/debug/f3/index.ts:206"
   ],
   "已复制邀请码": [
-    "src/collab/ui/CollabPanel.tsx:666"
+    "src/collab/ui/CollabPanel.tsx:692"
   ],
   "已复制邀请链接": [
-    "src/collab/ui/CollabPanel.tsx:660"
+    "src/collab/ui/CollabPanel.tsx:686"
   ],
   "已存为「{name}」": [
     "src/paint2/ui/ComponentsPanel.tsx:100"
@@ -11076,7 +11091,7 @@
     "src/sound2/ui/SoundEditor.tsx:2097"
   ],
   "已导出 {count} 种积木的 Schema": [
-    "src/App.tsx:930"
+    "src/App.tsx:939"
   ],
   "已导出 {length} 条分轨": [
     "src/sound2/ui/SoundEditor.tsx:2798"
@@ -11106,11 +11121,11 @@
     "src/apps/backpack/service.ts:77"
   ],
   "已将云端作品保存到本地并关闭协作": [
-    "src/collab/ui/CollabButton.tsx:155",
-    "src/collab/ui/CollabPanel.tsx:524"
+    "src/collab/ui/CollabButton.tsx:179",
+    "src/collab/ui/CollabPanel.tsx:550"
   ],
   "已将云端最新作品拉取并保存到本地。确定立即删除云端协作数据并关闭协作吗？": [
-    "src/collab/ui/CollabButton.tsx:146"
+    "src/collab/ui/CollabButton.tsx:170"
   ],
   "已就绪": [
     "src/sound2/ui/SoundfontDialog.tsx:198"
@@ -11215,7 +11230,7 @@
     "src/sound2/ui/SoundEditor.tsx:2435"
   ],
   "已断开": [
-    "src/collab/ui/CollabButton.tsx:47"
+    "src/collab/ui/CollabButton.tsx:62"
   ],
   "已旁通，点击可恢复": [
     "src/sound2/ui/Inspector.tsx:226"
@@ -11282,8 +11297,14 @@
   "已添加{p}工具": [
     "src/engine/registry.ts:592"
   ],
+  "已添加「{name}」": [
+    "src/ui/AssetStoreModal.tsx:136"
+  ],
   "已添加「{name}」，共 {presets} 个音色": [
     "src/sound2/ui/SoundfontDialog.tsx:98"
+  ],
+  "已添加到{target}": [
+    "src/ui/AssetStoreModal.tsx:137"
   ],
   "已添加到资源库": [
     "src/libraries/LibraryPicker.tsx:315",
@@ -11311,7 +11332,7 @@
     "src/themes/ThemePanel.tsx:857"
   ],
   "已离线，恢复连接后将自动合并": [
-    "src/collab/ui/CollabButton.tsx:46"
+    "src/collab/ui/CollabButton.tsx:61"
   ],
   "已移到": [
     "src/panels/sprites/menus.tsx:524"
@@ -11853,8 +11874,8 @@
     "src/themes/CatPage.tsx:104"
   ],
   "开启协作": [
-    "src/collab/ui/CollabPanel.tsx:310",
-    "src/collab/ui/CollabPanel.tsx:380"
+    "src/collab/ui/CollabPanel.tsx:335",
+    "src/collab/ui/CollabPanel.tsx:405"
   ],
   "开启后同时只发一个音，适用于贝斯和主音。": [
     "src/sound2/ui/SynthPanel.tsx:1139"
@@ -11922,14 +11943,14 @@
     "src/debug/DebugPanel.tsx:44"
   ],
   "引擎启动失败：{message}": [
-    "src/App.tsx:533"
+    "src/App.tsx:534"
   ],
   "引擎尚未就绪": [
-    "src/App.tsx:476",
-    "src/App.tsx:585"
+    "src/App.tsx:477",
+    "src/App.tsx:586"
   ],
   "引擎物体、物理、光照": [
-    "src/collab/ui/CollabPanel.tsx:32"
+    "src/collab/ui/CollabPanel.tsx:34"
   ],
   "引擎能力": [
     "src/tour/Tour.tsx:156"
@@ -12061,8 +12082,8 @@
     "src/debug/session.ts:737"
   ],
   "当前为测试阶段，协作服务可能不稳定，请妥善保留本地副本。": [
-    "src/collab/ui/CollabPanel.tsx:311",
-    "src/collab/ui/CollabPanel.tsx:383"
+    "src/collab/ui/CollabPanel.tsx:336",
+    "src/collab/ui/CollabPanel.tsx:408"
   ],
   "当前作品": [
     "src/history/dialogs.tsx:196",
@@ -12081,7 +12102,7 @@
     "src/tilemap/editor/Editor.tsx:214"
   ],
   "当前协作服务端尚未开启跨源登录，请升级协作服务或在网页版中使用。": [
-    "src/collab/ui/CollabPanel.tsx:212"
+    "src/collab/ui/CollabPanel.tsx:237"
   ],
   "当前场景": [
     "src/scenes/SceneSwitcher.tsx:78",
@@ -12237,7 +12258,7 @@
     "src/debug/DebugPanel.tsx:1025"
   ],
   "录制声音": [
-    "src/panels/AssetStrip.tsx:254",
+    "src/panels/AssetStrip.tsx:257",
     "src/sound/RecordModal.tsx:165"
   ],
   "录制声音或拖入音频，即可快速制作为可演奏的乐器。": [
@@ -12598,7 +12619,7 @@
     "src/extensions/catalogue.ts:258"
   ],
   "成员": [
-    "src/collab/ui/CollabPanel.tsx:538"
+    "src/collab/ui/CollabPanel.tsx:564"
   ],
   "成就": [
     "src/apps/AchievementsPanel.tsx:28",
@@ -12611,14 +12632,14 @@
     "src/apps/AchievementsPanel.tsx:22"
   ],
   "我": [
-    "src/collab/ui/CollabPanel.tsx:554"
+    "src/collab/ui/CollabPanel.tsx:80"
   ],
   "我上传的": [
     "src/paint2/ui/FontPicker.tsx:127",
     "src/ui/FontSelect.tsx:28"
   ],
   "我所在的组": [
-    "src/collab/ui/CollabPanel.tsx:589"
+    "src/collab/ui/CollabPanel.tsx:615"
   ],
   "我的": [
     "src/sound2/ui/SoundfontDialog.tsx:240",
@@ -12693,7 +12714,7 @@
     "src/libraries/LibraryPicker.tsx:38"
   ],
   "房间人数已满": [
-    "src/collab/ui/CollabPanel.tsx:45"
+    "src/collab/ui/CollabPanel.tsx:47"
   ],
   "房间大小": [
     "src/sound2/audio/effects.ts:58"
@@ -12747,7 +12768,7 @@
     "src/engine/RigEditor.tsx:2229"
   ],
   "所有者": [
-    "src/collab/ui/CollabPanel.tsx:488"
+    "src/collab/ui/CollabPanel.tsx:514"
   ],
   "所有脚本已停止": [
     "src/debug/DebugPanel.tsx:323"
@@ -12847,7 +12868,7 @@
     "src/ui/keymap.ts:192"
   ],
   "打开「{name}」之前": [
-    "src/App.tsx:439"
+    "src/App.tsx:440"
   ],
   "打开作品": [
     "src/plugins/editorContext.ts:319"
@@ -12867,8 +12888,8 @@
     "src/panels/sprites/menus.tsx:748"
   ],
   "打开失败：{message}": [
-    "src/App.tsx:451",
-    "src/App.tsx:895"
+    "src/App.tsx:452",
+    "src/App.tsx:896"
   ],
   "打开失败：{reason}": [
     "src/apps/backpack/CloudBackpack.tsx:805"
@@ -13913,7 +13934,7 @@
     "src/animation/MachineMode.tsx:394"
   ],
   "接管编辑权（无需确认）": [
-    "src/collab/ui/CollabPanel.tsx:34"
+    "src/collab/ui/CollabPanel.tsx:36"
   ],
   "接触的同色色块将合并": [
     "src/paint2/ui/PaintBar.tsx:69"
@@ -13982,7 +14003,7 @@
     "src/ui/SettingsDialog.tsx:762"
   ],
   "提到成员": [
-    "src/collab/comments/ui.tsx:210"
+    "src/collab/comments/ui.tsx:218"
   ],
   "提前转换长音乐，减少启动时的解码等待；关闭后保留原始音频": [
     "src/ui/ExportDialog.tsx:485"
@@ -14097,7 +14118,7 @@
     "src/sound2/ui/AudioBrowser.tsx:151"
   ],
   "搜索": [
-    "src/App.tsx:1013",
+    "src/App.tsx:1022",
     "src/libraries/LibraryPicker.tsx:378",
     "src/library/PickDialog.tsx:368",
     "src/particles/CodeReference.tsx:141",
@@ -14169,6 +14190,9 @@
   "搜索积木文字，例如「移动」": [
     "src/themes/BlockLookSections.tsx:164"
   ],
+  "搜索素材": [
+    "src/ui/AssetStoreModal.tsx:159"
+  ],
   "搜索角色或文件": [
     "src/panels/sprites/SpritesPanel.tsx:1133",
     "src/panels/sprites2/Toolbar.tsx:21"
@@ -14187,7 +14211,7 @@
     "src/sound2/ui/AudioBrowser.tsx:152"
   ],
   "搜索（Ctrl+F）": [
-    "src/App.tsx:1012"
+    "src/App.tsx:1021"
   ],
   "搭配单音模式和 60 毫秒滑音可得到 303 的 acid 音色；将共振调回 2 则变为普通贝斯。": [
     "src/sound2/model/presets.ts:216"
@@ -14402,7 +14426,7 @@
   "收起": [
     "src/collab/comments/ChatFloat.tsx:239",
     "src/collab/comments/ChatFloat.tsx:239",
-    "src/collab/ui/CollabPanel.tsx:594",
+    "src/collab/ui/CollabPanel.tsx:620",
     "src/debug/DebugPanel.tsx:994",
     "src/debug/f3/EditUI.tsx:702",
     "src/dock/DockRoot.tsx:839",
@@ -14843,7 +14867,7 @@
     "src/panels/BlocksPanel.tsx:643"
   ],
   "文件": [
-    "src/App.tsx:861",
+    "src/App.tsx:862",
     "src/debug/DebugPanel.tsx:783",
     "src/dock/LayoutBar.tsx:376",
     "src/files/FileMedia.tsx:45",
@@ -15072,7 +15096,7 @@
     "src/sound2/audio/soundfont.ts:162"
   ],
   "新作品": [
-    "src/App.tsx:864"
+    "src/App.tsx:865"
   ],
   "新作品预装扩展": [
     "src/ui/PreinstallExtensions.tsx:42",
@@ -15132,7 +15156,7 @@
     "src/plugins/editorContext.ts:325"
   ],
   "新建作品将放弃当前作品，是否继续？": [
-    "src/App.tsx:872"
+    "src/App.tsx:873"
   ],
   "新建作品时自动安装，不影响打开已有作品": [
     "src/ui/SettingsDialog.tsx:798"
@@ -15168,7 +15192,7 @@
     "src/files/gandiFiles.ts:458"
   ],
   "新建失败：{message}": [
-    "src/App.tsx:885"
+    "src/App.tsx:886"
   ],
   "新建子动画机": [
     "src/animation/Graph.tsx:821"
@@ -15229,7 +15253,7 @@
     "src/paint2/ui/CostumeEditor.tsx:1205"
   ],
   "新建权限组": [
-    "src/collab/ui/CollabPanel.tsx:640"
+    "src/collab/ui/CollabPanel.tsx:666"
   ],
   "新建模块": [
     "src/panels/sprites/menus.tsx:973",
@@ -15322,7 +15346,7 @@
     "src/sound2/ui/SoundList.tsx:1017"
   ],
   "新权限组": [
-    "src/collab/ui/CollabPanel.tsx:639"
+    "src/collab/ui/CollabPanel.tsx:665"
   ],
   "新的值": [
     "src/datapanel/v2/actions.tsx:263"
@@ -15568,6 +15592,9 @@
   "无法加载 {src}": [
     "src/blocks/loadBlockly.ts:321"
   ],
+  "无法加载素材商店。": [
+    "src/ui/AssetStoreModal.tsx:199"
+  ],
   "无法加载：{url}": [
     "src/plugins/loader.ts:204"
   ],
@@ -15575,13 +15602,13 @@
     "src/paint/TweenSettings.tsx:185"
   ],
   "无法同步协作：{message}": [
-    "src/collab/ui/CollabButton.tsx:167"
+    "src/collab/ui/CollabButton.tsx:191"
   ],
   "无法处理此声音：{p}": [
     "src/sound2/ui/SamplerPanel.tsx:289"
   ],
   "无法复制到剪贴板，请手动复制。": [
-    "src/collab/ui/CollabPanel.tsx:55"
+    "src/collab/ui/CollabPanel.tsx:57"
   ],
   "无法复制路径": [
     "src/sound2/ui/AudioFilePreview.tsx:91",
@@ -15606,6 +15633,9 @@
   ],
   "无法应用到积木": [
     "src/codemode/messages.ts:41"
+  ],
+  "无法打包作品：{message}": [
+    "src/ui/turboshare-upload.ts:125"
   ],
   "无法打开主题文件库": [
     "src/themes/assets.ts:56"
@@ -15790,10 +15820,10 @@
     "src/agent/localMcp.ts:91"
   ],
   "无法连接到协作服务。": [
-    "src/collab/ui/CollabPanel.tsx:126"
+    "src/collab/ui/CollabPanel.tsx:151"
   ],
   "无法连接到协作服务：{message}": [
-    "src/collab/ui/CollabPanel.tsx:169"
+    "src/collab/ui/CollabPanel.tsx:194"
   ],
   "无法连接本机 MCP，请确认其正在运行": [
     "src/agent/localMcp.ts:56"
@@ -16190,7 +16220,7 @@
     "src/sound2/ui/AudioBrowser.tsx:183"
   ],
   "暂时无法连接协作服务，当前显示本地副本：{message}": [
-    "src/collab/ui/CollabButton.tsx:170"
+    "src/collab/ui/CollabButton.tsx:194"
   ],
   "暖砂": [
     "src/themes/presets.ts:164"
@@ -16683,7 +16713,7 @@
     "src/paint/GifTimeline.tsx:142"
   ],
   "未保存的更改可能会丢失。": [
-    "src/App.tsx:843"
+    "src/App.tsx:844"
   ],
   "未保存：{error}": [
     "src/particles/sources.tsx:152"
@@ -16719,12 +16749,13 @@
     "src/library/exportAssets.ts:49"
   ],
   "未命名作品": [
-    "src/App.tsx:297",
-    "src/App.tsx:882",
-    "src/restore/store.ts:86"
+    "src/App.tsx:298",
+    "src/App.tsx:883",
+    "src/restore/store.ts:86",
+    "src/ui/turboshare-upload.ts:87"
   ],
   "未命名协作": [
-    "src/collab/ui/CollabPanel.tsx:323"
+    "src/collab/ui/CollabPanel.tsx:348"
   ],
   "未在协作房间中": [
     "src/collab/session.ts:942"
@@ -16807,7 +16838,7 @@
     "src/search/replace/ReplacePanel.tsx:643"
   ],
   "未能将云端作品保存到本地，已取消关闭协作：{message}": [
-    "src/collab/ui/CollabPanel.tsx:515"
+    "src/collab/ui/CollabPanel.tsx:541"
   ],
   "未获得麦克风权限": [
     "src/sound/RecordModal.tsx:61"
@@ -16946,7 +16977,7 @@
     "src/animation/MachineMode.tsx:473"
   ],
   "权限组": [
-    "src/collab/ui/CollabPanel.tsx:541"
+    "src/collab/ui/CollabPanel.tsx:567"
   ],
   "村庄": [
     "src/tilemap/api.ts:416"
@@ -17499,7 +17530,7 @@
     "src/files/FileSearchDialog.tsx:199"
   ],
   "正在上传素材 {loaded}/{total}…": [
-    "src/App.tsx:1066"
+    "src/App.tsx:1075"
   ],
   "正在下载 {version}…": [
     "src/ui/DesktopUpdateDialog.tsx:159"
@@ -17523,7 +17554,7 @@
     "src/history/HistoryPanel.tsx:400"
   ],
   "正在保存到电脑…": [
-    "src/App.tsx:547"
+    "src/App.tsx:548"
   ],
   "正在修改": [
     "src/agent/LocalMcpStatus.tsx:22"
@@ -17562,10 +17593,13 @@
     "src/particles/CodeEditor.tsx:212"
   ],
   "正在加载协作里的作品": [
-    "src/App.tsx:329"
+    "src/App.tsx:330"
   ],
   "正在加载素材 {loaded}/{total}…": [
     "src/ui/Loader.tsx:42"
+  ],
+  "正在加载素材…": [
+    "src/ui/AssetStoreModal.tsx:196"
   ],
   "正在加载终端…": [
     "src/apps/TerminalPanel.tsx:296"
@@ -17606,11 +17640,11 @@
     "src/codemode/CodeView.tsx:637"
   ],
   "正在开启…": [
-    "src/collab/ui/CollabPanel.tsx:310",
-    "src/collab/ui/CollabPanel.tsx:380"
+    "src/collab/ui/CollabPanel.tsx:335",
+    "src/collab/ui/CollabPanel.tsx:405"
   ],
   "正在开启协作": [
-    "src/App.tsx:329"
+    "src/App.tsx:330"
   ],
   "正在录制…": [
     "src/debug/DebugPanel.tsx:771"
@@ -17639,13 +17673,13 @@
     "src/apps/backpack/CloudBackpack.tsx:521"
   ],
   "正在打开作品": [
-    "src/App.tsx:442"
+    "src/App.tsx:443"
   ],
   "正在把作品存成一个版本…": [
     "src/history/Recovery.tsx:123"
   ],
   "正在拉取到本地并关闭…": [
-    "src/collab/ui/CollabPanel.tsx:691"
+    "src/collab/ui/CollabPanel.tsx:717"
   ],
   "正在接收键盘": [
     "src/input/InputPanel.tsx:1054"
@@ -17663,7 +17697,7 @@
     "src/agent/LocalMcpStatus.tsx:22"
   ],
   "正在新建作品": [
-    "src/App.tsx:876"
+    "src/App.tsx:877"
   ],
   "正在查看": [
     "src/agent/LocalMcpStatus.tsx:22"
@@ -17675,7 +17709,7 @@
     "src/history/HistoryPanel.tsx:523"
   ],
   "正在检查作品": [
-    "src/App.tsx:329"
+    "src/App.tsx:330"
   ],
   "正在检查更新…": [
     "src/ui/DesktopUpdateDialog.tsx:156"
@@ -17699,7 +17733,7 @@
     "src/codemode/CodeView.tsx:611"
   ],
   "正在登录…": [
-    "src/collab/ui/CollabPanel.tsx:191"
+    "src/collab/ui/CollabPanel.tsx:216"
   ],
   "正在算…": [
     "src/sound2/ui/SoundEditor.tsx:3693"
@@ -17723,9 +17757,9 @@
     "src/sound/RecordModal.tsx:170"
   ],
   "正在读取…": [
-    "src/collab/ui/CollabPanel.tsx:179",
-    "src/collab/ui/CollabPanel.tsx:284",
-    "src/collab/ui/CollabPanel.tsx:483",
+    "src/collab/ui/CollabPanel.tsx:204",
+    "src/collab/ui/CollabPanel.tsx:309",
+    "src/collab/ui/CollabPanel.tsx:509",
     "src/history/dialogs.tsx:130",
     "src/history/HistoryPanel.tsx:594",
     "src/history/Recovery.tsx:144"
@@ -17746,7 +17780,7 @@
     "src/paint2/ui/ReplaceColour.tsx:84"
   ],
   "正在跟随 {name}": [
-    "src/collab/ui/CollabButton.tsx:337"
+    "src/collab/ui/CollabButton.tsx:359"
   ],
   "正在运行 {runningCount} · 线程 {threadCount} · 已卸载 {unloadedCount}": [
     "src/scenes/ScenesPanel.tsx:733"
@@ -17761,13 +17795,13 @@
     "src/history/HistoryPanel.tsx:356"
   ],
   "正在进入": [
-    "src/collab/ui/CollabButton.tsx:48"
+    "src/collab/ui/CollabButton.tsx:63"
   ],
   "正在连接…": [
     "src/ui/DesktopUpdateDialog.tsx:52"
   ],
   "正在连接协作": [
-    "src/App.tsx:329"
+    "src/App.tsx:330"
   ],
   "正在连接本机 CLI…": [
     "src/agent/localMcp.ts:113"
@@ -17779,10 +17813,10 @@
     "src/history/PreviewBar.tsx:31"
   ],
   "正在预览旧版本": [
-    "src/App.tsx:578"
+    "src/App.tsx:579"
   ],
   "正在预览旧版本，无法保存。请先「回到当前」或「还原到此版本」": [
-    "src/App.tsx:182"
+    "src/App.tsx:183"
   ],
   "正常": [
     "src/debug/f3/sources.ts:278",
@@ -17853,7 +17887,7 @@
     "src/paint2/ui/CostumeEditor.tsx:1274"
   ],
   "此协作服务没有开放网页登录。": [
-    "src/collab/ui/CollabPanel.tsx:227"
+    "src/collab/ui/CollabPanel.tsx:252"
   ],
   "此名称不可用": [
     "src/tilemap/editor/PaintBox.tsx:441",
@@ -18177,7 +18211,7 @@
     "src/particles/groups/Look.tsx:238"
   ],
   "每个账号最多同时开启 {n} 个协作，请先关闭旧的协作后再试。": [
-    "src/collab/ui/CollabPanel.tsx:363"
+    "src/collab/ui/CollabPanel.tsx:388"
   ],
   "每个键均以原速播放，不变调。适用于鼓、音效、语音。": [
     "src/sound2/ui/InstrumentMaker.tsx:55"
@@ -18454,7 +18488,7 @@
     "src/panels/sprites2/Tree.tsx:261"
   ],
   "没有匹配的成员": [
-    "src/collab/comments/ui.tsx:211"
+    "src/collab/comments/ui.tsx:219"
   ],
   "没有匹配的扩展": [
     "src/ui/PreinstallExtensions.tsx:72"
@@ -18551,6 +18585,9 @@
   ],
   "没有找到相关的设置": [
     "src/ui/SettingsDialog.tsx:366"
+  ],
+  "没有找到素材。": [
+    "src/ui/AssetStoreModal.tsx:205"
   ],
   "没有描边。": [
     "src/paint2/ui/Design.tsx:996"
@@ -18849,7 +18886,7 @@
     "src/particles/Inspector.tsx:125"
   ],
   "测试期间，云存仅对开启协作的作品开放。云端容量有限：达到上限时，较旧的协作作品可能被移除，请自行保留本地副本。正式版不会按此测试策略移除作品。确定开启协作吗？": [
-    "src/collab/ui/CollabPanel.tsx:268"
+    "src/collab/ui/CollabPanel.tsx:293"
   ],
   "测试版": [
     "src/ui/DesktopUpdateDialog.tsx:211"
@@ -18858,7 +18895,7 @@
     "src/ui/DesktopUpdateDialog.tsx:206"
   ],
   "测试登录": [
-    "src/collab/ui/CollabPanel.tsx:222"
+    "src/collab/ui/CollabPanel.tsx:247"
   ],
   "测量": [
     "src/paint2/ui/MeasurementPanel.tsx:88"
@@ -18878,6 +18915,7 @@
     "src/agent/localMcp.ts:92"
   ],
   "浏览器拦截了新窗口，请允许本站打开弹出窗口后重试": [
+    "src/ui/turboshare-upload.ts:82",
     "src/ui/workshop.ts:64"
   ],
   "浏览器拦截了登录窗口。请允许此网站打开弹出窗口后再试。": [
@@ -19086,6 +19124,9 @@
   "添加一项": [
     "src/stage/MonitorLayer.tsx:644"
   ],
+  "添加中…": [
+    "src/ui/AssetStoreModal.tsx:269"
+  ],
   "添加为声音": [
     "src/panels/sprites/treeDnd.ts:360"
   ],
@@ -19109,6 +19150,9 @@
   ],
   "添加到 {targetName}": [
     "src/paint/Timeline.tsx:2335"
+  ],
+  "添加到{target}": [
+    "src/ui/AssetStoreModal.tsx:269"
   ],
   "添加到「常用」": [
     "src/blocks/ToolboxSettings.tsx:522"
@@ -19169,6 +19213,9 @@
   ],
   "添加声音": [
     "src/sound2/ui/SoundList.tsx:283"
+  ],
+  "添加失败：{message}": [
+    "src/ui/AssetStoreModal.tsx:140"
   ],
   "添加失败：{reason}": [
     "src/apps/backpack/service.ts:65",
@@ -19687,7 +19734,7 @@
     "src/animation/ClipMode.tsx:230"
   ],
   "版本历史": [
-    "src/App.tsx:917",
+    "src/App.tsx:926",
     "src/history/Recovery.tsx:142",
     "src/panels/registry.tsx:214",
     "src/tour/live.tsx:65",
@@ -19939,7 +19986,7 @@
     "src/particles/groups/Kids.tsx:135"
   ],
   "生成「{name}」邀请链接": [
-    "src/collab/ui/CollabPanel.tsx:683"
+    "src/collab/ui/CollabPanel.tsx:709"
   ],
   "生成代码失败，请切回积木后重试；积木未修改": [
     "src/codemode/CodeView.tsx:611"
@@ -20090,7 +20137,7 @@
   ],
   "画一个{noun}": [
     "src/paint/Timeline.tsx:1493",
-    "src/panels/AssetStrip.tsx:250"
+    "src/panels/AssetStrip.tsx:253"
   ],
   "画布": [
     "src/paint2/ui/BitmapTools.tsx:112",
@@ -20165,7 +20212,9 @@
     "src/sound2/ui/PianoRoll.tsx:2382"
   ],
   "界面": [
-    "src/themes/ThemePanel.tsx:620"
+    "src/themes/ThemePanel.tsx:620",
+    "src/ui/AssetStoreModal.tsx:30",
+    "src/ui/AssetStoreModal.tsx:40"
   ],
   "界面大小": [
     "src/ui/SettingsDialog.tsx:406"
@@ -20196,8 +20245,8 @@
   ],
   "登录": [
     "src/apps/backpack/CloudBackpack.tsx:531",
-    "src/collab/ui/CollabPanel.tsx:191",
-    "src/collab/ui/CollabPanel.tsx:290"
+    "src/collab/ui/CollabPanel.tsx:216",
+    "src/collab/ui/CollabPanel.tsx:315"
   ],
   "登录会话已过期，请重试。": [
     "src/collab/client/api.ts:460"
@@ -20420,7 +20469,7 @@
     "src/blocks/VariableDialog.tsx:642",
     "src/dock/LayoutBar.tsx:629",
     "src/paint2/ui/ComponentsPanel.tsx:73",
-    "src/panels/AssetStrip.tsx:316",
+    "src/panels/AssetStrip.tsx:332",
     "src/panels/sprites/SceneScopeDialog.tsx:168",
     "src/panels/sprites2/Dialogs.tsx:159",
     "src/sound2/ui/ArrangeView.tsx:324",
@@ -20528,11 +20577,11 @@
     "src/particles/groups/Emit.tsx:203"
   ],
   "离开前无法保存协作素材：{message}": [
-    "src/collab/ui/CollabPanel.tsx:717"
+    "src/collab/ui/CollabPanel.tsx:743"
   ],
   "离开协作": [
-    "src/collab/ui/CollabPanel.tsx:741",
-    "src/collab/ui/CollabPanel.tsx:765"
+    "src/collab/ui/CollabPanel.tsx:767",
+    "src/collab/ui/CollabPanel.tsx:791"
   ],
   "离调": [
     "src/sound2/ui/SynthPanel.tsx:773"
@@ -20604,7 +20653,7 @@
     "src/ui/keymap.ts:688"
   ],
   "积木、注释、变量": [
-    "src/collab/ui/CollabPanel.tsx:25"
+    "src/collab/ui/CollabPanel.tsx:27"
   ],
   "积木「启用按键组」可以在运行中开关": [
     "src/input/InputPanel.tsx:944"
@@ -20970,7 +21019,7 @@
     "src/blocks/VariableDialog.tsx:515"
   ],
   "移除": [
-    "src/collab/ui/CollabPanel.tsx:575",
+    "src/collab/ui/CollabPanel.tsx:601",
     "src/paint2/ui/bits.tsx:970",
     "src/particles/groups/Look.tsx:243",
     "src/plugins/PluginSettings.tsx:258",
@@ -21259,7 +21308,7 @@
     "src/blocks/replaceMenu.ts:96"
   ],
   "等待浏览器完成登录…": [
-    "src/collab/ui/CollabPanel.tsx:201"
+    "src/collab/ui/CollabPanel.tsx:226"
   ],
   "等待直到": [
     "src/blocks/replaceMenu.ts:98",
@@ -21376,7 +21425,7 @@
     "src/ui/barEntries.ts:49"
   ],
   "粒子 · {name}": [
-    "src/App.tsx:778"
+    "src/App.tsx:779"
   ],
   "粒子 · {n} 层": [
     "src/library/bits.tsx:127"
@@ -21561,6 +21610,9 @@
     "src/library/exportAssets.ts:160",
     "src/library/library.ts:950",
     "src/library/LibraryPanel.tsx:583"
+  ],
+  "素材超过 20 MB": [
+    "src/ui/AssetStoreModal.tsx:124"
   ],
   "紧凑": [
     "src/datapanel/v2/DataPanel2.tsx:387",
@@ -21874,7 +21926,7 @@
     "src/apps/LeaderboardPanel.tsx:44",
     "src/collab/comments/MessageActions.tsx:41",
     "src/collab/comments/MessageActions.tsx:41",
-    "src/collab/ui/CollabPanel.tsx:594",
+    "src/collab/ui/CollabPanel.tsx:620",
     "src/engine/pages/fx/EmitterPanel.tsx:112",
     "src/engine/pages/fx/FxRoot.tsx:933",
     "src/library/LibraryGrid.tsx:391",
@@ -21924,7 +21976,7 @@
     "src/files/mediaOpen.ts:174"
   ],
   "编辑器已关闭": [
-    "src/App.tsx:505"
+    "src/App.tsx:506"
   ],
   "编辑器的其余部分不受影响，作品未丢失。": [
     "src/dock/PanelBoundary.tsx:65"
@@ -21942,7 +21994,7 @@
     "src/panels/sprites2/Dialogs.tsx:153"
   ],
   "编辑权限组": [
-    "src/collab/ui/CollabPanel.tsx:36"
+    "src/collab/ui/CollabPanel.tsx:38"
   ],
   "编辑画面": [
     "src/engine/RigEditor.tsx:2256"
@@ -22185,10 +22237,13 @@
     "src/paint/PaintPanel.tsx:515",
     "src/paint/Timeline.tsx:291",
     "src/paint/Timeline.tsx:640",
-    "src/panels/AssetStrip.tsx:92",
+    "src/panels/AssetStrip.tsx:95",
     "src/panels/sprites/menus.tsx:234",
     "src/panels/sprites/TreeRows.tsx:17",
-    "src/themes/ThemePanel.tsx:55"
+    "src/themes/ThemePanel.tsx:55",
+    "src/ui/AssetStoreModal.tsx:27",
+    "src/ui/AssetStoreModal.tsx:37",
+    "src/ui/AssetStoreModal.tsx:104"
   ],
   "背景\u0004积木": [
     "src/blocks/loadBlockly.ts:171",
@@ -22467,9 +22522,9 @@
   ],
   "舞台": [
     "src/agent/activity.ts:84",
-    "src/App.tsx:657",
+    "src/App.tsx:658",
     "src/apps/backpack/payloads.ts:243",
-    "src/collab/ui/CollabButton.tsx:379",
+    "src/collab/ui/CollabButton.tsx:401",
     "src/datapanel/Detail.tsx:53",
     "src/datapanel/Detail.tsx:150",
     "src/datapanel/v2/BroadcastView.tsx:115",
@@ -23109,6 +23164,8 @@
     "src/tilemap/editor/Inspector.tsx:328",
     "src/tour/steps.ts:46",
     "src/trash/bin.ts:61",
+    "src/ui/AssetStoreModal.tsx:26",
+    "src/ui/AssetStoreModal.tsx:36",
     "src/ui/barEntries.ts:43",
     "src/vm/sprites.ts:107",
     "src/vm/sprites.ts:159",
@@ -23209,7 +23266,7 @@
     "src/ui/SettingsDialog.tsx:504"
   ],
   "角色的增删和属性": [
-    "src/collab/ui/CollabPanel.tsx:28"
+    "src/collab/ui/CollabPanel.tsx:30"
   ],
   "角色的第一页": [
     "src/files/icons/glyphs.ts:98"
@@ -23382,8 +23439,8 @@
     "src/debug/glow.ts:548"
   ],
   "设置": [
-    "src/App.tsx:1021",
-    "src/App.tsx:1022",
+    "src/App.tsx:1030",
+    "src/App.tsx:1031",
     "src/input/InputPanel.tsx:640",
     "src/input/InputPanel.tsx:940",
     "src/tilemap/editor/Layers.tsx:191",
@@ -23405,7 +23462,7 @@
     "src/collab/comments/CollabIcons.tsx:150",
     "src/collab/comments/CollabIcons.tsx:324",
     "src/collab/comments/Comments.tsx:575",
-    "src/collab/ui/CollabPanel.tsx:39"
+    "src/collab/ui/CollabPanel.tsx:41"
   ],
   "评论（C）": [
     "src/collab/comments/CollabIcons.tsx:324"
@@ -23438,7 +23495,7 @@
     "src/debug/session.ts:736"
   ],
   "该作品的云端协作已关闭，当前正在编辑本地副本": [
-    "src/collab/ui/CollabButton.tsx:165"
+    "src/collab/ui/CollabButton.tsx:189"
   ],
   "该值保存到积木后会发生变化": [
     "src/codemode/messages.ts:46"
@@ -23456,11 +23513,11 @@
     "src/engine/Section.tsx:834"
   ],
   "该协作作品已被所有者关闭并从云端删除": [
-    "src/collab/ui/CollabButton.tsx:241",
-    "src/collab/ui/CollabPanel.tsx:740"
+    "src/collab/ui/CollabButton.tsx:265",
+    "src/collab/ui/CollabPanel.tsx:766"
   ],
   "该协作作品已被所有者关闭或删除": [
-    "src/collab/ui/CollabButton.tsx:162"
+    "src/collab/ui/CollabButton.tsx:186"
   ],
   "该参数已被绑定，请先解除绑定再更改类型": [
     "src/particles/Inspector.tsx:90"
@@ -23612,10 +23669,10 @@
     "src/particles/EffectEditor.tsx:521"
   ],
   "请先在项目管理器中登录账号，登录后所有编辑器窗口将自动共享登录状态。": [
-    "src/collab/ui/CollabPanel.tsx:82"
+    "src/collab/ui/CollabPanel.tsx:107"
   ],
   "请先在项目管理器登录账号以同步云端协作内容": [
-    "src/collab/ui/CollabButton.tsx:129"
+    "src/collab/ui/CollabButton.tsx:146"
   ],
   "请先填写「换成」": [
     "src/search/replace/ReplacePanel.tsx:691"
@@ -23625,6 +23682,9 @@
   ],
   "请先点击上方色条选中采样，才能调整。": [
     "src/sound2/ui/SamplerPanel.tsx:895"
+  ],
+  "请先选择一个角色或舞台": [
+    "src/ui/AssetStoreModal.tsx:111"
   ],
   "请先选择瓦片": [
     "src/tilemap/editor/PaintBox.tsx:852"
@@ -23915,7 +23975,7 @@
   ],
   "资源库": [
     "src/collab/session.ts:521",
-    "src/collab/ui/CollabPanel.tsx:30",
+    "src/collab/ui/CollabPanel.tsx:32",
     "src/lint/rules/unusedAssets.ts:36"
   ],
   "资源库中尚无{p}": [
@@ -24012,7 +24072,7 @@
   ],
   "跟随": [
     "src/animation/StatePanel.tsx:181",
-    "src/collab/ui/CollabButton.tsx:411",
+    "src/collab/ui/CollabButton.tsx:433",
     "src/debug/DebugPanel.tsx:1417",
     "src/debug/Watch.tsx:235",
     "src/panels/sprites/SpritesPanel.tsx:1316",
@@ -24050,7 +24110,7 @@
     "src/engine/RigEditor.tsx:2758"
   ],
   "跟随期间，布局将临时切换为对方的布局且无法调整，内容仍可编辑。": [
-    "src/collab/ui/CollabButton.tsx:415"
+    "src/collab/ui/CollabButton.tsx:437"
   ],
   "跟随节拍": [
     "src/sound2/ui/SynthPanel.tsx:858"
@@ -24154,7 +24214,7 @@
     "src/search/SearchPalette.tsx:896"
   ],
   "跳转到对方位置": [
-    "src/collab/ui/CollabButton.tsx:397"
+    "src/collab/ui/CollabButton.tsx:419"
   ],
   "跳转到此处": [
     "src/search/replace/ReplacePanel.tsx:738"
@@ -24320,7 +24380,7 @@
     "src/ui/ProjectSettings.tsx:68"
   ],
   "输入名字搜索成员": [
-    "src/collab/comments/ui.tsx:210"
+    "src/collab/comments/ui.tsx:218"
   ],
   "输入名字筛选": [
     "src/files/FilePicker.tsx:113",
@@ -24590,12 +24650,12 @@
     "src/sound2/ui/SoundEditor.tsx:3400"
   ],
   "返回首页": [
-    "src/App.tsx:828",
     "src/App.tsx:829",
-    "src/App.tsx:844"
+    "src/App.tsx:830",
+    "src/App.tsx:845"
   ],
   "返回首页？": [
-    "src/App.tsx:842"
+    "src/App.tsx:843"
   ],
   "还原": [
     "src/dock/DockRoot.tsx:1108",
@@ -24814,7 +24874,7 @@
     "src/sound2/ui/SoundList.tsx:1413"
   ],
   "这个部署没有配置官方扩展服务。": [
-    "src/App.tsx:415"
+    "src/App.tsx:416"
   ],
   "这个音频无法在当前浏览器解码，可下载原文件。": [
     "src/sound2/ui/AudioFilePreview.tsx:119"
@@ -24943,10 +25003,10 @@
     "src/debug/session.ts:684"
   ],
   "连接中": [
-    "src/collab/ui/CollabButton.tsx:43"
+    "src/collab/ui/CollabButton.tsx:58"
   ],
   "连接已断开": [
-    "src/collab/ui/CollabPanel.tsx:47"
+    "src/collab/ui/CollabPanel.tsx:49"
   ],
   "连接已断开，重新连接失败": [
     "src/agent/localMcp.ts:61"
@@ -24970,7 +25030,7 @@
     "src/paint/Timeline.tsx:1679"
   ],
   "退出": [
-    "src/collab/ui/CollabPanel.tsx:575"
+    "src/collab/ui/CollabPanel.tsx:601"
   ],
   "退出全屏": [
     "src/ui/StageControls.tsx:176"
@@ -24982,7 +25042,7 @@
     "src/panels/StagePanel.tsx:720"
   ],
   "退出登录": [
-    "src/collab/ui/CollabPanel.tsx:731"
+    "src/collab/ui/CollabPanel.tsx:757"
   ],
   "退格": [
     "src/ui/keymap.ts:130",
@@ -25033,7 +25093,7 @@
   "选一个角色": [
     "src/animation/AnimRoot.tsx:48",
     "src/animation/importers.ts:575",
-    "src/App.tsx:688",
+    "src/App.tsx:689",
     "src/engine/EditorHost.tsx:51"
   ],
   "选一个触屏控件": [
@@ -25141,7 +25201,7 @@
   ],
   "选择一个{noun}": [
     "src/paint/Timeline.tsx:2423",
-    "src/panels/AssetStrip.tsx:326"
+    "src/panels/AssetStrip.tsx:342"
   ],
   "选择一个{p}": [
     "src/panels/sprites/SpritesPanel.tsx:1441",
@@ -25163,6 +25223,9 @@
   ],
   "选择一项以查看详情": [
     "src/library/LibraryPanel.tsx:1886"
+  ],
+  "选择一项素材以预览。": [
+    "src/ui/AssetStoreModal.tsx:273"
   ],
   "选择以比较": [
     "src/files/FileWindows.tsx:271",
@@ -25342,7 +25405,7 @@
     "src/apps/backpack/CloudBackpack.tsx:27",
     "src/apps/backpack/CloudBackpack.tsx:32",
     "src/collab/comments/Comments.tsx:563",
-    "src/collab/ui/CollabPanel.tsx:26",
+    "src/collab/ui/CollabPanel.tsx:28",
     "src/datapanel/v2/TargetsView.tsx:85",
     "src/datapanel/v2/TargetsView.tsx:645",
     "src/debug/f3/index.ts:195",
@@ -25363,7 +25426,7 @@
     "src/paint/Timeline.tsx:291",
     "src/paint/Timeline.tsx:640",
     "src/paint2/ui/Design.tsx:1192",
-    "src/panels/AssetStrip.tsx:92",
+    "src/panels/AssetStrip.tsx:95",
     "src/panels/registry.tsx:197",
     "src/panels/sprites/folderIcons.tsx:27",
     "src/panels/sprites/menus.tsx:234",
@@ -25375,6 +25438,7 @@
     "src/tour/live.tsx:44",
     "src/tour/live.tsx:73",
     "src/trash/bin.ts:126",
+    "src/ui/AssetStoreModal.tsx:104",
     "src/ui/barEntries.ts:46"
   ],
   "造型\u0004回收站": [
@@ -25522,10 +25586,10 @@
     "src/tilemap/editor/Inspector.tsx:216"
   ],
   "邀请": [
-    "src/collab/ui/CollabPanel.tsx:545"
+    "src/collab/ui/CollabPanel.tsx:571"
   ],
   "邀请和管理成员": [
-    "src/collab/ui/CollabPanel.tsx:35"
+    "src/collab/ui/CollabPanel.tsx:37"
   ],
   "那么\u0004积木": [
     "src/blocks/loadBlockly.ts:284"
@@ -25537,7 +25601,7 @@
     "src/debug/Render.tsx:40"
   ],
   "部分场景素材无法下载到本地：{message}。关闭后这些素材可能无法恢复。仍要从云端删除协作作品吗？": [
-    "src/collab/ui/CollabPanel.tsx:502"
+    "src/collab/ui/CollabPanel.tsx:528"
   ],
   "部分积木可以用 ➕ ➖ 增减参数。": [
     "src/tour/live.tsx:58"
@@ -25778,7 +25842,7 @@
     "src/particles/PlayBar.tsx:45"
   ],
   "重新加载": [
-    "src/collab/ui/CollabPanel.tsx:746"
+    "src/collab/ui/CollabPanel.tsx:772"
   ],
   "重新录": [
     "src/input/InputPanel.tsx:778",
@@ -25841,12 +25905,13 @@
   ],
   "重试": [
     "src/apps/backpack/CloudBackpack.tsx:806",
-    "src/collab/ui/CollabPanel.tsx:172",
+    "src/collab/ui/CollabPanel.tsx:197",
     "src/engine/ErrorBoundary.tsx:78",
     "src/extensions/ExtensionDetail.tsx:248",
     "src/particles/CodeDock.tsx:143",
     "src/particles/CodeEditor.tsx:219",
-    "src/sound2/ui/SoundEditor.tsx:3458"
+    "src/sound2/ui/SoundEditor.tsx:3458",
+    "src/ui/AssetStoreModal.tsx:201"
   ],
   "量化": [
     "src/sound2/ui/Transport.tsx:747"
@@ -26192,7 +26257,7 @@
   ],
   "随机{noun}": [
     "src/paint/Timeline.tsx:1487",
-    "src/panels/AssetStrip.tsx:241"
+    "src/panels/AssetStrip.tsx:244"
   ],
   "随机一个{what}": [
     "src/panels/sprites/menus.tsx:259"
@@ -26450,7 +26515,9 @@
     "src/plugins/builtin/block-input-editor.ts:45"
   ],
   "音乐": [
-    "src/extensions/catalogue.ts:155"
+    "src/extensions/catalogue.ts:155",
+    "src/ui/AssetStoreModal.tsx:28",
+    "src/ui/AssetStoreModal.tsx:38"
   ],
   "音乐\u0004积木": [
     "src/blocks/loadBlockly.ts:229"
@@ -26465,7 +26532,9 @@
     "src/sound2/audio/soundfont.ts:130",
     "src/themes/ThemePanel.tsx:56",
     "src/themes/ThemePanel.tsx:973",
-    "src/themes/ThemePanel.tsx:1026"
+    "src/themes/ThemePanel.tsx:1026",
+    "src/ui/AssetStoreModal.tsx:29",
+    "src/ui/AssetStoreModal.tsx:39"
   ],
   "音效\u0004积木栏": [
     "src/blocks/toolboxSections.ts:22"
