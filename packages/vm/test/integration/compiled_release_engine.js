@@ -1,9 +1,9 @@
 /**
- * Precompiled release with the engine extensions (lighting / particles / physics), loaded exactly as the player
+ * Precompiled release with the engine extensions (lighting / particles / physics / camera), loaded exactly as the player
  * loads them: the built bundle from gandi-engine/dist, by URL. Their hats are driven the way the extensions drive them
  * (startHats with a hat parameter, or edge-activated polling), in the original and in a released player with no blocks.
  *
- * Needs the engine bundles built (node gandi-engine/tools/build.mjs --no-copy --only lighting,particles,physics);
+ * Needs the engine bundles built (pnpm --filter @gandi3/fx build);
  * the test is skipped, loudly, when they are not there.
  */
 const {test} = require('tap');
@@ -17,7 +17,7 @@ const {trustRelease, trustAnything} = require('../fixtures/trust-compiled-progra
 if (typeof global.document === 'undefined') global.document = {hidden: true};
 
 const DIST = path.resolve(__dirname, '../../../fx/dist');
-const bundles = ['lighting', 'particles', 'physics'].map(name => path.join(DIST, `gandi-${name}.js`));
+const bundles = ['lighting', 'particles', 'physics', 'kamera'].map(name => path.join(DIST, `gandi-${name}.js`));
 const missing = bundles.filter(file => !fs.existsSync(file));
 
 const hat = (opcode, next, fields = {}, inputs = {}) =>
@@ -29,7 +29,8 @@ const menu = (opcode, field, value) => ({opcode, next: null, parent: null, input
 const URLS = {
     gandiLighting: 'gandi-lighting.js',
     gandiParticles: 'gandi-particles.js',
-    gandiPhysics: 'gandi-physics.js'
+    gandiPhysics: 'gandi-physics.js',
+    GandiKamera: 'gandi-kamera.js'
 };
 
 /**
@@ -51,7 +52,9 @@ const buildProject = (urlBase, liquid = '_any_') => {
         hl: log('h1', 'hit'),
         q1: hat('gandiPhysics_whenLiquid', 'ql', {EVENT: ['enter', null]}, {NAME: [1, 'qm']}),
         qm: {...menu('gandiPhysics_menu_liquidAny', 'liquidAny', liquid), parent: 'q1'},
-        ql: log('q1', 'liquid'),
+        ql: {...log('q1', 'liquid'), next: 'k1'},
+        k1: {opcode: 'GandiKamera_stopTween', next: null, parent: 'ql', inputs: {}, fields: {},
+            shadow: false, topLevel: false},
         b1: hat('gandiLighting_whenBrightness', 'bl', {OP: ['above', null]}, {VALUE: [1, [4, '50']]}),
         bl: log('b1', 'bright')
     };
@@ -127,7 +130,7 @@ const drive = async vm => {
     return logOf(vm);
 };
 
-test('lighting, particles and physics hats run from a released player with no blocks', {timeout: 120000, skip: missing.length ? `engine bundles not built: ${missing.map(f => path.basename(f)).join(', ')}` : false}, async t => {
+test('engine extension hats run from a released player with no blocks', {timeout: 120000, skip: missing.length ? `engine bundles not built: ${missing.map(f => path.basename(f)).join(', ')}` : false}, async t => {
     const server = await serve();
     const base = `http://127.0.0.1:${server.address().port}`;
     try {
@@ -136,7 +139,7 @@ test('lighting, particles and physics hats run from a released player with no bl
         t.ok(original.runtime.getIsHat('gandiPhysics_whenLiquid'), 'the physics hats are registered');
         const releaseJson = original.toCompiledJSON();
         const released = JSON.parse(releaseJson);
-        t.same(released.gandiCompiledProgram.extensions.sort(), ['gandiLighting', 'gandiParticles', 'gandiPhysics'], 'the program lists the engine extensions');
+        t.same(released.gandiCompiledProgram.extensions.sort(), ['GandiKamera', 'gandiLighting', 'gandiParticles', 'gandiPhysics'], 'the program lists the engine extensions');
         t.same(Object.keys(released.extensionURLs).sort(), Object.keys(URLS).sort(), 'and the file keeps the URLs to load them from');
         for (const target of released.targets) t.equal(Object.keys(target.blocks).length, 0, `${target.name}: no blocks`);
         const hats = released.gandiCompiledProgram.targets.find(x => x.id === 'hero').scripts.map(s => s.opcode).sort();

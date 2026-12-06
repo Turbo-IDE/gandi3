@@ -12,7 +12,7 @@ type Any = any;
  *
  * 只写 id 不写地址的作品（生成器出的演示作品）本来就走 ccwApi 的 getExtensionURLById，不经过这里。
  */
-const BUNDLE = /\/engine\/(gandi-(?:lighting|particles|physics)\.js)(?:[?#].*)?$/;
+const BUNDLE = /\/engine\/(gandi-(?:lighting|particles|physics|kamera)\.js)(?:[?#].*)?$/;
 
 /**
  * 这个地址指的是不是别处的引擎包。

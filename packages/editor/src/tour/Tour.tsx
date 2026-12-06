@@ -1,7 +1,7 @@
 import React, {useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react';
 import {createPortal} from 'react-dom';
 import {LuBox, LuColumns2, LuLayoutDashboard, LuX} from 'react-icons/lu';
-import BrandLogo, {BrandVersion} from '@/ui/BrandLogo';
+import BrandLogo from '@/ui/BrandLogo';
 import {blocklyColours} from '@/blocks/colours';
 import {drawBlock} from '@/blocks/blockThumbs';
 import {t} from '@/i18n';
@@ -300,7 +300,7 @@ const TourSteps: React.FC<{onClose: () => void}> = ({onClose}) => {
             >
                 {first ? (
                     <div className="tour-hero">
-                        <div className="tour-hero-logo"><BrandLogo /><BrandVersion /></div>
+                        <div className="tour-hero-logo"><BrandLogo /></div>
                     </div>
                 ) : null}
                 {/* 换步时内容重播进场动画，所以这一层按步骤 key。 */}

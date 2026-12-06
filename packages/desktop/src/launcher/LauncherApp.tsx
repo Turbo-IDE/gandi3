@@ -3,7 +3,7 @@ import {invoke} from '@tauri-apps/api/core';
 import {listen} from '@tauri-apps/api/event';
 import {getCurrentWindow} from '@tauri-apps/api/window';
 import {open as openDialog} from '@tauri-apps/plugin-dialog';
-import BrandLogo, {BrandVersion} from '@/ui/BrandLogo';
+import BrandLogo from '@/ui/BrandLogo';
 import {
     ApiError,
     collabBase,
@@ -830,7 +830,7 @@ const LauncherApp: React.FC = () => {
             <div className="launcher-scroll" onScroll={e => setScrolled(e.currentTarget.scrollTop > 4)}>
                 <div className="launcher-page">
                     <header className="hero">
-                        <div className="hero-logo"><BrandLogo /><BrandVersion /></div>
+                        <div className="hero-logo"><BrandLogo /></div>
                         <h1 className="hero-title">{hasAny ? '欢迎回来' : '开始你的第一个作品'}</h1>
                         <p className="hero-body">
                             {hasAny

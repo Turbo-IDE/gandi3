@@ -1,12 +1,12 @@
 # gandi-engine
 
-Gandi 3.0 的引擎层：三个扩展 —— **光照**、**粒子**、**物理** —— 加上它们共用的一层
+Gandi 3.0 的引擎层：四个扩展 —— **光照**、**粒子**、**物理**、**相机** —— 加上它们共用的一层
 `fx-core`。每个扩展构建成一个文件，VM 和编辑器两边都从这一个文件装：VM 捡
 `globalThis.tempExt` 里的积木，编辑器那一半交给 `window.__gandi3Engine.install`。
 
 ```
 packages/
-  fx-core/     三个扩展共用：注册表、GL 状态、造型来源、克隆体引用、
+  fx-core/     引擎扩展共用：注册表、GL 状态、造型来源、克隆体引用、
                host.js（物体数据怎么读）、rig-sync.js（物体 → 运行时每帧同步）、
                scene-sync.js（场景设置 → 运行时）、script/（粒子脚本）
   lighting/    光照：画光的是渲染器（scratch-render 的 src/lighting/），这里只有
@@ -15,8 +15,9 @@ packages/
                blocks.js、editor.js
   particles/   粒子：同样的四件套
   physics/     物理：同样的四件套（planck）
+  kamera/      相机：本地兼容版 G-Kamera v0.2，不需要官方 extension service
 tools/
-  build.mjs    pnpm --filter @gandi3/fx build [--watch] [--only lighting,physics]
+  build.mjs    pnpm --filter @gandi3/fx build [--watch] [--only lighting,physics,kamera]
   restore.mjs  把 webpack 单文件产物还原成多文件（当初就是这么来的）
   lighting-demo.mjs         生成光照演示作品 examples/lighting-demo.sb3（横版夜景）
   lighting-demo-indoor.mjs  生成 examples/lighting-demo-indoor.sb3（室内：月光光柱、炉火投影）
@@ -58,11 +59,11 @@ src/
 
 ```sh
 npm install
-pnpm --filter @gandi3/fx build                    # 三个都建
+pnpm --filter @gandi3/fx build                    # 四个都建
 pnpm --filter @gandi3/fx build --watch --only physics
 cp dist/gandi-*.js packages/editor/public/engine/
 ```
 
-编辑器的扩展库把这三个列在「引擎」一组，装上就从 `public/engine/` 加载。
+编辑器的扩展库把这四个列在「引擎」一组，装上就从 `public/engine/` 加载。
 在页面里 `vm.extensionManager.loadExtensionURL(location.origin + '/engine/gandi-physics.js')`
 也行。

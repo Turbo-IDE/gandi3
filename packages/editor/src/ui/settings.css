@@ -656,7 +656,12 @@
 
 .about-word {
     width: auto;
-    height: 30px;
+    height: auto;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.2px;
+    color: #fff;
+    text-align: center;
 }
 
 .about-what {

@@ -2,7 +2,7 @@
   "name": "@gandi3/fx",
   "private": true,
   "version": "0.1.0",
-  "description": "光照、粒子、物理三个扩展，和它们共用的 fx-core（core/）。打成三个单文件产物，拷进 packages/editor/public/engine/。",
+  "description": "光照、粒子、物理、相机扩展，和它们共用的 fx-core（core/）。打成单文件产物，拷进 packages/editor/public/engine/。",
   "license": "MIT",
   "type": "module",
   "scripts": {

@@ -30,7 +30,7 @@ const COPY: Record<Kind, {zh: Copy; en: Copy}> = {
     webgl: {
         zh: {
             title: '浏览器暂时不能使用显卡',
-            body: 'Gandi 3 的舞台需要 WebGL，但浏览器现在拿不到它。这通常是浏览器在显卡出过几次问题后暂时停用了硬件加速，不是作品或编辑器坏了。',
+            body: 'Turbo-IDE G3 Advanced Studio 的舞台需要 WebGL，但浏览器现在拿不到它。这通常是浏览器在显卡出过几次问题后暂时停用了硬件加速，不是作品或编辑器坏了。',
             steps: [
                 '完全关闭浏览器（所有窗口），再重新打开这个页面。',
                 '还不行：在浏览器设置里打开「使用硬件加速」，或更新显卡驱动。',
@@ -39,7 +39,7 @@ const COPY: Record<Kind, {zh: Copy; en: Copy}> = {
         },
         en: {
             title: 'The browser can\'t use the graphics card right now',
-            body: 'Gandi 3 needs WebGL for the stage, and the browser isn\'t providing it. Browsers usually turn it off for a while after the graphics driver has had problems. Your projects and the editor are fine.',
+            body: 'Turbo-IDE G3 Advanced Studio needs WebGL for the stage, and the browser isn\'t providing it. Browsers usually turn it off for a while after the graphics driver has had problems. Your projects and the editor are fine.',
             steps: [
                 'Quit the browser completely (all windows) and open this page again.',
                 'If that doesn\'t help, turn on "Use hardware acceleration" in the browser settings, or update the graphics driver.',

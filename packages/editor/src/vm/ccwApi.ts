@@ -123,7 +123,7 @@ export const makeCcwAPI = (vm: Any): Record<string, Any> => {
         /*
          * The extension services are loaded before any project is, so an id
          * that is still unknown by now is one this editor does not have --
-         * except the engine extensions (光照 / 粒子 / 物理), which ship with the
+         * except the bundled engine extensions (光照 / 粒子 / 物理 / G-Kamera), which ship with the
          * editor itself under public/engine/ and so are in no service: a
          * project that uses one only names its id. Anything else answers
          * nothing, which lets the loader record it as missing (no longer

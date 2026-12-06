@@ -1,5 +1,5 @@
 /*
- * 把三个扩展各打成一个单文件产物。
+ * 把引擎扩展各打成一个单文件产物。
  *
  * 产物形态照旧：一个 IIFE，跑完把 `globalThis.tempExt` 摆好给 VM 的脚本加载器
  * 捡（见 scratch-vm extension-manager.js 里 `if (global.tempExt)` 那段）。编辑器
@@ -26,11 +26,11 @@ const watch = args.includes('--watch');
 const noCopy = args.includes('--no-copy');
 const only = (args[args.indexOf('--only') + 1] || '').split(',').filter(Boolean);
 
-const EXTENSIONS = ['lighting', 'particles', 'physics'].filter(x => only.length === 0 || only.includes(x));
+const EXTENSIONS = ['lighting', 'particles', 'physics', 'kamera'].filter(x => only.length === 0 || only.includes(x));
 const PUBLIC_DIR = path.resolve(root, '..', 'editor', 'public', 'engine');
 
 // 包名 → 目录：fx-core 住在 core/，其余同名
-const PACKAGES = {'fx-core': 'core', lighting: 'lighting', particles: 'particles', physics: 'physics'};
+const PACKAGES = {'fx-core': 'core', lighting: 'lighting', particles: 'particles', physics: 'physics', kamera: 'kamera'};
 const alias = {};
 for (const [name, dir] of Object.entries(PACKAGES)) {
     alias[`@gandi-engine/${name}`] = path.join(root, dir);

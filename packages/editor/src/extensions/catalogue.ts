@@ -34,6 +34,7 @@ import gandiParticlesIcon from './library/gandiParticles/gandiParticles.svg';
 import gandiParticlesInset from './library/gandiParticles/gandiParticles-small.svg';
 import gandiPhysicsIcon from './library/gandiPhysics/gandiPhysics.svg';
 import gandiPhysicsInset from './library/gandiPhysics/gandiPhysics-small.svg';
+import gandiKameraIcon from './library/gandiKamera/gandiKamera.svg';
 import interpolationIcon from './library/interpolation/interpolation.svg';
 import interpolationInset from './library/interpolation/interpolation-small.svg';
 import customCover from './library/custom/cover.jpg';
@@ -146,6 +147,20 @@ export const ENGINE_EXTENSIONS: ExtensionEntry[] = [
         collaborators: ENGINE_AUTHORS,
         tag: 'gandi',
         extensionURL: `${ENGINE_BASE}gandi-physics.js`
+    },
+    {
+        id: 'GandiKamera',
+        name: tm('G-Kamera v0.2'),
+        description: tm('本地兼容实现：相机移动、跟随、缩放、边界和文件夹工具。'),
+        iconURL: gandiKameraIcon,
+        insetIconURL: gandiKameraIcon,
+        collaborators: [
+            {name: 'Shawn', url: 'https://www.ccw.site/student/59fff36eefd0bf7679686631'},
+            {name: 'DT'}
+        ],
+        docURL: 'https://getgandi.com/extensions/g-kamera',
+        tag: 'gandi',
+        extensionURL: `${ENGINE_BASE}gandi-kamera.js`
     }
 ];
 

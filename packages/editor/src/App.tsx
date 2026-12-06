@@ -28,7 +28,7 @@ import LibraryPanel from '@/library/LibraryPanel';
 import ExtensionLibrary from '@/extensions/ExtensionLibrary';
 import PluginBar from '@/ui/PluginBar';
 import {LuSearch, LuSettings} from 'react-icons/lu';
-import BrandLogo, {BrandVersion} from '@/ui/BrandLogo';
+import BrandLogo from '@/ui/BrandLogo';
 import FileEditor from '@/files/FileEditor';
 import FileIcon from '@/files/FileIcon';
 import FileWindows from '@/files/FileWindows';
@@ -343,8 +343,8 @@ const App: React.FC = () => {
     // 标签页标题跟着作品名；嵌入宿主时页面标题是宿主的，不去动它。
     useEffect(() => {
         if (clientBridge()) return;
-        document.title = `${title} - Gandi 3.0`;
-        return () => { document.title = 'Gandi 3.0'; };
+        document.title = `${title} - Turbo-IDE G3 Advanced Studio`;
+        return () => { document.title = 'Turbo-IDE G3 Advanced Studio'; };
     }, [title]);
 
     // 还原点：记下作品名（列表里给人看），开定时（有改动才存）
@@ -834,7 +834,7 @@ const App: React.FC = () => {
                                     // 首页在哪由宿主说（goHome / homeUrl）；独立部署回到站点根
                                     const host = clientBridge();
                                     const goHome = host?.goHome;
-                                    const targetUrl = safeHomeUrl(host?.homeUrl) ?? '/';
+                                    const targetUrl = safeHomeUrl(host?.homeUrl) ?? 'https://turboshare.org.uk';
                                     // 宿主带独立首页窗口（桌面项目管理器）时直接唤起首页窗口，不销毁当前编辑页
                                     if (goHome && host?.windowControls) {
                                         goHome();
@@ -857,7 +857,6 @@ const App: React.FC = () => {
                             }}
                         >
                             <BrandLogo />
-                            <BrandVersion />
                         </button>
                     <FileMenu
                         label={i18nT('文件')}
