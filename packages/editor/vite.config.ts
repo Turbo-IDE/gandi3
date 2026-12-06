@@ -329,6 +329,8 @@ export const createEditorViteConfig = (options: EditorViteOptions = {}) => defin
             rollupOptions: mode === 'embed' ? EMBED_ROLLUP : {
                 input: {
                     main: path.resolve(here, 'index.html'),
+                    // TurboShare embeds this playback-only page; keep it in the regular web build too.
+                    gandi: path.resolve(here, 'gandi.html'),
                     runner: path.resolve(here, 'runner.html'),
                     ...Object.fromEntries(
                         Object.keys(options.extraHtmlEntries ?? {}).map(name => [name, path.resolve(here, `${name}.html`)])

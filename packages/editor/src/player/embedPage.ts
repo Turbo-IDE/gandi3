@@ -51,7 +51,10 @@ if (!projectUrl) {
             if (!response.ok) throw new Error(`HTTP ${response.status}`);
             const buffer = await response.arrayBuffer();
             if (!player) {
-                player = await mountPlayer(stage, {assetHost});
+                player = await mountPlayer(stage, {
+                    assetBase: new URL('./', location.href).href,
+                    assetHost
+                });
                 player.on('progress', data => {
                     const d = data as {loaded?: number; total?: number} | undefined;
                     if (d && d.total) setStatus(`Đang tải… ${Math.round((d.loaded ?? 0) / d.total * 100)}%`);
