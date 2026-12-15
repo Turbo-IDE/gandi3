@@ -28,7 +28,8 @@ globalThis.tempExt = {
     },
     l10n: {
         'zh-cn': {[`${EXTENSION_ID}.name`]: EXTENSION_NAME, [`${EXTENSION_ID}.description`]: '点光、聚光、日月光，软阴影与法线贴图，横版和俯视都能用 —— 灯装配在物体上'},
-        en: {[`${EXTENSION_ID}.name`]: 'Gandi Lighting', [`${EXTENSION_ID}.description`]: 'Point, spot and sun lights with soft shadows, bloom and grading, rigged on objects'}
+        en: {[`${EXTENSION_ID}.name`]: 'Turbo-IDE Lighting', [`${EXTENSION_ID}.description`]: 'Point, spot and sun lights with soft shadows, bloom and grading, rigged on objects'},
+        vi: {[`${EXTENSION_ID}.name`]: 'Turbo-IDE Lighting', [`${EXTENSION_ID}.description`]: 'Đèn điểm, đèn chiếu và ánh nắng với bóng đổ mềm, bloom — đèn gắn theo object'}
     }
 };
 

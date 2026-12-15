@@ -1,4 +1,4 @@
-globalThis.__GANDI_ENGINE_BUILD__ = '2026-12-06T04:08:56.337Z';
+globalThis.__GANDI_ENGINE_BUILD__ = '2026-12-15T08:53:01.140Z';
 (() => {
   // packages/fx/core/src/l10n.js
   function createBlockText(runtime, tables = {}) {
@@ -670,12 +670,16 @@ globalThis.__GANDI_ENGINE_BUILD__ = '2026-12-06T04:08:56.337Z';
     },
     l10n: {
       "zh-cn": {
-        [NAME_KEY]: "G-\u76F8\u673A v0.2",
+        [NAME_KEY]: "Turbo-IDE \u76F8\u673A v0.2",
         [DESCRIPTION_KEY]: "\u672C\u5730\u517C\u5BB9\u5B9E\u73B0\uFF1A\u76F8\u673A\u79FB\u52A8\u3001\u8DDF\u968F\u3001\u7F29\u653E\u3001\u8FB9\u754C\u548C\u6587\u4EF6\u5939\u5DE5\u5177\u3002"
       },
       en: {
-        [NAME_KEY]: "G-Kamera v0.2",
+        [NAME_KEY]: "Turbo-IDE Kamera v0.2",
         [DESCRIPTION_KEY]: "Local compatible camera controls for scrolling and open-world games."
+      },
+      vi: {
+        [NAME_KEY]: "Turbo-IDE Kamera v0.2",
+        [DESCRIPTION_KEY]: "\u0110i\u1EC1u khi\u1EC3n camera c\u1EE5c b\u1ED9: di chuy\u1EC3n, b\xE1m m\u1EE5c ti\xEAu, thu ph\xF3ng, gi\u1EDBi h\u1EA1n khung h\xECnh v\xE0 c\xF4ng c\u1EE5 th\u01B0 m\u1EE5c."
       }
     }
   };

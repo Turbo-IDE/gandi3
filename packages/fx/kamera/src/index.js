@@ -22,12 +22,16 @@ globalThis.tempExt = {
     },
     l10n: {
         'zh-cn': {
-            [NAME_KEY]: 'G-相机 v0.2',
+            [NAME_KEY]: 'Turbo-IDE 相机 v0.2',
             [DESCRIPTION_KEY]: '本地兼容实现：相机移动、跟随、缩放、边界和文件夹工具。'
         },
         en: {
-            [NAME_KEY]: 'G-Kamera v0.2',
+            [NAME_KEY]: 'Turbo-IDE Kamera v0.2',
             [DESCRIPTION_KEY]: 'Local compatible camera controls for scrolling and open-world games.'
+        },
+        vi: {
+            [NAME_KEY]: 'Turbo-IDE Kamera v0.2',
+            [DESCRIPTION_KEY]: 'Điều khiển camera cục bộ: di chuyển, bám mục tiêu, thu phóng, giới hạn khung hình và công cụ thư mục.'
         }
     }
 };

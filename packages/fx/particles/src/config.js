@@ -6,7 +6,7 @@ const VERSION=1;
 const BUILD=163;
 // 扩展 id 只写在这一处：opcode 前缀、存档键、翻译键都从它来。要改名改这一行。
 export const ID='gandiParticles';
-export const NAME='Gandi 粒子系统';
+export const NAME='Turbo-IDE 粒子系统';
 // 作品里存效果的键：扩展 id 首字母小写；每个效果一个键 `<键>/<效果 id>`（见 controller.readStored）
 export const CONFIG_KEY=ID[0].toLowerCase()+ID.slice(1);
 // 旧档（v1）那一整块存在这个键下。只读：读进来转一次，下一次存档时删掉

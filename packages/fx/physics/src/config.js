@@ -3,7 +3,7 @@ import {normalizePersistentId} from './target-reference.js';
 // 扩展 id 只在 id.js 里写一次；别的文件照旧从这里拿
 export {ID} from './id.js';
 
-export const NAME = 'Gandi 物理系统',
+export const NAME = 'Turbo-IDE 物理系统',
     BUILD = 38,
     // 存档的版本号：作品配置（`configs.gandiPhysics.v`）和装配里「物理」那一节（`data.physics.v`）带它。
     // 没有 `v` 的是 2 之前的旧数据，读的时候转一次（见 controller.loadState、rig.js）。以后只加键，不改已有键的意思。

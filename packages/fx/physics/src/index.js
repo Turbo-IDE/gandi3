@@ -33,8 +33,12 @@ globalThis.tempExt = {
             [DESCRIPTION_KEY]: '刚体、关节、液体、软体、绳 —— 碰撞体装配在物体上'
         },
         en: {
-            [NAME_KEY]: 'Gandi Physics',
+            [NAME_KEY]: 'Turbo-IDE Physics',
             [DESCRIPTION_KEY]: 'Rigid bodies, joints, liquids, soft bodies and ropes, rigged on objects'
+        },
+        vi: {
+            [NAME_KEY]: 'Turbo-IDE Physics',
+            [DESCRIPTION_KEY]: 'Vật thể rắn, khớp nối, chất lỏng, vật mềm và dây — va chạm gắn theo object'
         }
     }
 };

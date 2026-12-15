@@ -25,7 +25,8 @@ globalThis.tempExt = {
     },
     l10n: {
         'zh-cn': {[`${ID}.name`]: NAME, [`${ID}.description`]: '火、烟、雨雪、爆炸、弹幕：效果在粒子编辑器里做，挂在角色上或摆在场景里'},
-        en: {[`${ID}.name`]: 'Gandi Particles', [`${ID}.description`]: 'Fire, smoke, weather, explosions and bullets: design effects, then attach them to sprites or place them in the scene'}
+        en: {[`${ID}.name`]: 'Turbo-IDE Particles', [`${ID}.description`]: 'Fire, smoke, weather, explosions and bullets: design effects, then attach them to sprites or place them in the scene'},
+        vi: {[`${ID}.name`]: 'Turbo-IDE Particles', [`${ID}.description`]: 'Lửa, khói, mưa tuyết, nổ, đạn mạc: thiết kế hiệu ứng rồi gắn vào sprite hoặc đặt trong cảnh'}
     }
 };
 

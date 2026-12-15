@@ -1,6 +1,6 @@
-globalThis.__GANDI_ENGINE_BUILD__ = '2026-12-01T23:11:42.735Z';
+globalThis.__GANDI_ENGINE_BUILD__ = '2026-12-15T08:53:01.140Z';
 (() => {
-  // core/src/l10n.js
+  // packages/fx/core/src/l10n.js
   function uiText(text2, params) {
     const translate = globalThis.__gandi3Engine?.t;
     if (typeof translate === "function") {
@@ -59,19 +59,19 @@ globalThis.__GANDI_ENGINE_BUILD__ = '2026-12-01T23:11:42.735Z';
     };
   }
 
-  // lighting/src/assets/icon.svg.js
+  // packages/fx/lighting/src/assets/icon.svg.js
   var icon_namespaceObject = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgdmlld0JveD0iMCAwIDQwIDQwIj48dGl0bGU+bGlnaHRpbmctaWNvbjwvdGl0bGU+PHBhdGggZD0iTTIwIDVhMTIgMTIgMCAwIDEgNy4zMDAgMjEuNTAwYy0xLjQwMCAxLjEwMC0yIDIuMzAwLTIuMjAwIDMuNTAwaC0xMC4yMDBjLS4yLTEuMjAwLS44LTIuNDAwLTIuMjAwLTMuNTAwQTEyIDEyIDAgMCAxIDIwIDVaTTE1LjUwMCAzNUgyNC41MDAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0ZGRDI0RCIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L3N2Zz4=";
 
-  // lighting/src/assets/cover.svg.js
+  // packages/fx/lighting/src/assets/cover.svg.js
   var cover_namespaceObject = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2MDAiIGhlaWdodD0iMzcyIiB2aWV3Qm94PSIwIDAgNjAwIDM3MiI+PGRlZnM+PGZpbHRlciBpZD0iZzEwIiBmaWx0ZXJVbml0cz0idXNlclNwYWNlT25Vc2UiIHg9Ii0xMDAiIHk9Ii0xMDAiIHdpZHRoPSI4MDAiIGhlaWdodD0iNTcyIj48ZmVHYXVzc2lhbkJsdXIgc3RkRGV2aWF0aW9uPSIxMCIvPjwvZmlsdGVyPjxmaWx0ZXIgaWQ9Imc0IiBmaWx0ZXJVbml0cz0idXNlclNwYWNlT25Vc2UiIHg9Ii0xMDAiIHk9Ii0xMDAiIHdpZHRoPSI4MDAiIGhlaWdodD0iNTcyIj48ZmVHYXVzc2lhbkJsdXIgc3RkRGV2aWF0aW9uPSI0Ii8+PC9maWx0ZXI+PC9kZWZzPjxyZWN0IHdpZHRoPSI2MDAiIGhlaWdodD0iMzcyIiBmaWxsPSIjMEEwQzJBIi8+PGcgc3Ryb2tlPSIjRkZEMjREIiBzdHJva2Utb3BhY2l0eT0iLjEiPjxwYXRoIGQ9Ik0wIDBWMzcyIi8+PHBhdGggZD0iTTQwIDBWMzcyIi8+PHBhdGggZD0iTTgwIDBWMzcyIi8+PHBhdGggZD0iTTEyMCAwVjM3MiIvPjxwYXRoIGQ9Ik0xNjAgMFYzNzIiLz48cGF0aCBkPSJNMjAwIDBWMzcyIi8+PHBhdGggZD0iTTI0MCAwVjM3MiIvPjxwYXRoIGQ9Ik0yODAgMFYzNzIiLz48cGF0aCBkPSJNMzIwIDBWMzcyIi8+PHBhdGggZD0iTTM2MCAwVjM3MiIvPjxwYXRoIGQ9Ik00MDAgMFYzNzIiLz48cGF0aCBkPSJNNDQwIDBWMzcyIi8+PHBhdGggZD0iTTQ4MCAwVjM3MiIvPjxwYXRoIGQ9Ik01MjAgMFYzNzIiLz48cGF0aCBkPSJNNTYwIDBWMzcyIi8+PHBhdGggZD0iTTYwMCAwVjM3MiIvPjxwYXRoIGQ9Ik0wIDEySDYwMCIvPjxwYXRoIGQ9Ik0wIDUySDYwMCIvPjxwYXRoIGQ9Ik0wIDkySDYwMCIvPjxwYXRoIGQ9Ik0wIDEzMkg2MDAiLz48cGF0aCBkPSJNMCAxNzJINjAwIi8+PHBhdGggZD0iTTAgMjEySDYwMCIvPjxwYXRoIGQ9Ik0wIDI1Mkg2MDAiLz48cGF0aCBkPSJNMCAyOTJINjAwIi8+PHBhdGggZD0iTTAgMzMySDYwMCIvPjwvZz48ZyBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0zMDAgNzBhODQgODQgMCAwIDEgNTEgMTUxYy0xMCA4LTE0IDE4LTE2IDI5aC03MGMtMi0xMS02LTIxLTE2LTI5QTg0IDg0IDAgMCAxIDMwMCA3MFpNMjcwIDI4MEgzMzBNMjgwIDMwNEgzMjAiIHN0cm9rZT0iI0ZGRDI0RCIgc3Ryb2tlLXdpZHRoPSIxMiIgb3BhY2l0eT0iLjciIGZpbHRlcj0idXJsKCNnMTApIi8+PHBhdGggZD0iTTMwMCA3MGE4NCA4NCAwIDAgMSA1MSAxNTFjLTEwIDgtMTQgMTgtMTYgMjloLTcwYy0yLTExLTYtMjEtMTYtMjlBODQgODQgMCAwIDEgMzAwIDcwWk0yNzAgMjgwSDMzME0yODAgMzA0SDMyMCIgc3Ryb2tlPSIjRkZEMjREIiBzdHJva2Utd2lkdGg9IjYiIGZpbHRlcj0idXJsKCNnNCkiLz48cGF0aCBkPSJNMzAwIDcwYTg0IDg0IDAgMCAxIDUxIDE1MWMtMTAgOC0xNCAxOC0xNiAyOWgtNzBjLTItMTEtNi0yMS0xNi0yOUE4NCA4NCAwIDAgMSAzMDAgNzBaTTI3MCAyODBIMzMwTTI4MCAzMDRIMzIwIiBzdHJva2U9IiNGRkYiIHN0cm9rZS13aWR0aD0iMi4zIi8+PC9nPjxnIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTI3MiAxODZxMTQtMjYgMjggMHQyOCAwTTMwMCAxODZWMjUwIiBzdHJva2U9IiNGRkIzNDciIHN0cm9rZS13aWR0aD0iMTAiIG9wYWNpdHk9Ii43IiBmaWx0ZXI9InVybCgjZzEwKSIvPjxwYXRoIGQ9Ik0yNzIgMTg2cTE0LTI2IDI4IDB0MjggME0zMDAgMTg2VjI1MCIgc3Ryb2tlPSIjRkZCMzQ3IiBzdHJva2Utd2lkdGg9IjQiIGZpbHRlcj0idXJsKCNnNCkiLz48cGF0aCBkPSJNMjcyIDE4NnExNC0yNiAyOCAwdDI4IDBNMzAwIDE4NlYyNTAiIHN0cm9rZT0iI0ZGRiIgc3Ryb2tlLXdpZHRoPSIxLjYiLz48L2c+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMTk5IDExN0wxNzQgMTA4TTIzOCA2NkwyMjMgNDRNMzAwIDQ2TDMwMCAyME0zNjIgNjZMMzc3IDQ0TTQwMSAxMTdMNDI2IDEwOCIgc3Ryb2tlPSIjRkZEMjREIiBzdHJva2Utd2lkdGg9IjEyIiBvcGFjaXR5PSIuNyIgZmlsdGVyPSJ1cmwoI2cxMCkiLz48cGF0aCBkPSJNMTk5IDExN0wxNzQgMTA4TTIzOCA2NkwyMjMgNDRNMzAwIDQ2TDMwMCAyME0zNjIgNjZMMzc3IDQ0TTQwMSAxMTdMNDI2IDEwOCIgc3Ryb2tlPSIjRkZEMjREIiBzdHJva2Utd2lkdGg9IjYiIGZpbHRlcj0idXJsKCNnNCkiLz48cGF0aCBkPSJNMTk5IDExN0wxNzQgMTA4TTIzOCA2NkwyMjMgNDRNMzAwIDQ2TDMwMCAyME0zNjIgNjZMMzc3IDQ0TTQwMSAxMTdMNDI2IDEwOCIgc3Ryb2tlPSIjRkZGIiBzdHJva2Utd2lkdGg9IjIuMyIvPjwvZz48L3N2Zz4=";
 
-  // lighting/src/constants.js
+  // packages/fx/lighting/src/constants.js
   var EXTENSION_ID = "gandiLighting";
-  var EXTENSION_NAME = "Gandi \u5149\u7167";
+  var EXTENSION_NAME = "Turbo-IDE \u5149\u7167";
   var ICON_DATA_URI = icon_namespaceObject;
   var COVER_DATA_URI = cover_namespaceObject;
 
-  // core/src/shader-check.js
+  // packages/fx/core/src/shader-check.js
   var SHADER_LIMIT = 8192;
   var FOR_OK = /^for\s*\(\s*int\s+([A-Za-z_]\w*)\s*=\s*-?\d+\s*;\s*\1\s*(<|<=)\s*(\d+)\s*;\s*(?:\1\s*\+\+|\+\+\s*\1|\1\s*\+=\s*[1-9]\d*)\s*\)/;
   var lintUserShader = (code, entry, entryText) => {
@@ -164,7 +164,7 @@ globalThis.__GANDI_ENGINE_BUILD__ = '2026-12-01T23:11:42.735Z';
   };
   var shaderQuarantined = (code) => readQuarantine().has(hashCode(String(code)));
 
-  // core/src/host.js
+  // packages/fx/core/src/host.js
   var g = globalThis;
   function installEditorSide(mod) {
     if (typeof window === "undefined") {
@@ -491,7 +491,7 @@ globalThis.__GANDI_ENGINE_BUILD__ = '2026-12-01T23:11:42.735Z';
     };
   };
 
-  // core/src/color.js
+  // packages/fx/core/src/color.js
   var parseColor = (value) => {
     if (typeof value === "number" && Number.isFinite(value)) {
       return `#${(Math.round(value) & 16777215).toString(16).padStart(6, "0")}`;
@@ -520,7 +520,7 @@ globalThis.__GANDI_ENGINE_BUILD__ = '2026-12-01T23:11:42.735Z';
   };
   var rgbToHex = (rgb) => `#${rgb.map((v) => Math.round(Math.max(0, Math.min(1, v)) * 255).toString(16).padStart(2, "0")).join("")}`;
 
-  // lighting/src/styles.js
+  // packages/fx/lighting/src/styles.js
   var STYLE_KEYS = Object.freeze([
     "ambientColor",
     "ambientIntensity",
@@ -750,7 +750,7 @@ globalThis.__GANDI_ENGINE_BUILD__ = '2026-12-01T23:11:42.735Z';
     return list.some((s) => String(s.id) !== String(exceptId ?? "") && (s.name === text2 || String(s.id) === text2));
   };
 
-  // core/src/rig-sync.js
+  // packages/fx/core/src/rig-sync.js
   function createRigSync(runtime, spec) {
     const many = Boolean(spec.many);
     const keepHidden = spec.hiddenPolicy === "keep";
@@ -1052,7 +1052,7 @@ globalThis.__GANDI_ENGINE_BUILD__ = '2026-12-01T23:11:42.735Z';
     };
   }
 
-  // lighting/src/rig.js
+  // packages/fx/lighting/src/rig.js
   var DATA_VERSION = 2;
   var LIGHT_NS = "light";
   var LIGHT_DEFAULTS = {
@@ -1243,7 +1243,7 @@ globalThis.__GANDI_ENGINE_BUILD__ = '2026-12-01T23:11:42.735Z';
     });
   }
 
-  // lighting/src/normalmap.js
+  // packages/fx/lighting/src/normalmap.js
   var MAX_SIDE = 1024;
   var fitSize = (w, h, max = MAX_SIDE) => {
     const k = Math.min(1, max / Math.max(w, h, 1));
@@ -1353,7 +1353,7 @@ globalThis.__GANDI_ENGINE_BUILD__ = '2026-12-01T23:11:42.735Z';
     return job;
   };
 
-  // lighting/src/assets/thumbs.js
+  // packages/fx/lighting/src/assets/thumbs.js
   var THUMBS = {
     presets: {
       torch: "data:image/webp;base64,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",
@@ -1379,7 +1379,7 @@ globalThis.__GANDI_ENGINE_BUILD__ = '2026-12-01T23:11:42.735Z';
     }
   };
 
-  // lighting/src/model.js
+  // packages/fx/lighting/src/model.js
   var LIGHT_PRESETS = [
     { id: "torch", label: "\u706B\u628A", patch: { type: "point", color: "#ff9a3c", intensity: 180, radius: 230, falloff: 1.4, halo: 90, shadowSoftness: 120, flicker: "fire" } },
     { id: "candle", label: "\u70DB\u5149", patch: { type: "point", color: "#ffc07a", intensity: 110, radius: 120, falloff: 2, halo: 100, shadowSoftness: 50, flicker: "fire" } },
@@ -1507,7 +1507,7 @@ globalThis.__GANDI_ENGINE_BUILD__ = '2026-12-01T23:11:42.735Z';
     }
   };
 
-  // lighting/src/occluders.js
+  // packages/fx/lighting/src/occluders.js
   var HULL_NS = "hull";
   var HULL_DEFAULTS = Object.freeze({
     on: true,
@@ -1675,7 +1675,7 @@ globalThis.__GANDI_ENGINE_BUILD__ = '2026-12-01T23:11:42.735Z';
     return out;
   };
 
-  // lighting/src/migrate.js
+  // packages/fx/lighting/src/migrate.js
   var num2 = (v) => Number.isFinite(Number(v)) ? Number(v) : null;
   var round = (v, digits = 2) => {
     const k = 10 ** digits;
@@ -1925,7 +1925,7 @@ globalThis.__GANDI_ENGINE_BUILD__ = '2026-12-01T23:11:42.735Z';
     return changed;
   }
 
-  // lighting/src/sample.js
+  // packages/fx/lighting/src/sample.js
   var NEAR_LIGHT = 0.95;
   var UPRIGHT_DEPTH = 0.35;
   var UPRIGHT_MIN_DEPTH = 4;
@@ -2224,7 +2224,7 @@ globalThis.__GANDI_ENGINE_BUILD__ = '2026-12-01T23:11:42.735Z';
     return Math.round(total * 1e3) / 10;
   };
 
-  // core/src/scene-sync.js
+  // packages/fx/core/src/scene-sync.js
   var stageVersion = (stage) => {
     const hook = globalThis.__gandi3Engine;
     if (!hook) {
@@ -2255,7 +2255,7 @@ globalThis.__GANDI_ENGINE_BUILD__ = '2026-12-01T23:11:42.735Z';
     };
   }
 
-  // core/src/scene-clock.js
+  // packages/fx/core/src/scene-clock.js
   var KEY = Symbol.for("gandi.engine.sceneClock");
   var MAX_STEP = 0.1;
   var createClock = (runtime) => {
@@ -2348,7 +2348,7 @@ globalThis.__GANDI_ENGINE_BUILD__ = '2026-12-01T23:11:42.735Z';
     return clock;
   }
 
-  // lighting/src/runtime.js
+  // packages/fx/lighting/src/runtime.js
   var num3 = (v, fallback = 0) => Number.isFinite(Number(v)) ? Number(v) : fallback;
   var QUALITY = { performance: 0.25, balanced: 0.5, quality: 1 };
   var LIGHT_RANGES = {
@@ -3725,7 +3725,7 @@ globalThis.__GANDI_ENGINE_BUILD__ = '2026-12-01T23:11:42.735Z';
     }
   };
 
-  // lighting/src/l10n-en.js
+  // packages/fx/lighting/src/l10n-en.js
   var EN = {
     "\u6253\u5F00\u88C5\u914D\u7F16\u8F91\u5668": "Open the rig editor",
     /* 分节 */
@@ -3844,7 +3844,7 @@ globalThis.__GANDI_ENGINE_BUILD__ = '2026-12-01T23:11:42.735Z';
     "\u7535\u5F71": "cinema"
   };
 
-  // lighting/src/blocks.js
+  // packages/fx/lighting/src/blocks.js
   var ORIGINAL_STYLE = "_original_";
   var MINE = "_mine_";
   var ALL = "_all_";
@@ -4533,7 +4533,7 @@ globalThis.__GANDI_ENGINE_BUILD__ = '2026-12-01T23:11:42.735Z';
     }
   };
 
-  // lighting/src/extension.js
+  // packages/fx/lighting/src/extension.js
   var ENGINE_COLOURS = { color1: "#4f5bd5", color2: "#4450bd", color3: "#3944a3" };
   var RUNTIME_KEY = Symbol.for("gandi.lighting.runtime");
   var GandiLightingExtension = class {
@@ -4611,7 +4611,7 @@ globalThis.__GANDI_ENGINE_BUILD__ = '2026-12-01T23:11:42.735Z';
   };
   var extension = GandiLightingExtension;
 
-  // lighting/src/editor-en.js
+  // packages/fx/lighting/src/editor-en.js
   var EDITOR_EN = {
     "\u5149\u7167": "Lighting",
     "\u53D7\u5149\u4E0E\u6321\u5149": "Light & Shadow",
@@ -4642,7 +4642,7 @@ globalThis.__GANDI_ENGINE_BUILD__ = '2026-12-01T23:11:42.735Z';
     "{drawn} / {lights} \u76CF\u706F\u5728\u753B": "{drawn} / {lights} lights drawn"
   };
 
-  // lighting/src/editor.js
+  // packages/fx/lighting/src/editor.js
   var TINT = "#ffd34d";
   var styleName = (d) => {
     const style = findStyle(d.style, d.styles);
@@ -4742,7 +4742,7 @@ globalThis.__GANDI_ENGINE_BUILD__ = '2026-12-01T23:11:42.735Z';
     });
   }
 
-  // lighting/src/index.js
+  // packages/fx/lighting/src/index.js
   globalThis.tempExt = {
     Extension: extension,
     info: {
@@ -4762,7 +4762,8 @@ globalThis.__GANDI_ENGINE_BUILD__ = '2026-12-01T23:11:42.735Z';
     },
     l10n: {
       "zh-cn": { [`${EXTENSION_ID}.name`]: EXTENSION_NAME, [`${EXTENSION_ID}.description`]: "\u70B9\u5149\u3001\u805A\u5149\u3001\u65E5\u6708\u5149\uFF0C\u8F6F\u9634\u5F71\u4E0E\u6CD5\u7EBF\u8D34\u56FE\uFF0C\u6A2A\u7248\u548C\u4FEF\u89C6\u90FD\u80FD\u7528 \u2014\u2014 \u706F\u88C5\u914D\u5728\u7269\u4F53\u4E0A" },
-      en: { [`${EXTENSION_ID}.name`]: "Gandi Lighting", [`${EXTENSION_ID}.description`]: "Point, spot and sun lights with soft shadows, bloom and grading, rigged on objects" }
+      en: { [`${EXTENSION_ID}.name`]: "Turbo-IDE Lighting", [`${EXTENSION_ID}.description`]: "Point, spot and sun lights with soft shadows, bloom and grading, rigged on objects" },
+      vi: { [`${EXTENSION_ID}.name`]: "Turbo-IDE Lighting", [`${EXTENSION_ID}.description`]: "\u0110\xE8n \u0111i\u1EC3m, \u0111\xE8n chi\u1EBFu v\xE0 \xE1nh n\u1EAFng v\u1EDBi b\xF3ng \u0111\u1ED5 m\u1EC1m, bloom \u2014 \u0111\xE8n g\u1EAFn theo object" }
     }
   };
   installLightingEditor(() => globalThis.__gandiLighting ?? null);
