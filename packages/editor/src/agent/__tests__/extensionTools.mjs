@@ -22,7 +22,7 @@ globalThis.__extensionToolTest.entries = entries;
 const stubs = {
     '@/collab/session': 'export const getCollabState = () => ({room: globalThis.__extensionToolTest.room, joining: globalThis.__extensionToolTest.joining, perms: ["edit.project"]});',
     '@/i18n': 'export const t = (value, params = {}) => value.replace(/\\{(\\w+)\\}/g, (_, key) => params[key]);',
-    '@/extensions/catalogue': 'export const BUILTIN = [{id: "gandiLighting"}];',
+    '@/extensions/catalogue': 'export const BUILTIN = [{id: "gandiLighting"}]; export const CCW_DEPENDENT_EXTENSIONS = {};',
     '@/extensions/marketplace': 'export const hasMarketplace = () => true; export const marketplaceId = value => null; export const marketplaceURL = async value => value === "mduiPro" ? "https://example.test/mduiPro.js" : null;',
     '@/extensions/services': 'export const serviceURLs = () => ["https://example.test/service.js"];',
     '@/extensions/library': `export const getExtensionLibraryState = async () => ({

@@ -8,9 +8,12 @@
  *   2. 构建时的环境变量（`VITE_GANDI_*`，见 gandi-gui-3.0/.env.example）。
  *
  * 都没给就是空：对应的功能不出现，或者明说「没配置」，绝不偷偷连别人的服务器。
+ * 例外：官方扩展服务在两者都没给时回退到随编辑器发布的镜像副本
+ * （public/extensions-service/，见 extensionServiceURLs），那是本站自己的文件，不连任何人。
  */
 
 import {clientBridge as readBridge, type GandiClientBridge} from '@/client/mode';
+import {assetUrl} from '@/embed/assetBase';
 
 /** 宿主对象；不在浏览器里（测试、无头运行）时就是没有宿主。 */
 const clientBridge = (): GandiClientBridge | null =>
@@ -41,8 +44,25 @@ const httpUrl = (raw: string): string => {
 export const extensionServiceURLs = (): string[] => {
     const host = clientBridge()?.extensionServiceURLs;
     const fromHost = Array.isArray(host) ? host.filter((s): s is string => typeof s === 'string') : [];
-    return (fromHost.length > 0 ? fromHost : list(import.meta.env.VITE_GANDI_EXTENSION_SERVICES))
+    const configured = (fromHost.length > 0 ? fromHost : list(import.meta.env.VITE_GANDI_EXTENSION_SERVICES))
         .map(httpUrl).filter(Boolean);
+    if (configured.length > 0) {
+        return configured;
+    }
+    // Bundled mirror (public/extensions-service/, synced by
+    // scripts/sync-extension-service.mjs): the same-origin copy of Gandi's
+    // official extension service, so the library is populated without any
+    // deployment configuration and without reaching the upstream host.
+    // Absolute via assetUrl, like the engine extensions, because the VM
+    // loader only accepts absolute URLs.
+    if (typeof window === 'undefined') {
+        return [];
+    }
+    try {
+        return [assetUrl('extensions-service/main.js')];
+    } catch {
+        return [];
+    }
 };
 
 /**

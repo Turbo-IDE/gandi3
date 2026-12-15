@@ -1,4 +1,4 @@
-import {BUILTIN} from '@/extensions/catalogue';
+import {BUILTIN, CCW_DEPENDENT_EXTENSIONS} from '@/extensions/catalogue';
 import {hasMarketplace, marketplaceId, marketplaceLookupURL, marketplacePageURL} from '@/extensions/marketplace';
 import {serviceURLs} from '@/extensions/services';
 import {engine} from '@/vm/engine';
@@ -57,7 +57,12 @@ const rowsFromRegistry = (registry: unknown, source: Source, loaded: Set<string>
             descriptions: allLocalized(descriptionValue, words), tag: tags[0] ?? (source === 'bundled' ? 'scratch' : 'gandi'), tags,
             source, author: author || undefined, authors, docURL: localizeDiscovery(ownData(info, 'doc'), words) ||
                 dataString(ownData(info, 'helpLink')) || undefined,
-            loaded: loaded.has(id), hidden: ownData(entry, 'onlyVisibleOnShortcut') === true,
+            loaded: loaded.has(id),
+            // CCW-dependent official extensions stay registered (projects keep
+            // opening) but are hidden from discovery like upstream-hidden
+            // ones; see CCW_DEPENDENT_EXTENSIONS in catalogue.
+            hidden: ownData(entry, 'onlyVisibleOnShortcut') === true ||
+                (source === 'extension-service' && !!CCW_DEPENDENT_EXTENSIONS[id]),
             codeURLs: url ? [url] : [], metadataSource: 'existing-registry', l10n: words,
             vocabulary: Object.values(words).flatMap(table => Object.values(table)).slice(0, 4000),
             bluetoothRequired: ownData(info, 'bluetoothRequired') === true,
@@ -83,7 +88,8 @@ const asManifestRow = (value: unknown, loaded: Set<string>): Row | null => {
         names: allLocalized(name, words), descriptions: allLocalized(description, words), source: 'extension-service',
         tag: tags[0] ?? 'gandi', tags, authors, author: authors[0]?.name,
         docURL: localizeDiscovery(ownData(value, 'docURL'), words) || undefined,
-        hidden: ownData(value, 'hidden') === true || ownData(ownData(value, 'metadata'), 'onlyVisibleOnShortcut') === true,
+        hidden: ownData(value, 'hidden') === true || ownData(ownData(value, 'metadata'), 'onlyVisibleOnShortcut') === true ||
+            !!CCW_DEPENDENT_EXTENSIONS[id],
         loaded: loaded.has(id), codeURLs: urls, primarySourceURL: primary || undefined, metadataSource: 'static-catalogue',
         l10n: words, vocabulary: Object.values(words).flatMap(table => Object.values(table)).slice(0, 4000),
         bluetoothRequired: ownData(value, 'bluetoothRequired') === true,

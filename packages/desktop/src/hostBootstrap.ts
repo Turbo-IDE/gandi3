@@ -34,7 +34,8 @@ import {abortPendingInstall, createDesktopUpdate} from './updateBridge';
 /*
  * 站点服务地址（官方扩展服务、社区扩展集市、素材站）不在桌面端源码里硬编码：
  * 由构建时环境变量 VITE_GANDI_*（见 packages/editor/.env.example，可写在本地 .env.local 中）提供，
- * 编辑器通过 packages/editor/src/config/site.ts 统一读取；未配置时留空。
+ * 编辑器通过 packages/editor/src/config/site.ts 统一读取；扩展服务未配置时回退到
+ * 随包镜像（public/extensions-service/），其余未配置时留空。
  */
 
 interface DesktopReadResult {

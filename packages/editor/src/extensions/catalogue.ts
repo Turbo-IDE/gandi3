@@ -164,6 +164,35 @@ export const ENGINE_EXTENSIONS: ExtensionEntry[] = [
     }
 ];
 
+/**
+ * Official-service extensions this deployment keeps off the shelf because
+ * their core feature needs a CCW backend: they fetch a ccw.site/cocrea.world
+ * endpoint directly, or they read a host out of
+ * `ccwAPI.getOnlineExtensionsConfig().hosts` / a service API out of
+ * `ccwAPI` and stop working without it (cloud DB, MMO/voice rooms, AI host,
+ * achievements/leaderboard, economy, CCW community/user/coins).
+ *
+ * This is a display filter only (see `read` in ./library): the bundle stays
+ * intact and the VM registry keeps every id, so a project that already uses
+ * one of these still opens and runs whatever works without its backend.
+ * Audited chunk-by-chunk against the mirrored service bundle
+ * (scripts/sync-extension-service.mjs); re-audit on every re-sync.
+ * Extensions that merely link to ccw.site docs, or only use ccwAPI in a
+ * guarded/optional way (guest fallback, optional media list, desktop-local
+ * project UUID), are deliberately NOT here.
+ */
+export const CCW_DEPENDENT_EXTENSIONS: Record<string, string> = {
+    CCWData: 'cloud DB via ccwAPI hosts.cloudDBHost',
+    CCWMMO: 'multiplayer rooms via ccwAPI hosts.mmoHost',
+    GandiAIHub: 'AI calls via ccwAPI hosts.gandiMainHost',
+    WitCatGameVoice: 'voice rooms via ccwAPI hosts.gandiMainHost',
+    GandiAchievementAndLeaderboard: 'achievements/leaderboard via host service api',
+    GandiEconomy: 'economy/smart contracts via host service api',
+    community: 'CCW community/user/coins/likes via ccwAPI',
+    cocreaFetch: 'hard-coded fetch to api.cocrea.world',
+    moreSensing: 'cloud-time block fetches community-web.ccw.site/base/dateTime'
+};
+
 export const BUILTIN: ExtensionEntry[] = [
     {
         id: 'music',

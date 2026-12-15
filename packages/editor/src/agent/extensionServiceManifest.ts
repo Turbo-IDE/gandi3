@@ -273,7 +273,21 @@ export function extractServiceManifest(text: string, baseURL: string): ServiceMa
                     !table.has(String(key))) return next(node.right);
             }
             const left = next(node.left);
-            if (left === UNKNOWN) return UNKNOWN;
+            if (left === UNKNOWN) {
+                // The mirrored service bootstrap (scripts/sync-extension-service.mjs)
+                // rewrites its public path to
+                // `window.__TURBO_EXT_SERVICE_BASE__ || "./extensions-service/"`.
+                // The injected global is exactly the left operand's fallback
+                // purpose, so the literal right side is the static evidence.
+                if (node.operator === '||' && node.left.type === 'MemberExpression' &&
+                    node.left.object.type === 'Identifier' && node.left.object.name === 'window') {
+                    const prop = node.left.property;
+                    const propName = prop.type === 'Identifier' ? prop.name :
+                        (prop.type === 'Literal' && typeof prop.value === 'string' ? prop.value : null);
+                    if (propName === '__TURBO_EXT_SERVICE_BASE__') return next(node.right);
+                }
+                return UNKNOWN;
+            }
             if (node.operator === '||') return left || next(node.right);
             if (node.operator === '&&') return left ? next(node.right) : left;
             if (node.operator === '??') return left === null ? next(node.right) : left;

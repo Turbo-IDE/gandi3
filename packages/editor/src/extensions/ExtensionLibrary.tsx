@@ -55,9 +55,9 @@ const VIRTUAL_TAGS = new Set(['installed', 'favorites', 'all', 'beginner']);
 
 /** The extensions 2.0 recommends to someone starting out, by id. */
 const BEGINNER = [
-    'GandiQuake', 'box2d', 'GandiAchievementAndLeaderboard', 'GandiDolly',
-    'witCat.dollyPro', 'GandiFermi', 'CCWCanvasV2', 'CCWData', 'Gandi4DPocket',
-    'CCWSugar', 'GandiPureMath', 'GandiEconomy', 'GandiJoystick', 'GandiTerminal',
+    'GandiQuake', 'box2d', 'GandiDolly',
+    'witCat.dollyPro', 'GandiFermi', 'CCWCanvasV2', 'Gandi4DPocket',
+    'CCWSugar', 'GandiPureMath', 'GandiJoystick', 'GandiTerminal',
     'Consoles', 'lazyMusic', 'GandiMedia', 'GandiAsyncAssetManager'
 ];
 

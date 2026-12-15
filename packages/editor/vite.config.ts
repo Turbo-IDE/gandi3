@@ -102,7 +102,7 @@ const copyBlocks = (outDir = 'dist') => ({
  *  - public 里只带运行要的几样。音色库两百多兆不带：默认那套走 CDN，本地那几套宿主要的话自己放。
  */
 const EMBED_OUT = 'dist-embed';
-const EMBED_PUBLIC = ['engine', 'tilemap', 'examples', 'brand'];
+const EMBED_PUBLIC = ['engine', 'tilemap', 'examples', 'brand', 'extensions-service'];
 const EMBED_ROLLUP: NonNullable<BuildOptions['rollupOptions']> = {
     /*
      * 编辑器本体（boot.tsx）也是一个入口，而不只是 gandi3.js 动态 import 出来的 chunk：

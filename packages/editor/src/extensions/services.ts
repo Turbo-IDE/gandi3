@@ -15,12 +15,12 @@ import {t} from '@/i18n';
  * service has to be in place before a project is deserialised, not merely by
  * the time somebody opens the extension library.
  *
- * The editor names no service of its own: the deployment does, through the
- * host page or `VITE_GANDI_EXTENSION_SERVICES` (see config/site.ts). With
- * none, a project that names an official extension by bare id still opens --
- * the VM records the extension as missing and keeps its blocks as
- * placeholders -- and `describeServiceFailure` says the service is not
- * configured rather than that the network failed.
+ * The deployment names a service through the host page or
+ * `VITE_GANDI_EXTENSION_SERVICES` (see config/site.ts); with neither, the
+ * editor falls back to its bundled mirror (public/extensions-service/).
+ * Only when even that is unavailable does a project that names an official
+ * extension by bare id open with the extension recorded as missing and its
+ * blocks kept as placeholders.
  */
 
 import {extensionServiceURLs} from '@/config/site';
@@ -40,11 +40,41 @@ let pending: Promise<void> | null = null;
  * editor without Gandi's extensions, which is a smaller problem than an editor
  * that will not open a project.
  */
+/**
+ * The bundled mirror's bootstrap rewrites its webpack public path to read
+ * this global (see scripts/sync-extension-service.mjs): the VM executes the
+ * fetched source through `new Function`, so there is no script element to
+ * derive the mirror's own base URL from inside the bundle. Set it to the
+ * mirror directory before the service loads. An externally configured
+ * (unpatched) service URL must NOT set it -- that bundle carries its own
+ * literal public path.
+ */
+export const EXTENSION_SERVICE_BASE_GLOBAL = '__TURBO_EXT_SERVICE_BASE__';
+
+const injectMirrorBase = (urls: string[]): void => {
+    if (typeof window === 'undefined') {
+        return;
+    }
+    const mirror = urls.find(url => /(?:^|\/)extensions-service\/main\.js(?:[?#].*)?$/.test(url));
+    if (!mirror) {
+        return;
+    }
+    let base: string;
+    try {
+        const url = new URL(mirror);
+        base = `${url.origin}${url.pathname.slice(0, url.pathname.length - 'main.js'.length)}`;
+    } catch {
+        return;
+    }
+    (window as unknown as Record<string, unknown>)[EXTENSION_SERVICE_BASE_GLOBAL] = base;
+};
+
 export const loadExtensionServices = (manager: Any): Promise<void> => {
     if (pending) {
         return pending;
     }
     const configured = serviceURLs();
+    injectMirrorBase(configured);
     const current = manager?.getGandiExternalExtensionServices?.() ?? [];
     if (current.join(',') !== configured.join(',')) {
         manager?.setGandiExternalExtensionServices?.(configured);

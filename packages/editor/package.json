@@ -21,7 +21,8 @@
     "i18n:terms": "node scripts/i18n-scratch-terms.mjs",
     "dsl:schema": "node scripts/generate-dsl-schema.mjs",
     "dsl:check": "node scripts/check-dsl.mjs",
-    "mcp": "node scripts/gandi-mcp.mjs"
+    "mcp": "node scripts/gandi-mcp.mjs",
+    "extensions:sync": "node scripts/sync-extension-service.mjs"
   },
   "dependencies": {
     "@breezystack/lamejs": "1.2.7",

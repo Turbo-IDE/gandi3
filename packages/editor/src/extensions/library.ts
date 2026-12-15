@@ -1,6 +1,6 @@
 import {useCallback, useEffect, useState} from 'react';
 import {engine} from '@/vm/engine';
-import {BUILTIN, ExtensionEntry, ExtensionTag, FROM_URL} from './catalogue';
+import {BUILTIN, CCW_DEPENDENT_EXTENSIONS, ExtensionEntry, ExtensionTag, FROM_URL} from './catalogue';
 import {loadExtensionServices} from './services';
 import {marketplaceId, marketplaceURL} from './marketplace';
 import {getScenesSnapshot} from '@/scenes/useScenes';
@@ -153,7 +153,15 @@ const interpolationInstalled = (): boolean =>
 
 const read = (): LibraryState => {
     const manager = engine.vm.extensionManager;
-    const official = fromVmRegistry(manager?._officialExtensionInfo, 'gandi');
+    /*
+     * CCW-dependent official extensions are kept in the bundle/registry (a
+     * project that uses one still opens) but off this shelf: their core
+     * feature needs a CCW backend this deployment does not provide. See
+     * CCW_DEPENDENT_EXTENSIONS in ./catalogue. Unlike `hidden`, the debug
+     * switch does not resurrect them.
+     */
+    const official = fromVmRegistry(manager?._officialExtensionInfo, 'gandi')
+        .filter(entry => !CCW_DEPENDENT_EXTENSIONS[entry.id]);
     const custom = fromVmRegistry(manager?._customExtensionInfo, 'custom');
     // A built-in and an official one can share an id; the built-in wins,
     // because that is the one the VM will actually load by id.

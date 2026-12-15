@@ -1,0 +1,7 @@
+The files in this directory are a mirror of Gandi's official extension
+service bundle (see README.md / manifest.json for provenance). Each
+extension retains its original author's license -- LGPL-2.1 by default
+for the upstream custom-extension sources, with per-extension
+exceptions noted by their authors. The editor that loads them is MIT
+licensed (see the repository LICENSE); these bundled extension chunks
+are not covered by it.
